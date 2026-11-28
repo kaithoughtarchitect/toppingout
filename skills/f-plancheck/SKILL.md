@@ -69,9 +69,13 @@ Anthropic · excluded: Anthropic`.
 
 ## 2. Pick the seats (Law A: every attended run has the owner's pick: the standing choice, or the picker)
 
-**A good default, when the owner asks for one:** `sol` (codex CLI, $0) · `gemini-hydrogen-agy`
-(agy CLI, $0, when `agy` is on PATH and signed in; else `gemini-hydrogen` on OpenRouter) ·
-`qwen4-max` (OpenRouter, metered), one seat per vendor. On one plan check (2026-11-18,
+**A good default, when the owner asks for one: every family but the author's.** Save the pool of
+four, `sol` (codex CLI, $0) · `claude` (Claude Opus through the Claude CLI, $0 on the Claude
+subscription, counted in its usage) · `gemini-hydrogen-agy` (agy CLI, $0, when `agy` is on PATH and
+signed in; else `gemini-hydrogen` on OpenRouter) · `qwen4-max` (OpenRouter, metered), one seat per
+vendor. The family rule below drops the author's own, so every plan gets three readers: a Claude
+author gets codex, Gemini and Qwen; a Gemini author (a master builder on Gemini) gets codex, Claude
+and Qwen; a codex author gets Claude, Gemini and Qwen. On one plan check (2026-11-18,
 one assignment) Sol took 6 minutes with 34 findings, Hydrogen 6 minutes with 15 (8 the others
 missed) and Qwen4 Max 15 minutes with 25 (8 new); Gemini 4 Carbon returned nothing twice.
 
@@ -119,7 +123,7 @@ costume. **With a standing choice, use it** (above, including its family, vendor
 --out {scratch}/seats.json`. It imports `resolvePlayerVendor` from this skill's own
 `plancheck-pick.mjs` rather than re-deriving the family rule, and applies the operator's
 fixed claude↔codex rule over this same roster: host claude → seat codex; host codex → seat
-claude; any other resolvable host family → claude, falling back to codex; **plus, on by default, `gemini-hydrogen-agy`** (Gemini through agy on the owner's Google subscription, $0) as a second seat whenever its family is neither the host's, the Player's nor the first seat's (the dispatcher's preflight omits it where agy is missing or not signed in, and the run goes on with the first seat); and it refuses
+claude; any other resolvable host family → claude, falling back to codex; when both are excluded (a Claude host reading a codex author's plan), agy Gemini takes the seat; **plus, on by default, every other $0 family** (`sol`, `claude`, and `gemini-hydrogen-agy`, Gemini through agy on the owner's Google subscription) whose family is neither the host's, the Player's nor a seat's already taken, so a Gemini host gets claude and sol (the dispatcher's preflight omits a seat whose CLI is missing or not signed in, and the run goes on with the rest; Qwen, metered, comes only from a standing choice); and it refuses
 (exit 2, no file written) rather than seat the host's or Player's own vendor family. It
 never probes door availability, the existing `plancheck-dispatch.mjs` preflight remains the
 single source of availability truth.

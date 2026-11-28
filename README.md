@@ -83,7 +83,7 @@ Every PR is titled `J<N> · board <id>: <what it delivers>` (`METHOD.md` §10).
 
 | Tool | Its job on the site |
 |---|---|
-| Claude Code (your Claude subscription) | the foreman |
+| Claude Code (your Claude subscription) | the foreman, and a plan-check seat (Opus) when another family wrote the plan |
 | Orca | the site itself: foreman and builder side by side (the pane link, no pasting), autonomous runs and night shifts |
 | `git`, Node 18+, Python 3.9+, Bash | the installer and the checks (`/f-setup` checks each) |
 | A builder: Pi, Claude Code or agy | the coding, on any model (a master builder can also be codex) |
@@ -114,7 +114,7 @@ Tested on Windows 11 and an Ubuntu 24.04 server through Orca; macOS and desktop 
 |---|---|
 | Work order | a file of exact tasks, each with its tests and its own commit; the builder gets a one-line pointer to it |
 | Site walk | the foreman's check that the handover still matches the repo and the live ticket |
-| Plan check | a cold read of the plan by rival model families, before any code (`/f-plancheck`) |
+| Plan check | a cold read of the plan by every model family but its author's (three readers), before any code (`/f-plancheck`) |
 | Lens inspection | nine review agents, one per angle: tests, errors, types, code, comments, simplify, loose ends, migrations, instructions (`agents/lens-*.md`) |
 | Independent inspection | a fresh session from another model family |
 | Acceptance ledger | every requirement with its evidence; every row PASS before the merge |
@@ -200,7 +200,7 @@ The plan-check seats are your standing choice minus the master builder's own fam
 
 ```mermaid
 flowchart LR
-  P["Plan<br/>codex"] --> C["Plan check<br/>Gemini · Qwen<br/>(no codex seat)"] --> B["Build<br/>codex"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
+  P["Plan<br/>codex"] --> C["Plan check<br/>Claude · Gemini · Qwen<br/>(no codex seat)"] --> B["Build<br/>codex"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
   C -. "findings: fix the plan" .-> P
   L -. "fixes" .-> B
   I -. "fixes" .-> B
@@ -211,7 +211,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  P["Plan<br/>Gemini"] --> C["Plan check<br/>codex · Qwen<br/>(no Gemini seat)"] --> B["Build<br/>Gemini"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code<br/>(codex if Claude is unavailable)"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
+  P["Plan<br/>Gemini"] --> C["Plan check<br/>codex · Claude · Qwen<br/>(no Gemini seat)"] --> B["Build<br/>Gemini"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code<br/>(codex if Claude is unavailable)"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
   C -. "findings: fix the plan" .-> P
   L -. "fixes" .-> B
   I -. "fixes" .-> B

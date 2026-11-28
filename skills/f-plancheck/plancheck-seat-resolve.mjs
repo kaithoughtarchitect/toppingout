@@ -23,8 +23,9 @@
  *   any other resolvable host      -> seat claude, falling back to sol
  * Then drop any candidate whose roster `vendor` is in `new Set([hostVendor, playerVendor])`,
  * whose `cost !== "subscription"`, whose `door === "OpenRouter"`, or whose `pickableAs` lacks
- * `"panel"`. Nothing survives -> refuse. `grok` is never a candidate (operator ruling: binary
- * claude<->codex only) and no `cost:"openrouter"` row — nor any `OpenRouter`-door row, whatever
+ * `"panel"`; when neither survives, the other $0 families (agy Gemini) are tried next, and the
+ * remaining $0 families join as extra seats (EXTRA_SEAT_IDS). Nothing survives -> refuse. `grok` is
+ * never a candidate and no `cost:"openrouter"` row, nor any `OpenRouter`-door row, whatever
  * its `cost` field claims — is ever a candidate (an unattended run cannot ask
  * before spending, so it may only seat a $0-marginal-cost subscription CLI door).
  *
@@ -63,8 +64,8 @@ import { resolvePlayerVendor, validateRoster } from "./plancheck-pick.mjs";
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROSTER_PATH = join(DIR, "plancheck-roster.json");
 
-// The only two candidates this resolver may ever propose (operator ruling: claude<->codex only,
-// never grok, never an OpenRouter row). Both are `cost:"subscription"` rows in the shipped roster;
+// The first-seat candidates by host (operator ruling: claude<->codex first, never grok, never an
+// OpenRouter row); after them only EXTRA_SEAT_IDS below may be proposed. All are `cost:"subscription"` rows in the shipped roster;
 // the `cost`/`door`/`pickableAs` checks in `selectUnattendedSeat` still gate them explicitly
 // rather than trusting that fact silently, so a future roster edit that changed either row's
 // `cost` OR `door` would be caught here, not silently seat a metered door. `door` is the field
@@ -74,13 +75,14 @@ const CANDIDATE_IDS_FOR_ANTHROPIC_HOST = ["sol"];
 const CANDIDATE_IDS_FOR_OPENAI_HOST = ["claude"];
 const CANDIDATE_IDS_FOR_OTHER_HOST = ["claude", "sol"];
 
-// A second seat from a third family, on by default (owner ruling 2026-11-20: "i want agy on by
-// default for plancheck"): Gemini through agy on the owner's Google subscription, $0 per call. Added
-// beside the claude/codex seat whenever its row passes the same subscription, door and panel checks
-// and its family is neither the host's, the Player's nor the first seat's. Like the first seat, its
-// availability is never probed here: the dispatcher's preflight omits it when agy is missing or
-// not signed in, and the run goes on with the first seat.
-const EXTRA_SEAT_IDS = ["gemini-hydrogen-agy"];
+// More seats, one per further family, on by default: every $0 subscription family that is not the
+// host's, the Player's or a seat already taken (owner rulings 2026-11-20, "i want agy on by default
+// for plancheck", and 2026-11-29: a plan is read by every other family, so a Gemini author gets
+// codex and Claude, a codex author Claude and Gemini, a Claude author codex and Gemini). Each row
+// passes the same subscription, door and panel checks as the first seat. Availability is never
+// probed here: the dispatcher's preflight omits a seat whose CLI is missing or not signed in, and
+// the run goes on with the rest. Qwen, the metered fourth family, comes only from the standing choice.
+const EXTRA_SEAT_IDS = ["sol", "claude", "gemini-hydrogen-agy"];
 
 /**
  * Pure. No I/O (argv is injectable for `--self-test`; defaults to `process.argv`). Reads a
@@ -178,7 +180,9 @@ export function selectUnattendedSeat({ host, player, roster }) {
   const excludedVendors = new Set([hostVendor, playerVendor]);
   const byId = Object.fromEntries((roster.models || []).map((m) => [m.id, m]));
 
-  for (const id of candidateOrder) {
+  // The claude/codex candidates first, then the other $0 families: when both claude and codex are
+  // excluded (a Claude host reading a codex author's plan), agy Gemini reads rather than nobody.
+  for (const id of [...candidateOrder, ...EXTRA_SEAT_IDS.filter((x) => !candidateOrder.includes(x))]) {
     const row = byId[id];
     if (!row) continue; // roster does not carry the expected id at all — not a candidate
     if (row.cost !== "subscription") continue; // never a metered door, unattended (cannot ask before spending)
@@ -376,6 +380,20 @@ function selfTest() {
     })(),
   );
   check(
+    "every other $0 family: a Gemini author (host gemini) gets claude and sol, never Gemini",
+    (() => {
+      const r = selectUnattendedSeat({ host: "gemini-hydrogen", player: "gemini-hydrogen", roster });
+      return r.ok && r.seat.id === "claude" && r.extraSeats.map((x) => x.id).join() === "sol";
+    })(),
+  );
+  check(
+    "every other $0 family: a grok host gets claude, sol and agy Gemini, one per family",
+    (() => {
+      const r = selectUnattendedSeat({ host: "grok", player: "grok", roster });
+      return r.ok && r.seat.id === "claude" && r.extraSeats.map((x) => x.id).join() === "sol,gemini-hydrogen-agy";
+    })(),
+  );
+  check(
     "seat rule 2: host OpenAI family (codex), independent player -> claude/claude CLI",
     (() => {
       const r = selectUnattendedSeat({ host: "codex", player: "grok", roster });
@@ -401,25 +419,25 @@ function selfTest() {
     })(),
   );
   check(
-    "seat rule 6: host claude, player OpenAI family -> only candidate (sol) excluded -> ok:false, seat:null",
+    "seat rule 6: host claude, player OpenAI family -> sol excluded, agy Gemini reads (a third family, $0)",
     (() => {
       const r = selectUnattendedSeat({ host: "claude", player: "gpt-6-astra", roster });
-      return r.ok === false && r.seat === null;
+      return r.ok && r.seat.id === "gemini-hydrogen-agy" && r.extraSeats.length === 0;
     })(),
   );
   check(
-    "seat rule 7: host codex, player Anthropic family -> refuses same-family fallback, not codex-reviews-codex",
+    "seat rule 7: host codex, player Anthropic family -> never codex-reviews-codex; agy Gemini reads",
     (() => {
       const r = selectUnattendedSeat({ host: "codex", player: "claude-opus-5", roster });
-      return r.ok === false && r.seat === null;
+      return r.ok && r.seat.id === "gemini-hydrogen-agy" && r.extraSeats.length === 0;
     })(),
   );
   check(
-    "seat rule 8: neither subscription candidate eligible (fixture) -> ok:false regardless of host",
+    "seat rule 8: no $0 family eligible (fixture) -> ok:false regardless of host",
     (() => {
       const fixture = cloneRoster();
       for (const m of fixture.models) {
-        if (m.id === "claude" || m.id === "sol") m.cost = "openrouter";
+        if (m.id === "claude" || m.id === "sol" || m.id === "gemini-hydrogen-agy") m.cost = "openrouter";
       }
       const r = selectUnattendedSeat({ host: "grok", player: "qwen", roster: fixture });
       return r.ok === false && r.seat === null;
@@ -445,54 +463,54 @@ function selfTest() {
   // unreachable against the real roster alone — a guard that rots silently, exactly this work's
   // recurring defect class. Fixture rosters make it reachable: mutate the row that WOULD be
   // chosen (sol, under an Anthropic host, the only candidate in that branch) so it fails the
-  // check, and assert the resolver refuses rather than seating it anyway.
+  // check, and assert the resolver never seats it (the next $0 family, agy Gemini, reads instead).
   check(
-    'pickableAs guard: sol excluded when pickableAs is "[]" -> refusal, not seated anyway',
+    'pickableAs guard: sol excluded when pickableAs is "[]" -> never seated (agy Gemini reads instead)',
     (() => {
       const fixture = cloneRoster();
       const sol = fixture.models.find((m) => m.id === "sol");
       sol.pickableAs = [];
       const r = selectUnattendedSeat({ host: "claude", player: "grok", roster: fixture });
-      return r.ok === false && r.seat === null;
+      return r.ok && r.seat.id === "gemini-hydrogen-agy" && !r.extraSeats.some((x) => x.id === "sol");
     })(),
   );
   check(
-    "pickableAs guard: sol excluded when pickableAs is missing entirely (Array.isArray half) -> refusal",
+    "pickableAs guard: sol excluded when pickableAs is missing entirely (Array.isArray half) -> never seated",
     (() => {
       const fixture = cloneRoster();
       const sol = fixture.models.find((m) => m.id === "sol");
       delete sol.pickableAs;
       const r = selectUnattendedSeat({ host: "claude", player: "grok", roster: fixture });
-      return r.ok === false && r.seat === null;
+      return r.ok && r.seat.id === "gemini-hydrogen-agy" && !r.extraSeats.some((x) => x.id === "sol");
     })(),
   );
   check(
-    "pickableAs guard: sol excluded when pickableAs is a non-array value (Array.isArray half) -> refusal",
+    "pickableAs guard: sol excluded when pickableAs is a non-array value (Array.isArray half) -> never seated",
     (() => {
       const fixture = cloneRoster();
       const sol = fixture.models.find((m) => m.id === "sol");
       sol.pickableAs = "panel"; // a string, not an array
       const r = selectUnattendedSeat({ host: "claude", player: "grok", roster: fixture });
-      return r.ok === false && r.seat === null;
+      return r.ok && r.seat.id === "gemini-hydrogen-agy" && !r.extraSeats.some((x) => x.id === "sol");
     })(),
   );
 
   // ── money guard (Fix 1, mutation-hardened): `door` decides, not `cost` alone ───────────────────
   // Proves the clause added immediately after the `cost` check actually bites: a roster edit that
   // moved sol onto an OpenRouter door while leaving `cost: "subscription"` untouched must still be
-  // refused, not seated. `door` is the field the dispatcher's `resolveSeats` actually reads to pick
+  // passed over, never seated. `door` is the field the dispatcher's `resolveSeats` actually reads to pick
   // a transport (`plancheck-dispatch.mjs`'s `DOOR_SLUG`/model resolution) — `cost` alone cannot be
   // trusted to agree with it after a future edit, and before this guard existed this exact fixture
   // dispatched through OpenRouter with a live model slug.
   check(
-    'money guard: sol refused when its door reads "OpenRouter" though cost still reads "subscription"',
+    'money guard: sol refused when its door reads "OpenRouter" though cost still reads "subscription" (agy Gemini reads instead)',
     (() => {
       const fixture = cloneRoster();
       const sol = fixture.models.find((m) => m.id === "sol");
       sol.door = "OpenRouter";
       sol.slug = "openai/gpt-6-astra";
       const r = selectUnattendedSeat({ host: "claude", player: "grok", roster: fixture });
-      return r.ok === false && r.seat === null;
+      return r.ok && r.seat.id === "gemini-hydrogen-agy" && !r.extraSeats.some((x) => x.id === "sol");
     })(),
   );
 
@@ -529,10 +547,11 @@ function selfTest() {
   // ever place in `candidateOrder` are "claude" and "sol", but assert it directly too rather than
   // trust the construction silently.
   check(
-    "no openrouter-cost id is ever emitted across host cases (candidates fixed to {claude, sol})",
+    "no openrouter-cost id is ever emitted across host cases (seats only ever {claude, sol, gemini-hydrogen-agy})",
     ["claude", "codex", "grok"]
       .map((hostId) => selectUnattendedSeat({ host: hostId, player: "qwen", roster }))
-      .every((r) => !r.ok || ["claude", "sol"].includes(r.seat.id)),
+      .every((r) => !r.ok || (["claude", "sol", "gemini-hydrogen-agy"].includes(r.seat.id)
+        && r.extraSeats.every((x) => ["sol", "claude", "gemini-hydrogen-agy"].includes(x.id)))),
   );
 
   // ── arg() presence-vs-value (B5) ────────────────────────────────────────────────────────────

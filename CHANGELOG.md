@@ -2,6 +2,10 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-11-29
+
+- **Plan check: every plan is read by every family but its author's.** The suggested seats are now a pool of four, `sol` (codex) · `claude` (Opus, Claude CLI) · `gemini-hydrogen-agy` · `qwen4-max`, and each run drops the author's family, so three always read: a master builder on Gemini gets codex, Claude and Qwen; a codex author gets Claude, Gemini and Qwen; a Claude author gets codex, Gemini and Qwen as before. With no standing choice, an unattended run now seats every other $0 family (a Gemini author gets Claude and codex, not Claude alone). Your saved seats don't change by themselves: to adopt the pool, add `claude` to your profile's "Plan check seats" row, or say "change the plan check seats". Opus reads count in your Claude plan's usage.
+
 ## 2026-11-28
 
 - **Plan check: Gemini runs on your agy subscription before OpenRouter credit.** A seat picked as an OpenRouter Gemini model that agy also serves (`gemini-hydrogen`, say) now runs through agy, at $0, whenever agy is installed, signed in and lists the model; the dispatcher says so (`PLANCHECK_SEAT_SWAP`). Without agy, or when its preflight fails, the seat stays on OpenRouter and the reason is printed. A standing choice saved as `gemini-hydrogen` needs no change. `--no-agy-swap` keeps the OpenRouter door.
