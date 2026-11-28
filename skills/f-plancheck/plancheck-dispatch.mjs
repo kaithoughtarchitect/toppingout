@@ -9,7 +9,11 @@
  * through `scrubSecrets` before it touches disk (a seat's read-only tools can
  * still open a local `.env`; a key echoed into findings must not persist).
  *
- *   node .claude/skills/f-plancheck/plancheck-dispatch.mjs --assignment <file> --seats <seats.json> --out <dir> [--cwd <repo>] [--timeout <ms>] [--effort low|medium|high] [--dry-run] [--preflight-only] [--host <family or model id>]
+ *   node .claude/skills/f-plancheck/plancheck-dispatch.mjs --assignment <file> --seats <seats.json> --out <dir> [--cwd <repo>] [--timeout <ms>] [--effort low|medium|high] [--dry-run] [--preflight-only] [--host <family or model id>] [--no-agy-swap]
+ *   An OpenRouter seat whose model agy also serves (gemini-hydrogen and gemini-hydrogen-agy, say) runs
+ *   through agy, on the owner's subscription at $0, whenever agy's preflight passes; --no-agy-swap keeps it
+ *   on OpenRouter; --no-openrouter-fallback omits it instead when agy's preflight fails (an unattended
+ *   run with no spend cap).
  */
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -491,6 +495,18 @@ export function resolveSeats(seatsFile, roster) {
     resolved.push({ id, name: row.name, vendor: row.vendor, door: row.door, doorSlug, model, log, raw: rawJsonName });
   }
   return { ok: true, seats: resolved };
+}
+
+/**
+ * Pure. The agy row that serves the same model as an OpenRouter row (google/gemini-4-hydrogen and
+ * agy's gemini-4-hydrogen), or null. The plan check runs that seat through agy, on the owner's
+ * subscription at $0, when agy's preflight passes, so a pick of the metered row never spends
+ * OpenRouter credit the subscription covers.
+ */
+export function agyTwinFor(row, roster) {
+  if (!row || row.door !== "OpenRouter" || typeof row.slug !== "string") return null;
+  const model = row.slug.split("/").pop();
+  return (roster.models || []).find((m) => m.door === "agy CLI" && m.cliModel === model) || null;
 }
 
 /**
@@ -1408,6 +1424,7 @@ function buildReceipt({ assignmentArg, assignmentSha256, cwd, startedAt, endedAt
       if (dispatched && seat.raw && seat.raw_written) entry.raw = seat.raw;
       if (seat.stderr_log) entry.stderr_log = seat.stderr_log;
       if (seat.reason) entry.reason = scrubSecrets(seat.reason);
+      if (seat.swappedFrom) entry.swapped_from = seat.swappedFrom;
       if (seat.raw_unparsed) entry.raw_unparsed = true;
       if (seat.log_bytes != null) entry.log_bytes = seat.log_bytes;
       if (seat.spend_usd != null) entry.spend_usd = seat.spend_usd;
@@ -1481,6 +1498,29 @@ async function main() {
   tryOrExit("cannot create --out dir", () => fs.mkdirSync(outDir, { recursive: true }));
 
   let env = process.env;
+
+  // The same model on the owner's agy subscription ($0) before OpenRouter credit: an OpenRouter
+  // seat with an agy twin runs through agy when agy's preflight passes, and says so; otherwise it
+  // stays on OpenRouter, with the reason. --no-agy-swap keeps every seat on the door it was given.
+  if (!hasFlag("no-agy-swap")) {
+    const byId = Object.fromEntries((roster.models || []).map((m) => [m.id, m]));
+    for (let i = 0; i < seats.length; i++) {
+      const twin = agyTwinFor(byId[seats[i].id], roster);
+      if (!twin || seats.some((s) => s.id === twin.id)) continue;
+      const tw = resolveSeats({ seats: [{ id: twin.id, door: twin.door }] }, roster);
+      if (!tw.ok) continue;
+      const pf = await runPreflight(tw.seats[0], { env, cwd });
+      if (pf.ok) {
+        console.log(`PLANCHECK_SEAT_SWAP ${seats[i].id} -> ${twin.id} (the same model on the agy subscription, $0, not OpenRouter credit)`);
+        seats[i] = { ...tw.seats[0], swappedFrom: seats[i].id };
+      } else if (hasFlag("no-openrouter-fallback")) {
+        console.log(`PLANCHECK_SEAT_SWAP none: ${seats[i].id} is omitted, not run on OpenRouter credit (agy: ${scrubSecrets(pf.reason)})`);
+        seats[i].forceOmit = `agy preflight failed (${pf.reason}) and --no-openrouter-fallback keeps it off OpenRouter`;
+      } else {
+        console.log(`PLANCHECK_SEAT_SWAP none: ${seats[i].id} stays on OpenRouter (agy: ${scrubSecrets(pf.reason)})`);
+      }
+    }
+  }
   const startedAt = new Date().toISOString();
   let piCatalog = null;
 
@@ -1528,7 +1568,7 @@ async function main() {
   // in a plan-check folder of its own (PI_CODING_AGENT_DIR): the owner's own
   // ~/.pi is never written. A failed refresh is said and the run carries on
   // with the list it has; each seat's preflight still refuses a missing model.
-  if (seats.some((s) => s.doorSlug === "openrouter")) {
+  if (seats.some((s) => s.doorSlug === "openrouter" && !s.forceOmit)) {
     const piDir = resolvePlancheckPiDir(cwd, env, (d) => fs.existsSync(path.join(d, "models.json")));
     if (piDir.source === "repo") {
       env = { ...env, PI_CODING_AGENT_DIR: piDir.dir };
@@ -1543,7 +1583,7 @@ async function main() {
   }
 
   await Promise.all(seats.map(async (seat) => {
-    seat.preflight = await runPreflight(seat, { env, cwd });
+    seat.preflight = seat.forceOmit ? { ok: false, reason: seat.forceOmit } : await runPreflight(seat, { env, cwd });
     seat._invocation = seat.preflight.invocation;
     // M6: preflight.reason can carry a scrubbed-but-still-worth-double-checking
     // stderr hint (M5) — scrub again defensively before it ever reaches stdout.

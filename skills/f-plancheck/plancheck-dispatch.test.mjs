@@ -9,6 +9,7 @@ import { validateRoster } from "./plancheck-pick.mjs";
 import {
   AGY_DENY_RULES,
   agyModelListed,
+  agyTwinFor,
   agySeatSettings,
   agyUsageLimitOf,
   buildArgvForSeat,
@@ -257,6 +258,17 @@ t("the agy roster rows resolve, validate, and keep the OpenRouter Gemini fallbac
   ]);
   for (const id of ids) assert.equal(roster.models.find((m) => m.id === id).cost, "subscription");
   assert.equal(roster.models.find((m) => m.id === "gemini-hydrogen").door, "OpenRouter");
+});
+
+t("an OpenRouter Gemini row finds its agy twin, so the subscription runs it before OpenRouter credit", () => {
+  const roster = JSON.parse(fs.readFileSync(new URL("./plancheck-roster.json", import.meta.url), "utf8"));
+  const row = (id) => roster.models.find((m) => m.id === id);
+  assert.equal(agyTwinFor(row("gemini-hydrogen"), roster).id, "gemini-hydrogen-agy");
+  assert.equal(agyTwinFor(row("gemini"), roster).id, "gemini-argon-agy");
+  assert.equal(agyTwinFor(row("gemini-carbon"), roster), null);
+  assert.equal(agyTwinFor(row("gemini-hydrogen-agy"), roster), null);
+  assert.equal(agyTwinFor(row("sol"), roster), null);
+  assert.equal(agyTwinFor(undefined, roster), null);
 });
 
 t("the repo's plan-check pi folder is found when PI_CODING_AGENT_DIR is not set", () => {

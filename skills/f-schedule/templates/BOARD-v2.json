@@ -42,6 +42,7 @@
       "footprint": ["src/records/", "tests/records/"],
       "barriers": ["schema"],
       "est_work_orders": 4,
+      "difficulty_planned": 2,
       "notes": []
     },
     {
@@ -56,6 +57,7 @@
       "footprint": ["src/importer/", "tests/importer/"],
       "consumes": ["Record", "RecordId"],
       "est_work_orders": 7,
+      "difficulty_planned": 4,
       "notes": []
     },
     {
@@ -71,6 +73,7 @@
       "footprint": ["src/search/", "tests/search/"],
       "requires": ["screen", "browser"],
       "est_work_orders": 6,
+      "difficulty_planned": 3,
       "notes": []
     },
     {
@@ -93,6 +96,7 @@
       "uses": {"02": "the imported records"},
       "summary": "Reports over the imported records, detailed at a re-cut once the import lands.",
       "est_work_orders": 8,
+      "difficulty_planned": 5,
       "notes": []
     },
     {
@@ -105,6 +109,7 @@
       "summary": "Owed docs and small guards that fall outside the other jobs' footprints.",
       "footprint": ["docs/"],
       "est_work_orders": 3,
+      "difficulty_planned": 1,
       "notes": []
     }
   ]

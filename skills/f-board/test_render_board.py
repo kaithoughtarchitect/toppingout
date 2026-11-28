@@ -857,7 +857,7 @@ class BoardBuilder(unittest.TestCase):
         self.assertEqual(b["closed"], b["started"])
         page = self.page()
         self.assertIn("Dev report: foreman/reports/2026-11-23/DEV-REPORT.md", page)
-        self.assertIn("rated 2 · check off", page)
+        self.assertIn("rated 2 (low) · check off", page)
         self.assertIn("1 day", page)
         self.assertIn("Builders: standard 1 job · difficulty checks: off 1", page)
 
@@ -898,6 +898,41 @@ class BoardBuilder(unittest.TestCase):
         page = self.page()
         self.assertIn("missed 2: a.py, b.py", page)
         self.assertIn("none · took 3", page)
+
+    def test_planned_rating_shows_before_the_job_starts(self):
+        self.ok("rate", "01", "--difficulty", "4")
+        b = self.j01()
+        self.assertEqual(b["difficulty_planned"], 4)
+        self.assertTrue(any("planned difficulty 4" in n for n in b["notes"]))
+        page = self.page()
+        self.assertIn("<dt>Difficulty</dt><dd>planned 4 (high)</dd>", page)
+        self.assertIn("difficulty 4 · high</span>", page)
+
+    def test_the_opener_rating_replaces_the_planned_one_and_shows_the_drift(self):
+        self.ok("rate", "01", "--difficulty", "4")
+        self.ok("start", "01", "--run", "J2", "--difficulty", "3")
+        page = self.page()
+        self.assertIn("planned 4 → rated 3 (mid)", page)
+        self.assertIn("difficulty 3 · mid</span>", page)
+        self.ok("close", "01", "--pr", "#2", "--merge", "abcdef1", "--next", "02", "--difficulty", "held")
+        page = self.page()
+        self.assertIn("planned 4 → rated 3 (mid) · check held", page)
+        self.assertNotIn("difficulty 3 · mid</span>", page)
+
+    def test_same_rating_at_the_opener_shows_once(self):
+        self.ok("rate", "01", "--difficulty", "2")
+        self.ok("start", "01", "--run", "J2", "--difficulty", "2")
+        self.assertIn("<dd>rated 2 (low)</dd>", self.page())
+
+    def test_rate_refuses_a_bad_value_or_a_started_job(self):
+        self.refused(2, "rate", "01", "--difficulty", "6")
+        self.refused(2, "rate", "01")
+        self.ok("start", "01", "--run", "J2")
+        out = self.refused(2, "rate", "01", "--difficulty", "3")
+        self.assertIn("start --difficulty", out)
+        self.edit(lambda s: s["jobs"][1].__setitem__("difficulty_planned", 9))
+        rc, out = self.run_tool("check")
+        self.assertEqual(rc, 1, out)
 
     def test_old_boards_render_without_the_new_rows(self):
         self.ok("start", "01", "--run", "J2")

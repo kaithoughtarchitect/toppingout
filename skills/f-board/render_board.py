@@ -17,6 +17,9 @@ summaries), then run `render`.
   render_board.py BOARD.json start   <job> --run J7 [--builder standard|strong] [--difficulty 1-5]
                                      (--builder is a label from the repo profile's Builders row, never a model
                                      name; a restart after a HALT on the other label records the swap)
+  render_board.py BOARD.json rate    <job> --difficulty 1-5
+                                     (the planned rating of an open build job, from its ticket's Difficulty line:
+                                     for a board cut before ratings reached it, a split child, or a re-cut)
   render_board.py BOARD.json close   <job> --pr "#22" --merge <sha> (--next <job> | --no-next --reason "...")
                                      [--run J7] [--note "..."] [--standfirst "..."]
                                      [--work-orders n] [--report <dev report path>] [--difficulty held|off|not-valid]
@@ -30,7 +33,8 @@ summaries), then run `render`.
                                      --rewire: which child(ren) each dependent of the parent needs, by what it uses;
                                      a dependent not named needs every child, or the last one with --chain)
   render_board.py BOARD.json covered <job> --by <job> --quote "<the owner's words>"   (an open job made redundant: it leaves the board)
-  render_board.py BOARD.json promote <job> --ticket <path> --footprint a/,b/ --est n [--title ...] [--summary ...]
+  render_board.py BOARD.json promote <job> --ticket <path> --footprint a/,b/ --est n [--difficulty-planned 1-5]
+                                     [--title ...] [--summary ...]
                                      (a placeholder becomes a build job, at a re-cut point)
   render_board.py BOARD.json footprint-check <job> --missed "a.py,b.md" --unused "tests/x/"
                                      (a merged job's real diff against its footprint, at /f-signoff Step 3.2b)
@@ -110,6 +114,26 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 BUILDERS = ("standard", "strong")   # labels only: the repo profile's Builders row maps them to a delivery (RULES.md)
 CHECKS = ("held", "off", "not-valid")   # the dev report's Difficulty check (METHOD.md §2 step 3a)
 CHECK_LABEL = {"held": "held", "off": "off", "not-valid": "not valid"}
+RATINGS = ("1", "2", "3", "4", "5")
+
+
+def band(n):
+    """A rating read as a rough band (METHOD.md §2 step 3a): a before-the-job estimate is coarse."""
+    return "low" if n <= 2 else "mid" if n == 3 else "high"
+
+
+def difficulty_text(b):
+    """The planned rating (cut by /f-schedule), the rating at the opener, and the check at the close."""
+    p, r, chk = b.get("difficulty_planned"), b.get("difficulty"), b.get("difficulty_check")
+    if r and p and p != r:
+        head = f"planned {p} → rated {r} ({band(r)})"
+    elif r:
+        head = f"rated {r} ({band(r)})"
+    elif p:
+        head = f"planned {p} ({band(p)})"
+    else:
+        head = ""
+    return " · ".join(x for x in (head, chk and f"check {CHECK_LABEL[chk]}") if x)
 WARNINGS = []
 
 
@@ -518,6 +542,9 @@ def validate(board):
         dif = b.get("difficulty")
         if dif is not None and (type(dif) is not int or not 1 <= dif <= 5):
             e.append(f"job {bid}: difficulty must be a whole number 1 to 5, got {dif!r}")
+        pdif = b.get("difficulty_planned")
+        if pdif is not None and (type(pdif) is not int or not 1 <= pdif <= 5):
+            e.append(f"job {bid}: difficulty_planned must be a whole number 1 to 5, got {pdif!r}")
         chk = b.get("difficulty_check")
         if chk is not None and chk not in CHECKS:
             e.append(f"job {bid}: difficulty_check must be one of {', '.join(CHECKS)}, got {chk!r}")
@@ -742,7 +769,7 @@ def ev_start(board, args):
         raise Usage(f"--builder is a label, {' or '.join(BUILDERS)}, from the repo profile's Builders row "
                     f"(never a model or vendor name: RULES.md), got {builder!r}")
     dif = vals.get("--difficulty")
-    if dif is not None and dif not in ("1", "2", "3", "4", "5"):
+    if dif is not None and dif not in RATINGS:
         raise Usage(f"--difficulty is the ticket's rating, 1 to 5 (METHOD.md §2 step 3a), got {dif!r}")
     by_id = {x["id"]: x for x in board["jobs"]}
     lane = vals.get("--lane")
@@ -964,7 +991,8 @@ def parse_uses(s):
     return out
 
 
-V2_OPTS = ("--ticket", "--footprint", "--barriers", "--consumes", "--uses", "--gates", "--requires", "--est")
+V2_OPTS = ("--ticket", "--footprint", "--barriers", "--consumes", "--uses", "--gates", "--requires", "--est",
+           "--difficulty-planned")
 
 
 def apply_v2_opts(nb, vals):
@@ -982,6 +1010,11 @@ def apply_v2_opts(nb, vals):
             nb["est_work_orders"] = int(vals["--est"])
         except ValueError:
             raise Usage(f"--est must be a whole number of work orders, got {vals['--est']!r}")
+    if "--difficulty-planned" in vals:
+        if vals["--difficulty-planned"] not in RATINGS:
+            raise Usage(f"--difficulty-planned is the ticket's rating, 1 to 5 (METHOD.md §2 step 3a), "
+                        f"got {vals['--difficulty-planned']!r}")
+        nb["difficulty_planned"] = int(vals["--difficulty-planned"])
 
 
 def ev_add(board, args):
@@ -1323,6 +1356,22 @@ def ev_requires(board, args):
     bump(board, None)
 
 
+def ev_rate(board, args):
+    """The planned rating of an open build job, from its ticket (a board cut before ratings, a split child, a re-cut)."""
+    pos, vals, _ = parse(args, ("--difficulty",))
+    b = job(board, one_job(pos, "rate"))
+    if kind(b) != "build" or stored(b) != "open":
+        raise Usage(f"rate is for an open build job (the rating at the opener goes on start --difficulty); "
+                    f"{b['id']} is {kind(b)}/{stored(b)}")
+    dif = need(vals, "--difficulty")
+    if dif not in RATINGS:
+        raise Usage(f"--difficulty is the ticket's rating, 1 to 5 (METHOD.md §2 step 3a), got {dif!r}")
+    old = b.get("difficulty_planned")
+    b["difficulty_planned"] = int(dif)
+    b.setdefault("notes", []).append(f"planned difficulty {f'{old} → ' if old else ''}{dif} at v{board['version'] + 1}")
+    bump(board, None)
+
+
 def ev_footprint(board, args):
     """Gate 1 in lane mode: the plan in force widens the job's footprint, by folder."""
     pos, vals, _ = parse(args, ("--set",))
@@ -1357,7 +1406,7 @@ def ev_set_next(board, args):
 EVENTS = {"start": ev_start, "close": ev_close, "halt": ev_halt, "decided": ev_decided,
           "add": ev_add, "split": ev_split, "covered": ev_covered, "set-next": ev_set_next, "summary": ev_summary, "topout": ev_topout,
           "promote": ev_promote, "footprint-check": ev_footprint_check, "reserve": ev_reserve, "unreserve": ev_unreserve,
-          "requires": ev_requires, "footprint": ev_footprint}
+          "requires": ev_requires, "footprint": ev_footprint, "rate": ev_rate}
 
 
 # ---------------------------------------------------------------- width and accuracy (read-only)
@@ -1670,9 +1719,8 @@ def job_detail(i, b, by_id, nxt):
         cells.append(("To run", tag_html(b["requires"])))
     if b.get("builders"):
         cells.append(("Builder", esc(builder_text(b)) + (" (swapped at a HALT)" if swapped(b) else "")))
-    if b.get("difficulty") or b.get("difficulty_check"):
-        cells.append(("Difficulty", " · ".join(x for x in (b.get("difficulty") and f'rated {b["difficulty"]}',
-                                                           b.get("difficulty_check") and f'check {CHECK_LABEL[b["difficulty_check"]]}') if x)))
+    if difficulty_text(b):
+        cells.append(("Difficulty", esc(difficulty_text(b))))
     if b.get("est_work_orders") or b.get("work_orders"):
         est = f'{b["est_work_orders"]} work orders' if b.get("est_work_orders") else "none"
         took = f' · took {b["work_orders"]}' if b.get("work_orders") else ""
@@ -1737,6 +1785,10 @@ def job_rows(jobs, by_id, nxt):
             detail = "Needs met: " + ", ".join(esc(x) for x in b.get("needs") or []) if b.get("needs") else "Needs nothing first"
         if st not in DONE and b.get("requires"):
             detail += f' <span class="tags">{tag_html(b["requires"])}</span>'
+        rating = b.get("difficulty") or b.get("difficulty_planned")
+        if st not in DONE and rating:
+            detail += (f' <span class="tag dif" title="{esc(difficulty_text(b))}">'
+                       f'difficulty {rating} · {band(rating)}</span>')
         isn = b["id"] in nxt
         out.append(f'<li class="cr {st}{" isnext" if isn else ""}" data-job="{esc(b["id"])}"><span class="ck">{esc(b["id"])}</span>'
                    f'<span class="cn">{esc(b["title"])}</span><span class="cb">{detail}</span>'
@@ -1804,6 +1856,7 @@ h1{margin:0;font:800 clamp(30px,3.6vw,46px)/.95 "Big Shoulders Display","Arial N
 .tag{display:inline-block;font:600 11px/1.6 "Martian Mono",ui-monospace,monospace;padding:0 6px;margin:1px 4px 1px 0;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
 .tag.att{border-color:var(--decision);color:var(--ink)}
 .tags{display:inline}
+.tag.dif{margin-left:4px}
 .ribtags{font-size:12px}
 .calm{margin:0;color:var(--ink-3);font-size:14px}
 /* 3 · now */

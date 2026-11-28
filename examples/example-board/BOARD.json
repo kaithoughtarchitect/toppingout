@@ -269,6 +269,7 @@
       "difficulty": 4,
       "started": "2026-10-09",
       "est_work_orders": 6,
+      "difficulty_planned": 5,
       "footprint": [
         "src/checkout/",
         "tests/checkout/"
@@ -288,6 +289,7 @@
       "ticket": "tickets/TICKET-06-stock.md",
       "summary": "Two customers buying the last copy at once: one order succeeds, the other is told it's sold out.",
       "est_work_orders": 3,
+      "difficulty_planned": 2,
       "footprint": [
         "src/stock/",
         "tests/stock/"
@@ -313,6 +315,7 @@
       "ticket": "tickets/TICKET-08-dispatch.md",
       "summary": "An email when the order is packed, with the tracking number.",
       "est_work_orders": 3,
+      "difficulty_planned": 3,
       "footprint": [
         "src/email/",
         "tests/email/"
@@ -333,6 +336,7 @@
       ],
       "summary": "Switch payments to live mode and open the shop.",
       "est_work_orders": 2,
+      "difficulty_planned": 1,
       "footprint": [
         "deploy/"
       ],
@@ -360,6 +364,7 @@
       ],
       "summary": "A customer sees their past orders and can download a receipt.",
       "est_work_orders": 3,
+      "difficulty_planned": 4,
       "footprint": [
         "src/orders/",
         "tests/orders/"
