@@ -26,6 +26,10 @@ summaries), then run `render`.
                                      (a job whose builder was swapped closes not-valid, whatever is passed)
   render_board.py BOARD.json halt    <job> --reason "..." --to open|decision [--decision "..."]
   render_board.py BOARD.json decided <job> --note "the owner's decision, quoted"
+  render_board.py BOARD.json ask     <job> --decision "..." [--from <job>]
+                                     (an open build job whose ticket a change of plan may have made stale: it
+                                     waits on the owner, and can't start, until 'decided' or 'covered';
+                                     --from: the job whose change of plan raised it)
   render_board.py BOARD.json add     <job> --title "..." [--needs a,b] [--decision "..."] [--summary "..."]
                                      [--merged --pr "#5" --merge <sha> --run J5]   (backfill a job already merged)
   render_board.py BOARD.json split   <job> --into "a=Title A,b=Title B" [--chain] [--active a] [--rewire "05=a,06=a+b"]
@@ -1193,7 +1197,7 @@ def ev_covered(board, args):
     pos, vals, _ = parse(args, ("--by", "--quote", "--standfirst"))
     bid = one_job(pos, "covered")
     b = job(board, bid)
-    if kind(b) not in ("build", "placeholder") or stored(b) != "open":
+    if kind(b) not in ("build", "placeholder") or stored(b) not in ("open", "decision"):
         raise Usage(f"only an open build job or a placeholder can be marked covered; {bid} is {kind(b)}/{stored(b)}")
     if b.get("reserved"):
         raise Usage(f"job {bid} is reserved by Lane {b['reserved']['lane']}: unreserve it first")
@@ -1372,6 +1376,27 @@ def ev_rate(board, args):
     bump(board, None)
 
 
+def ev_ask(board, args):
+    """An open build job that waits on the owner before it starts: a change of plan elsewhere may have
+    made its ticket stale (METHOD.md §10, the ripple check). 'decided' or 'covered' settles it."""
+    pos, vals, _ = parse(args, ("--decision", "--from", "--standfirst"))
+    b = job(board, one_job(pos, "ask"))
+    if kind(b) != "build" or stored(b) != "open":
+        raise Usage(f"ask is for an open build job (one in progress halts with --to decision); "
+                    f"{b['id']} is {kind(b)}/{stored(b)}")
+    if b.get("reserved"):
+        raise Usage(f"job {b['id']} is reserved by Lane {b['reserved']['lane']}: unreserve it first")
+    src = vals.get("--from")
+    if src is not None:
+        if src == b["id"]:
+            raise Usage("--from is the other job whose change of plan raised the question")
+        job(board, src)
+    b["state"], b["decision"] = "decision", need(vals, "--decision")
+    b.setdefault("notes", []).append(f"asked at v{board['version'] + 1}{f' after job {src} changed the plan' if src else ''}: "
+                                     f"{b['decision']}")
+    bump(board, vals.get("--standfirst"))
+
+
 def ev_footprint(board, args):
     """Gate 1 in lane mode: the plan in force widens the job's footprint, by folder."""
     pos, vals, _ = parse(args, ("--set",))
@@ -1406,7 +1431,7 @@ def ev_set_next(board, args):
 EVENTS = {"start": ev_start, "close": ev_close, "halt": ev_halt, "decided": ev_decided,
           "add": ev_add, "split": ev_split, "covered": ev_covered, "set-next": ev_set_next, "summary": ev_summary, "topout": ev_topout,
           "promote": ev_promote, "footprint-check": ev_footprint_check, "reserve": ev_reserve, "unreserve": ev_unreserve,
-          "requires": ev_requires, "footprint": ev_footprint, "rate": ev_rate}
+          "requires": ev_requires, "footprint": ev_footprint, "rate": ev_rate, "ask": ev_ask}
 
 
 # ---------------------------------------------------------------- width and accuracy (read-only)

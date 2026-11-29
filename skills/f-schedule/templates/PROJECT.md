@@ -48,6 +48,9 @@ The decisions and files several jobs consume, and the one job that owns each. Tw
 |---|---|---|---|
 | F1 | <claim, file:line or scenario> | applied / rejected / answered | <what changed, or why not: e.g. reopens D-3, no evidence, style only> |
 
+## Changes of plan
+One line per change later jobs may assume, written the turn it happens (`RULES.md`, Evidence): `<date> · job <id>: <what changed> ("<the owner's words>")`. The close checks the open tickets against each new line (`METHOD.md` §10 step 6a).
+
 ## Decisions and research the owner owns
 Each decision job: what must be decided, the options with their evidence, and which jobs each answer unblocks.
 

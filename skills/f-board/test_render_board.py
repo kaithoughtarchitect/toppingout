@@ -934,6 +934,29 @@ class BoardBuilder(unittest.TestCase):
         rc, out = self.run_tool("check")
         self.assertEqual(rc, 1, out)
 
+    def test_ask_holds_an_open_job_until_decided(self):
+        self.ok("ask", "02", "--decision", "02 still plans Google sign-in; 01 dropped it", "--from", "01")
+        b = self.data()["jobs"][2]
+        self.assertEqual((b["state"], b["decision"]), ("decision", "02 still plans Google sign-in; 01 dropped it"))
+        self.assertIn("after job 01 changed the plan", b["notes"][-1])
+        self.assertIn("needs a decision", self.page())
+        self.ok("start", "01", "--run", "J2")
+        self.ok("close", "01", "--pr", "#2", "--merge", "abcdef1", "--no-next", "--reason", "02 waits on the owner")
+        self.refused(2, "start", "02", "--run", "J3")
+        self.ok("decided", "02", "--note", "update it: email only")
+        self.assertEqual(self.data()["jobs"][2]["state"], "open")
+        self.ok("start", "02", "--run", "J3")
+
+    def test_ask_refuses_a_started_job_and_covered_settles_it(self):
+        self.refused(2, "ask", "01")
+        self.refused(2, "ask", "01", "--decision", "x", "--from", "01")
+        self.refused(2, "ask", "01", "--decision", "x", "--from", "99")
+        self.ok("start", "01", "--run", "J2")
+        self.assertIn("halts", self.refused(2, "ask", "01", "--decision", "x"))
+        self.ok("ask", "02", "--decision", "redundant now?")
+        self.ok("covered", "02", "--by", "01", "--quote", "01 covers it")
+        self.assertNotIn("02", [x["id"] for x in self.data()["jobs"]])
+
     def test_old_boards_render_without_the_new_rows(self):
         self.ok("start", "01", "--run", "J2")
         page = self.page()

@@ -4,6 +4,7 @@ What changed for a project that upgrades, newest first. `/f-setup` shows the ent
 
 ## 2026-11-29
 
+- **A change of plan now reaches the other tickets.** When a job changes the plan (you reshape it, drop a requirement, change the approach), the foreman writes one line under a new "Changes of plan" heading in `PROJECT.md`. At that job's close it reads the open tickets against it, and each one that still assumes the old plan goes on the board as "needs a decision" (new event: `render_board.py BOARD.json ask <job> --from <job> --decision "..."`). It can't start until you say update, leave or cover. A close with no change of plan skips the check. Older `PROJECT.md` files get the heading the first time a line is written (`METHOD.md` §10 step 6a).
 - **Plan check: every plan is read by every family but its author's.** The suggested seats are now a pool of four, `sol` (codex) · `claude` (Opus, Claude CLI) · `gemini-hydrogen-agy` · `qwen4-max`, and each run drops the author's family, so three always read: a master builder on Gemini gets codex, Claude and Qwen; a codex author gets Claude, Gemini and Qwen; a Claude author gets codex, Gemini and Qwen as before. With no standing choice, an unattended run now seats every other $0 family (a Gemini author gets Claude and codex, not Claude alone). Your saved seats don't change by themselves: to adopt the pool, add `claude` to your profile's "Plan check seats" row, or say "change the plan check seats". Opus reads count in your Claude plan's usage.
 
 ## 2026-11-28
