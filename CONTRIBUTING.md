@@ -1,25 +1,13 @@
 # Contributing
 
-Thanks for looking. Topping Out is small and run by one person, so the most useful help is specific.
+Thanks for looking. Anything is welcome: a fix, an idea, a report, a question. Bring whatever you think would help.
 
 By taking part you agree to the [code of conduct](.github/CODE_OF_CONDUCT.md).
 
-## Most wanted
+## Before you start
 
-- **Reports from macOS.** It's built and run daily on Windows 11 with Claude Code as the foreman, and full jobs and night shifts also run on a Linux server through Orca (the site's Cloud setup page). CI runs the scripts' self-tests on all three systems, but a full job hasn't been run on macOS yet. If you try one, open an issue with what happened, good or bad.
-- **Where it broke for you.** Use the "Something didn't work" issue template: what you ran, what you expected, what happened, your setup.
-- **A rule that saved you.** Every rule in `RULES.md` exists because something went wrong once. If you have one, open an issue with the story.
-
-## Good first ideas
-
-- **Seeing a project's history.** Every job already leaves its records: the board's versions (in git history), the job file, its work orders and reviews, the dev report, the base-versus-head test results and the merge commit. A view of how a project changed, job by job, can be built from those without changing the method.
-- **Board and site visuals.** The board page (`skills/f-board/render_board.py`) and the website (`scripts/build_site.py`) are plain generated HTML, so improvements are self-contained.
-- **Docs.** Anything unclear in the README, `SETUP.md` or a skill page: say where you got stuck.
-
-## Before you build
-
-- **A fix:** go ahead and open a pull request.
-- **A new feature, a visual, or a change to how the method works:** open an issue first, with a rough sketch. Then we can agree the shape before you spend time on it.
+- **Something small:** go ahead and open a pull request.
+- **Something big:** an issue first lets us talk about it before you spend the time.
 
 ## Where things live
 
