@@ -230,7 +230,7 @@ def memory_page():
 <div class="top"><h1 class="disp">Zero context to manage</h1><span class="lbl">Nothing lives in a chat</span></div>
 <div class="g"><div class="files">{cards}</div>
 <div class="ar"><svg width="56" height="60" viewBox="0 0 56 60" aria-hidden="true"><path d="M4 30h38M30 14l18 16-18 16" fill="none" stroke="var(--ink)" stroke-width="7"/></svg></div>
-<div class="ses"><b class="disp">A fresh session, every job</b><span>It reads these files first, so it starts knowing what every job before it learned. Job 100 knows what job 1 learned.</span>
+<div class="ses"><b class="disp">A fresh session, every job</b><span>It reads these files before anything else, so nothing is lost between jobs. Job 100 knows what job 1 learned.</span>
 <strong>You manage none of it.</strong></div></div>"""
 
 

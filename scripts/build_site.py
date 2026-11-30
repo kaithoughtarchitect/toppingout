@@ -2456,7 +2456,7 @@ FRONT_SUBS = [("#access", "Install"), ("#pillars", "Why Topping Out"), ("#route"
 
 FRONT = {
     "title": "Topping Out",
-    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code: a foreman specs each ticket, the builder you choose codes it, another model family reviews it.",
+    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket, the builder you choose codes it, another model family reviews it.",
     "board_kicker": "A software factory methodology",
     # the owner's pick (2026-11-26): "Get the proof." replaces "Hire a foreman." as the hi-vis line, since a master builder job has no foreman
     "headline": ["Stop babysitting agents.", "Get the proof."],
@@ -2985,7 +2985,7 @@ def crews() -> tuple:
         if len(cells) == 3 and cells[0].startswith("**"):
             rows.append((cells[0].strip("*"), cells[1], cells[2]))
     charts = []
-    for title, chart in re.findall(r"^\*\*(A master builder in [^*]+)\*\*[^\n]*\n\n```mermaid\n(.*?)```", body, re.S | re.M):
+    for title, chart in re.findall(r"^\*\*(In [^*]+)\*\*[^\n]*\n\n```mermaid\n(.*?)```", body, re.S | re.M):
         charts.append((title.rstrip(":"), [lab.split("<br/>") for lab in re.findall(r'\w\["([^"]+)"\]', chart)]))
     if len(rows) != 3 or len(charts) != 3:
         raise SystemExit(f"build_site: README 'Two ways to staff a job' needs 3 table rows and 3 flowcharts (found {len(rows)}, {len(charts)})")

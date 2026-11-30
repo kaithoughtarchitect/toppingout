@@ -15,7 +15,7 @@
   <a href="https://toppingout.dev"><img src="https://img.shields.io/badge/docs-toppingout.dev-blue.svg" alt="Docs: toppingout.dev"></a>
 </p>
 
-**Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code: it builds your product job by job, floor by floor, and nothing merges without evidence.**
+**Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence.**
 
 Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep.
 
@@ -183,7 +183,9 @@ A master builder job runs the same checks in one session, without the work order
 
 Your first job asks which you want; it carries over until you change it ("go, master builder" / "go, foreman", or in a goal).
 
-**A master builder in Claude Code.** Dotted arrows are repair loops: every accepted finding goes back, is fixed test-first and checked again.
+**A master builder runs in Claude Code, codex or agy, each in its own Orca pane.** The shape is the same in all three; only the seats change, so no family checks its own work. Dotted arrows are repair loops: every accepted finding goes back, is fixed test-first and checked again.
+
+**In Claude Code:**
 
 ```mermaid
 flowchart LR
@@ -196,7 +198,7 @@ flowchart LR
 
 The plan-check seats are your standing choice minus the master builder's own family.
 
-**A master builder in codex:**
+**In codex:**
 
 ```mermaid
 flowchart LR
@@ -207,7 +209,7 @@ flowchart LR
   G -. "fixes, up to 3 rounds" .-> B
 ```
 
-**A master builder in agy, on a Gemini model** (agy on a Claude model reads like the Claude Code chart):
+**In agy, on a Gemini model** (agy on a Claude model reads like the Claude Code chart):
 
 ```mermaid
 flowchart LR
