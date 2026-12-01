@@ -4,6 +4,7 @@ What changed for a project that upgrades, newest first. `/f-setup` shows the ent
 
 ## 2026-12-01
 
+- **A Gemini model in agy can be the foreman.** The site walk's outside grade now seats Claude for a Gemini foreman (it used to refuse), the independent inspection already did, and the plan check already drops Gemini's seat. agy reads a workspace's skills only from `.agents/skills/`, so `/f-setup` now mirrors them there for an agy foreman or master builder, and every upgrade refreshes that mirror (it used to copy only missing skills, so a mirror went stale). Autonomous runs and night shifts use agy's own `/goal`. The board's artifact publish is Claude Code's, so an agy foreman uses `local`. Its first full job is still to run, so watch it: the background stop watcher has a foreground fallback if agy doesn't keep it alive (`orca-pi-connect` §6).
 - **Cards are checked against the repo before a job relies on them.** At each job start, every Logbook card in force that names a file, a command or a behaviour gets that one claim checked against the repo as it is now, and is listed as holds, stale or a principle. A stale card stays listed, but the job follows the repo. The result is one `checked:` line in the card's front matter, and `/f-dream` gains a pass that updates or retires stale cards. Older cards need no change: the line is added the first time each one is checked.
 
 ## 2026-11-29

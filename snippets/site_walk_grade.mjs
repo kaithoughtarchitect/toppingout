@@ -7,7 +7,7 @@
 //   node site_walk_grade.mjs --self-test
 //
 // Seat rule (the same as scripts/cross-review-dispatch.mjs): a claude foreman is graded by codex, a codex foreman by
-// claude; any other host family is refused (an independent grader can't be proven). `--host` is the foreman's own
+// claude, a gemini foreman (agy) by claude; any other host family is refused (an independent grader can't be proven). `--host` is the foreman's own
 // model, stated honestly in the job file. Both graders run read-only and headless, spawned without a shell (a Windows
 // npm shim is unwrapped to its target), so a timeout really stops them.
 // It grades only the COLD answers (the first answer to each question; never a re-answer or the session's own score).
@@ -29,15 +29,16 @@ export function hostFamily(host) {
   if (id.startsWith("openrouter/")) id = id.slice("openrouter/".length);
   if (!id) return null;
   const slash = id.indexOf("/");
-  if (slash !== -1) { const v = id.slice(0, slash); return v === "anthropic" ? "claude" : v === "openai" ? "codex" : null; }
+  if (slash !== -1) { const v = id.slice(0, slash); return v === "anthropic" ? "claude" : v === "openai" ? "codex" : v === "google" ? "gemini" : null; }
   if (id === "anthropic" || id === "claude" || id.startsWith("claude-") || /^(opus|sonnet|haiku|fable)/.test(id)) return "claude";
   if (id === "openai" || /^(gpt-|chatgpt|codex)/.test(id) || /^o[134](-|$)/.test(id)) return "codex";
+  if (id === "google" || id === "gemini" || id.startsWith("gemini-")) return "gemini";
   return null;
 }
 
 export function graderFor(host) {
   const f = hostFamily(host);
-  return f === "claude" ? "codex" : f === "codex" ? "claude" : null;
+  return f === "claude" ? "codex" : f === "codex" || f === "gemini" ? "claude" : null;
 }
 
 // PATH lookup without a shell; a Windows .cmd npm shim is unwrapped to the script it runs (as the dispatcher does)
@@ -136,7 +137,7 @@ export function grade(o, log = console.log) {
   for (const k of ["host", "handover", "key", "answers", "out"]) if (!o[k]) { log(`usage: --${k} is required`); return 2; }
   for (const k of ["handover", "key", "answers"]) if (!existsSync(o[k])) { log(`NOT GRADED: no ${k} file at ${o[k]}`); return 2; }
   const grader = graderFor(o.host);
-  if (!grader) { log(`NOT GRADED: host ${JSON.stringify(o.host)} isn't a known family (claude or codex), so no independent grader can be seated`); return 2; }
+  if (!grader) { log(`NOT GRADED: host ${JSON.stringify(o.host)} isn't a known family (claude, codex or gemini), so no independent grader can be seated`); return 2; }
   const job = o.job || (String(o.key).match(/J\d+/) || ["J?"])[0];
   const files = { handover: resolve(o.handover), key: resolve(o.key), answers: resolve(o.answers) };
   const r = run(grader, prompt({ job, ...files }), Number(o.timeout) || 900, commonDir(Object.values(files)));
@@ -165,6 +166,7 @@ function selfTest() {
     const o = { host: "claude-opus-5-5", handover: join(tmp, "h.md"), key: join(tmp, "k.md"), answers: join(tmp, "a.md"), out: join(tmp, "g.md"), job: "J9" };
     process.env.SITE_WALK_GRADER_CMD = fake;
     check("seat: claude host -> codex grader, codex host -> claude, unknown -> none", graderFor("claude-opus-5-5") === "codex" && graderFor("gpt-6.1-sol") === "claude" && graderFor("pi") === null);
+    check("seat: a gemini foreman (agy) is graded by claude, never by gemini", graderFor("gemini-4-neon") === "claude" && graderFor("google/gemini-4-neon") === "claude" && graderFor("agy") === null);
     say('Q1 | right | blocking yes | ok\nQ2 | partial | blocking yes | omits the cap stop\n{"job":"J9","questions":2,"right":1,"partial":1,"wrong":0,"missing":0,"blocking_not_right":[2],"blocking_wrong":[],"key_wrong":[]}\n');
     let logged = []; let code = grade(o, (l) => logged.push(l));
     check("partials grade and pass (exit 0) and list what to re-answer", code === 0 && logged[0].startsWith("GRADED J9: right 1, partial 1") && logged.some((l) => l.includes("Q2 | partial")) && readFileSync(o.out, "utf8").includes("omits the cap stop"));

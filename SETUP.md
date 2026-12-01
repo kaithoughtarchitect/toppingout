@@ -37,7 +37,7 @@ It copies skills to `.claude/skills/`, agents to `.claude/agents/`, the dispatch
 
 **Check the install:** `python .claude/skills/f-board/test_render_board.py` must pass.
 
-For builders that read agent-neutral folders instead of `.claude/`, mirror the same skills into `.agents/skills/`.
+For builders that read agent-neutral folders instead of `.claude/`, and for a foreman or master builder in agy, mirror the same skills into `.agents/skills/` (`/f-setup` does it, and refreshes the mirror on every upgrade).
 
 **Adapt:** the skills and agents are repo-agnostic: they read the repo's gates, database change paths and conventions from the repo profile (`templates/REPO-PROFILE.md`) and the constitution (`AGENTS.md` or `CLAUDE.md`), so fill those in rather than editing the skills. If you do adapt a skill, note it in the repo profile so an upgrade can diff it.
 
@@ -264,7 +264,7 @@ tailscale serve --bg --https=4111 http://127.0.0.1:4111
 
 | Part | Needed | Notes |
 |---|---|---|
-| A foreman: a coding agent that runs skills (Claude Code tested) | required | |
+| A foreman: a coding agent that runs skills (Claude Code tested; agy on a Gemini model supported, its first full job still to run) | required | an agy foreman reads the skills from `.agents/skills/` (`/f-setup` mirrors them there); its lens agents run on its own model; its site walk is graded by Claude, and its work inspected by Claude (codex when Claude is unavailable); its plan check seats every family but Gemini; the board publishes in `local` mode (the artifact publish is Claude Code's). Autonomous runs and night shifts use agy's own `/goal`; run one job with it attended first |
 | A builder: any coding agent that can read a file, run a shell and write a report | required | `Builder-Playbook.md` |
 | `git`, Node 18+, Python 3.9+, Bash | required | `/f-setup` checks each |
 | Pi | required | Pi runs the plan check's OpenRouter readers and `agent-council`, and is the default builder. A Claude Code builder (any Claude model) or an agy builder (Antigravity's CLI, any model it lists) can build instead (`orca-pi-connect`, §4) |
@@ -272,7 +272,7 @@ tailscale serve --bg --https=4111 http://127.0.0.1:4111
 | Greptile | required | the review rounds on every PR (`skills/f-greploop`): the Greptile app installed on the repo. `/f-setup` warns if it isn't |
 | An OpenRouter key | required | the plan check's and the councils' readers from other model families (`f-plancheck`, whose suggested pool is `sol` · `claude` · `gemini-hydrogen-agy` · `qwen4-max`, every family but the plan author's, with `gemini-hydrogen` on OpenRouter in place of the agy seat when Antigravity's `agy` is missing; the councils), and voice. Paid calls only within a cap you set; tests always run with paid keys stripped. `/f-setup` warns if `.env` has no `OPENROUTER_API_KEY` |
 | Antigravity's CLI `agy`, signed in with your Antigravity subscription | optional | the plan check's Gemini seat on the subscription, no per-call charge (`gemini-hydrogen-agy`, `f-plancheck`); without it that seat runs on OpenRouter (`gemini-hydrogen`) |
-| A session from a second model family (the independent review) | required (`METHOD.md` §8) | its CLI lets the dispatcher run it headless (Claude and codex foremen); hand-carrying the brief into that family's session also works |
+| A session from a second model family (the independent review) | required (`METHOD.md` §8) | its CLI lets the dispatcher run it headless (Claude, codex and Gemini foremen: `METHOD.md` §8 step 4); hand-carrying the brief into that family's session also works |
 | Paid calls | opt-in, per job | the councils, voice and a live-key walkthrough spend money only within the cap you name; tests always run with paid keys stripped. Voice needs Windows audio playback today; `agent-council` needs the pinned Pi CLI (§1) |
 
 **Removing it:** the package's files are the `installed …` lines in `foreman/INSTALL-RECEIPT.txt`, including those an upgrade added. Delete those you haven't adapted, then the receipt and the lines the installer added to `.gitignore`. With the Deep Agents add-on, also remove the `docs-langchain` entry from `.mcp.json` if it was merged by hand, and `deepagents-ref/sources/`. The agent skeleton (`starter …` lines) is your product code and stays. Your records are yours and stay: `foreman/jobs/`, `foreman/completed-jobs/`, `foreman/projects/`, `foreman/handovers/`, the Logbook's cards, `foreman/REPO-PROFILE-*.md`, `foreman/test-adapter.sh` and the day folders.
