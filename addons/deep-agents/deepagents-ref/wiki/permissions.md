@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: permissions, FilesystemPermission, read-only agent, hidden paths, dotfiles, DOTGLOB, deny write, allow deny, path restrictions, restrict paths, approval, interrupt mode, HITL, human in the loop, first match wins, access control, guardrails
 read_when: Read when making paths read-only, confining the agent to a directory, requiring approval for sensitive writes, or hitting NotImplementedError combining permissions with a shell backend.
-updated: 2026-11-19
-sources_hash: 70593e785f05
+updated: 2026-12-02
+sources_hash: 1ee5414812b0
 ---
 
 # Filesystem permissions (FilesystemPermission)
@@ -18,9 +18,9 @@ Declarative first-match-wins allow/deny/interrupt rules on the built-in file too
 
 - `create_deep_agent(permissions=[FilesystemPermission(operations=["read"|"write"], paths=[...], mode="allow"|"deny"|"interrupt")])`; default mode is `allow`.
 - `read` covers `ls, read_file, glob, grep`; `write` covers `write_file, edit_file, delete`; `execute` is not covered.
-- Rules are first-match-wins in order; no matching rule means allowed. Put specific rules before broad; end with a `/**` deny for an allowlist (hidden paths still pass it: Gotchas).
+- Rules are first-match-wins in order; no matching rule means allowed. Put specific rules before broad; end with a `/**` deny for an allowlist (it covers hidden paths since 0.7.43: Gotchas).
 - Paths must start with `/`; `..` raises `ValueError`; patterns use `**` and `{a,b}` globs on virtual paths.
-- `*` and `**` never match a path segment that starts with `.`, and no match means allowed: `deny write /**` leaves `/.x`, `/memories/.x.md` and `/a/.b/c` readable and writable (Gotchas). Still so in 0.7.40 (probe, 2026-11-19).
+- Since 0.7.43, `*` and `**` also match path segments that start with `.` (`DOTGLOB`): `deny write /**` now covers `/.x`, `/memories/.x.md` and `/a/.b/c`. Through 0.7.42 they skipped them, so a `/**` deny left hidden paths readable and writable (Gotchas).
 - Enforced only in the built-in file tools, not custom tools, MCP tools, `execute` or direct backend calls.
 - `mode="interrupt"` needs a checkpointer and `deepagents>=0.6.8`; it merges into `interrupt_on`.
 - With an execute-capable backend, every permission path must start with a Composite route prefix or `NotImplementedError` is raised.
@@ -44,8 +44,8 @@ class FilesystemPermission:
 ```
 
 - `"read"` covers `ls`, `read_file`, `glob`, `grep`. `"write"` covers `write_file`, `edit_file`, `delete`. `execute` is not covered.
-- Patterns are matched with `wcmatch.glob.globmatch(path, pattern, flags=BRACE | GLOBSTAR)`: `**` recursive, `{a,b}` alternation, `*` within a segment. No `DOTGLOB`: neither matches a segment that starts with `.`.
-- Validation in `__post_init__`: path not starting with `/` -> `ValueError`; a `..` component -> `ValueError`; a `~` component -> `NotImplementedError`.
+- Patterns are matched with `wcmatch.glob.globmatch(path, pattern, flags=BRACE | GLOBSTAR | DOTGLOB)` (`_FS_WCMATCH_FLAGS`): `**` recursive, `{a,b}` alternation, `*` within a segment, and both match a segment that starts with `.` (0.7.43+). The `glob` tool's own discovery still skips dotfiles unless the pattern names them; only permission matching is broader.
+- Validation in `__post_init__`: since 0.7.44 a `mode` other than `allow`/`deny`/`interrupt` -> `ValueError`; `operations` given as a string (`"read"`) -> `TypeError`; an empty `operations` list or an operation other than `read`/`write` -> `ValueError`. Then per path: not starting with `/` -> `ValueError`; a `..` component -> `ValueError`; a `~` component -> `NotImplementedError`. Before 0.7.44 these were accepted without an error.
 - Evaluation (`_check_fs_permission`): iterate rules in order; skip rules whose `operations` lack the op; first rule with any matching pattern returns its `mode`; no match -> **allow**.
 - Passed via [[create-deep-agent]] `permissions=` (main agent + inherited by subagents). For multi-tenant hardening see [[production]].
 - Standalone: `FilesystemMiddleware(..., permissions=[...])` (public since 0.7.31). The old private `_permissions=` still works but emits a deprecation warning (removal `0.9.0`); passing both raises `ValueError`. Interrupt rules need `create_deep_agent(permissions=...)`: only it builds the `interrupt_on` entries (docstring of `FilesystemMiddleware.__init__`).
@@ -62,23 +62,23 @@ class FilesystemPermission:
 ## Recipes
 
 ```python
-# Read-only agent (hidden paths stay writable: see Gotchas)
+# Read-only agent (hidden paths included since 0.7.43)
 permissions=[FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
 
-# Confine to /workspace, hide a secret file (specific rules first! hidden paths outside /workspace stay open: see Gotchas)
+# Confine to /workspace, hide a secret file (specific rules first!)
 permissions=[
     FilesystemPermission(operations=["read", "write"], paths=["/workspace/.env"], mode="deny"),
     FilesystemPermission(operations=["read", "write"], paths=["/workspace/**"], mode="allow"),
     FilesystemPermission(operations=["read", "write"], paths=["/**"], mode="deny"),
 ]
 
-# Read-only memories/policies stored in StoreBackend routes (hidden paths under them stay writable: see Gotchas)
+# Read-only memories/policies stored in StoreBackend routes
 permissions=[FilesystemPermission(operations=["write"], paths=["/memories/**", "/policies/**"], mode="deny")]
 ```
 
-The read-only-memories pattern is the standard way to ship org policies the agent can read but not rewrite (see [[memory]]); hidden paths under those routes stay writable (Gotchas).
+The read-only-memories pattern is the standard way to ship org policies the agent can read but not rewrite (see [[memory]]). Through 0.7.42 hidden paths under those routes stayed writable (Gotchas).
 
-Order bug to avoid: putting `allow /workspace/**` before `deny /workspace/secrets.txt` means the deny is never reached. (With a hidden name such as `/workspace/.env` the allow never matches, so the deny is reached either way: Gotchas.)
+Order bug to avoid: putting `allow /workspace/**` before `deny /workspace/secrets.txt` means the deny is never reached. Since 0.7.43 the same holds for a hidden name such as `/workspace/.env`: the `/workspace/**` allow now matches it, so its deny must come first, as in the recipe above.
 
 ## Interrupt mode (approval)
 
@@ -98,7 +98,7 @@ agent = create_deep_agent(
 - Interrupt rules also match the symlink-resolved target (0.7.25+); a call that a deny rule blocks on either path does not pause, it fails.
 - Approved results inside the approved scope are not filtered afterward; `edit`ed calls re-enter the tool and still hit deny checks.
 - Bulk scope (0.7.38+): when an interrupt rule covers `"read"`, `ls`, `glob` and `grep` compute a scope (`_bulk_scope` in `middleware/filesystem.py`): the call's `path` (`/` for a pathless `grep`) and its symlink-resolved target; for `glob`, an absolute pattern adds its anchor and a pattern with `..` adds `/`. A result whose path or resolved target matches an interrupt rule outside every scope root is dropped, like a deny. This stops a symlink inside an approved folder from showing files under a folder that needs approval (changelog 0.7.38, "exclude results ... when a symlink resolves outside the approved search scope"). Without `read` interrupt rules there is no scope and only denies filter.
-- Hidden paths: `**` skips hidden segments for the exact tools, so a `/secrets/**` rule doesn't pause the ones its operations cover (`read_file` for `"read"`; `write_file`, `edit_file` for `"write"`) on `/secrets/.key` (Gotchas). The bulk tools it covers (`ls`, `glob`, `grep` for `"read"`; `delete` for `"write"`) compare the rule's anchor and still pause there: under the write rule above, only `delete` pauses on `/secrets/.key` (`_fs_interrupt.py`). When every call of a tool must pause, list the tool itself in `interrupt_on` ([[human-in-the-loop]]).
+- Hidden paths (0.7.43+): a `/secrets/**` rule now pauses the exact tools its operations cover (`read_file` for `"read"`; `write_file`, `edit_file` for `"write"`) on `/secrets/.key` too, as the bulk tools always did. Through 0.7.42 only the bulk tools (`ls`, `glob`, `grep`; `delete`) paused there. When every call of a tool must pause, list the tool itself in `interrupt_on` ([[human-in-the-loop]]).
 
 ## delete semantics
 
@@ -122,7 +122,7 @@ subagents=[{
 }]
 ```
 
-The auditor's `/**` rules miss hidden paths too, for reads and writes (Gotchas): give it the write-tool guard in its `middleware` if it must never write.
+The auditor's `/**` rules cover hidden paths since 0.7.43, for reads and writes. On 0.7.42 or older, give it a write-tool guard in its `middleware` (Gotchas).
 
 ## Replacing FilesystemMiddleware
 
@@ -158,8 +158,8 @@ create_deep_agent(model=m, backend=composite,
 
 ## Gotchas
 
-- Default is permissive: no matching rule = allowed. Add a trailing `/**` deny to make an allowlist; hidden paths still pass it (next bullet).
-- `**` skips hidden path segments. Patterns are matched with `wcmatch` flags `BRACE | GLOBSTAR` only (`_FS_WCMATCH_FLAGS` in `filesystem.py`, no `DOTGLOB`), and `_check_fs_permission` allows a path no rule matches, so a `/**` allow or deny rule misses `/.x`, `/memories/.notes.md` and `/a/.b/c` for reads and for writes to that path (checked on 0.7.20, 2026-10-22, on 0.7.34, on 0.7.39, 2026-11-18, and on 0.7.40, 2026-11-19, with a probe: a `/**` deny returned `allow` for `/.x`, `/memories/.x.md` and `/a/.b/c`, `deny` for `/a/b`; on 0.7.40 `deny` for `/a.md`, reads and writes alike). A recursive `delete` of a directory is checked differently: a deny whose pattern after its literal anchor has `**` or more than one path part (such as `/**`) refuses deleting any directory under that anchor, hidden ones included, so a `/**` write deny still refuses deleting `/a/.b`; a one-level deny such as `/memories/*` still misses `/memories/.b` (`_wildcard_delete_overlap` in `filesystem.py`; delete semantics above). An interrupt rule misses hidden paths for the exact tools (`read_file`, `write_file`, `edit_file`) too, but the bulk tools whose operation the rule covers (`ls`, `glob`, `grep` for `"read"`; `delete` for `"write"`) compare the rule's anchor and still pause on a hidden path under it (`_fs_interrupt.py`; Interrupt mode above). No glob under these flags covers every hidden path. Re-checked against the 0.7.40 code (`middleware/filesystem.py` unchanged from 0.7.39): `_FS_WCMATCH_FLAGS` is still `BRACE | GLOBSTAR`, `_check_fs_permission` still returns `allow` when nothing matches, and `_fs_interrupt.py` is unchanged from 0.7.34; the 0.7.38 bulk-scope filter uses the same matcher, so it never sees a hidden path as needing approval either. For an agent that must not write, also refuse `write_file`, `edit_file` and `delete` in a `wrap_tool_call` / `awrap_tool_call` middleware on the agent and on every subagent: the automatic general-purpose subagent builds its own `FilesystemMiddleware` and takes only same-named middleware from the parent, so declare it (`from deepagents.middleware.subagents import GENERAL_PURPOSE_SUBAGENT`, then `{**GENERAL_PURPOSE_SUBAGENT, "middleware": [guard]}`) to give it the guard. Declaring it replaces the automatic one: it then gets skills only if its spec sets `"skills"`, and a harness profile's general-purpose settings no longer apply ([[subagents]]).
+- Default is permissive: no matching rule = allowed. Add a trailing `/**` deny to make an allowlist.
+- Hidden paths: since 0.7.43 `_FS_WCMATCH_FLAGS` is `BRACE | GLOBSTAR | DOTGLOB`, so `*` and `**` match segments that start with `.` in every permission check: `_check_fs_permission`, the bulk-result filter, the interrupt predicates and recursive `delete` (`middleware/filesystem.py:165-172`, changelog 0.7.43, "Fixed filesystem permission rules to match dotfiles"). A `/**` deny now returns `deny` for `/.x`, `/memories/.x.md` and `/a/.b/c`. **Through 0.7.42 it returned `allow`** for those (probe on 0.7.20 to 0.7.40), and a read-only agent needed a guard refusing `write_file`, `edit_file` and `delete` in a `wrap_tool_call` middleware on itself and every subagent. On 0.7.43+ that guard is no longer needed for hidden paths; keep it only for an older pin. A path no rule matches is still allowed.
 - Rules are ordered; specific before broad.
 - Docs say permissions "do not apply to sandbox backends"; code is stricter: combining non-route-scoped permissions with any execute-capable backend raises `NotImplementedError` at agent build time.
 - Permission matching is on the virtual path (after `validate_path` normalization). The one exception is `FilesystemBackend`: its symlink target is matched too, as a virtual path in `virtual_mode=True`, or as the real host path without its drive in `virtual_mode=False`. Write rules for the target as well as the link.

@@ -7,7 +7,7 @@ product: sdk
 keywords: fault tolerance, retry, ModelRetryMiddleware, ToolRetryMiddleware, ModelFallbackMiddleware, ModelCallLimitMiddleware, ToolCallLimitMiddleware, ModelRefusalMiddleware, ModelRefusalError, model refusal, rate_limiter, 429, resilience, error handling, timeout, fallback model
 read_when: Read when adding retries, fallback models, call limits or rate limiting, when errors kill a run or a subagent, or when a model refusal raises.
 updated: 2026-11-19
-sources_hash: 803b9cd64117
+sources_hash: 5f0a2cec42b9
 ---
 
 # Fault tolerance

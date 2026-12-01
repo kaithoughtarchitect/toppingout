@@ -92,13 +92,13 @@ One grep target. Search this file for the word you have. The terms are hand-writ
 | `AsyncSubAgentMiddleware` | `from deepagents import AsyncSubAgentMiddleware` | `../sources/package/deepagents/middleware/async_subagents.py:1560` | [[async-subagents]], [[middleware]] |
 | `CompiledSubAgent` | `from deepagents import CompiledSubAgent` | `../sources/package/deepagents/middleware/subagents.py:274` | [[subagents]], [[create-deep-agent]] |
 | `DeepAgentState` | `from deepagents import DeepAgentState` | `../sources/package/deepagents/graph.py:77` | [[create-deep-agent]], [[context-engineering]] |
-| `FilesystemMiddleware` | `from deepagents import FilesystemMiddleware` | `../sources/package/deepagents/middleware/filesystem.py:1904` | [[middleware]], [[filesystem-tools]] |
-| `FilesystemPermission` | `from deepagents import FilesystemPermission` | `../sources/package/deepagents/middleware/filesystem.py:377` | [[permissions]], [[memory]] |
-| `FsToolName` | `from deepagents import FsToolName` | `../sources/package/deepagents/middleware/filesystem.py:1692` | [[filesystem-tools]], [[tools]] |
+| `FilesystemMiddleware` | `from deepagents import FilesystemMiddleware` | `../sources/package/deepagents/middleware/filesystem.py:1923` | [[middleware]], [[filesystem-tools]] |
+| `FilesystemPermission` | `from deepagents import FilesystemPermission` | `../sources/package/deepagents/middleware/filesystem.py:383` | [[permissions]], [[memory]] |
+| `FsToolName` | `from deepagents import FsToolName` | `../sources/package/deepagents/middleware/filesystem.py:1711` | [[filesystem-tools]], [[tools]] |
 | `GeneralPurposeSubagentProfile` | `from deepagents import GeneralPurposeSubagentProfile` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:83` | [[models]], [[subagents]] |
 | `HarnessProfile` | `from deepagents import HarnessProfile` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:483` | [[models]], [[middleware]] |
 | `HarnessProfileConfig` | `from deepagents import HarnessProfileConfig` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:192` | [[models]] |
-| `MemoryMiddleware` | `from deepagents import MemoryMiddleware` | `../sources/package/deepagents/middleware/memory.py:179` | [[memory]], [[middleware]] |
+| `MemoryMiddleware` | `from deepagents import MemoryMiddleware` | `../sources/package/deepagents/middleware/memory.py:198` | [[memory]], [[middleware]] |
 | `ProviderProfile` | `from deepagents import ProviderProfile` | `../sources/package/deepagents/profiles/provider/provider_profiles.py:38` | [[models]] |
 | `RubricMiddleware` | `from deepagents import RubricMiddleware` | `../sources/package/deepagents/middleware/rubric.py:491` | [[rubric]], [[dcode-goals]] |
 | `SubAgent` | `from deepagents import SubAgent` | `../sources/package/deepagents/middleware/subagents.py:121` | [[subagents]], [[middleware]] |

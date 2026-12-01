@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: human in the loop, human-in-the-loop, HITL, approval, approve edit reject, interrupt_on, InterruptOnConfig, HumanInTheLoopMiddleware, interrupt, Command resume, allowed_decisions, confirm before tool runs, pause for review, __interrupt__, interrupt_mode, per_call, ToolApprovalRequest, edit_notice
 read_when: Read when a tool needs human approval before running, when a resume fails, or when subagent interrupts do not fire.
-updated: 2026-11-25
-sources_hash: b657519d8e82
+updated: 2026-12-02
+sources_hash: 3fd8b0e7b684
 ---
 
 # Human-in-the-loop (interrupt_on, approve/edit/reject/respond)
@@ -127,7 +127,7 @@ create_deep_agent(model=..., permissions=[
   - write: `write_file`, `edit_file`, `delete`
 - These generated entries are merged with your `interrupt_on`. **Your entry wins per tool name**, which replaces the generated path predicate.
 - Bulk tools (`ls`, `glob`, `grep`, `delete`) fire when the searched subtree overlaps a rule. A pathless call (for example `grep(path=None)`) always fires. `path="."` is treated as `/`, and a `glob` `pattern` that is absolute or contains `..` is also checked.
-- Hidden paths: a rule only makes entries for the tools whose operation it covers. Of those, the exact tools (`read_file` for `"read"`; `write_file`, `edit_file` for `"write"`) match with `**` skipping hidden segments, so a `/secrets/**` rule doesn't pause them on `/secrets/.key`. The bulk tools it covers (`ls`, `glob`, `grep` for `"read"`; `delete` for `"write"`) still pause there, because their subtree overlaps the rule: under the write-only example above, only `delete` pauses on `/secrets/.key` (checked on 0.7.20, 2026-10-23).
+- Hidden paths: a rule only makes entries for the tools whose operation it covers. Since 0.7.43 all of them pause on a hidden path under the rule: `/secrets/**` matches `/secrets/.key` for the exact tools (`read_file`; `write_file`, `edit_file`) as well as the bulk ones (`ls`, `glob`, `grep`; `delete`). Through 0.7.42 `**` skipped hidden segments, so only the bulk tools paused there (checked on 0.7.20, 2026-10-23; [[permissions]]).
 - When every call of a tool must pause, list the tool itself in `interrupt_on` ([[permissions]], Interrupt mode).
 - Results of an approved bulk call stay inside what was approved (since 0.7.38, `_bulk_scope` in `middleware/filesystem.py`). When any interrupt rule covers `"read"`, `ls`, `glob` and `grep` drop a result whose path or symlink-resolved target needs an interrupt but lies outside the searched path, its resolved target and (for `glob`) the pattern's anchor (`/` if the pattern climbs with `..`). Before, a symlink inside the approved folder could list or grep files under an interrupt rule elsewhere without a pause. The changelog says: "Exclude results from `ls`, `grep`, and `glob` when a symlink resolves outside the approved search scope." See [[permissions]].
 - An edited call still goes back through the tool's deny check. A preceding `deny` rule beats `interrupt` (first match wins) ([[permissions]]).

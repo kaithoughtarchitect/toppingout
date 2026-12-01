@@ -6,19 +6,19 @@ status: sourced
 product: managed
 keywords: managed deep agents, MDA, mda CLI, managed-deepagents, define_deep_agent, mda deploy, mda dev, mda init, LangSmith deployment, Agent Server, hosted agent, Context Hub, deploy agent to production, migrate from create_deep_agent
 read_when: Read when deciding between the OSS SDK and Managed Deep Agents, running mda init, build, dev or deploy, or migrating create_deep_agent code to define_deep_agent.
-updated: 2026-11-26
-sources_hash: f51fbff6dfaa
+updated: 2026-12-02
+sources_hash: 81b72c70e952
 ---
 
 # Managed Deep Agents (MDA)
 
 LangSmith-hosted Deep Agents: you write a project folder (`agent.py` + `instructions.md` + optional `skills/`, `tools/`, `memory.py`, `sandbox/`, `channels/`, `schedules/` ...) and the `mda` CLI compiles it into a LangGraph app that runs on LangSmith Agent Server. Reach for it when you want the agent in production with Slack/webhooks, OAuth for end users, cron, a managed sandbox and durable memory, without running any of that yourself.
 
-Status: beta on LangSmith Cloud and Bring Your Own Cloud (BYOC; needs CLI and SDK v0.10 or later). `LANGSMITH_ENDPOINT` picks the region: GCP US (default), GCP EU, GCP APAC, AWS US or Azure US (`https://azure.api.smith.langchain.com`, added in the 2026-11-18 deploy page); LangSmith managed tools are GCP US only. Package `managed-deepagents` (PyPI and npm publish together at the same version; latest in sources 0.10.5, 2026-11-18; this page was re-checked against the changelog through 0.10.5). The `mda` binary is a Rust CLI shipped inside the package. None of this is in the `deepagents` 0.7.40 source; everything here is docs-only. Since 0.10.0 MDA needs `deepagents>=0.7.30` (PyPI).
+Status: beta on LangSmith Cloud and Bring Your Own Cloud (BYOC; needs CLI and SDK v0.10 or later). `LANGSMITH_ENDPOINT` picks the region: GCP US (default), GCP EU, GCP APAC, AWS US or Azure US (`https://azure.api.smith.langchain.com`, added in the 2026-11-18 deploy page); Tool Gateway tools, built-in web search included, run only in the regions Tool Gateway supports (2026-12-02 docs; earlier docs said GCP US only). Package `managed-deepagents` (PyPI and npm publish together at the same version; latest in sources 0.10.5, 2026-11-18; this page was re-checked against the changelog through 0.10.5). The `mda` binary is a Rust CLI shipped inside the package. None of this is in the `deepagents` 0.7.40 source; everything here is docs-only. Since 0.10.0 MDA needs `deepagents>=0.7.30` (PyPI).
 
 ## Quick reference
 
-- MDA = LangSmith-hosted Deep Agents; beta on LangSmith Cloud and BYOC (v0.10+; region via `LANGSMITH_ENDPOINT`, GCP US default); package `managed-deepagents`, CLI `mda` (latest in sources 0.10.5).
+- MDA = LangSmith-hosted Deep Agents; beta on LangSmith Cloud and BYOC (v0.10+; region via `LANGSMITH_ENDPOINT`, GCP US default); package `managed-deepagents`, CLI `mda` (latest in sources 0.10.7).
 - Only required file is root `agent.py` exporting `agent = define_deep_agent(name=..., model=..., tools=[...])`; `name` is required, static, `[a-zA-Z][a-zA-Z0-9_-]*`; never rename a deployed agent (threads stop loading; a deploy without the old `--name` makes a new server with empty memory).
 - `define_deep_agent` returns a definition; the runtime supplies backend, store, checkpointer, system prompt, skills and memory.
 - `agent` can instead be a sync or async factory `agent(runtime)` that returns a definition per run (0.9.0); only a factory may set `instructions`, `skills`, `mcp`, `sandbox`, `memory`, `browser`. `@cached_agent(keyed_by=...)` (>=0.10.2) reuses compiled graphs.
@@ -238,6 +238,7 @@ Other migration rules:
 
 ## Recent changelog highlights
 
+- 0.10.6 to 0.10.7 (2026-11-25 to 2026-11-26; changelog only): the sandbox recipe can be built from `sandbox/Dockerfile` (private `FROM` images pulled); a run's sandbox options are resolved per run; each thread is bound to its sandbox and never gets a new one; blob storage is always on (the flag is gone); the separate organization entitlement gate is removed; Slack forwards unmentioned bot messages to MDA channels; user and assistant memory repos are linked to their agent; Tool Gateway servers load concurrently and are cached per caller; a sandbox opens unbound when the Agent Server host name does not exist (0.10.7).
 - 0.10.5 (2026-11-18; changelog only, not yet in the fetched docs): `mda init --from` exports an existing Fleet agent into a project (its MCP tools, connections and approval rules, sandbox and access profiles, Slack channel, subagents, skills and memory); new scaffolds default to `openai:gpt-6-luna` (was `openai:gpt-6.1-sol` in the docs' examples); agent access tokens, minted from the pod token, are added to Tool Gateway and Managed Tools calls, and Tool Gateway servers declare auth `"langsmith"`; a tool error is returned to the model instead of ending the run; `mda deploy` prints the agent identity at the end; `mda dev` no longer restarts the server on every save when LangSmith settings are exported; `mda prepare` lets build runners compile without credentials; MCP tool calls stay on the cached catalog with FastMCP 4.2; launched async workers are tagged as subagents in traces; sync subagents get their own credential gate. The changelog is now written by release-please (commit-style entries).
 - 0.10.3 to 0.10.4 (2026-11-09 to 2026-11-14): `define_deep_agent(routes=...)` mounts authored backends; Slack `status=False` hides the status and Stop button; authenticated users create crons that run as themselves; browser `allow_list`; a GitHub channel can handle its own App's events; runtime-resolved assistant memory scope (not in the docs yet); `mda init` scaffolds `AGENTS.md` (first in 0.10.2, listed again here); Agent Server naming and flags (`--agent-server-type`, `--agent-server-id`) with hidden `--deployment-*` aliases; recovery from credential outages during tool execution.
 - 0.10.1 to 0.10.2 (2026-11-02 to 2026-11-06): steering (channel messages join a running agent at its next model call); `cached_agent`; `mda pull`; `mda channels setup` (experimental); persistent schedules without a thread `id`; subagent `mcp` selection; `jit_auth` for managed-tool connections; a personal access token counts as a person.

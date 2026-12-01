@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: persistence, checkpointer, store, remember across sessions, long-term memory, InMemorySaver, SqliteSaver, PostgresSaver, PostgresStore, StoreBackend, thread_id, survive restart, durable state
 read_when: Read when state or memory is lost after a restart, when thread_id seems ignored, or when choosing a durable checkpointer and store.
-updated: 2026-11-26
-sources_hash: 55869bb6bb7b
+updated: 2026-12-02
+sources_hash: c6a3a445a478
 ---
 
 # Persistence (checkpointers and stores)
@@ -98,7 +98,7 @@ Postgres: `from langgraph.checkpoint.postgres import PostgresSaver` / `from lang
 
 ## SQLite locally, Postgres in production (async app)
 
-Imports were checked against the installed `langgraph-checkpoint-sqlite` 3.1.1 and `langgraph-checkpoint-postgres` 3.1.2. **Both branches ran** on 2026-09-29 (SQLite, and Postgres 17 in Docker), each through a real two-process restart with memory, history and the conversation surviving: `../scripts/check_persistence.py`. The SQLite branch ran again on `deepagents` 0.7.29 / `langgraph` 1.2.16 on 2026-10-21 with the same result; the Postgres branch was not re-run on 0.7.29. Both branches were re-run on `deepagents` 0.7.34 / `langgraph` 1.2.20 on 2026-11-09, on `deepagents` 0.7.39 / `langgraph` 1.2.22 on 2026-11-18, and on `deepagents` 0.7.40 / `langgraph` 1.2.23 on 2026-11-19 (SQLite, and Postgres 17 in Docker), with the same result.
+Imports were checked against the installed `langgraph-checkpoint-sqlite` 3.1.1 and `langgraph-checkpoint-postgres` 3.1.2. **Both branches ran** on 2026-09-29 (SQLite, and Postgres 17 in Docker), each through a real two-process restart with memory, history and the conversation surviving: `../scripts/check_persistence.py`. The SQLite branch ran again on `deepagents` 0.7.29 / `langgraph` 1.2.16 on 2026-10-21 with the same result; the Postgres branch was not re-run on 0.7.29. Both branches were re-run on `deepagents` 0.7.34 / `langgraph` 1.2.20 on 2026-11-09, on `deepagents` 0.7.39 / `langgraph` 1.2.22 on 2026-11-18, and on `deepagents` 0.7.40 / `langgraph` 1.2.23 on 2026-11-19 (SQLite, and Postgres 17 in Docker), with the same result. The SQLite branch ran again on `deepagents` 0.7.44 / `langgraph` 1.2.25 on 2026-12-02; Postgres was not re-run after 0.7.40.
 
 | Package (`pip install`) | Provides |
 |---|---|

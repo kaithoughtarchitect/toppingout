@@ -6,8 +6,8 @@ status: sourced
 product: managed
 keywords: MDA tools, define_mcp, MCP connectors, connections, connections.get, OAuth, mda connections create, define_memory, MemoryLayer, durable memory, remember across sessions, define_sandbox, sandbox setup.sh, runtime.backend, Context Hub, async middleware, ManagedDeepAgentRuntime, ManagedToolRuntime, ManagedRuntime
 read_when: Read when adding tools, MCP servers, OAuth connections, memory or a sandbox to a Managed Deep Agent, or when memory or a connection does nothing.
-updated: 2026-11-25
-sources_hash: 4755f58cf1f2
+updated: 2026-12-02
+sources_hash: c02475ebd13e
 ---
 
 # MDA capabilities (skills, tools, MCP, connections, middleware, memory, sandbox, Context Hub)
@@ -82,12 +82,13 @@ mcp = define_mcp(
 - Per-server: `transport`, `url` (required), `headers`, `include_tools`, `exclude_tools` (applied after include; a tool cannot be in both), `default_tool_timeout` (seconds in Python), `automatic_sse_fallback`, `reconnect`, `connection`.
 - Definition-level (Python, 2026-11-18 docs): `throw_on_load_error=True`, and `jit_auth=False` (>=0.10.2; LangSmith managed-tools URLs only: `True` also gives the model tools for providers the caller has not connected, and the first call asks the user to connect; `False` asks for every missing connection before the run starts). Tools are exposed as `{server}_{tool}` (one underscore, e.g. `langchainDocs_search_docs_by_lang_chain`; the 2026-11-09 docs said `{server}__{tool}`, since corrected). Filters use raw names. The Python options table no longer lists `prefix_tool_name_with_server_name`; only the TypeScript table keeps `prefixToolNameWithServerName` (default `true`).
 - Renamed in 0.7.0: `connectors.mcp` -> `define_mcp`, `mcp_servers` -> `servers`. **Removed in 0.10.0** (changelog): `connectors.mcp(...)`, the `connectors/` file layout and the `mcp_servers` key; `mda` fails the build when a module under `connectors/` still exports `connector`.
+- Tool Gateway (>=0.10.5, Python and TypeScript; 2026-12-02 docs): declare a Tool Gateway server or kit with `"auth": "langsmith"` instead of a `connection` (the two can't be combined). The agent calls its tools with the credentials of the person running it, or of the agent in an agent-owned schedule, with no connection to create. Example: every tool the caller can use, the `me` kit in search mode: `"url": "https://api.smith.langchain.com/v1/managed-tools/kits/me/mcp?mode=search"`. The URL must be on the deployment's LangSmith API origin.
 - Subagents can narrow MCP tools with `mcp=[...]` on the subagent spec (>=0.10.2): see [[managed-project]].
 - See OSS [[mcp]] for adapter concepts.
 
 ### Built-in Parallel search (LangSmith Managed Tools)
 
-No Parallel key; needs `LANGSMITH_WORKSPACE_ID` and a personal `LANGSMITH_API_KEY` in `.env`. Plus/Startup plans only, and LangSmith managed tools run in the GCP US region only.
+No Parallel key; needs `LANGSMITH_WORKSPACE_ID` and a personal `LANGSMITH_API_KEY` in `.env`. Plus/Startup plans only. Built-in search uses Tool Gateway endpoints, so it runs only in the regions Tool Gateway supports, and not on BYOC data planes; with `"auth": "langsmith"` it needs `managed-deepagents>=0.10.5` (2026-12-02 docs; earlier docs said GCP US only).
 
 ```python
 mcp = define_mcp(servers={"Parallel": {
@@ -235,6 +236,7 @@ sandbox = define_sandbox(
 - 0.9.x changelog: a factory-built (dynamic) agent's `sandbox/setup.sh` is baked even without a sandbox declaration, on the default image; a run that picks a different base fails.
 - **0.10.0 (breaking, changelog):** a factory that passes `sandbox` per run keeps the thread's sandbox when the options change. Snapshot, image and sizing apply only when MDA creates the thread's sandbox (MDA logs a warning when a run asks for other options). Only a different `mount_config` gives the thread a separate sandbox. The sandbox `scope` option is removed: one box per thread always, and `mda` fails the build (and `define_sandbox` raises) when `scope` is set.
 - 0.10.2 (changelog): a thread never gets a second sandbox on first open.
+- 0.10.6 (changelog only, not in the fetched docs): the sandbox recipe can be built from `sandbox/Dockerfile`, pulling a private `FROM` image; each thread is bound to its sandbox and it is never recreated; a run's sandbox options are resolved per run.
 
 ## Your own backends (`routes=`, >=0.10.3)
 

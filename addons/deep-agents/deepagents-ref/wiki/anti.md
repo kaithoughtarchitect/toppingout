@@ -6,7 +6,7 @@ status: code
 product: all
 keywords: anti-patterns, wrong mental model, stale docs, doesn't work, TypeError, StoreBackend namespace, backend lambda, write_todos missing, virtual_mode, task args, pre-0.7 docs, common mistakes, breaking changes
 read_when: Read when a doc example raises an error or an answer feels off, before recommending any 0.7 API from memory.
-updated: 2026-11-26
+updated: 2026-12-02
 ---
 
 # Anti — wrong mental models and stale doc examples
@@ -43,7 +43,7 @@ If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, 
 - **"Subagents get my middleware / memory / system prompt."** Isolated subagents don't. Only a `mode="fork"` subagent gets them: memory, the parent's `middleware=`, and the parent's system prompt unchanged (since 0.7.35; its own `system_prompt` goes in the task message). GP subagent inherits skills, custom ones don't — [[subagents]], [[middleware]].
 - **"Omit `tools` on a subagent → it gets none."** It gets all parent custom tools; `"tools": []` for none — [[subagents]].
 - **"Permissions sandbox the agent."** File tools only; not `execute`, custom or MCP tools — [[permissions]].
-- **"`read_file` reads 2000 lines."** Tool default 100 — [[filesystem-tools]].
+- **"`read_file` reads 2000 lines."** Tool default 1000 since 0.7.44 (100 before) — [[filesystem-tools]].
 - **"`grep` takes a regex."** Literal substring, 1000-match cap — [[filesystem-tools]].
 - **"`execute` status success = exit 0."** Check `artifact["exit_code"]` — [[sandboxes]].
 - **"`LocalShellBackend` inherits my env."** Empty env, no `PATH` — [[sandboxes]].
@@ -76,7 +76,7 @@ If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, 
 | `ValueError: Namespace component … disallowed characters` | A display name (spaces) used as an id. Slugify. | [[agent-setup]] |
 | `NotImplementedError` at build with `permissions=` | Execute-capable backend with non-route-scoped permission paths | [[permissions]] |
 | `permission denied for write on /memories/...` | 1. A blanket `deny write /**` without `allow /memories/**` before it (writable memory wanted). 2. None: the agent is read-only on purpose. | [[agent-setup]] |
-| A "read-only" agent still writes `/memories/.x.md`, `/a/.b/c` or `/.x` | `**` and `*` skip path segments that start with `.`, and an unmatched path is allowed. No pattern list covers every hidden path: refuse `write_file`, `edit_file` and `delete` in a `wrap_tool_call` / `awrap_tool_call` middleware on the agent and on every subagent | [[permissions]] |
+| A "read-only" agent still writes `/memories/.x.md`, `/a/.b/c` or `/.x` | `deepagents` 0.7.42 or older: there `**` and `*` skip path segments that start with `.`, and an unmatched path is allowed. Upgrade to 0.7.43+ (`DOTGLOB`), or refuse `write_file`, `edit_file` and `delete` in a `wrap_tool_call` / `awrap_tool_call` middleware on the agent and on every subagent | [[permissions]] |
 | Model never plans / "write_todos not found" | No `TodoListMiddleware()` | [[planning]] |
 | Subagent ignores retries/limits | Middleware isn't inherited; add it to the subagent spec | [[subagents]] |
 | Stream dies with the tool's exception; Trace shows nothing | Raising tools kill the stream; add a `wrap_tool_call` catcher | [[streaming]] |

@@ -7,7 +7,7 @@ product: sdk
 keywords: customize agent, system prompt, prompt composition, custom middleware, override middleware, SummarizationMiddleware, SkillsMiddleware, structured output, response_format, subagents, backends, human in the loop, HITL, interrupt_on, going fully custom, tools, memory, skills
 read_when: Read when deciding which create_deep_agent knob changes a behaviour, overriding a default middleware, or composing the system prompt.
 updated: 2026-11-26
-sources_hash: 74d0421357ee
+sources_hash: cf13789e7bfb
 ---
 
 # Customizing a deep agent

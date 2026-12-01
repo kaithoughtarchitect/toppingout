@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: skills, SKILL.md, SkillsMiddleware, skills=, pinned_skills, pin a skill, include_tools, skill tools, SkillToolResolver, disclosed_skill_tool_names, progressive disclosure, agent skills, reusable procedures, playbooks, skills_metadata, reload skills, task-specific instructions, skill directory, allowed-tools
 read_when: Read when adding task-specific procedures the agent loads on demand, when skills load zero, a new or edited skill does not appear, or a subagent lacks skills.
-updated: 2026-11-26
-sources_hash: f6dca791fe85
+updated: 2026-12-02
+sources_hash: d72b0bf7b3ee
 ---
 
 # Skills (SKILL.md, progressive disclosure)
@@ -26,7 +26,7 @@ One-line truth: a skill is a directory with a `SKILL.md` (YAML frontmatter + ins
 - Pin a skill the user named: pass `pinned_skills=["name"]` in the input (`>=0.7.23`).
 - Skill-only tools: list them under `metadata.include_tools` and pass them as `SkillsMiddleware(tools=...)` (`>=0.7.22`); the model sees them only after reading the skill.
 - Running `scripts/*.py` needs a sandbox backend; StoreBackend skill files are not inside the sandbox.
-- Make a library read-only with `FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny")`; hidden paths under `/skills/` stay writable ([[permissions]], Gotchas).
+- Make a library read-only with `FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny")`; since 0.7.43 that covers hidden paths under `/skills/` too ([[permissions]], Gotchas).
 
 ## Layout and format
 
@@ -96,7 +96,7 @@ agent = create_deep_agent(
   -> Read `/skills/org/langgraph-docs/SKILL.md` for full instructions
 ```
 
-plus instructions to `read_file(path, limit=1000)` (default read is 100 lines). With no skills: "(No skills available yet. You can create skills in ...)". Source-level `ls` errors appear as an escaped `<skill_load_warnings>` block (max 20, 1000 chars each). There is no dedicated skill-reading tool; level 2/3 loading is ordinary `read_file` ([[filesystem-tools]]). Stack position (0.7.40): after your middleware and profile extras, right before prompt caching, on the main agent and in subagents ([[middleware]]). Your own middleware therefore runs before it and can't see this turn's freshly loaded `skills_metadata` or edit the skills prompt section; replace `SkillsMiddleware` by name if you need that.
+plus instructions to read the whole file, continuing with `offset`/`limit` if the result is truncated (0.7.44; through 0.7.43 that step said to pass `limit=1000`, as the default read was 100 lines). The prompt's example workflow still shows `read_file(file_path="...", limit=1000)` (`middleware/skills.py:904`), which now equals the default. With no skills: "(No skills available yet. You can create skills in ...)". Source-level `ls` errors appear as an escaped `<skill_load_warnings>` block (max 20, 1000 chars each). There is no dedicated skill-reading tool; level 2/3 loading is ordinary `read_file` ([[filesystem-tools]]). Stack position (0.7.40): after your middleware and profile extras, right before prompt caching, on the main agent and in subagents ([[middleware]]). Your own middleware therefore runs before it and can't see this turn's freshly loaded `skills_metadata` or edit the skills prompt section; replace `SkillsMiddleware` by name if you need that.
 
 ## Loading lifecycle and reload
 
@@ -179,7 +179,7 @@ agent = create_deep_agent(
 
 ## Permissions
 
-- Read-only library: `FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny")` (hidden paths stay writable: [[permissions]], Gotchas).
+- Read-only library: `FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny")` (hidden paths included since 0.7.43: [[permissions]], Gotchas).
 - Mixed: route `/skills/approved/` (org, denied) and `/skills/editable/` (user, writable), pass both in `skills=`; put specific rules before broad ones (first match wins).
 - Approve writes: `mode="interrupt"` (`deepagents>=0.6.8`, needs checkpointer) or `interrupt_on={"write_file": True, "edit_file": True}`. See [[permissions]], [[human-in-the-loop]].
 - Agents can author their own skills with `write_file` under writable paths; this is "progressive-disclosure memory". Pair with the reload pattern or the new skill only appears in the next thread.

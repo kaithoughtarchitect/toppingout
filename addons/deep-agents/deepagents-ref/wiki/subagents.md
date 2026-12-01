@@ -7,7 +7,7 @@ product: sdk
 keywords: subagent, sub-agent, sub agent, task tool, SubAgent, CompiledSubAgent, general-purpose subagent, context quarantine, delegate to specialist, fork mode, subagent_type, SubAgentMiddleware, parallel fan-out, model refusal, ModelRefusalError, lc_subagent_tool_call_id, checkpoint_ns, ToolMessage artifact, BackendConsumer, bind_backend
 read_when: Read when a subagent can't see parent middleware/memory, when adding a specialist agent, when a task call is rejected, or when a subagent's model refuses.
 updated: 2026-11-26
-sources_hash: 44d78346825a
+sources_hash: 641379ccc8d4
 ---
 
 # Subagents (task tool, SubAgent, CompiledSubAgent)

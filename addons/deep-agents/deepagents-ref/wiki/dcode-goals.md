@@ -7,7 +7,7 @@ product: dcode
 keywords: /goal, goal, /rubric, --rubric, rubric, acceptance criteria, grader, RubricMiddleware, keep iterating until done, self-grading, --rubric-max-iterations, --rubric-model, definition of done, CI quality gate
 read_when: Read when you want dcode to keep working until acceptance criteria pass, or need a rubric quality gate in headless or CI runs.
 updated: 2026-11-19
-sources_hash: b833b671407b
+sources_hash: 8d65957fc707
 ---
 
 # dcode goals and rubrics

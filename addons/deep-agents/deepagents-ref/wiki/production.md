@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: production, deploy, deployment, langgraph.json, LangSmith Deployment, thread_id, context_schema, multi-tenant, per-user memory, namespace, sandbox lifecycle, checkpointer, go live, self-hosted
 read_when: Read when moving an agent to production, setting up thread_id/context/multi-tenancy, or choosing where the checkpointer and store come from.
-updated: 2026-11-26
-sources_hash: ee984dcde272
+updated: 2026-12-02
+sources_hash: a864d352847b
 ---
 
 # Going to production
@@ -121,7 +121,7 @@ backend = CompositeBackend(
 | Assistant | `(assistant_id,)` | shared instructions for one assistant |
 | Global / org | `(org_id,)` | read-only policies; write only from app code |
 
-Shared (non-user) memory is a prompt-injection vector: make it read-only with [[permissions]] or backend policy hooks (a `**` deny misses hidden paths: [[permissions]], Gotchas). Full detail: [[memory]], [[backends]], [[persistence]].
+Shared (non-user) memory is a prompt-injection vector: make it read-only with [[permissions]] or backend policy hooks (a `**` deny covers hidden paths since 0.7.43; older versions need a write-tool guard: [[permissions]], Gotchas). Full detail: [[memory]], [[backends]], [[persistence]].
 
 ## Execution environment
 
@@ -160,7 +160,7 @@ async def agent(config: RunnableConfig):
 - [ ] Durable checkpointer (platform, or Postgres/SQLite self-hosted) and durable store; prove it with a restart test ([[persistence]]).
 - [ ] Stable `thread_id` per conversation; `context` per run; `context_schema` set.
 - [ ] Every `StoreBackend` has an explicit namespace that includes the user (or tenant) id.
-- [ ] Shared memory paths read-only via [[permissions]], plus a write-tool guard (a `**` deny misses hidden paths).
+- [ ] Shared memory paths read-only via [[permissions]] on `deepagents>=0.7.43` (older versions also need a write-tool guard: a `**` deny missed hidden paths).
 - [ ] Sandbox (not local shell) for code; secrets via auth proxy; sandbox TTL set.
 - [ ] Retries, fallback model, call limits, tool error handling ([[fault-tolerance]]); add them to subagent specs too.
 - [ ] Handle `ModelRefusalError` (`langchain_core.exceptions`): since 0.7.33 a model refusal raises from `invoke` instead of returning as the final answer; a `ModelFallbackMiddleware` in `middleware=` sees it first. Subagent refusals come back to the parent as a `task` result notice, not an exception ([[middleware]]).

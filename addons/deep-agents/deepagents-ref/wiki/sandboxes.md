@@ -7,7 +7,7 @@ product: sdk
 keywords: grep_exclude_dirs, sandbox, sandboxes, execute tool, run code, shell access, BaseSandbox, LangSmithSandbox, DaytonaSandbox, ModalSandbox, E2BSandbox, RunloopSandbox, isolated environment, run shell commands, install packages, SandboxBackendProtocol
 read_when: Read when the agent must run shell commands, tests or install packages, when choosing or writing a sandbox provider, or when execute is missing or file ops fail in a custom image.
 updated: 2026-11-26
-sources_hash: 8caa689e3f40
+sources_hash: 7651e7474660
 ---
 
 # Sandboxes (execute tool, BaseSandbox, providers)

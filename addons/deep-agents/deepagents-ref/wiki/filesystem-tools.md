@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: filesystem tools, file tools, grep_exclude_dirs, offload_binary_content, ls, read_file, write_file, edit_file, delete, glob, grep, execute, FilesystemMiddleware, tool_token_limit_before_evict, large_tool_results, grep regex, read file limit, tool eviction, big tool output
 read_when: Read when the agent's file tools behave unexpectedly, grep regex finds nothing, read_file truncates, a large tool result is evicted, or execute is missing or reports success on failure.
-updated: 2026-11-26
-sources_hash: 18f3d2290254
+updated: 2026-12-02
+sources_hash: 7a4666832067
 ---
 
 # Filesystem tools (ls, read_file, write_file, edit_file, delete, glob, grep, execute)
@@ -16,8 +16,8 @@ The exact tools `FilesystemMiddleware` gives every deep agent, their arguments, 
 
 ## Quick reference
 
-- Tools: `ls`, `read_file(file_path, offset=0, limit=100)`, `write_file`, `edit_file(..., replace_all=False)`, `delete`, `glob`, `grep`, `execute(command, timeout=None)`.
-- `read_file` default window is 100 lines (not 2000); output has a `@@ lines ... @@` header then verbatim lines, no line numbers.
+- Tools: `ls`, `read_file(file_path, offset=0, limit=1000)`, `write_file`, `edit_file(..., replace_all=False)`, `delete`, `glob`, `grep`, `execute(command, timeout=None)`.
+- `read_file` default window is 1000 lines since 0.7.44 (100 through 0.7.43; the backend protocol's 2000 applies only to direct calls); output has a `@@ lines ... @@` header then verbatim lines, no line numbers.
 - `grep` is literal substring, never regex; `output_mode` is `files_with_matches` (default), `content` or `count`; cap `grep_max_count=1000`.
 - `write_file` overwrites silently; `edit_file` needs exact unique `old_string` unless `replace_all=True`; read-before-edit is prompt text only.
 - `execute` is hidden unless the backend (or Composite `default`) is a sandbox; `status` stays `success`, check `artifact["exit_code"]`.
@@ -67,19 +67,19 @@ All paths go through `validate_path`: normalized to leading `/`, forward slashes
 
 ### read_file
 
-- Default window is **100 lines** (tool schema); the backend protocol default of 2000 only applies to direct backend calls.
+- Default window is **1000 lines** since 0.7.44 (`DEFAULT_READ_LIMIT`; 100 through 0.7.43); the backend protocol default of 2000 only applies to direct backend calls. A long read is still cut at `4 * tool_token_limit_before_evict` characters (80,000 by default) with a note to page with `offset`/`limit` (`_truncate` in `middleware/filesystem.py`); `read_file` itself is never evicted to a file.
 - Text output: optional notices, then a status header `@@ lines 1-100 of 350 | next offset 100 @@`, then the source lines **verbatim** (no line-number gutter in 0.7.40). The model must not copy the header into `edit_file`.
 - Empty file returns `System reminder: File exists but has empty contents`. `limit <= 0` returns a distinct "no lines were read" reminder. Negative `offset` reads from line 1 with a notice.
 - Size cap: if the page exceeds `4 * tool_token_limit_before_evict` chars (80,000 by default) it is truncated with a message suggesting e.g. `execute(command='jq . /file')`. `read_file` results are never evicted to a file.
 - Images (`.png .jpg .jpeg .gif .webp`), audio, PDFs return multimodal content blocks (base64); `offset/limit` ignored. Video is supported when the `deepagents[video]` extra (`av`, `pillow`) is installed: `offset/limit` become seconds, frames sampled every 0.5 s. Any `encoding == "base64"` result is sent as a file block, never as text. See [[multimodal]].
 - Media goes to the model as a synthetic `HumanMessage` after the `ToolMessage`. Since 0.7.35 that message carries LangChain notification metadata (`add_notification_metadata`, source `"read_file_media"`, data `{"path", "tool_call_id"}`), so a UI can tell it from a real user message (`middleware/filesystem.py`; changelog 0.7.35).
 - If the provider rejects the media, the middleware retries with the file content replaced by a notice.
-- With `offload_binary_content=True`, binary results are stored as blobs on the backend and only a reference stays in history ([[backends]]).
+- With `offload_binary_content=True`, inline media in any tool's result (0.7.44+; `read_file` only before) is stored as blobs on the backend and only a reference stays in history ([[backends]]).
 
 ### write_file / edit_file / delete
 
 - `write_file` overwrites silently (description tells the model it need not read first).
-- `edit_file` requires exact match; non-unique `old_string` without `replace_all=True` is an error; `new_string` must differ. The description says "You must read the file before editing." (`middleware/filesystem.py:1611`); that read-before-edit rule is **not enforced**. Through 0.7.40 it added "this tool errors otherwise", which was never true; 0.7.41 dropped it.
+- `edit_file` requires exact match; non-unique `old_string` without `replace_all=True` is an error; `new_string` must differ. The description says "You must read the file before editing." (`middleware/filesystem.py:1630`); that read-before-edit rule is **not enforced**. Through 0.7.40 it added "this tool errors otherwise", which was never true; 0.7.41 dropped it.
 - `edit_file` on a binary file in `StateBackend`/`StoreBackend` returns `Error: Cannot edit binary files with text replacements.` (0.7.29+, still so in 0.7.40). Since 0.7.39 a `StoreBackend` file uploaded with a NUL byte is stored base64, so it counts as binary too ([[backends]]).
 - Two mutations (`write_file`/`edit_file`/`delete`) of the same path in one model response: the later ones return `Error: parallel file mutations to the same path are not allowed.`
 - `delete` is hidden from the model when the backend does not override `BackendProtocol.delete`.
@@ -89,7 +89,7 @@ All paths go through `validate_path`: normalized to leading `/`, forward slashes
 - Supports `*`, `**`, `?`, `[abc]`, `[!abc]`, `{a,b}`. A pattern without `/` matches the basename at any depth (`*.py` finds `src/app/main.py`); with `/` it matches the root-relative path; a leading `/` anchors to the search root.
 - Dot names match only if the pattern segment starts with `.`; `**` does not descend into dot-dirs, so `*.yml` finds `.github/workflows/ci.yml` but `**/*.yml` does not.
 - Timeout: 10 s at the middleware (`GLOB_TIMEOUT`), 5 s walk budget in `FilesystemBackend`, 5 s / 10,000 matches in sandbox scripts. Partial results come with a truncation note. At most 4 concurrent sync globs, then `Error: too many glob calls...`.
-- Any other exception from the backend's `glob` / `aglob` becomes an error `ToolMessage` `"Error: glob failed: {e}"`. Since 0.7.42 a `GraphBubbleUp` (an `interrupt()` or a parent `Command` raised inside the backend glob) is re-raised instead, so it pauses or routes the graph rather than reaching the model as a failed search (`../sources/package/deepagents/middleware/filesystem.py:2785-2787` sync, `:2866-2868` async).
+- Any other exception from the backend's `glob` / `aglob` becomes an error `ToolMessage` `"Error: glob failed: {e}"`. Since 0.7.42 a `GraphBubbleUp` (an `interrupt()` or a parent `Command` raised inside the backend glob) is re-raised instead, so it pauses or routes the graph rather than reaching the model as a failed search (`../sources/package/deepagents/middleware/filesystem.py:2806-2808` sync, `:2866-2868` async).
 - With no `path`, permission is checked against `/`.
 
 ### grep
@@ -126,7 +126,7 @@ All paths go through `validate_path`: normalized to leading `/`, forward slashes
 
 ## Gotchas
 
-- Default `read_file` limit is 100 lines, not 2000.
+- Default `read_file` limit is 1000 lines since 0.7.44 (it was 100), not 2000. Prompts or skills written for the old default that tell the model to pass `limit=1000` still work.
 - The "read before edit" rule is only prompt text.
 - `grep` is literal; models trained on ripgrep often send regex and get zero matches.
 - `**/*.ext` skips dot-directories; bare `*.ext` is broader.

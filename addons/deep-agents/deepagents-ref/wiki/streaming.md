@@ -6,8 +6,8 @@ status: sourced
 product: sdk
 keywords: streaming, stream, stream_mode, subgraphs=True, version v2, StreamPart, chunk type ns data, stream_events, astream_events, version v3, stream.subagents, stream.messages, subagent events, token streaming, custom stream, get_stream_writer, updates mode, progress events, checkpoint_ns, ToolMessage artifact
 read_when: Read when streaming agent output or tokens, seeing no subagent events, or moving to stream_events v3.
-updated: 2026-11-25
-sources_hash: 6d7605166e11
+updated: 2026-12-02
+sources_hash: 884229c8b034
 ---
 
 # Streaming (stream modes, subgraphs, event streaming v3)
@@ -41,7 +41,7 @@ Namespaces:
 | - | - |
 | `()` | main agent |
 | `("tools:abc123",)` | subagent spawned by a `task` call |
-| `("tools:abc123", "model_request:def456")` | node inside that subagent |
+| `("tools:abc123", "model:def456")` | node inside that subagent |
 
 Detect subagent: `any(s.startswith("tools:") for s in namespace)`.
 
@@ -169,7 +169,7 @@ Trace-row recipe with `stream_mode=["updates", "messages", "custom"]`, `subgraph
 
 - Forgetting `subgraphs=True` in the classic API silently hides all subagent tokens/steps; you only see the final `task` `ToolMessage`.
 - The `tools:<id>` segment is the Pregel task id, **not** the `tool_call_id` of the `task` call; correlate start/finish via main-agent `tool_calls[i]["id"]` ↔ `ToolMessage.tool_call_id`. Since 0.7.36 the `task` `ToolMessage` also carries `artifact={"checkpoint_ns": "tools:<id>"}` (when a checkpointer saved the child), which names the child's namespace directly ([[subagents]]).
-- Docs are inconsistent on node names: one example filters `{"model", "tools"}`, sample output prints `model_request`, and middleware hooks add their own nodes. Print node names from your installed `langchain` before filtering.
+- Node names: the loop nodes are `model` and `tools`; middleware with `before_agent`, `before_model`, `after_model` or `after_agent` hooks adds nodes named `{MiddlewareName}.{hook}`. A default agent on 0.7.44 / langchain 1.5.2 has `model`, `tools`, `_ParentNotifierMiddleware.after_agent` and `PatchToolCallsMiddleware.before_agent` (probe 2026-12-02). The docs of 2026-12-02 agree and show `print(list(agent.get_graph().nodes))`; older docs printed `model_request`. Print the nodes for your own configuration before filtering.
 - `version="v2"` on `stream` gives `StreamPart` dicts (`type`, `ns`, `data`), which the current Deep Agents streaming docs use; without it you get tuples. `version="v3"` is a different API, the `stream_events` projections. Don't mix them up.
 - Subagent output returned to the parent is only the last non-empty AI text (or `structured_response` JSON, or since 0.7.33 a refusal notice); the parent never streams subagent tokens unless you subscribe to subgraph/subagent streams.
 - Async subagents ([[async-subagents]]) run on a remote deployment; they do not appear as local subgraph namespaces. On an Agent Server their status updates arrive as user-role messages marked with LangChain notification metadata of source `"async_subagent"` (read with `get_notification_metadata`, since 0.7.33) and, deprecated, `additional_kwargs["deepagents_notification"]` (since 0.7.26). Since 0.7.39 the runs they start on the same deployment, and the notification runs on the parent's thread, stream `values`, `updates`, `messages-tuple` and `custom` with subgraphs and are resumable, so an app that joins them gets tokens ([[async-subagents]]).

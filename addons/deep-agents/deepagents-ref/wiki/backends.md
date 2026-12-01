@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: backend, backends, offload_binary_content, blobs, StateBackend, StoreBackend, CompositeBackend, FilesystemBackend, LocalShellBackend, ContextHubBackend, BackendProtocol, namespace, virtual_mode, long-term memory storage, persistent storage, where do files live, custom backend, route prefix, virtual filesystem
 read_when: Read when choosing where agent files are stored, persisting files across threads, routing /memories/ to a store, writing a custom backend, or hitting a backend factory TypeError or StoreBackend namespace error.
-updated: 2026-11-26
-sources_hash: ddcb93960562
+updated: 2026-12-02
+sources_hash: 4690a6921263
 ---
 
 # Backends (pluggable filesystem storage)
@@ -179,7 +179,7 @@ class AuditMiddleware(AgentMiddleware):
 
 ## Offload binary content (0.7.21+)
 
-`FilesystemMiddleware(offload_binary_content=True)` keeps binary `read_file` results and inline `HumanMessage` media out of message history. Payloads go to `<artifacts_root>/blobs/<sha256>` on the backend, state keeps a content-addressed reference, and each model request is rehydrated from the backend. Off by default.
+`FilesystemMiddleware(offload_binary_content=True)` keeps inline media out of message history: in human messages and, since 0.7.44, in the results of every tool (through 0.7.43 only `read_file`). A block counts as inline media when it carries `base64` or, since 0.7.44, a base64 `data:` URL (also OpenAI-style `image_url` blocks, stored back as `image` blocks). Payloads go to `<artifacts_root>/blobs/<sha256>` on the backend, state keeps a content-addressed reference, and each model request is rehydrated from the backend. Off by default. To keep blobs somewhere other than the default backend, route the `blobs/` prefix to another backend with `CompositeBackend` (`middleware/_blob_offload.py`).
 
 ```python
 from deepagents import create_deep_agent

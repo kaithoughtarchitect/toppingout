@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: multimodal, image input, images, audio, video, PDF, file blocks, content blocks, read_file media, video frames, UnsupportedContentMiddleware, deepagents[video], screenshot, vision, unsupported content
 read_when: Read when passing images/audio/video/files to an agent, read_file media fails, or blocks are replaced by a text notice.
-updated: 2026-11-19
-sources_hash: c8ff58c99d95
+updated: 2026-12-02
+sources_hash: d55616869f6f
 ---
 
 # Multimodal input, read_file media, video frames
@@ -60,7 +60,7 @@ Extension map (`backends/utils.py _EXTENSION_TO_FILE_TYPE`):
 
 Install: `pip install "deepagents[video]"` (PyAV `av>=18.0.0` + `pillow>=12.3.0`; the upper bounds `<19` / `<13` were dropped by 0.7.34). Detection is `find_spec("av")` and `find_spec("PIL.Image")`; when present, `read_file` switches to a video-aware schema/description.
 
-- `offset` = seconds to skip, `limit` = seconds to sample (default `limit=100` → first 100 s). `limit <= 0` → tool error.
+- `offset` = seconds to skip, `limit` = seconds to sample (default `limit=1000` → first 1000 s since 0.7.44; 100 s before). `limit <= 0` → tool error.
 - Fixed sampling rate `0.5` fps (one frame every 2 s); not configurable by the agent.
 - Output: `ToolMessage` "Read video X: sampled N frames. The sampled frames are attached in the following message." **plus** a synthetic `HumanMessage` (returned via `Command`) holding a header text block and interleaved `"Frame at t=HH:MM:SS.mmm"` text + JPEG `image` blocks (quality 85). Since 0.7.35 that `HumanMessage` carries notification metadata: `additional_kwargs["lc_source"] == "read_file_media"` and `lc_data == {"path": ..., "tool_call_id": ...}` (read with `langchain_core.messages.get_notification_metadata`), so a UI can show the frames apart from user messages. It still also has `additional_kwargs["read_file_media_result"] = True`.
 - Caps: ≤64 frames, ≤4 MiB encoded output, 10 s decode wall-clock, frames downscaled to fit 1920x1080, frames with a side >4096 px rejected, input file ≤1 GiB (`MAX_VIDEO_INPUT_BYTES`). Hitting frame/byte cap appends "Coverage truncated at t=... Continue from offset=...".
@@ -91,7 +91,7 @@ agent = create_agent(model, middleware=[FilesystemMiddleware(), UnsupportedConte
 
 - Tool-result offloading measures text only; image blocks are preserved, and an image-only message is never offloaded for size.
 - Summarization produces text-only summaries: media in summarized turns is gone from active context (the model sees only what the summarizer wrote). Recent kept messages are untouched. See [[summarization]], [[context-engineering]].
-- Checkpoint size: `FilesystemMiddleware(offload_binary_content=True)` (0.7.21+) moves binary `read_file` results and inline user media to `blobs/` on the backend and keeps only a reference in history; each model request is rehydrated. It needs a non-state backend for `blobs/` ([[backends]]).
+- Checkpoint size: `FilesystemMiddleware(offload_binary_content=True)` (0.7.21+) moves inline media from user messages and tool results (every tool since 0.7.44, base64 `data:` URLs included) to `blobs/` on the backend and keeps only a reference in history; each model request is rehydrated. It needs a non-state backend for `blobs/` ([[backends]]).
 - For media-heavy work: store in backend, pass paths/URLs, delegate image inspection to a subagent that returns text ([[subagents]]), tune summarization thresholds / token counter for image-heavy providers.
 
 ## Gotchas
@@ -117,7 +117,7 @@ agent = create_agent(model, middleware=[FilesystemMiddleware(), UnsupportedConte
 - `../sources/package/deepagents/middleware/_blob_offload.py`
 - `../sources/package/deepagents/backends/state.py`
 - `../sources/package/deepagents/backends/store.py` (`_encode_upload`)
-- `../sources/package/deepagents-0.7.42.dist-info/METADATA` (`video` extra)
+- `../sources/package/deepagents-0.7.44.dist-info/METADATA` (`video` extra)
 
 ## See also
 - [[index]]

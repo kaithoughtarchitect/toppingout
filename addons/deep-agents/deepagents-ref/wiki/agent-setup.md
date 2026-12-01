@@ -6,28 +6,28 @@ status: code
 product: sdk
 keywords: agent setup, reference setup, workspace, workspace_id, per-workspace memory, Memory tab, MemoryService, UI reads memory, read-only except memory, allow then deny, thread per workspace, workspace switch, leakage test, FreshMemory, GPT-6 Luna
 read_when: Read when building, reviewing or debugging your agent, its per-workspace memory, its Memory tab, or workspace switching.
-updated: 2026-11-19
-sources_hash: 8ddd2a29ebda
+updated: 2026-12-02
+sources_hash: 4a3547be3083
 ---
 
 # Agent setup — the checked reference setup
 
-The whole agent wiring in one place: per-workspace Markdown memory, a durable store and checkpointer, no shell, writes only under `/memories/` (and to paths with a hidden segment, which no `**` deny covers: [[permissions]], Gotchas), read-only data tools, and a UI that reads the exact files.
+The whole agent wiring in one place: per-workspace Markdown memory, a durable store and checkpointer, no shell, writes only under `/memories/` (hidden paths included since 0.7.43; through 0.7.42 no `**` deny covered them: [[permissions]], Gotchas), read-only data tools, and a UI that reads the exact files.
 
 **In code:** this page is implemented by the Deep Agents add-on's starter: `src/agent/` (`agent.py`, `memory.py`) and 6 tests in `tests/` (5 in `test_agent.py`, plus a real two-process restart in `test_restart.py`). In a project set up with the starter they sit at the repo root (`../../src/agent/` and `../../tests/` from this page). In the Topping Out package they are `addons/deep-agents/starter/src/agent/` and `addons/deep-agents/starter/tests/`.
 
 **Adapt:** a *workspace* is whatever your agent keeps memory separate by: a user, a project, a customer, a save file. Rename `"app"` in the namespaces to your product name, and `workspace_id` to your unit if you like. The model is the starter default; any `provider:model` string works ([[models]]).
 
-Everything below marked **ran** was executed against `deepagents` 0.7.29, `langgraph` 1.2.16 and `langchain` 1.4.6 on 2026-10-21 (`../scripts/check_recipes.py`, PASS 10/10), and re-run on `deepagents` 0.7.34, `langgraph` 1.2.20 and `langchain` 1.4.9 on 2026-11-09, on `deepagents` 0.7.39, `langgraph` 1.2.22 and `langchain` 1.5.0 on 2026-11-18, and on `deepagents` 0.7.40, `langgraph` 1.2.23 and `langchain` 1.5.2 on 2026-11-19, with the same results (PASS 10/10).
+Everything below marked **ran** was executed against `deepagents` 0.7.29, `langgraph` 1.2.16 and `langchain` 1.4.6 on 2026-10-21 (`../scripts/check_recipes.py`, PASS 10/10), and re-run on `deepagents` 0.7.34, `langgraph` 1.2.20 and `langchain` 1.4.9 on 2026-11-09, on `deepagents` 0.7.39, `langgraph` 1.2.22 and `langchain` 1.5.0 on 2026-11-18, on `deepagents` 0.7.40, `langgraph` 1.2.23 and `langchain` 1.5.2 on 2026-11-19, and on `deepagents` 0.7.44, `langgraph` 1.2.25 and `langchain` 1.5.2 on 2026-12-02, with the same results (PASS 10/10).
 
 ## Quick reference
 
 - Model (starter default): `"openrouter:openai/gpt-6-luna"` + `OPENROUTER_API_KEY` ([[models]]).
 - Backend: `CompositeBackend(default=StateBackend(), routes={"/memories/": StoreBackend(namespace=ns, store=store)})`. With no sandbox default there's no `execute` tool (**ran**).
-- Permissions, in order: allow write `/memories/**`, then deny write `/**`. Memory writes succeed; other writes return `permission denied` (**ran**). Paths with a hidden segment, such as `/.x`, are the exception: no `**` rule matches them (checked in the source and with `wcmatch`, again on 0.7.34, on 0.7.39, 2026-11-18, and on 0.7.40, 2026-11-19: [[permissions]], Gotchas). Large-result offload still works (**ran**). A read-only agent needs more than a deny ([[permissions]], Gotchas).
+- Permissions, in order: allow write `/memories/**`, then deny write `/**`. Memory writes succeed; other writes return `permission denied` (**ran**). Since 0.7.43 a path with a hidden segment is covered too: `/.x` is denied and `/memories/.x.md` allowed (probe on 0.7.44, 2026-12-02). Through 0.7.42 no `**` rule matched such a path, so it was allowed (checked on 0.7.20 to 0.7.40: [[permissions]], Gotchas). Large-result offload still works (**ran**).
 - Namespace: `("app", "mem", workspace_id)`. `workspace_id` must be a slug or UUID. `"My Workspace 1"` raises `ValueError` on the first turn, even for "hi" (**ran**).
 - The UI reads store key `/AGENTS.md`, not `/memories/AGENTS.md` (**ran**).
-- Durable persistence: `AsyncSqliteSaver` + `AsyncSqliteStore` locally, `AsyncPostgres*` in production. Both ran through a restart on 0.7.20 (2026-09-30); SQLite ran again on 0.7.29 (2026-10-21), Postgres not re-run on 0.7.29; both re-run on 0.7.34 (2026-11-09), on 0.7.39 (2026-11-18, Postgres 17 in Docker) and on 0.7.40 (2026-11-19, Postgres 17 in Docker) with the same result (`../scripts/check_persistence.py`). On Windows, async Postgres needs `WindowsSelectorEventLoopPolicy` ([[persistence]]).
+- Durable persistence: `AsyncSqliteSaver` + `AsyncSqliteStore` locally, `AsyncPostgres*` in production. Both ran through a restart on 0.7.20 (2026-09-30); SQLite ran again on 0.7.29 (2026-10-21), Postgres not re-run on 0.7.29; both re-run on 0.7.34 (2026-11-09), on 0.7.39 (2026-11-18, Postgres 17 in Docker) and on 0.7.40 (2026-11-19, Postgres 17 in Docker) with the same result; SQLite again on 0.7.44 (2026-12-02), Postgres not re-run since 0.7.40 (`../scripts/check_persistence.py`). On Windows, async Postgres needs `WindowsSelectorEventLoopPolicy` ([[persistence]]).
 - One thread per (workspace, conversation). The framework never binds a thread to a workspace, so the app must.
 - Memory-tab edits don't reach an open thread (**ran**). Use `FreshMemory` or start a new thread (below).
 
@@ -162,7 +162,7 @@ class MemoryService:
 
 ## Gotchas
 
-- A plain `deny write /**` with no `allow /memories/**` before it also blocks memory writes. A read-only agent wants exactly that, plus a write-tool guard: `**` misses hidden paths ([[permissions]], Gotchas).
+- A plain `deny write /**` with no `allow /memories/**` before it also blocks memory writes. A read-only agent wants exactly that; on 0.7.42 or older add a write-tool guard, since `**` missed hidden paths there ([[permissions]], Gotchas).
 - Permissions don't cover your custom tools. Keep the data tools read-only in code.
 - Don't use `FilesystemBackend` or `LocalShellBackend`. `FilesystemBackend` gives the model the real disk; `LocalShellBackend` adds an unrestricted shell. Only the shell one clashes with permissions: combined with rules that are not all scoped to `CompositeBackend` routes it raises `NotImplementedError`, while `FilesystemBackend` with permissions builds fine (`_set_permissions` in `middleware/filesystem.py`, probed on 0.7.39) ([[permissions]]).
 - GPT-6 Luna on OpenRouter doesn't list `temperature` among its supported parameters (OpenRouter models API, 2026-09-29). Don't rely on it.

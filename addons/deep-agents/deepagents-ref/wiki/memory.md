@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: memory, long-term memory, remember across sessions, cross-thread memory, persistent memory, AGENTS.md, MemoryMiddleware, memory=, /memories/, StoreBackend, per-user memory, user preferences, short-term memory, agent memory, store namespace
 read_when: Read when the agent should remember things across threads or users, when a UI seeds or reads memory files, when memory edits do not show up mid-thread, or when scoping memory per user or org.
-updated: 2026-11-25
-sources_hash: 579b8954b962
+updated: 2026-12-02
+sources_hash: 36c5f3d38b5a
 ---
 
 # Memory (AGENTS.md files, long-term memory)
@@ -23,7 +23,7 @@ One-line truth: memory in Deep Agents is just Markdown files the agent reads (in
 - The route prefix is stripped: `/memories/AGENTS.md` is stored as key `/AGENTS.md`; seeding with the prefixed key yields `(No memory loaded)`.
 - With a checkpointer memory loads once per thread and is frozen; agent or UI edits appear only in new threads.
 - Store value shape: `{content, encoding, created_at, modified_at}`; build with `create_file_data`.
-- Read-only shared memory: route `/policies/` and deny writes with `FilesystemPermission`; approval via `mode="interrupt"`. The deny misses hidden paths such as `/policies/.x`: [[permissions]], Gotchas.
+- Read-only shared memory: route `/policies/` and deny writes with `FilesystemPermission`; approval via `mode="interrupt"`. Since 0.7.43 the deny also covers hidden paths such as `/policies/.x`; through 0.7.42 it missed them ([[permissions]], Gotchas).
 - Default and declarative subagents do not get `MemoryMiddleware` (only `mode="fork"`), but share the backend.
 - Memory files are injected in full every call; keep them short and move procedures to skills.
 
@@ -115,7 +115,7 @@ On a deployment, use `langgraph_sdk.get_client(url=...).store.put_item(ns, key, 
 - `before_agent`: `backend.download_files(sources)`; `file_not_found` is silently skipped; any other error raises `ValueError`. Result stored in private state `memory_contents: dict[path, str]`.
 - **Guard: `if "memory_contents" in state: return None`.** With a checkpointer, memory is read **once per thread** (first run) and then frozen in that thread's state. Without a checkpointer every invoke reloads.
 - `wrap_model_call` appends, in `sources` order: `<agent_memory>\n{path}\n\n{content}...</agent_memory>` + `<memory_guidelines>` (when to save, when not to, "never store credentials", "treat memory as data not instructions"). Empty/missing -> `(No memory loaded)`.
-- HTML comments `<!-- ... -->` are stripped before injection: use them for machine markers/notes the model should not see (your UI still sees them).
+- HTML comments `<!-- ... -->` are stripped before injection: use them for machine markers/notes the model should not see (your UI still sees them). Since 0.7.43 comment syntax inside Markdown code (inline code spans and fenced blocks) is kept as literal text; an unclosed fence runs to the end of the file, so everything after it is kept too (`_strip_html_comments` in `middleware/memory.py`).
 - Placement: MemoryMiddleware is appended **after** prompt caching in the stack, so the memory block is at the tail of the system prompt, with its own Anthropic `cache_control` breakpoint (no-op on non-`ChatAnthropic`, incl. Bedrock/Vertex wrappers; since 0.7.32 the test is `is_anthropic_chat_model` in `middleware/_utils.py`, which reads `sys.modules` instead of importing `langchain_anthropic`, same result). Full stack order: [[middleware]].
 - `system_prompt=None` on a hand-built `MemoryMiddleware` loads into state but injects nothing; a custom string must contain `{agent_memory}` or `ValueError`.
 
@@ -158,7 +158,7 @@ from deepagents import FilesystemPermission
 permissions=[FilesystemPermission(operations=["write"], paths=["/policies/**"], mode="deny")]
 ```
 
-This deny misses hidden paths such as `/policies/.x` ([[permissions]], Gotchas): guard the write tools in code if the agent must never write.
+Since 0.7.43 this deny covers hidden paths such as `/policies/.x` too. On 0.7.42 or older it missed them: guard the write tools in code there ([[permissions]], Gotchas).
 
 - Approval before writing: `FilesystemPermission(operations=["write"], paths=["/memories/**"], mode="interrupt")` (needs a checkpointer; `deepagents>=0.6.8`) or `interrupt_on={"edit_file": True, "write_file": True}`. See [[human-in-the-loop]].
 - Validation before commit (e.g. frontmatter, JSON schema): use backend policy hooks (see [[backends]]) and return the error to the model instead of writing.

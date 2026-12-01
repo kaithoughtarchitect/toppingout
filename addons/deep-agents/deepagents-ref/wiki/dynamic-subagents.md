@@ -6,8 +6,8 @@ status: sourced
 product: sdk
 keywords: dynamic subagents, dynamic sub-agent, task() in interpreter, CodeInterpreterMiddleware, QuickJS, Promise.all, fan-out, RLM, recursive subagents, langchain_quickjs, responseSchema, eval, batch dispatch
 read_when: Read when fanning out over many files or tickets from interpreter code, or when gating dynamic task() dispatch.
-updated: 2026-11-19
-sources_hash: cd4d5bb7b145
+updated: 2026-12-02
+sources_hash: 24794eb4f9aa
 ---
 
 # Dynamic subagents (task() from interpreter code)
@@ -89,7 +89,7 @@ Other `CodeInterpreterMiddleware` kwargs (docs): `memory_limit=64MB`, `timeout=5
 - `eval` has a default 5 s timeout per call (docs). Check the interaction with long subagent runs in the `langchain-quickjs` docs before relying on large fan-outs.
 - JS uses `subagentType` and `responseSchema`. The Python `task` tool uses `subagent_type` and has no schema argument.
 - `responseSchema` only works for declarative `SubAgent` specs, not `CompiledSubAgent`.
-- Interpreter runtime and dynamic subagents are **beta**, so the APIs may change.
+- The docs of 2026-12-02 dropped the "beta" warning on the interpreter runtime and dynamic subagents, with no changelog entry; `langchain-quickjs` 0.4.0 is still "Alpha" on PyPI, so expect API changes.
 - Everything about `CodeInterpreterMiddleware` itself is docs-only, not found in 0.7.40 deepagents source (it lives in `langchain_quickjs`).
 
 ## Sources
@@ -98,7 +98,7 @@ Other `CodeInterpreterMiddleware` kwargs (docs): `memory_limit=64MB`, `timeout=5
 - `../sources/docs/oss/python/deepagents/subagents.md`
 - `../sources/docs/oss/python/deepagents/interpreters.md`
 - `../sources/package/deepagents/middleware/subagents.py`
-- `../sources/package/deepagents-0.7.42.dist-info/METADATA` (`quickjs` extra)
+- `../sources/package/deepagents-0.7.44.dist-info/METADATA` (`quickjs` extra)
 
 ## See also
 

@@ -6,8 +6,8 @@ status: sourced
 product: dcode
 keywords: approval modes, manual mode, auto mode, YOLO, --yolo, auto-approve, human in the loop, HITL, approval, shell allow list, -S, allow-fs-tools, sandbox, remote sandbox, daytona, modal, runloop, untrusted repo, project trust, SandboxProvider
 read_when: Read when running dcode unattended or in an untrusted repo, choosing an approval mode, allowing shell commands, or setting up a remote sandbox.
-updated: 2026-11-25
-sources_hash: 23a6ec7f3579
+updated: 2026-12-02
+sources_hash: 939f5ce4f08d
 ---
 
 # dcode approval modes and remote sandboxes
@@ -68,7 +68,7 @@ dcode -n "Fix the build" -S all       # any command, no confirmation
 
 ## Project trust gates (untrusted repos)
 
-- Project `.mcp.json` servers are default-deny, whether stdio or remote (remote servers could SSRF or exfiltrate `${VAR}` headers). The interactive prompt offers "Allow once" or "Allow for this project — until changed". Saved approvals go to `[mcp].enabled_project_server_approvals` as `{project_root, name, fingerprint}` entries; any change to the definition triggers a new prompt.
+- Project `.mcp.json` servers are default-deny, whether stdio or remote (remote servers could SSRF or exfiltrate `${VAR}` headers). The interactive prompt offers "Allow once" or "Allow for this project — until changed". Saved approvals go to `[mcp].enabled_project_server_approvals` as `{project_root, name, fingerprint}` entries; any change to the definition triggers a new prompt. Since 0.2.16 (changelog) the prompt shows the resolved `${VAR}` values and the approval is bound to them, so a changed value prompts again; a project `.env` can no longer point provider or LangSmith endpoints elsewhere; `fetch_url` refuses connections to hosts it didn't pin.
 - Headless runs silently skip unapproved project servers unless `--trust-project-mcp` is passed. Deny lists (`[mcp].disabled_project_servers`, `DEEPAGENTS_CODE_DISABLED_PROJECT_MCP_SERVERS`) always win. `DEEPAGENTS_CODE_DANGEROUSLY_ENABLE_PROJECT_MCP_SERVERS` approves by name across projects and replaces saved approvals.
 - Since 0.2.13 (changelog) the project MCP trust prompt shows the source file that defines the server, unapproved servers disabled with F2 are reported as disabled, and project servers skipped for missing approval are reported rather than dropped silently.
 - Before 0.2.11 dcode did not honour MCP hook approval policies (changelog: "Honor MCP hook approval policies"); upgrade if you rely on hooks to gate MCP tools.

@@ -6,8 +6,8 @@ status: code
 product: all
 keywords: deep agents harness, agent harness, create_agent, middleware stack, built-in tools, virtual filesystem, StateBackend, write_todos missing, planning removed, execute tool, install deepagents, pip install deepagents, task tool, prompt caching, LangGraph graph
 read_when: Read when starting with Deep Agents, asking what is on or off by default, or wondering why write_todos or execute is missing.
-updated: 2026-11-19
-sources_hash: afe0648eb6af
+updated: 2026-12-02
+sources_hash: 19e1fbbbc5a0
 ---
 
 # The Deep Agents harness
@@ -55,7 +55,7 @@ sources_hash: afe0648eb6af
 | Human-in-the-loop | Only with `interrupt_on=` or `mode="interrupt"` permissions | `HumanInTheLoopMiddleware` | [[human-in-the-loop]] |
 | Async (remote) subagents | Only with `AsyncSubAgent` specs | `AsyncSubAgentMiddleware` | [[async-subagents]] |
 | Reporting back to the parent when this agent runs as an async subagent | Always attached; acts only on runs started by `start_async_task`, async path only | `_ParentNotifierMiddleware` | [[async-subagents]] |
-| Binary `read_file` results and inline media kept out of message history | **No** (`FilesystemMiddleware(offload_binary_content=True)` passed in `middleware=`) | `FilesystemMiddleware` | [[context-engineering]] |
+| Inline media (human messages and tool results) kept out of message history | **No** (`FilesystemMiddleware(offload_binary_content=True)` passed in `middleware=`) | `FilesystemMiddleware` | [[context-engineering]] |
 | JS interpreter `eval` | Only if you pass `CodeInterpreterMiddleware` (`langchain_quickjs`, extra `deepagents[quickjs]`) | external | [[interpreters]] |
 
 Docs group these into four pillars: **execution environment** (tools, virtual filesystem, permissions, code execution), **context management** (skills, memory, summarization/offloading, prompt caching), **delegation** (optional planning, subagents), **steering** (human-in-the-loop).
@@ -119,7 +119,7 @@ Provider-native server tools can be passed as dicts in `tools=` (quickstart): `{
 - `../sources/docs/oss/python/deepagents/overview.md`
 - `../sources/docs/oss/python/deepagents/quickstart.md`
 - `../sources/docs/github/deepagents-README.md`
-- `../sources/package/deepagents-0.7.42.dist-info/METADATA`
+- `../sources/package/deepagents-0.7.44.dist-info/METADATA`
 - `../sources/package/deepagents/graph.py`
 - `../sources/package/deepagents/middleware/filesystem.py`
 - `../sources/package/deepagents/middleware/_prompt_caching.py`

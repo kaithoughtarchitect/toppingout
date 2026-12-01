@@ -6,8 +6,8 @@ status: sourced
 product: sdk
 keywords: interpreter, code interpreter, CodeInterpreterMiddleware, QuickJS, eval tool, JavaScript REPL, programmatic tool calling, PTC, ptc, langchain_quickjs, run code in loop, orchestrate tools in code, REPL, dynamic subagents
 read_when: Read when the model should loop, batch or transform data in code without a shell, call tools or subagents from code (PTC), or when choosing between an interpreter and a sandbox.
-updated: 2026-11-25
-sources_hash: 774e7f5b8806
+updated: 2026-12-02
+sources_hash: c6ff2d0fc48c
 ---
 
 # Interpreters (QuickJS CodeInterpreterMiddleware)
@@ -68,7 +68,7 @@ reviews.join("\n\n");
 
 ## Files (`fs`)
 
-Added in the docs fetched 2026-11-25. Needs `langchain-quickjs>=0.4.0`; the `deepagents[quickjs]` extra in 0.7.40 only pins `>=0.3.12` (`../sources/package/deepagents-0.7.42.dist-info/METADATA`), so pin `langchain-quickjs>=0.4.0` yourself if you use `fs`.
+Added in the docs fetched 2026-11-25. Needs `langchain-quickjs>=0.4.0`; the `deepagents[quickjs]` extra in 0.7.40 only pins `>=0.3.12` (`../sources/package/deepagents-0.7.44.dist-info/METADATA`), so pin `langchain-quickjs>=0.4.0` yourself if you use `fs`.
 
 ```python
 from deepagents import create_deep_agent
@@ -129,7 +129,7 @@ totals;
 
 ## Gotchas
 
-- Beta: API and lifecycle may change between releases ([[versions]]).
+- Status: the docs of 2026-12-02 dropped their "beta" warning, with no changelog entry about it; `langchain-quickjs` 0.4.0 is still classed "3 - Alpha" on PyPI. Expect API and lifecycle changes between releases ([[versions]]).
 - Default 5 s timeout and 4000-char result cap are small; long fan-outs over `task()` need a larger `timeout`.
 - Interpreter code has no clock; `Date`-based logic needs an explicit time tool.
 - Putting a HITL-guarded tool in `ptc` silently removes its approval gate. Setting `fs` does the same for file writes guarded by `interrupt_on` or `permissions=`.
@@ -139,7 +139,7 @@ totals;
 ## Sources
 
 - `../sources/docs/oss/python/deepagents/interpreters.md`
-- `../sources/package/deepagents-0.7.42.dist-info/METADATA`
+- `../sources/package/deepagents-0.7.44.dist-info/METADATA`
 - `../sources/package/deepagents/backends/state.py`
 
 ## See also

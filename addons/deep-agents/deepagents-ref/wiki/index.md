@@ -6,7 +6,7 @@ status: code
 product: all
 keywords: index, map, table of contents, where to start, catalog
 read_when: Read after the constitution to pick the one page for your question.
-updated: 2026-11-19
+updated: 2026-12-02
 ---
 
 # Map
@@ -21,22 +21,22 @@ One line per page, keywords in italics. Can't pick? Search [[lookup]] for your t
   _rules, must know, mental model, core rules, gotchas, deepagents basics_
 - [[decisions]] — which piece to reach for: product, backend, memory vs skills, subagent kind
   _decision, which to use, choose, SDK vs dcode vs managed, StateBackend vs StoreBackend, sandbox vs interpreter, subagent vs skill, tradeoff, recommendation, default choice, when to use_
-- [[anti]] — stale doc examples and wrong mental models, with the 0.7.42 reality
+- [[anti]] — stale doc examples and wrong mental models, with the 0.7.44 reality
   _anti-patterns, wrong mental model, stale docs, doesn't work, TypeError, StoreBackend namespace, backend lambda, write_todos missing, virtual_mode, task args, pre-0.7 docs, common mistakes, breaking changes_
 - [[lookup]] — term, class, function or parameter → the page that explains it (generated symbol table)
   _lookup, find, where is, glossary, symbol, import, class, function, parameter, synonym_
 - [[gaps]] — what this folder does not cover, with the live URL for each — check before answering from memory (docs only)
   _not found, missing, not covered, evals, integration test, token usage, cost tracking, tracing, observability, MCP auth, OAuth, checkpointer classes, PostgresSaver, SqliteSaver, TodoListMiddleware params, LangGraph, create_agent_
-- [[versions]] — 0.7.42 deps and extras, 0.7.0 breaking changes, public API map
+- [[versions]] — 0.7.44 deps and extras, 0.7.0 breaking changes, public API map
   _deepagents version, changelog, breaking changes, 0.7.0, upgrade, migration, dependencies, extras, public API, __all__, deprecated, BASE_AGENT_PROMPT, virtual_mode, write_file overwrite, TodoListMiddleware removed, what changed_
 - [[sources]] — raw docs + vendored package; ground-truth order; refresh rule (docs only)
-  _sources, raw docs, ground truth, package source, deepagents 0.7.42, wheel, docs mirror, changelog, fetch_docs, where to look, citations, refresh docs_
+  _sources, raw docs, ground truth, package source, deepagents 0.7.44, wheel, docs mirror, changelog, fetch_docs, where to look, citations, refresh docs_
 - [[do-not]] — never invent an API; never answer from memory; never mix the three products
   _do not, never, hard rules, guardrails, invent API, training memory, stale answer, rules for agents, constraints, no guessing, cite sources, version pinning_
 
 ## Core harness
 
-- [[harness]] — what Deep Agents is, what is default vs opt-in in 0.7.42, install, minimal agent
+- [[harness]] — what Deep Agents is, what is default vs opt-in in 0.7.44, install, minimal agent
   _deep agents harness, agent harness, create_agent, middleware stack, built-in tools, virtual filesystem, StateBackend, write_todos missing, planning removed, execute tool, install deepagents, pip install deepagents, task tool, prompt caching, LangGraph graph_
 - [[create-deep-agent]] — full verified signature, every parameter, return type, assembly steps
   _create_deep_agent, create deep agent, signature, parameters, kwargs, system_prompt, interrupt_on, response_format, structured output, state_schema, context_schema, checkpointer, store, backend, subagents, recursion_limit_
@@ -53,7 +53,7 @@ One line per page, keywords in italics. Can't pick? Search [[lookup]] for your t
 
 - [[backends]] — State/Store/Filesystem/Composite/LocalShell/ContextHub: constructors, routing, custom backends
   _backend, backends, offload_binary_content, blobs, StateBackend, StoreBackend, CompositeBackend, FilesystemBackend, LocalShellBackend, ContextHubBackend, BackendProtocol, namespace, virtual_mode, long-term memory storage, persistent storage, where do files live, custom backend, route prefix, virtual filesystem_
-- [[filesystem-tools]] — exact tools, args, limits (read_file 100 lines, literal grep), result eviction
+- [[filesystem-tools]] — exact tools, args, limits (read_file 1000 lines, literal grep), result eviction
   _filesystem tools, file tools, grep_exclude_dirs, offload_binary_content, ls, read_file, write_file, edit_file, delete, glob, grep, execute, FilesystemMiddleware, tool_token_limit_before_evict, large_tool_results, grep regex, read file limit, tool eviction, big tool output_
 - [[permissions]] — `FilesystemPermission`, first-match-wins, default allow, interrupt mode, sandbox clash
   _permissions, FilesystemPermission, read-only agent, hidden paths, dotfiles, DOTGLOB, deny write, allow deny, path restrictions, restrict paths, approval, interrupt mode, HITL, human in the loop, first match wins, access control, guardrails_

@@ -6,8 +6,8 @@ status: code
 product: all
 keywords: context engineering, context window, context management, system prompt assembly, context_schema, runtime context, prompt layers, token limits, compression, offloading, context overflow, five layers, custom state, input context, notification metadata, read_file_media, fork prompt cache
 read_when: Read when deciding what goes in the prompt vs files vs state, passing per-run context, debugging how the system prompt is assembled, or context bloat.
-updated: 2026-11-26
-sources_hash: ac1241856ac6
+updated: 2026-12-02
+sources_hash: f1961a8c9d28
 ---
 
 # Context engineering in Deep Agents
@@ -92,7 +92,7 @@ Always on; details in [[summarization]]. Summary of defaults:
 - After a summary, the cutoff is found by message id (`cutoff_message_id`, 0.7.34), and Claude reasoning blocks in messages kept from before the summary are left out of the model request; state keeps them ([[summarization]]).
 - Opt-in `compact_conversation` tool via `create_summarization_tool_middleware`.
 - Summaries can be written by a different, cheaper model: `SummarizationMiddleware(..., summarizer="provider:model")` (also a `Runnable` or function), passed in `middleware=` to replace the default. `model` still drives the profile and token counting ([[summarization]]).
-- Opt-in `FilesystemMiddleware(backend=..., offload_binary_content=True)` (in `middleware=`) writes binary `read_file` results and inline `HumanMessage` media to `blobs/` under the artifacts root, keeps a reference in history, and rehydrates it for each model call. It has no effect (and warns) when `blobs/` routes to a `StateBackend`.
+- Opt-in `FilesystemMiddleware(backend=..., offload_binary_content=True)` (in `middleware=`) writes inline media from human messages and tool results (every tool since 0.7.44, `read_file` only before; `base64` blocks and base64 `data:` URLs) to `blobs/` under the artifacts root, keeps a reference in history, and rehydrates it for each model call. It has no effect (and warns) when `blobs/` routes to a `StateBackend`.
 - Images are never resized or embedded ([[multimodal]]).
 - When streaming tokens, skip `metadata.get("lc_source") == "summarization"` to hide summary generation ([[streaming]]).
 - Messages the harness adds to the history as `HumanMessage`s carry LangChain notification metadata, so a UI can tell them from the user's words with `get_notification_metadata(message)` (`langchain_core.messages`): the summary (source `"summarization"`, also in the 2026-11-18 docs), async task notifications (source `"async_subagent"`, [[async-subagents]]) and, since 0.7.35, the frames message `read_file` adds after reading a video (needs the `deepagents[video]` extra; source `"read_file_media"`, `data={"path", "tool_call_id"}`, `_READ_FILE_MEDIA_SOURCE` in `middleware/filesystem.py`). Images, audio and PDFs get no extra message: `read_file` returns them as content blocks in its `ToolMessage`. The Nemotron harness profile's nudges are marked the same way since 0.7.35 (source = the nudge's name).

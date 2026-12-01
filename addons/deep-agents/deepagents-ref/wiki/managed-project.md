@@ -7,7 +7,7 @@ product: managed
 keywords: MDA project layout, agent.py, instructions.md, define_deep_agent, agent factory, per-run configuration, shared local package, project structure, system prompt, Context Hub, managed context, skills folder, tools folder, middleware folder, interrupt_on, agent name, assistant_id, .env, hatchling
 read_when: Read when unsure where a file goes in an MDA project, what define_deep_agent accepts, or when the name-is-required error appears.
 updated: 2026-11-26
-sources_hash: 67d26adc9886
+sources_hash: 5c58d8026646
 ---
 
 # MDA project structure, agent definition and instructions
