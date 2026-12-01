@@ -442,6 +442,7 @@ A job's lessons shouldn't live only in its records. The **Logbook** (`foreman/lo
 
 **When it's used:**
 - **`/f-shift`** (every job start) searches the Logbook for the job's area and lists the **cards in force** in its first reply. Past 250 live cards it runs **`/f-archive`** first (keeps 50 index cards).
+- **Each card in force is checked against the repo** at the job start (`/f-shift`): a claim it makes about a file, a command or a behaviour is checked now and marked `holds`, `stale` (the job follows the repo) or a principle, and the result goes in the card's `checked:` line. `/f-dream` fixes or retires stale cards.
 - **`/f-card`**: one lesson, mid-job.
 - **`/f-signoff`** writes the job's INSIGHT / METHOD / BUILD cards (evidence and provenance, no duplicates) and updates the index. A routine job may warrant none.
 - **`/f-search`** / **`/f-archive-search`**: find cards. **`/f-context`**: a full cold orientation of a repo, with focus-matched cards.

@@ -54,6 +54,13 @@ Anything the opener, shift handover or ticket leave unclear: **measure it, or li
 
 Search the Logbook (`/f-search`) for the job's area: its module, its ticket's terms, the risks named in the handover. Read the matching cards in full, CRITICAL and HIGH first, and list them in your first reply as **"cards in force"**. Count live cards (`foreman/logbook/entries/*/[A-Z]*_20*.md`, not the templates); **more than 250: run `/f-archive` first.** A card never overrides `RULES.md`; where one disagrees with a rule, say so.
 
+**Check each card in force against the repo as it is now.** A card was true when it was written; a job since may have moved or removed what it names. For each card that makes a claim you can check here (a file, a function, a command, a setting, a behaviour), check that one claim with a grep, a read or a run, and mark the card in the list:
+- **holds** (the command and what it showed);
+- **stale**: what is different now. The lesson stays listed, but the job follows the repo, as at the site walk (`METHOD.md` §2 step 2: your command wins);
+- **a principle**: nothing in the repo to check.
+
+Write the result into the card's front matter, one line replacing any earlier one: `checked: <date> holds` or `checked: <date> stale: <what changed>`. A card checked `holds` within the last 7 days is not checked again. A stale card is fixed or retired by `/f-dream` (its stale pass), never edited here beyond that line.
+
 ## 4 · Then run the site walk (`METHOD.md` §2) and STOP for "go"
 
 The site walk includes its **outside grade** (§2 step 1a, `snippets/site_walk_grade.mjs`): after your own score, a model from the other family grades your cold answers; re-answer every point it lists; a blocking question it marks wrong or missing is re-read and re-answered before you go on (never a wait for the owner); `KEY-WRONG` items go to the dev report.

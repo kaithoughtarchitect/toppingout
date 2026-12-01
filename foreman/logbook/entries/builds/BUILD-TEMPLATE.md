@@ -5,6 +5,7 @@ created: YYYY-MM-DD
 job: null # f-card keeps null; f-signoff writes the completed-job path
 session: conversation-YYYY-MM-DD
 cluster: development-workflow
+# checked: YYYY-MM-DD holds   (written by /f-shift when the card is in force; or: stale: <what changed>)
 tags: [replace-me]
 impact: LOW
 scope: MINOR

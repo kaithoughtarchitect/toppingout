@@ -2,6 +2,10 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-01
+
+- **Cards are checked against the repo before a job relies on them.** At each job start, every Logbook card in force that names a file, a command or a behaviour gets that one claim checked against the repo as it is now, and is listed as holds, stale or a principle. A stale card stays listed, but the job follows the repo. The result is one `checked:` line in the card's front matter, and `/f-dream` gains a pass that updates or retires stale cards. Older cards need no change: the line is added the first time each one is checked.
+
 ## 2026-11-29
 
 - **A change of plan now reaches the other tickets.** When a job changes the plan (you reshape it, drop a requirement, change the approach), the foreman writes one line under a new "Changes of plan" heading in `PROJECT.md`. At that job's close it reads the open tickets against it, and each one that still assumes the old plan goes on the board as "needs a decision" (new event: `render_board.py BOARD.json ask <job> --from <job> --decision "..."`). It can't start until you say update, leave or cover. A close with no change of plan skips the check. Older `PROJECT.md` files get the heading the first time a line is written (`METHOD.md` §10 step 6a).

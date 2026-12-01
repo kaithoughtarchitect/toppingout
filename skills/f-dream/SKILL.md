@@ -18,13 +18,14 @@ Default is a read-only dry run over the last ten completed jobs (`foreman/comple
 The close is the mutation authority, for this one proposal. Run the dry run over the jobs since the last dream line in `foreman/logbook/upkeep.md`, save it (`--save-proposal <date>-J<n>`), then apply **only** the items that pass every guard:
 - a **merge** of two cards with the same lesson in the same context, or a **supersession** where the newer card cites the evidence that overturns the older one, at the proposal's highest confidence;
 - **never** a CRITICAL card, a contradiction that needs judgement, or an item whose provenance can't be verified: those stay in the saved proposal, listed for the owner;
-- a new recurring-pattern card only with three or more cited jobs.
+- a new recurring-pattern card only with three or more cited jobs;
+- a **stale card's update** only when the new evidence is a file or command anyone can re-run; retiring a stale card stays the owner's.
 The Apply steps below run unchanged (copy, verify, update, verify, then remove the active copy, with a manifest that reverses every change), so nothing is ever lost: a retired card sits in the proposal's retired area. Report the proposal id, every change, and **every path** written or removed (the cards, the retired copies, the proposal and manifest) to `/f-signoff`, and return; it never stops the job. Never stage, commit or push; the close's records commit carries it.
 
 ## Dry-run
 
 1. Read the selected jobs, active cards, Logbook index, relationships, and earlier dream proposals.
-2. Root does three non-mutating passes with fresh notes: duplication, contradiction/supersession, recurring mistakes. Do not dispatch unnamed roles. Do not apply during these passes.
+2. Root does four non-mutating passes with fresh notes: duplication, contradiction/supersession, recurring mistakes, and **stale cards** (every active card whose front matter says `checked: <date> stale: …`, written by `/f-shift` when the repo no longer matches it: propose an updated body with the current evidence, or retirement when the lesson no longer applies). Do not dispatch unnamed roles. Do not apply during these passes.
 3. Verify every candidate against its cited source. Same lesson in different contexts is not a duplicate. Context-dependent advice is not a contradiction.
 4. Numbered proposal: evidence, target cards, relationship changes, proposed bodies, confidence, rollback, unresolved. Cap 10 changes. Never auto-retire CRITICAL.
 5. Return the proposal and suggested `foreman/logbook/archived/dreams/<id>/` path. Dry-run writes nothing. Persist only via `--save-proposal`.
