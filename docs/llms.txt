@@ -7,7 +7,7 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 ## Pages
 
 - [Topping Out](https://toppingout.dev/): Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket, the builder you choose codes it, another model family reviews it.
-- [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the foreman's, the builder's and your job, and the playbook each role follows.
+- [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the foreman's, the builder's, the master builder's and your job, and the playbook each role follows.
 - [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, each opening into exactly what happens.
 - [Your repo](https://toppingout.dev/repo.html): A site plan of every folder Topping Out adds to your repo, and where one job's files appear.
 - [Logbook](https://toppingout.dev/logbook.html): The Logbook: the cards Topping Out keeps, how a lesson becomes a card and then a rule, its skills and its files.

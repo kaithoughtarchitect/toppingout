@@ -1853,10 +1853,10 @@ def method_roles() -> dict:
 
     roles = {}
     for ln in sec.group(1).splitlines():
-        m = re.match(r"^\|\s*\*\*(\w+)\*\*\s*\|(.*)\|(.*)\|\s*$", ln)
+        m = re.match(r"^\|\s*\*\*(\w[\w ]*?)\*\*\s*\|(.*)\|(.*)\|\s*$", ln)
         if m:
             roles[m.group(1).lower()] = (items(m.group(2).strip()), items(m.group(3).strip()))
-    for r in ("foreman", "builder", "owner"):
+    for r in ("foreman", "builder", "master builder", "owner"):
         if r not in roles:
             raise SystemExit(f"build_site: METHOD.md section 0 has no row for {r}")
     return roles
@@ -1874,12 +1874,30 @@ PLAIN_ROLES = {
     "builder": (["Sets up its own copy of the code", "Keeps the job file", "Runs the checks and saves their results", "Writes the code and its tests",
                  "Commits", "Fixes what the foreman accepts from each inspection", "Opens the PR when told"],
                 ["Makes design decisions", "Explains away results it didn't expect", "Pushes or merges on its own"]),
+    "master builder": (["Plans the job and builds it, in one session", "Writes the tests first, then the code",
+                        "Has its plan read by every other model family before any code",
+                        "Runs both inspections, read by fresh agents and by another model family", "Opens the PR and fixes the accepted findings",
+                        "Does the foreman's end game: the ledger, the report, the close"],
+                       ["Reviews its own work: every review is someone else's"]),
     "owner": (['Say "go"', "Paste the builder's pointers, unless the two sessions are linked", "Watch the PR",
                "Give your word for each act that needs it (the list is in `RULES.md`)"],
               ["Choose between technical options. The foreman decides on evidence and writes down what it turned down"]),
 }
 
 PLAIN = {
+    "m-steps": [
+        ("p", "A master builder job, step by step. Every check of a foreman and builder job stays; only the handoffs go."),
+        ("r", "Set up: check the last job is closed and main's CI isn't red, then its own branch and job file", "a job never starts on an unfinished one"),
+        ("r", "Plan, naming the tests it will write first and every file it will change", "there is no work order to hold it to the plan, so the plan does"),
+        ("r", "Have the plan read by every other model family (`/f-plancheck`), and answer every finding before any code", "nobody checks their own plan"),
+        ("r", "Build test-first, one commit per task", "each test fails before the code that makes it pass"),
+        ("r", "Run the tests on the old code and the new, and compare them test by test", "shows anything it broke"),
+        ("r", "Run the lens inspection with fresh agents that see only the diff, the plan and the ticket", "fresh eyes on every change"),
+        ("r", "Run the independent inspection, in a fresh session of another model family", "the check it can't do itself"),
+        ("r", "At the final head, the whole suite once, then the acceptance ledger", "every requirement proven before the PR"),
+        ("r", "Open the PR, fix what Greptile finds that it accepts, and wait for CI", "CI runs everything again on a machine nobody in the job controls"),
+        ("r", "You merge; it writes the report and closes the job", "the next job starts from its records"),
+    ],
     "f-before-you-plan": [
         ("p", "Get the facts straight before planning."),
         ("r", "Test what it knows about the project, then check the answers, and have another AI grade them too", "shows where its picture is wrong before that becomes a wrong plan"),
@@ -2058,6 +2076,8 @@ PLAIN = {
 }
 
 PLAIN_HASH = {
+    "m-job": "01bdcc9b77",
+    "m-steps": "1f42ed5ea4",
     "f-job": "b3cac87d49",
     "f-before-you-plan": "ac3f147d05",
     "f-planning": "cc9465b88d",
@@ -2327,6 +2347,7 @@ ROLES_CSS = r"""
 .tab.f[aria-selected="true"]{background:#F4F4EF;color:#101316;border-color:#101316}
 .tab.b[aria-selected="true"]{background:#FBB401;color:#101316;border-color:#101316}
 .tab.y[aria-selected="true"]{background:#F4F4EF;color:#101316;border-color:#101316}
+.tab.m[aria-selected="true"]{background:#F07D1A;color:#101316;border-color:#101316}
 :root[data-theme="dark"] .tab.y:not([aria-selected="true"]) svg{filter:invert(.92)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab.y:not([aria-selected="true"]) svg{filter:invert(.92)}}
 .tab[aria-selected="true"]{transform:translate(5px,5px);box-shadow:inset 0 -5px 0 #FBB401;cursor:default}
@@ -2411,6 +2432,9 @@ ROLES_CSS = r"""
  [data-desk].js .wrap{height:100vh;display:flex;flex-direction:column}
  [data-desk].js .desk{flex:1;min-height:0;display:flex}
  [data-desk].js .pane{flex:1;min-height:0}
+ /* the crews tables sit above the tabs here, so the page scrolls to the tabs and the desk keeps a full screen below them */
+ #roles.js .wrap{height:auto}
+ #roles.js .desk{flex:none;height:calc(100vh - 130px);min-height:520px}
 }
 @media (max-width:1000px){.flow{display:none}.tabs{flex-wrap:wrap}.tab.y{margin-left:0}.pane{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:2px solid var(--line)}}
 @media (max-width:640px){.wrap{padding:0 16px}.rhead2{grid-template-columns:minmax(0,1fr)}.tabs{gap:6px;flex-wrap:nowrap}.tab{flex:1 1 0;min-width:0;gap:6px;padding:7px 8px}.tab svg{width:26px;height:26px}.tab b{font-size:20px}.tab span span{display:none}
@@ -5461,17 +5485,26 @@ class Site:
 
         # every page in reading order across the three roles: (role key, role title, id, short name, kicker, body html, rule count)
         order, sources = [], {}
-        for key, role, bk, title in (("f", "foreman", "F", "Foreman"), ("b", "builder", "B", "Builder"), ("y", "owner", "", "You")):
+        msteps = re.search(r"^\*\*MASTER BUILDER\*\*.*?\n\n(?:.*?\n\n)*?((?:\d+\. [^\n]*\n)+)", (ROOT / "METHOD.md").read_text(encoding="utf-8"), re.S | re.M)
+        if not msteps:
+            raise SystemExit("build_site: METHOD.md section 4 needs the numbered MASTER BUILDER steps")
+        mlist = [re.sub(r"^\d+\.\s*", "", x) for x in msteps.group(1).strip().splitlines()]
+        for key, role, bk, title in (("f", "foreman", "F", "Foreman"), ("b", "builder", "B", "Builder"), ("m", "master builder", "", "Master builder"), ("y", "owner", "", "You")):
             mine = [(name, kicker, bl) for k, name, kicker, bl in secs if k == bk] if bk else []
-            note = f"Its playbook has {len(mine)} sections, listed on the left. It reads all of them at the start of every job." if bk else ""
+            note = (f"Its playbook has {len(mine)} sections, listed on the left. It reads all of them at the start of every job." if bk else
+                    'It has no playbook of its own: it plans by the foreman\'s rules and builds test-first like the builder (<code>METHOD.md</code> §4, "MASTER BUILDER").' if key == "m" else "")
             sources[f"{key}-job"] = repr(roles[role])
-            order.append((key, title, f"{key}-job", "Job description", "", job(role, "Never" if bk else "Never has to", note), 0))
+            order.append((key, title, f"{key}-job", "Job description", "", job(role, "Never" if bk or key == "m" else "Never has to", note), 0))
             for name, kicker, bl in mine:
                 short = re.sub(r"\s*\(.*\)$", "", name)
                 body, n = reader_html(bl)
                 pid = f'{bk.lower()}-{re.sub(r"[^a-z]+", "-", short.lower()).strip("-")}'
                 sources[pid] = repr(bl)
                 order.append((key, title, pid, short, kicker, f'<div class="body"><div class="pl">{plain_html(PLAIN.get(pid, []))}</div><div class="ex">{body}</div></div>', n))
+            if key == "m":
+                sources["m-steps"] = repr(mlist)
+                order.append(("m", title, "m-steps", "The steps", "", '<div class="body"><div class="pl">' + plain_html(PLAIN["m-steps"]) + '</div><div class="ex"><ol class="rl">'
+                              + "".join(f"<li>{inline(x)}</li>" for x in mlist) + "</ol></div></div>", 0))
 
         plain_check(sources)
         flat = {t: w for _p, _n, _s, _o, st in flow_phases() for _a, t, _d, _tags, w in st}
@@ -5492,18 +5525,18 @@ class Site:
             name = f"{title}: job description" if short == "Job description" else shown.get(short, short)
             return (f'<button type="button" data-open="{pid}"><span>{"&larr; Previous" if arrow_left else "Next &rarr;"}</span><small>{esc(name)}</small></button>')
 
-        pages = {"f": [], "b": [], "y": []}
-        rows = {"f": [], "b": [], "y": []}
+        pages = {"f": [], "b": [], "m": [], "y": []}
+        rows = {"f": [], "b": [], "m": [], "y": []}
         for j, (key, title, pid, short, kicker, body, n) in enumerate(order):
             mine = [o for o in order if o[0] == key]
             i = [o[2] for o in mine].index(pid)
             first = i == 0
-            head = (idea({"f": "F", "b": "B"}[key]) if key != "y" else "You <em>decide.</em>") if first else esc(shown.get(short, short))
+            head = ({"y": "You <em>decide.</em>", "m": "It plans <em>and builds.</em>"}.get(key) or idea({"f": "F", "b": "B"}[key])) if first else esc(shown.get(short, short))
             if first and key == "f":
                 head = re.sub(r"^You are the ", "It is the ", head)
             lead0 = next((e[1] for e in PLAIN.get(pid, []) if e[0] == "p"), "")
             said = kicker and re.sub(r"[^a-z0-9 ]", "", lead0.lower()).startswith(re.sub(r"[^a-z0-9 ]", "", kicker.lower()))
-            label = f"{title} · job description" if first else (f"{title} · your part" if key == "y" else f"{title} · playbook" + (f" · {esc(kicker)}" if kicker and not said else ""))
+            label = f"{title} · job description" if first else (f"{title} · your part" if key == "y" else f"{title} · step by step" if key == "m" else f"{title} · playbook" + (f" · {esc(kicker)}" if kicker and not said else ""))
             prev_ = nav_btn(j - 1, True) if j > 0 else "<span></span>"
             next_ = nav_btn(j + 1, False) if j + 1 < len(order) else "<span></span>"
             pages[key].append(f'<section class="spage" id="{pid}"{"" if first else " hidden"}><div class="sbar"><span>{label}</span>'
@@ -5521,13 +5554,13 @@ class Site:
                     f'<p class="wnote"><span class="pl">Short and plain, written for this page.</span><span class="ex">{exact}.</span></p>'
                     f'<ul>{rows[key][0]}</ul>')
             if len(rows[key]) > 1:
-                side += f'<h3>{"Your part" if key == "y" else "Its playbook"}</h3><ul>{"".join(rows[key][1:])}</ul>'
+                side += f'<h3>{ {"y": "Your part", "m": "Its job"}.get(key, "Its playbook")}</h3><ul>{"".join(rows[key][1:])}</ul>'
 
             return (f'<div class="pane" data-role="{key}" role="tabpanel" aria-label="{title}"{"" if first else " hidden"}>'
                     f'<nav class="side" aria-label="{title}: job and playbook">{side}</nav><div class="reader">{"".join(pages[key])}</div></div>')
 
         def tabb(key, icon, title, sub, first):
-            return (f'<button type="button" class="tab {key}" role="tab" id="{ {"f": "foreman", "b": "builder", "y": "you"}[key]}" data-rtab="{key}" aria-selected="{"true" if first else "false"}">'
+            return (f'<button type="button" class="tab {key}" role="tab" id="{ {"f": "foreman", "b": "builder", "m": "master-builder", "y": "you"}[key]}" data-rtab="{key}" aria-selected="{"true" if first else "false"}">'
                     f'{ROLE_ICONS[icon]}<span><b>{title}</b><span>{sub}</span></span></button>')
 
         arrow_r = '<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7h36" stroke="currentColor" stroke-width="2.5"/><path d="M34 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
@@ -5538,12 +5571,12 @@ class Site:
                 + crews_html() +
                 '<p class="rpick" id="rpick">Pick a role to read its job <i aria-hidden="true">&darr;</i></p>'
                 f'<div class="tabs" role="tablist" aria-labelledby="rpick">{tabb("f", "foreman", "Foreman", "Plans, writes, reviews", True)}{flow}'
-                f'{tabb("b", "builder", "Builder", "Builds what is written", False)}{tabb("y", "you", "You", "Decides", False)}</div>'
+                f'{tabb("b", "builder", "Builder", "Builds what is written", False)}{tabb("m", "master", "Master builder", "Plans and builds", False)}{tabb("y", "you", "You", "Decides", False)}</div>'
                 f'<div class="desk">{pane("f", "Foreman-Playbook.md", "Foreman", True)}'
-                f'{pane("b", "Builder-Playbook.md", "Builder", False)}{pane("y", "", "You", False)}</div>'
+                f'{pane("b", "Builder-Playbook.md", "Builder", False)}{pane("m", "", "Master builder", False)}{pane("y", "", "You", False)}</div>'
                 '</div></main>' + self.foot() + ROLES_JS)
-        return self.page("Playbooks · Topping Out", "Who does what: the foreman's, the builder's and your job, and the playbook each role follows.",
-                         ROLES_CSS + PICK_CSS + CREWS_CSS, "playbooks.html", body, subs=[("#foreman", "Foreman"), ("#builder", "Builder"), ("#you", "You")])
+        return self.page("Playbooks · Topping Out", "Who does what: the foreman's, the builder's, the master builder's and your job, and the playbook each role follows.",
+                         ROLES_CSS + PICK_CSS + CREWS_CSS, "playbooks.html", body, subs=[("#foreman", "Foreman"), ("#builder", "Builder"), ("#master-builder", "Master builder"), ("#you", "You")])
 
     # ---------- your repo: a site plan of the folders Topping Out adds, from SETUP.md section 2 ----------
 
