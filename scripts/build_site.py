@@ -2984,13 +2984,17 @@ ONE_JOB_VIS = [
 # The receipt's headline figures, each read from its README row: (row, pattern, figure, caption). The build stops if a row
 # changes so its pattern no longer matches, so a tile can never show a number the README doesn't.
 RECEIPT_TILES = [
+    # in the order the job ran: plan check, the two inspections, the tests, the probes, Greptile, the spend
     ("plan check", r"^(\d+) findings.*?(\d+) applied", "{0}", "plan-check findings, {1} applied before building"),
     ("inspect 1", r"(\d+) fixes", "{0}", "fixes from the lens inspection, all accepted"),
-    ("review", r"Greptile (\d+/\d+)", "{0}", "Greptile review score"),
-    ("tests", r"(\d+) -> (\d+) passing", "{0}&rarr;{1}", "tests passing, nothing newly red"),
+    ("inspect 2", r"(no) findings", "0", "findings from another model family&rsquo;s review"),
+    ("tests", r"(\d+) -> (\d+) passing", "{1}", "tests passing (from {0}), nothing newly red"),
     ("probes", r"(\d+) of (\d+) mutation", "{0}/{1}", "mutation probes caught"),
-    ("spend", r"([\d.]+) USD in paid calls, against a ([\d.]+) USD cap", "${0}", "in paid calls, against a ${1} cap"),
+    ("review", r"Greptile (\d+/\d+)", "{0}", "Greptile review score"),
+    ("spend", r"([\d.]+) USD in paid calls, against a ([\d.]+) USD cap", "${0}", "in paid calls, of a ${1} cap"),
 ]
+# the rows the tiles don't already say, in one strip under them
+RECEIPT_STRIP = ("ticket", "build", "merge")
 
 
 def receipt_html() -> str:
@@ -3008,8 +3012,10 @@ def receipt_html() -> str:
             raise SystemExit(f"build_site: README's finished job has no figure for {row!r} (RECEIPT_TILES)")
         g = [esc(x) for x in hit.groups()]
         tiles.append(f'<li><b>{fig.format(*g)}</b><span>{capt.format(*g)}</span></li>')
-    detail = "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(v).replace(" -&gt; ", " &rarr; ")}</dd></div>'
-                     for k, v in rows.items() if k != "record")
+    shown = {r for r, *_ in RECEIPT_TILES} | set(RECEIPT_STRIP) | {"record"}
+    if set(rows) - shown:
+        raise SystemExit(f"build_site: README's finished job has rows the receipt doesn't show: {sorted(set(rows) - shown)}")
+    detail = "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(rows[k])}</dd></div>' for k in RECEIPT_STRIP if k in rows)
     return ('<div class="rcpt" aria-labelledby="rcpt-h"><div class="punch" aria-hidden="true"></div>'
             '<div class="rcpt-hd"><div><span class="al">The proof &middot; one real job</span>'
             '<h2 id="rcpt-h">What one finished job handed over</h2>'
@@ -4457,12 +4463,12 @@ FRONT_CSS = r"""
 .rcpt-hd h2{margin:12px 0 6px;font:800 clamp(26px,2.6vw,34px)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .rcpt-hd p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
 .rcpt-hd .rstamp{margin-top:10px;font-size:22px}
-.rtiles{list-style:none;margin:16px 28px 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:2px solid var(--ink)}
-.rtiles li{padding:14px 14px 13px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:7px;min-width:0}
-.rtiles li:last-child{border-right:0}
-.rtiles b{font:800 38px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rtiles span{font-size:12.5px;line-height:1.35;color:var(--ink-3)}
-.rrows{margin:0;padding:12px 28px 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.rtiles{list-style:none;margin:16px 28px 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:2px solid var(--ink)}
+.rtiles li{padding:14px 12px 13px;background:var(--panel);display:flex;flex-direction:column;gap:7px;min-width:0}
+.rtiles li:nth-child(3){background:#FBB401}.rtiles li:nth-child(3) b,.rtiles li:nth-child(3) span{color:#101316}
+.rtiles b{font:800 36px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtiles span{font-size:12.5px;line-height:1.35;color:var(--ink-3);min-height:2.7em}
+.rrows{margin:0;padding:12px 28px 4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
 .rrows>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);align-items:baseline}
 .rrows dt{font:600 10px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .rrows dd{margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}
@@ -4494,16 +4500,13 @@ FRONT_CSS = r"""
 .ycall ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .ycall li{font:600 12px/1 "Martian Mono",ui-monospace,monospace;border:2px solid #101316;padding:7px 9px}
 .ycall li:first-child{background:#101316;color:#FBB401}
-@media (max-width:1100px){.rtiles{grid-template-columns:repeat(3,minmax(0,1fr))}.rtiles li:nth-child(3n){border-right:0}.rtiles li:nth-child(-n+3){border-bottom:1px solid var(--line)}.rrows{grid-template-columns:1fr}}
+@media (max-width:1100px){.rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}.rtiles li:last-child{grid-column:span 2}.rrows{grid-template-columns:1fr}}
 @media (max-width:720px){
  .rcpt-hd{padding:16px 16px 2px;gap:10px;flex-direction:column}
  .rcpt-hd .rstamp{font-size:16px;margin:2px 0 0 4px}
  .rtiles{margin:14px 16px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rtiles li:last-child{grid-column:span 2}
  .rtiles li{padding:12px 10px}
- .rtiles li:nth-child(3n){border-right:1px solid var(--line)}
- .rtiles li:nth-child(2n){border-right:0}
- .rtiles li:nth-child(-n+4){border-bottom:1px solid var(--line)}
- .rtiles li:nth-child(n+5){border-bottom:0}
  .rtiles b{font-size:32px}
  .rrows{padding:10px 16px 2px}
  .rrows>div{grid-template-columns:1fr;gap:1px}
