@@ -37,6 +37,13 @@ Two halts before reviewing a PR, because both make a review premature rather tha
 
 **Hidden state**: Does any tool's or function's meaning depend on state outside the conversation or the call (a page setting, a session value, a cached choice the model can't see)? If so, is that state named in every answer it affects, fixed fallback lines included, and are earlier arguments never silently reused after it changes? A missed one is a finding.
 
+**Code fitted to the test**: Does the new code pass its tests by recognising them instead of doing the work? Look for:
+- branches keyed on a test's exact inputs (a fixture name, a sample id, a magic string or number the test uses);
+- a return value that is the test's expected output written in;
+- a check skipped or a result faked when a test flag, an environment variable or a mock is detected;
+- a lookup table that covers exactly the cases the tests send and nothing else.
+To confirm, read the test beside the code: the finding is that an input the test doesn't send, of the same kind, would get the wrong answer. Name that input. A value that the requirement itself fixes, and that the tests happen to use too, is not this.
+
 **Code Quality**: Evaluate significant issues like code duplication, missing critical error handling, accessibility problems, and inadequate test coverage.
 
 **Minimalism (the ladder)**: For each addition in the diff, check whether it could have stopped at a lower rung, does it duplicate a helper this codebase already has, re-implement stdlib or a native platform feature, hand-roll what an already-installed dependency provides, or add an abstraction, dependency, or file the task didn't require? Over-built code that works is still a finding. Deliberate bounded shortcuts (global locks, O(n²) scans, naive heuristics) must carry a `ceiling:` comment naming the ceiling and upgrade path, flag real corner-cuts that lack one. Two boundaries: never trade edge-case correctness for brevity (the smaller-but-flimsier option is a bug, not minimalism), and never flag trust-boundary validation, data-loss handling, security, or accessibility work as over-engineering.
@@ -79,6 +86,7 @@ Every repo has house conventions that look like findings and are not. Before fla
 - **A scoping column in a query**, a tenant / account / org / owner id in a `WHERE` clause is usually the access boundary by design, not a hard-coded value smell.
 - **Duplication the constitution mandates**, e.g. a pure-core + I/O split, a generated client next to its schema, a port and its adapter. The split is the pattern, not the violation.
 - **A long constitution-quoted comment**, durable constraints are meant to live at the site.
+- **Test doubles and designed test seams**, a fake, stub, mock or fixture is meant to return canned values, and a seam the code exposes on purpose (a fake model, an in-memory store picked by config, an injected clock) is not code fitted to the test. "Code fitted to the test" is about the code under test, and a seam counts as designed when the constitution, the profile, the plan or the code itself names it.
 
 When tempted to flag one of the above, ask question 3 again.
 
