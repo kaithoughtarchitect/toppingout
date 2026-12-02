@@ -493,6 +493,8 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 .touch .topout.lit .fl:nth-of-type(n+6) .pl,.touch .topout.lit .fl:nth-of-type(n+6) text{transition-delay:1.35s}
 .touch .cut .nd:focus .hit{stroke:var(--tg)}.touch .phs[data-step]:focus .vb{color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.touch .card.inview .shot img{transition:none;transform:none}.touch .hsign.swing{animation:none}}
+/* tab rows on the desk sheets wrap rather than push the page sideways (phones scroll them instead, below) */
+@media (min-width:641px){.lb .tabs,.rp .tabs{flex-wrap:wrap;row-gap:8px}}
 @media (max-width:640px){
 .tabs[role=tablist]{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
  padding:6px 4px 8px 6px;margin-left:-6px;margin-right:-4px}

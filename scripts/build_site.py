@@ -2491,6 +2491,7 @@ ROLES_CSS = r"""
  [data-desk].js .desk{flex:1;min-height:0;display:flex}
  [data-desk].js .pane{flex:1;min-height:0}
 }
+@media (max-width:900px){.rhead2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1000px){.flow{display:none}.tabs{flex-wrap:wrap}.tab.y{margin-left:0}.pane{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:2px solid var(--line)}}
 @media (max-width:640px){.wrap{padding:0 16px}.rhead2{grid-template-columns:minmax(0,1fr)}.tabs{gap:6px;flex-wrap:nowrap}.tab{flex:1 1 0;min-width:0;gap:6px;padding:7px 8px}.tab svg{width:26px;height:26px}.tab b{font-size:20px}.tab span span{display:none}
  .reader{padding:16px}.dn{grid-template-columns:minmax(0,1fr)}.dn>div+div{border-left:0;border-top:2px solid var(--line)}.spage h4.idea1{font-size:25px}}
@@ -2928,15 +2929,18 @@ def receipt_html() -> str:
     shown = {r for r, *_ in RECEIPT_TILES} | set(RECEIPT_STRIP) | {"record"}
     if set(rows) - shown:
         raise SystemExit(f"build_site: README's finished job has rows the receipt doesn't show: {sorted(set(rows) - shown)}")
-    detail = "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(rows[k])}</dd></div>' for k in RECEIPT_STRIP if k in rows)
+    # the docket's foot: ruled cells that sit on the tile grid, the merge row ticked as the check it is,
+    # then a tear-off stub with README's record row as one ticked box per thing kept on file
+    detail = "".join(f'<div class="r-{esc(k)}"><dt>{esc(k)}</dt><dd>{esc(rows[k])}</dd></div>' for k in RECEIPT_STRIP if k in rows)
+    kept = "".join(f'<li>{esc(x.strip())}</li>' for x in rows.get("record", "").split(",") if x.strip())
     return ('<div class="rcpt" aria-labelledby="rcpt-h"><div class="punch" aria-hidden="true"></div>'
             '<div class="rcpt-hd"><div><span class="al">The proof &middot; one real job</span>'
             '<h2 id="rcpt-h">What one finished job handed over</h2>'
             '<p>Run on its own from ticket to merge. The project&rsquo;s name and feature are left out.</p></div>'
             '<em class="rstamp">Merged</em></div>'
             f'<ul class="rtiles">{"".join(tiles)}</ul>'
-            f'<dl class="rrows">{detail}</dl>'
-            f'<div class="rstub"><b>On file</b><span>{esc(rows.get("record", ""))}</span></div></div>')
+            f'<div class="rfoot"><dl class="rrows">{detail}</dl>'
+            f'<div class="rstub"><b id="rcpt-kept">On file</b><ul aria-labelledby="rcpt-kept">{kept}</ul></div></div></div>')
 
 
 def morning_html() -> str:
@@ -3348,6 +3352,8 @@ PHONE_CSS = r"""
 .touch .topout.lit .fl:nth-of-type(n+6) .pl,.touch .topout.lit .fl:nth-of-type(n+6) text{transition-delay:1.35s}
 .touch .cut .nd:focus .hit{stroke:var(--tg)}.touch .phs[data-step]:focus .vb{color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.touch .card.inview .shot img{transition:none;transform:none}.touch .hsign.swing{animation:none}}
+/* tab rows on the desk sheets wrap rather than push the page sideways (phones scroll them instead, below) */
+@media (min-width:641px){.lb .tabs,.rp .tabs{flex-wrap:wrap;row-gap:8px}}
 @media (max-width:640px){
 .tabs[role=tablist]{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
  padding:6px 4px 8px 6px;margin-left:-6px;margin-right:-4px}
@@ -4529,12 +4535,21 @@ FRONT_CSS = r"""
 .rtiles li:nth-child(3){background:#FBB401}.rtiles li:nth-child(3) b,.rtiles li:nth-child(3) span{color:#101316}
 .rtiles b{font:800 36px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rtiles span{font-size:12.5px;line-height:1.35;color:var(--ink-3);min-height:2.7em}
-.rrows{margin:0;padding:12px 28px 4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
-.rrows>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);align-items:baseline}
-.rrows dt{font:600 10px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.rrows dd{margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}
-.rstub{display:flex;gap:10px;align-items:baseline;padding:12px 28px 18px;font-size:13px;line-height:1.45;color:var(--ink-3)}
-.rstub b{flex:none;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.rfoot{margin:0 28px 22px;border:2px solid var(--ink);border-top:0}
+.rrows{margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
+.rrows>div{grid-column:span 2;padding:11px 12px 12px;background:var(--panel);min-width:0}
+.rrows>.r-build{grid-column:span 3}
+.rrows dt{font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.rrows dd{margin:7px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2);text-wrap:balance}
+.rrows>.r-merge dd,.rstub li{position:relative;padding-left:21px}
+.rrows>.r-merge dd::before,.rstub li::before{content:"";position:absolute;left:0;top:.2em;width:9px;height:9px;border:2px solid var(--ink)}
+.rrows>.r-merge dd::after,.rstub li::after{content:"";position:absolute;left:4px;top:-.05em;width:5px;height:11px;border:solid var(--run);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+.rstub{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 1px;align-items:baseline;border-top:2px dashed var(--ink)}
+.rstub::before,.rstub::after{content:"";position:absolute;top:-9px;width:9px;height:16px}
+.rstub::before{left:-2px;background:radial-gradient(circle at 0 50%,var(--panel) 0 5px,var(--ink) 5.5px 7px,transparent 7.5px)}
+.rstub::after{right:-2px;background:radial-gradient(circle at 100% 50%,var(--panel) 0 5px,var(--ink) 5.5px 7px,transparent 7.5px)}
+.rstub b{padding:13px 12px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.rstub ul{grid-column:span 6;list-style:none;margin:0;padding:11px 12px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .rstamp{flex:none;font-style:normal;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
 /* the try-it strip */
 .access .pre{font-size:13.5px;line-height:1.5}
@@ -4561,7 +4576,8 @@ FRONT_CSS = r"""
 .ycall ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .ycall li{font:600 12px/1 "Martian Mono",ui-monospace,monospace;border:2px solid #101316;padding:7px 9px}
 .ycall li:first-child{background:#101316;color:#FBB401}
-@media (max-width:1100px){.rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}.rtiles li:last-child{grid-column:span 2}.rrows{grid-template-columns:1fr}}
+@media (max-width:1300px){.rstub b{grid-column:span 2}.rstub ul{grid-column:span 5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}.rtiles li:last-child{grid-column:span 2}.rrows{grid-template-columns:1fr}.rrows>div,.rrows>.r-build{grid-column:auto;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 12px}.rrows dd{margin:0}.rstub{grid-template-columns:76px minmax(0,1fr);gap:0 10px;padding:0 12px}.rstub b{grid-column:auto;padding:0}.rstub ul{grid-column:auto;padding:10px 0 11px}}
 @media (max-width:720px){
  .rcpt-hd{padding:16px 16px 2px;gap:10px;flex-direction:column}
  .rcpt-hd .rstamp{font-size:16px;margin:2px 0 0 4px}
@@ -4569,9 +4585,10 @@ FRONT_CSS = r"""
  .rtiles li:last-child{grid-column:span 2}
  .rtiles li{padding:12px 10px}
  .rtiles b{font-size:32px}
- .rrows{padding:10px 16px 2px}
- .rrows>div{grid-template-columns:1fr;gap:1px}
- .rstub{padding:10px 16px 16px;flex-direction:column;gap:4px}
+ .rfoot{margin:0 16px 16px}
+ .rrows>div,.rrows>.r-build{padding:9px 10px}
+ .rstub{grid-template-columns:1fr;padding:11px 10px 12px;gap:9px}
+ .rstub ul{padding:0;gap:7px 10px}
  .mrep{padding:14px}
 }
 """
@@ -6489,7 +6506,7 @@ class Site:
                    f'<div class="rt-h">Once per head: plan it, check it, cut it into tickets</div><div class="once">{phases(F["route_once"])}</div>'
                    f'<div class="shiftbox">'
                    f'<div class="feed">Then, for every ticket: one job, one branch, one PR</div>'
-                   f'<div class="loop">{phases(F["route_loop"], len(F["route_once"]) + 1)}<span class="ret">&larr; Next job: a fresh foreman starts here. With a master builder, one session does the foreman&rsquo;s and builder&rsquo;s steps, with no work orders: <a href="route.html">both crews</a></span><svg class="chev cv-down" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 5.5L7.5 10.5L12.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-left" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M9.5 2.5L4.5 7.5L9.5 12.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-up" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 9.5L7.5 4.5L12.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>'
+                   f'<div class="loop">{phases(F["route_loop"], len(F["route_once"]) + 1)}<span class="ret">&larr; Next job: a fresh session starts here</span><svg class="chev cv-down" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 5.5L7.5 10.5L12.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-left" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M9.5 2.5L4.5 7.5L9.5 12.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-up" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 9.5L7.5 4.5L12.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>'
                    + WALKER.replace("__WHO__", json.dumps([who for _, who, _, _ in F["route_loop"]])).replace("__SAYS__", json.dumps(WALK_SAYS)) + '</div></div>')
         mname = {k: nm for k, nm, *_ in F["memory"]}
         role_of = {s: w for s, w, *_ in F["route_once"] + F["route_loop"]}

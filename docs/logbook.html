@@ -489,6 +489,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
  [data-desk].js .desk{flex:1;min-height:0;display:flex}
  [data-desk].js .pane{flex:1;min-height:0}
 }
+@media (max-width:900px){.rhead2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1000px){.flow{display:none}.tabs{flex-wrap:wrap}.tab.y{margin-left:0}.pane{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:2px solid var(--line)}}
 @media (max-width:640px){.wrap{padding:0 16px}.rhead2{grid-template-columns:minmax(0,1fr)}.tabs{gap:6px;flex-wrap:nowrap}.tab{flex:1 1 0;min-width:0;gap:6px;padding:7px 8px}.tab svg{width:26px;height:26px}.tab b{font-size:20px}.tab span span{display:none}
  .reader{padding:16px}.dn{grid-template-columns:minmax(0,1fr)}.dn>div+div{border-left:0;border-top:2px solid var(--line)}.spage h4.idea1{font-size:25px}}
@@ -806,6 +807,8 @@ main.lb .snav button{min-width:0;max-width:100%}main.lb .snav button small.navna
 .touch .topout.lit .fl:nth-of-type(n+6) .pl,.touch .topout.lit .fl:nth-of-type(n+6) text{transition-delay:1.35s}
 .touch .cut .nd:focus .hit{stroke:var(--tg)}.touch .phs[data-step]:focus .vb{color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.touch .card.inview .shot img{transition:none;transform:none}.touch .hsign.swing{animation:none}}
+/* tab rows on the desk sheets wrap rather than push the page sideways (phones scroll them instead, below) */
+@media (min-width:641px){.lb .tabs,.rp .tabs{flex-wrap:wrap;row-gap:8px}}
 @media (max-width:640px){
 .tabs[role=tablist]{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
  padding:6px 4px 8px 6px;margin-left:-6px;margin-right:-4px}
