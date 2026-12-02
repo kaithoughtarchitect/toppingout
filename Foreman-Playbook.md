@@ -91,6 +91,7 @@ In this order, every time:
 - A red-at-head test: characterise it (identical to base? isolated N/N on both sides? green in every earlier capture?), never retry it to green.
 - A stop that exposes an impossible test case you wrote: fix the work order (`<m>b`), keep the builder's work, and record your error.
 - A GREEN probe: **it's a missing test, not a bad probe.** Find the input only the guard refuses, reproduce it, add the test.
+- A repair that came back still red twice: the third may be **best of N** (`METHOD.md`, "Best of N"): the same work order to 2 or 3 attempts, one after another, each in its own worktree, and the tests pick the winner, not you.
 
 ---
 
