@@ -38,7 +38,7 @@ Only when run on its own: it then closes with `APPROVE`, `WARNING` or `BLOCK`. U
 
 ### What does it check besides bugs?
 
-The rules in the repo's own `AGENTS.md` or `CLAUDE.md`, code quality, and minimalism: whether an addition duplicates an existing helper or adds more than the task needed. It also keeps a list of house conventions that look like findings and are not.
+The rules in the repo's own `AGENTS.md` or `CLAUDE.md`, code quality, and minimalism: whether an addition duplicates an existing helper or adds more than the task needed. And code fitted to its tests: code that passes by recognising the tests' exact inputs instead of doing the work. Each such finding names an input the tests don't send that would get the wrong answer. It also keeps a list of house conventions that look like findings and are not.
 
 ### Does it run on QUICK jobs?
 

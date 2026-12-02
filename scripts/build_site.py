@@ -380,7 +380,7 @@ CUTAWAY = '<svg class="cut" viewBox="0 0 820 440" role="group" aria-label="Where
 
 CALLOUT_JS = '<script>(function(){var m=document.getElementById("memmap");if(!m)return;var box=m.querySelector(".mems"),sc=m.querySelector(".cutsc"),svg=sc.querySelector("svg"),\n ar=document.createElement("i"),nav=box.querySelector(".mems>.mnav"),sh=document.createElement("button"),wide=matchMedia("(min-width:1200px)");\nar.className="marrow";ar.setAttribute("aria-hidden","true");m.appendChild(ar);sh.type="button";sh.className="mshut";sh.textContent="Hide";nav.appendChild(sh);\nsh.addEventListener("click",function(){m.classList.add("shut")});\nfunction pin(){if(!wide.matches){box.style.cssText="";return}var n=svg.querySelector(".nd.on");if(!n)return;\n var M=m.getBoundingClientRect(),S=sc.getBoundingClientRect(),r=n.getBoundingClientRect(),G=14,A=11,W=box.offsetWidth;\n box.style.maxHeight=(S.height-16)+"px";var H=box.offsetHeight,x=r.right-M.left+G+A,side="r";\n if(x+W>S.right-M.left-8){x=r.left-M.left-G-A-W;side="l"}if(x<S.left-M.left+8){x=S.left-M.left+8;side=""}\n var cy=r.top+r.height/2-M.top,y=Math.max(S.top-M.top+8,Math.min(S.bottom-M.top-H-8,cy-H/2));\n box.style.left=x+"px";box.style.top=y+"px";ar.className="marrow "+side;ar.style.opacity=side?1:0;\n ar.style.top=Math.max(y+12,Math.min(y+H-34,cy-A))+"px";ar.style.left=(side==="r"?x-2*A:x+W)+"px"}\n/* the card follows whichever part is lit: a tap, Previous and Next, or the tour */\nnew MutationObserver(function(){m.classList.remove("shut");requestAnimationFrame(pin)}).observe(svg,{subtree:true,attributes:true,attributeFilter:["class"]});\naddEventListener("resize",pin);addEventListener("load",pin);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);if(!svg.querySelector(".nd.on"))m.classList.add("shut");pin()})()</script>'
 MEMORY_JS = '<script>(function(){var m=document.getElementById("memmap");if(!m)return;m.classList.add("js");\nvar svg=m.querySelector("svg"),nodes=[].slice.call(m.querySelectorAll(".nd")),cards=[].slice.call(m.querySelectorAll(".mem:not(.tour)")),links=[].slice.call(m.querySelectorAll(".lk[id]")),\n order=cards.map(function(c){return c.dataset.m}),tour=m.querySelector(".tour"),tb=m.querySelector("[data-tour]"),tt=svg.getElementById("tt"),\n TOUR=__TOUR__,still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),cur="logbook",ts=-1,tt0=0,raf=0,seen=true;\nfunction light(k,path){nodes.forEach(function(n){var on=n.dataset.n===k;n.classList.toggle("on",on);n.setAttribute("aria-pressed",on?"true":"false")});\n links.forEach(function(l){l.classList.toggle("hot",path?l.id===path:l.classList.contains("lk-"+k))});svg.classList.add("picked")}\nfunction pick(k){stop();cur=k;light(k);cards.forEach(function(c){c.hidden=c.dataset.m!==k});tour.hidden=true}\nfunction go(d){var i=order.indexOf(cur);pick(order[(i+d+order.length)%order.length])}\nnodes.forEach(function(n){n.addEventListener("click",function(){pick(n.dataset.n)});n.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(n.dataset.n)}})});\n[].forEach.call(m.querySelectorAll("[data-go]"),function(b){b.addEventListener("click",function(){go(+b.dataset.go)})});\n/* the tour: one lesson, from the job that learned it to the foundations and the archive */\nvar STEP=4200;\nfunction show(i){ts=i;tt0=performance.now();var s=TOUR[i];light(s[0],s[1]);cards.forEach(function(c){c.hidden=true});tour.hidden=false;\n tour.querySelector(".tn").textContent="Step "+(i+1)+" of "+TOUR.length;tour.querySelector("h3").textContent=s[3];tour.querySelector("p").textContent=s[4];\n tour.querySelector("[data-next]").textContent=i===TOUR.length-1?"Done":"Next →";\n if(still||!s[1])place(s[1],1)}\nvar PARK={job:"220 172",logbook:"496 158"};function place(path,u){if(!path){tt.setAttribute("transform","translate("+(PARK[ts>=0?TOUR[ts][0]:"job"]||PARK.job)+")");return}var p=svg.getElementById(path),L=p.getTotalLength(),pt=p.getPointAtLength(L*u);tt.setAttribute("transform","translate("+pt.x+" "+pt.y+")")}\nfunction frame(now){if(ts<0)return;var s=TOUR[ts],e=now-tt0;\n if(s[1]&&seen){var reps=s[2],per=Math.min(1700,(STEP-400)/reps),k=Math.floor(e/per);place(s[1],k<reps?(e%per)/per:1)}\n if(!still&&seen&&e>STEP){if(ts<TOUR.length-1)show(ts+1);else{stop();pick("logbook");return}}\n raf=requestAnimationFrame(frame)}\nfunction start(){svg.classList.add("touring");tb.textContent="Stop";tb.setAttribute("aria-pressed","true");show(0);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}\nfunction stop(){if(ts<0)return;ts=-1;cancelAnimationFrame(raf);svg.classList.remove("touring");tb.textContent="▶ Follow one lesson";tb.setAttribute("aria-pressed","false");tt.setAttribute("transform","translate(-40 -40)")}\ntb.addEventListener("click",function(){ts<0?start():(stop(),pick(cur))});\ntour.querySelector("[data-next]").addEventListener("click",function(){if(ts<TOUR.length-1)show(ts+1);else{stop();pick("logbook")}});\n[].forEach.call(m.querySelectorAll(".mx"),function(x){var d=document.createElement("dialog"),b=x.querySelector(".mxb");d.className="mdlg";d.setAttribute("aria-label",x.dataset.title);d.innerHTML=\'<div class="mdh"><span></span><button type="button">Close</button></div><div class="mdb"></div>\';d.querySelector(".mdh span").textContent=x.dataset.title;d.querySelector(".mdb").appendChild(b);b.classList.remove("mxb");document.body.appendChild(d);d.querySelector(".mdh button").addEventListener("click",function(){d.close()});d.addEventListener("click",function(e){if(e.target===d)d.close()});x.querySelector(".mdiag").addEventListener("click",function(){if(d.showModal)d.showModal();else d.setAttribute("open","")})});\ncards.forEach(function(c){c.hidden=c.dataset.m!=="logbook"});tour.hidden=true;\nif(svg.pauseAnimations){if(still)svg.pauseAnimations();else if(window.IntersectionObserver)new IntersectionObserver(function(es){seen=es[0].isIntersecting;seen?svg.unpauseAnimations():svg.pauseAnimations();if(seen&&ts>=0)tt0=performance.now()}).observe(svg)}\n})()</script>'
-MEMORY_TOUR = [('job', None, 1, 'J12 learns something', 'Mid-job, the foreman finds a lesson worth keeping: a trap in this repo, a method that worked, a decision and the reason for it.'), ('logbook', 'p-card', 1, '/f-card makes it a card', 'It picks a type, checks the Logbook for a twin, scores the card and shows it to you. With your yes it is filed: the card, its row in the index, its links.'), ('logbook', None, 1, 'It links to what it builds on', 'The index gets a row for the new card, and logbook_links.md records that it refines an older one. Well-linked cards are the ones that stay live when the Logbook is thinned.'), ('logbook', 'p-load', 1, 'J13 starts knowing it', "A fresh session remembers nothing. Before any work, /f-shift searches the Logbook for the job's area, lists the cards in force and checks what each one says against the code as it is now."), ('logbook', 'p-load', 3, 'It keeps coming back', 'J14 and J15 load the same card. A lesson that keeps coming back is a rule waiting to be written.'), ('rules', 'p-distill', 1, '/f-distill pours a rule', "It proposes a firm rule and shows it to you first. With your OK it goes into the repo's own instructions or RULES.md, for good."), ('archive', 'p-arch', 1, 'Old cards go down to the archive', 'Past 250 live cards, /f-shift has /f-archive move older ones to the archive and leave 50 index cards. /f-archive-search still finds them.')]
+MEMORY_TOUR = [('job', None, 1, 'J12 learns something', 'Mid-job, the foreman finds a lesson worth keeping: a trap in this repo, a method that worked, a decision and the reason for it.'), ('logbook', 'p-card', 1, '/f-card makes it a card', 'It picks a type, checks the Logbook for a twin, scores the card and shows it to you. With your yes it is filed: the card, its row in the index, its links.'), ('logbook', None, 1, 'It links to what it builds on', 'The index gets a row for the new card, and logbook_links.md records that it refines an older one. Well-linked cards are the ones that stay live when the Logbook is thinned.'), ('logbook', 'p-load', 1, 'J13 starts knowing it', "A fresh session remembers nothing. Before any work, /f-shift searches the Logbook for the job's area, lists the cards in force and checks what each one says against the repo as it is now: holds, or stale. A stale card stays listed, but the job follows the repo, and /f-dream proposes the update."), ('logbook', 'p-load', 3, 'It keeps coming back', 'J14 and J15 load the same card. A lesson that keeps coming back is a rule waiting to be written.'), ('rules', 'p-distill', 1, '/f-distill pours a rule', "It proposes a firm rule and shows it to you first. With your OK it goes into the repo's own instructions or RULES.md, for good."), ('archive', 'p-arch', 1, 'Old cards go down to the archive', 'Past 250 live cards, /f-shift has /f-archive move older ones to the archive and leave 50 index cards. /f-archive-search still finds them.')]
 
 LOGBOOK_GRAPH = '<figure class="lgraph"><div class="lgh"><span><code>logbook_index.md</code> every live card: its type, summary, impact and cluster</span><span><code>logbook_links.md</code> the typed links between them</span></div><svg viewBox="0 0 960 252" role="img" aria-label="An example Logbook graph. Cluster billing: a new insight refines an older one and contradicts another; the older one was derived from a build record. Cluster test-runs: one method supersedes an older method. Each card shows its number of links; the cards with one link are archived first."><defs><marker id="gm-plain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="2.2"/></marker><marker id="gm-new" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#B07A00" stroke-width="2.2"/></marker><marker id="gm-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#C42B1C" stroke-width="2.2"/></marker><marker id="gm-dash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="2.2"/></marker></defs><rect x="14" y="26" width="626" height="214" class="gcl"/><text x="22" y="19" class="gcn">cluster: billing</text><rect x="664" y="26" width="282" height="214" class="gcl"/><text x="672" y="19" class="gcn">cluster: test-runs</text><path class="ge g-plain" d="M400 79 L 466 79" marker-end="url(#gm-plain)"/><text x="433" y="48" text-anchor="middle" class="gl g-plain">derived-from</text><path class="ge g-new" d="M325 172 L 325 106" marker-end="url(#gm-new)"/><text x="362" y="146" text-anchor="middle" class="gl g-new">refines</text><path class="ge g-bad" d="M258 182 L 130 106" marker-end="url(#gm-bad)"/><text x="160" y="156" text-anchor="middle" class="gl g-bad">contradicts</text><path class="ge g-dash" d="M180 79 L 246 79" marker-end="url(#gm-dash)"/><text x="213" y="70" text-anchor="middle" class="gl g-dash">relates</text><path class="ge g-plain" d="M770 102 L 840 168" marker-end="url(#gm-plain)"/><text x="850" y="128" text-anchor="middle" class="gl g-plain">supersedes</text><path class="ge g-dash" d="M400 196 C 540 196 600 90 686 84" marker-end="url(#gm-dash)"/><text x="590" y="138" text-anchor="middle" class="gl g-dash">relates</text><g class="gc"><rect x="30" y="56" width="150" height="46"/><text x="40" y="75" class="gid">I-05</text><text x="40" y="92" class="gk">INSIGHT</text><text x="170" y="75" text-anchor="end" class="gn">2 links</text></g><g class="gc"><rect x="250" y="56" width="150" height="46"/><text x="260" y="75" class="gid">I-11</text><text x="260" y="92" class="gk">INSIGHT</text><text x="390" y="75" text-anchor="end" class="gn">3 links</text></g><g class="gc gweak"><rect x="470" y="56" width="150" height="46"/><text x="480" y="75" class="gid">B-06</text><text x="480" y="92" class="gk">BUILD</text><text x="610" y="75" text-anchor="end" class="gn">1 link</text><text x="470" y="118" class="gweakt">archived first</text></g><g class="gc gnew"><rect x="250" y="172" width="150" height="46"/><text x="260" y="191" class="gid">I-17</text><text x="260" y="208" class="gk">INSIGHT</text><text x="390" y="191" text-anchor="end" class="gn">3 links</text><rect x="356" y="160" width="44" height="14" class="gtag"/><text x="378" y="170" text-anchor="middle" class="gtagt">NEW</text></g><g class="gc"><rect x="690" y="56" width="150" height="46"/><text x="700" y="75" class="gid">M-09</text><text x="700" y="92" class="gk">METHOD</text><text x="830" y="75" text-anchor="end" class="gn">2 links</text></g><g class="gc gweak"><rect x="776" y="172" width="150" height="46"/><text x="786" y="191" class="gid">M-04</text><text x="786" y="208" class="gk">METHOD</text><text x="916" y="191" text-anchor="end" class="gn">1 link</text><text x="776" y="234" class="gweakt">archived first</text></g></svg><figcaption>Past 250 cards, <code>/f-archive</code> keeps the best-linked and most recent cards live, so the faded ones go first. An example, not a real Logbook.</figcaption></figure>'
 
@@ -713,7 +713,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Open a fresh session': 'Paste the opener the last job left.',
     'Stand up as foreman': "Loads the rules, the playbook and this job's lessons.", 'Site walk': 'Quiz answered cold, graded by the other model family too, machine and ticket checked. Then stop.',
     'Pre-flight': 'The builder proves its tools work: ready or blocked.',
-    'Say go': 'Choosing the ticket is not saying go.',
+    'Say go': 'Choosing the ticket is not saying go. Your go names the crew, and it holds for later jobs until you say another.',
     'Mark it started': 'In progress on the board.',
     'Work order 1: setup and t0': 'Worktree, job record, a baseline of every check. No code.',
     'Scoping': 'Every design fork settled, with what was rejected.',
@@ -729,7 +729,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Fix what was accepted': 'Test-first repairs, reviewed like any other.',
     'Pack the review': 'One blind brief. Nothing names the builder.',
     'Cross-model review': "Another company's model reviews it cold.", 'Adjudicate': 'Every claim reproduced. Accepted fixes become work orders.',
-    'Final re-run and the ledger': 'Everything again at the final commit. Every requirement passes, or no PR.',
+    'Final re-run and the ledger': 'Everything again at the final commit, and a page check in a browser for any screen the job changed. Every requirement passes, or no PR.',
     'PR body': 'Titled J<N> · board <id>: what it delivers. What changed, the proof, the limits, the review record.',
     'Open the PR': 'Pushed and opened. Opening is not merging.',
     'Greptile rounds': 'Scored out of 5, findings fixed. Three rounds at most.',
@@ -793,6 +793,32 @@ ORDER_GROUPS = {
     "Inspect": {1: ("Checks first", ""), 3: ("Review 1: a fresh session", ""), 6: ("Review 2: another company's model", ""), 9: ("Final", "")},
 }
 ACTOR_ROLE = {"op": "you", "or": "foreman", "bu": "builder", "rv": "inspectors"}
+# The Order of works' crew switch: a master builder job (METHOD.md section 4, "MASTER BUILDER") is one session that plans and
+# builds, so in the per-ticket steps the foreman's and the builder's smaller steps are its own, and the handoffs go
+# ("There is no foreman and there are no work orders"). The build checks every name here is a per-ticket smaller step.
+MB_SKIP = {
+    "Pre-flight": "No separate builder to check: one session.",
+    "Write the work order": "No work orders: it builds from its own plan.",
+    "Pass the pointer": "Nothing to pass: one session.",
+    "Review it": "Nobody hands it work to review: the two inspections read the whole change.",
+    "Gate 2": "No work orders to check its commits against.",
+}
+MB_TITLE = {"Stand up as foreman": "Stand up", "Work order 1: setup and t0": "Setup and t0"}
+MB_SHORT = {
+    "Stand up as foreman": "Loads the foreman's rules, the playbook and this job's lessons. The foreman's rules bind it.",
+    "Work order 1: setup and t0": "The last job closed and main's CI not red, then its worktree, job record and a baseline of every check. No code.",
+    "The plan and gate 1": "Tasks, the tests it writes first and every file it will change, then every other model family reads the plan.",
+    "Build it": "Failing tests first, then code. One commit per task.",
+    "Fix what was accepted": "Test-first repairs. A fix no reviewer specified is read by the next independent round.",
+    "Adjudicate": "Every claim reproduced. Accepted fixes go back to the build, test-first.",
+    "Dev report": "The day's lesson. The difficulty check reads not valid: no builder was picked from the rating.",
+}
+MB_GROUP = {("Build", 4): "Repeats until every task is built, test-first, one commit each."}
+MB_STEP = {
+    "Start the shift": {"lead": "A fresh session reads the notes, then the code."},
+    "Build": {"reads": "Its own plan, read by every other model family first."},
+    "Inspect": {"writes": "Findings, never fixes. Accepted fixes go back to the master builder, fixed test-first."},
+}
 GLOSSARY = [
     ("Ticket", "One piece of work from the plan. One job builds one ticket."),
     ("Blueprint", "The full plan for a project, written before any code."),
@@ -984,7 +1010,34 @@ ORDER_DESK_CSS = r"""
 .orule b{display:flex;align-items:center;flex:none;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:0 9px}
 .orule span{padding:9px 12px;font:800 17px/1.15 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .reader .orule span{color:#101316}
+
+/* the crew switch: foreman and builder, or a master builder (MB_SKIP and the rest); each crew's text is in the page, one shows */
+.sh-master{background:#F07D1A;border:1.5px solid #101316;border-radius:2px}
+#order:not(.js) .crew{display:none}
+.crew{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 16px}
+.crew>span{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-right:2px}
+.crew button{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.crew button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.crew button[data-c="mb"][aria-pressed="true"]{background:#F07D1A;color:#101316;border-color:#101316}
+.crew p{flex-basis:100%;margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+.who .c-fb,.who .c-mb,.ow .c-fb,.ow .c-mb{display:contents}
+#order:not([data-crew="mb"]) .c-mb,#order[data-crew="mb"] .c-fb{display:none!important}
+#order[data-crew="mb"] .osub.mbskip .sn,#order[data-crew="mb"] .osub.mbskip h6,#order[data-crew="mb"] .osub.mbskip p:not(.mbx),
+#order[data-crew="mb"] .osub.mbskip .otags,#order[data-crew="mb"] .osub.mbskip .oword{opacity:.45}
+#order[data-crew="mb"] .osub.mbskip h6{text-decoration:line-through}
+.mbx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 0!important;color:var(--ink)!important}
+.mbx b{font:700 9.5px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;background:#F07D1A;color:#101316;padding:1px 6px}
 """
+
+# the Playbooks' crew cards: "Read its job" opens that role's tab
+CREWS_JS = """<script>(function(){document.querySelectorAll(".crgo").forEach(function(b){b.addEventListener("click",function(){
+var t=document.querySelector('.tab[data-rtab="'+b.getAttribute("data-go")+'"]');if(t){t.click();t.scrollIntoView({block:"nearest"})}})})})();</script>"""
+
+# the Order of works' crew switch: remembered per visitor (only a convenience, so a blocked storage just starts on foreman and builder)
+CREW_JS = """<script>(function(){var o=document.getElementById("order");if(!o)return;var bs=o.querySelectorAll(".crew button");
+function set(c){o.setAttribute("data-crew",c);bs.forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-c")===c?"true":"false")});try{localStorage.setItem("to-crew",c)}catch(e){}}
+var c="fb";try{c=localStorage.getItem("to-crew")==="mb"?"mb":"fb"}catch(e){}set(c);
+bs.forEach(function(b){b.addEventListener("click",function(){set(b.getAttribute("data-c"))})})})();</script>"""
 
 # the first tab on the Order of works and the Logbook: the whole sheet on one page, before any detail
 OVERVIEW_CSS = r"""
@@ -1894,7 +1947,7 @@ PLAIN = {
         ("r", "Run the tests on the old code and the new, and compare them test by test", "shows anything it broke"),
         ("r", "Run the lens inspection with fresh agents that see only the diff, the plan and the ticket", "fresh eyes on every change"),
         ("r", "Run the independent inspection, in a fresh session of another model family", "the check it can't do itself"),
-        ("r", "At the final head, the whole suite once, then the acceptance ledger", "every requirement proven before the PR"),
+        ("r", "At the final head, the whole suite once, a page check in a browser for any screen it changed, then the acceptance ledger", "every requirement proven before the PR"),
         ("r", "Open the PR, fix what Greptile finds that it accepts, and wait for CI", "CI runs everything again on a machine nobody in the job controls"),
         ("r", "You merge; it writes the report and closes the job", "the next job starts from its records"),
     ],
@@ -2275,6 +2328,7 @@ REQ_CSS = r"""
 .kit.on button{border-color:#1E7B4A;background:color-mix(in srgb,#3FAE6A 14%,var(--ground));box-shadow:3px 3px 0 #1E7B4A}
 .kit.on .got{border:1.5px solid #101316;background:#3FAE6A;color:#101316;animation:got .28s cubic-bezier(.3,1.6,.5,1)}
 @keyframes got{from{transform:rotate(4deg) scale(1.8);opacity:0}to{transform:rotate(4deg) scale(1);opacity:1}}
+.lvl .alt{margin:12px 0 0;padding:9px 12px;border-left:3px solid #F07D1A;background:var(--panel-2);font-size:14px;line-height:1.5;color:var(--ink-2)}
 .bpick{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .bpick h4{margin:0 0 4px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .bpick h4 small{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;background:#FBB401;color:#101316;padding:4px 6px;margin-left:8px;vertical-align:middle}
@@ -2432,9 +2486,6 @@ ROLES_CSS = r"""
  [data-desk].js .wrap{height:100vh;display:flex;flex-direction:column}
  [data-desk].js .desk{flex:1;min-height:0;display:flex}
  [data-desk].js .pane{flex:1;min-height:0}
- /* the crews tables sit above the tabs here, so the page scrolls to the tabs and the desk keeps a full screen below them */
- #roles.js .wrap{height:auto}
- #roles.js .desk{flex:none;height:calc(100vh - 130px);min-height:520px}
 }
 @media (max-width:1000px){.flow{display:none}.tabs{flex-wrap:wrap}.tab.y{margin-left:0}.pane{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:2px solid var(--line)}}
 @media (max-width:640px){.wrap{padding:0 16px}.rhead2{grid-template-columns:minmax(0,1fr)}.tabs{gap:6px;flex-wrap:nowrap}.tab{flex:1 1 0;min-width:0;gap:6px;padding:7px 8px}.tab svg{width:26px;height:26px}.tab b{font-size:20px}.tab span span{display:none}
@@ -2480,7 +2531,7 @@ FRONT_SUBS = [("#access", "Install"), ("#pillars", "Why Topping Out"), ("#route"
 
 FRONT = {
     "title": "Topping Out",
-    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket, the builder you choose codes it, another model family reviews it.",
+    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket and the builder you choose codes it, or one master builder does both; another model family reviews it.",
     "board_kicker": "A software factory methodology",
     # the owner's pick (2026-11-26): "Get the proof." replaces "Hire a foreman." as the hi-vis line, since a master builder job has no foreman
     "headline": ["Stop babysitting agents.", "Get the proof."],
@@ -2544,7 +2595,7 @@ FRONT = {
     # (id, name, file, what it holds, written by, read by, how long it lasts, the time scale it belongs to)
     "memory": [
         ("job", "J12, being built", "the job file", "The plan, the decisions and the work orders, kept current as the job runs.",
-         "The foreman, all through the job.", "`/f-signoff`, to write the cards and the handover.", "The job", "now"),
+         "The foreman (or the master builder), all through the job.", "`/f-signoff`, to write the cards and the handover.", "The job", "now"),
         ("handover", "The handover", "foreman/handovers/", "Where the job ended, what is owed, and a short quiz.",
          "`/f-signoff`, every job.", "The next foreman, which answers the quiz cold.", "One session", "next"),
         ("opener", "The next opener", "foreman/handovers/OPENER-JOB-<N>.txt", "Six lines that start the next job.",
@@ -2600,7 +2651,7 @@ FRONT = {
         ("gnubash", "#4EAA25", "Git Bash", "the shell", "Most commands run here."),
         ("powershell", "#5391FE", "PowerShell", "the other shell", "For the calls Git Bash rewrites."),
         ("server", "#E95420", "Linux server", "the cloud option", "Ubuntu 24.04, driven through Orca: jobs run while your computer sleeps. See Cloud setup."),
-        ("claude", "#D97757", "Claude Code", "Claude subscription", "The foreman: plans, inspects, signs off. Also a plan-check seat (Opus) when another family wrote the plan."),
+        ("claude", "#D97757", "Claude Code", "Claude subscription", "The foreman or master builder: plans, inspects, signs off. Also a plan-check seat (Opus) when another family wrote the plan."),
         ("pi", "", "Pi", "the plan check's readers", "The plan check's OpenRouter readers and agent-council, and the default builder harness."),
         ("openai", "", "Codex", "ChatGPT subscription", "The second model family: the codex CLI, signed in with ChatGPT, runs the independent review and the sol plan-check seat (GPT-6.2 Sol) at no per-call cost."),
         ("img:orca", "", "Orca", "the workspace", "Foreman and builder, side by side."),
@@ -2975,24 +3026,60 @@ def addon_html(parts: bool = False) -> str:
 
 
 CREWS_CSS = r"""
-.crews{margin:26px 0 8px}
-.crews h2{margin:0 0 6px;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.crews h2 small,.cw2 b small{margin-left:8px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:none;color:var(--ink-3)}
-.crews>p,.crews h3+p{margin:0 0 12px;max-width:70ch;color:var(--ink-2);font-size:14.5px}
-.crews h3{margin:18px 0 8px;font:700 12px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.cwt{border:2px solid var(--ink);background:var(--panel)}
-.cw2{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
-.cw2:last-child{border-bottom:0}.cw2:first-child{background:var(--panel-2)}
-.cw2>span{font:700 10.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.cw2 p{margin:0;color:var(--ink-2)}.cw2 b{font-weight:700}
-.cwf{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.cwf>li{border:2px solid var(--ink);background:var(--panel);padding:10px 14px}
-.cwf>li>b{display:block;margin-bottom:8px;font-size:14px}
-.cwf ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.cwf ol li{display:flex;flex-direction:column;gap:2px;padding:6px 9px;border:1.5px solid var(--line);font-size:13px;line-height:1.3}
-.cwf ol li span{font:700 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.cwf ol li small{font-size:13px;color:var(--ink)}
-@media (max-width:720px){.cw2{grid-template-columns:minmax(0,1fr)}.cw2:first-child{display:none}.cw2 p:nth-of-type(1)::before{content:"Master builder: ";font-weight:700}.cw2 p:nth-of-type(2)::before{content:"Foreman and builder: ";font-weight:700}}
+/* "Two crews", the desk's first tab: the README's two ways to staff a job as two crew cards, then each host's master builder
+   route as a track of tiles, in the site's own plates, hats and shadows */
+#roles .tab.o[aria-selected="true"]{background:#101316;color:#FBB401;border-color:#101316}
+#roles .tab.o[aria-selected="true"] span span{color:#F4F4EF}
+/* five tabs in one row, as the Skills sheet does it: titles on one line, sized down on narrower desks */
+@media (min-width:1001px){#roles .tabs{flex-wrap:wrap;row-gap:8px}#roles .tabs .tab{flex:1 1 auto;gap:10px;padding:9px 12px}#roles .tab b{font-size:27px;white-space:nowrap}#roles .tab span span{white-space:nowrap}#roles .flow{flex:none}}
+@media (min-width:1001px){#roles .tabs{gap:6px}#roles .tabs .tab{padding:7px 9px;gap:7px}#roles .tab b{font-size:20px;gap:7px}#roles .tab b::before{width:11px;height:11px}#roles .tab span span{font-size:8.5px;letter-spacing:.08em}#roles .tab .ri,#roles .tab svg.si{width:26px;height:26px}#roles .flow svg{width:28px}}
+@media (min-width:1001px) and (max-width:1379px){#roles .tab span span{display:none}#roles .tab b{font-size:18px}#roles .flow{display:none}}
+.tab.o svg.si{width:34px;height:34px;padding:3px;background:#F4F4EF;border:2px solid #101316}
+.crw .lead{max-width:72ch}
+.crc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:16px 0 8px}
+.crcard{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.crcard.cm{border-top:8px solid #F07D1A}.crcard.cf{border-top:8px solid #FBB401}
+.crch{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
+.crch .ri{width:46px;height:46px;flex:none}
+.crch b{display:block;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.crch small{display:block;margin-top:4px;font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.crcard .orw{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0 16px 14px;border:2px solid var(--ink)}
+.crcard .orw dt{display:flex;align-items:center;font:700 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#101316;color:#FBB401;padding:8px 10px;border-bottom:1px solid #3A4046}
+.crcard .orw dd{margin:0;padding:8px 12px;font-size:14px;line-height:1.45;color:var(--ink);background:var(--panel);border-bottom:1px solid var(--line)}
+.crcard .orw dt:last-of-type,.crcard .orw dd:last-of-type{border-bottom:0}
+.crcard .orw dt{min-width:96px}
+.crgo{margin:auto 16px 16px;align-self:flex-start;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.crgo:hover{background:var(--hivis);color:#101316;border-color:#101316}
+.crcard.cm .crgo{background:#F07D1A;color:#101316;border-color:#101316}
+.crword{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;background:var(--hivis);color:#101316;padding:5px 9px;font:700 11.5px/1.3 "Martian Mono",ui-monospace,monospace}
+.crword i{font-style:normal;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+.crh{margin:26px 0 4px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:0;color:var(--ink)}
+.crh+p{margin:0 0 6px;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.crlane{margin:14px 0 0;padding:12px 14px;border:2px solid var(--ink);background:var(--panel);border-left:8px solid #F07D1A}
+.crlane>b{display:block;margin:0 0 12px;font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.crt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px}
+.crt li{position:relative;display:flex;flex-direction:column;gap:5px;padding:9px 10px 10px;border:2px solid var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink);min-width:0}
+.crt li:not(:last-child)::after{content:"";position:absolute;right:-18px;top:50%;width:13px;height:2px;background:var(--ink)}
+.crt li:not(:last-child)::before{content:"";position:absolute;right:-18px;top:calc(50% - 4px);border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:6px solid var(--ink)}
+.crt li span{display:flex;align-items:center;gap:6px;font:700 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.crt li strong{font:600 13.5px/1.3 "Public Sans",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.crt li small{font-size:12px;line-height:1.35;color:var(--ink-3)}
+.crt li.mb{border-top:5px solid #F07D1A}.crt li.ck{border-top:5px solid #C38BD9}
+.crt li.yo{background:#FBB401;border-color:#101316;box-shadow:3px 3px 0 #101316}
+.crt li.yo span,.crt li.yo strong,.crt li.yo small{color:#101316}
+.crw .sh{width:9px;height:9px;display:inline-block;flex:none}
+.crw .sh-master{background:#F07D1A;border:1.5px solid #101316;border-radius:2px}
+.crw .sh-inspectors{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #C38BD9}
+.crw .sh-you{background:#FBB401;border:1.5px solid #101316;transform:rotate(45deg)}
+.crt li.yo .sh-you{background:#101316}
+.crloop{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font:600 10.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--ink-3)}
+.crloop b{color:#F07D1A;font-weight:700}
+.crkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.crkey li{display:flex;align-items:center;gap:7px}
+@media (max-width:1100px){.crt{grid-template-columns:repeat(4,minmax(0,1fr))}.crt li:nth-child(4)::after,.crt li:nth-child(4)::before{display:none}}
+@media (max-width:900px){.crc{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.crt{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .crt li::after,.crt li::before{display:none}.crcard .orw dt{min-width:0}}
 """
 
 
@@ -3016,17 +3103,44 @@ def crews() -> tuple:
     return rows, charts
 
 
-def crews_html() -> str:
+def crews_pane() -> str:
+    """The Playbooks desk's first tab, "Two crews": README "Two ways to staff a job" as two crew cards (its table, row by row),
+    then its three charts as tracks of tiles (plan and build by the master builder, the checks by others, the merge yours)."""
     rows, charts = crews()
-    head = '<div class="cw2"><span></span><b>Master builder <small>your strong model builds</small></b><b>Foreman and builder <small>a fast or cheap model codes</small></b></div>'
-    trs = "".join(f'<div class="cw2"><span>{inline(k)}</span><p>{inline(a)}</p><p>{inline(b)}</p></div>' for k, a, b in rows)
-    flows = "".join(f'<li><b>{inline(t)}</b><ol>'
-                    + "".join(f'<li><span>{inline(s[0])}</span>{"".join(f"<small>{inline(x)}</small>" for x in s[1:])}</li>' for s in steps)
-                    + '</ol></li>' for t, steps in charts)
-    return ('<section class="crews" aria-labelledby="crh"><h2 id="crh">Two ways to staff a job <small>from the README</small></h2>'
-            '<p>Your first job asks which you want, and the choice holds until you change it: the foreman and builder when you want a fast or cheap model coding, kept on track by a strong foreman; a master builder when you&rsquo;d rather your strong model builds too. It&rsquo;s about the model you want building, not how hard the job is.</p>'
-            f'<div class="cwt">{head}{trs}</div>'
-            f'<h3>Who reads what, by master builder</h3><p>Every accepted finding loops back to the build, fixed test-first and checked again (Greptile at most three rounds). In an autonomous run or a night shift the loops run without you, and your goal stands in for &ldquo;merge&rdquo;.</p><ul class="cwf">{flows}</ul></section>')
+    kind = ["mb", "ck", "mb", "ck", "ck", "ck", "yo"]
+    shape = {"mb": "master", "ck": "inspectors", "yo": "you"}
+    for t, steps in charts:
+        if len(steps) != len(kind):
+            raise SystemExit(f"build_site: README chart '{t}' needs {len(kind)} steps: plan, plan check, build, lens, independent, Greptile, merge")
+
+    def card(cls, col, icons, title, sub, go, golab):
+        dl = "".join(f"<dt>{inline(r[0])}</dt><dd>{inline(cap(r[1 + col]))}</dd>" for r in rows)
+        return (f'<article class="crcard {cls}"><div class="crch">{icons}<div><b>{title}</b><small>{sub}</small></div></div>'
+                f'<dl class="orw">{dl}</dl><button type="button" class="crgo" data-go="{go}">{golab} &rarr;</button></article>')
+
+    lanes = ""
+    for t, steps in charts:
+        tiles = "".join(f'<li class="{kind[i]}"><span><i class="sh sh-{shape[kind[i]]}" aria-hidden="true"></i>{inline(st[0])}</span>'
+                        f'<strong>{inline(st[1]) if len(st) > 1 else "on every PR"}</strong>' + "".join(f"<small>{inline(x)}</small>" for x in st[2:]) + "</li>"
+                        for i, st in enumerate(steps))
+        lanes += (f'<section class="crlane"><b>{inline(t)}</b><ol class="crt">{tiles}</ol>'
+                  '<p class="crloop"><span><b>&#8634;</b> plan-check findings go back to the plan</span>'
+                  '<span><b>&#8634;</b> every accepted fix goes back to the build, test-first</span>'
+                  '<span><b>&#8634;</b> Greptile: three rounds at most</span></p></section>')
+    return ('<section class="spage ovw crw" id="crews-map"><div class="sbar"><span>Two crews</span></div>'
+            '<h4 class="idea1">Two crews. <em>The same checks.</em></h4>'
+            '<p class="lead">Pick who builds: a master builder, or a foreman with a builder. It&rsquo;s about the model you want building, not how hard the job is. '
+            'Your first job asks, and your answer holds until you say another.</p>'
+            '<div class="crword"><i>Your word</i>&ldquo;go, master builder&rdquo; &middot; &ldquo;go, foreman&rdquo;</div>'
+            '<div class="crc">'
+            + card("cm", 0, ROLE_ICONS["master"], "Master builder", "your strong model plans and builds", "m", "Read its job")
+            + card("cf", 1, ROLE_ICONS["foreman"] + ROLE_ICONS["builder"], "Foreman and builder", "a fast or cheap model codes", "f", "Read the foreman&rsquo;s job")
+            + '</div>'
+            '<h5 class="crh">Who reads what, by master builder</h5>'
+            '<p>The same route in Claude Code, codex or agy, each in its own Orca pane. Only the seats change, so no model family ever checks its own work.</p>'
+            + lanes +
+            '<ul class="crkey"><li><i class="sh sh-master" aria-hidden="true"></i>The master builder</li><li><i class="sh sh-inspectors" aria-hidden="true"></i>Someone else checks</li>'
+            '<li><i class="sh sh-you" aria-hidden="true"></i>Your word, or your /goal unattended</li></ul></section>')
 
 
 def enforced_rows() -> list:
@@ -5269,7 +5383,16 @@ class Site:
         placed = [x for v in ORDER_MAP.values() for x in v]
         if sorted(placed) != sorted(flat) or len(placed) != len(set(placed)):
             raise SystemExit(f"build_site: ORDER_MAP and build_flow.py disagree: {sorted(set(flat) ^ set(placed))}")
-        role_name = {"foreman": "Foreman", "builder": "Builder", "inspectors": "Inspectors", "you": "You"}
+        per_ticket = {x for s, _w, _x, _i in FRONT["route_loop"] for x in ORDER_MAP[s]}
+        stray = (set(MB_SKIP) | set(MB_TITLE) | set(MB_SHORT)) - per_ticket
+        stray |= {s for s, _k in MB_GROUP if s not in ORDER_GROUPS} | {s for s in MB_STEP if s not in {x for x, _w, _y, _i in FRONT["route_loop"]}}
+        if stray:
+            raise SystemExit(f"build_site: the master builder notes name steps that are not per-ticket steps: {sorted(stray)}")
+        role_name = {"foreman": "Foreman", "builder": "Builder", "inspectors": "Inspectors", "you": "You", "master": "Master builder"}
+
+        def dual(fb, mb):
+            """Both crews' text; the crew switch shows one (#order[data-crew])."""
+            return fb if fb == mb else f'<span class="c-fb">{fb}</span><span class="c-mb">{mb}</span>'
 
         def tagh(kind, label):
             if kind == "skill" and label in self.by:
@@ -5302,25 +5425,47 @@ class Site:
         for j, (key, title, num, step, slug) in enumerate(steps):
             ic, _what, reads, writes, _rule, _mem = STEP_NOTES[step]
             what, rule = STEP_SHORT[step]
-            roles, words, subs, used = [], [], [], set()
+            roles, roles_mb, words, subs, used = [], [], [], [], set()
             lead_h, reads_h, writes_h, rule_h = (gloss_hints(inline(x), used) for x in (what, reads, writes, rule))
+            mbv = MB_STEP.get(step, {}) if key == "every" else {}
+            lead_h, reads_h, writes_h = (dual(h, gloss_hints(inline(mbv[f]), used)) if f in mbv else h
+                                         for h, f in ((lead_h, "lead"), (reads_h, "reads"), (writes_h, "writes")))
             for k, ft in enumerate(ORDER_MAP[step], 1):
                 a, _d, tags, w = flat[ft]
                 d, w = ORDER_SHORT[ft], ORDER_WORDS.get(ft, w)
                 r = ACTOR_ROLE[a]
+                skip = MB_SKIP.get(ft)
+                rm = "master" if key == "every" and r in ("foreman", "builder") and not skip else r
                 if r not in roles:
                     roles.append(r)
+                if not skip and rm not in roles_mb:
+                    roles_mb.append(rm)
                 if w:
                     words.append((ft, w))
                 tg = "".join(tagh(x, l) for x, l in tags if x in ("skill", "agent", "opt"))
                 files = " &middot; ".join(tagh(x, l) for x, l in tags if x not in ("skill", "agent", "opt"))
                 grp = ORDER_GROUPS.get(step, {}).get(k)
                 if grp:
-                    subs.append(f'<li class="ogrp"><b>{esc(grp[0])}</b>' + (f"<span>{gloss_hints(esc(grp[1]), used)}</span>" if grp[1] else "") + "</li>")
-                subs.append(f'<li class="osub"><span class="sn"><span class="sh sh-{r}" aria-hidden="true"></span>{num:02d}.{k}</span><div><h6>{gloss_hints(esc(ORDER_TITLE.get(ft, ft)), used)}<small>{role_name[r]}</small></h6><p>{gloss_hints(esc(d), used)}</p>'
+                    gl = gloss_hints(esc(grp[1]), used) if grp[1] else ""
+                    if (step, k) in MB_GROUP:
+                        gl = dual(gl, gloss_hints(esc(MB_GROUP[(step, k)]), used))
+                    subs.append(f'<li class="ogrp"><b>{esc(grp[0])}</b>' + (f"<span>{gl}</span>" if gl else "") + "</li>")
+                title_h = gloss_hints(esc(ORDER_TITLE.get(ft, ft)), used)
+                d_h = gloss_hints(esc(d), used)
+                shape = dual(f'<span class="sh sh-{r}" aria-hidden="true"></span>', f'<span class="sh sh-{rm}" aria-hidden="true"></span>')
+                subs.append(f'<li class="osub{" mbskip" if skip else ""}"><span class="sn">{shape}{num:02d}.{k}</span><div>'
+                            f'<h6>{dual(title_h, esc(MB_TITLE[ft])) if ft in MB_TITLE else title_h}<small>{dual(role_name[r], role_name[rm])}</small></h6>'
+                            f'<p>{dual(d_h, gloss_hints(esc(MB_SHORT[ft]), used)) if ft in MB_SHORT else d_h}</p>'
+                            + (f'<p class="c-mb mbx"><b>Not in a master builder job</b>{esc(skip)}</p>' if skip else "")
                             + (f'<div class="otags">{tg}</div>' if tg else "") + (f'<p class="ofiles">{files}</p>' if files else "")
                             + (f'<div class="oword"><i>Your word</i>&ldquo;{esc(w)}&rdquo;</div>' if w else "") + "</div></li>")
-            who = "".join(f'<b class="r-{r}"><span class="sh sh-{r}" aria-hidden="true"></span>{role_name[r]}</b>' for r in roles)
+            def who_of(rs):
+                return "".join(f'<b class="r-{r}"><span class="sh sh-{r}" aria-hidden="true"></span>{role_name[r]}</b>' for r in rs)
+
+            def ow_of(rs):
+                return "".join(f'<span><span class="sh sh-{r}" aria-hidden="true"></span>{role_name[r]}</span>' for r in rs)
+            who = who_of(roles) if roles == roles_mb else f'<span class="c-fb">{who_of(roles)}</span><span class="c-mb">{who_of(roles_mb)}</span>'
+            ow = ow_of(roles) if roles == roles_mb else f'<span class="c-fb">{ow_of(roles)}</span><span class="c-mb">{ow_of(roles_mb)}</span>'
             note = ORDER_NOTES.get(step)
             first = j == 0 or steps[j - 1][0] != key
             mine = [s for s in steps if s[0] == key]
@@ -5336,7 +5481,7 @@ class Site:
                 + ((f'<div class="oloop"><b>{esc(note[0])}</b>' + (f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in note[1])}</ul>' if isinstance(note[1], list) else f"<span>{esc(note[1])}</span>") + "</div>") if note else "")
                 + f'<h5 class="osh">Step by step</h5><ol class="osubs">{"".join(subs)}</ol></div><div class="snav">{prev_}{next_}</div></section>')
             tiles[key].append(f'<li><button type="button" class="otile{" yw" if words else ""}" data-open="{slug}"><span class="sno">{num:02d}</span>{icon(ic)}<b>{esc(step)}</b>'
-                              f'<span class="ow">{"".join(f"<span><span class=\"sh sh-{r}\" aria-hidden=\"true\"></span>{role_name[r]}</span>" for r in roles)}</span>'
+                              f'<span class="ow">{ow}</span>'
                               + ('<i class="ywt">Your word</i>' if words else "") + "</button></li>")
             rows[key].append(f'<li><button type="button" class="srow{" on" if first else ""}" data-open="{slug}"><span class="sno">{num:02d}</span>{icon(ic)}'
                              f'<b>{esc(step)}</b>' + ('<i class="yw" title="Waits for your word"></i>' if words else "") + "</button></li>")
@@ -5364,7 +5509,7 @@ class Site:
                     f'<div class="olane"><div class="olh"><b>Once per {HEAD_HINT}</b><span>{len(stages[0][3])} steps &middot; plan, check, cut</span></div><ol class="otiles">{"".join(tiles["once"])}</ol>'
                     '<p class="oret">&larr; Next head: when the board tops out, you pick one and it starts again here, at step 01</p></div>'
                     f'<div class="olane loop"><div class="olh"><b>For every ticket</b><span>{len(stages[1][3])} steps &middot; {esc(stages[1][2])}</span></div><ol class="otiles">{"".join(tiles["every"])}</ol>'
-                    '<p class="oret">&larr; Next job: a fresh foreman starts here, at step ' + f'{len(stages[0][3]) + 1:02d}</p></div>'
+                    '<p class="oret">&larr; Next job: ' + dual("a fresh foreman", "a fresh session") + ' starts here, at step ' + f'{len(stages[0][3]) + 1:02d}</p></div>'
                     f'<div class="okey"><ul>{legend}</ul><p><i class="ywt" aria-hidden="true">Your word</i>Waits for your word, or your /goal</p></div>'
                     '<p class="omore">Pick a step to open it: what it reads and writes, its rule, and each smaller step.</p></section></div></div>')
         words_pane = ('<div class="pane full" data-role="words" role="tabpanel" aria-label="Words used" hidden><div class="reader">'
@@ -5372,13 +5517,18 @@ class Site:
                       + "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in GLOSSARY) + "</dl></section></div></div>")
         body = (f'<main id="order" data-desk><div class="wrap"><header class="rhead2"><span class="eyebrow">Sheet {sheet_no("route.html")} · Order of works</span><h1>Order of works</h1>'
                 f'<p class="lede">From idea to merged job: {len(stages[0][3])} steps once per {HEAD_HINT}, then {len(stages[1][3])} per ticket.</p></header>'
+                '<div class="crew" role="group" aria-label="Who builds the job"><span>Crew</span>'
+                '<button type="button" data-c="fb" aria-pressed="true">Foreman and builder</button>'
+                '<button type="button" data-c="mb" aria-pressed="false">Master builder</button>'
+                '<p class="c-mb">One session plans and builds each ticket; every check stays, done by someone else. '
+                'Once per head is the same with either crew. <a href="playbooks.html#master-builder">Its steps &rarr;</a></p></div>'
                 f'<div class="tabs" role="tablist" aria-label="Stages">{tabb("overview", "The whole picture", f"All {len(steps)} steps", "route", True)}'
                 f'{tabb("once", "Once per head", stages[0][2], "plan", False)}{flow}'
                 f'{tabb("every", "For every ticket", stages[1][2], "hat", False, " b")}'
                 f'<button type="button" class="tab y" role="tab" id="words" data-rtab="words" aria-selected="false">{icon("book", "si")}<span><b>Words</b><span>Glossary</span></span></button></div>'
                 f'<div class="desk">{overview}{pane("once", "Once per head", False)}{pane("every", "For every ticket", False)}{words_pane}</div>'
-                '</div></main>' + self.foot() + ROLES_JS)
-        return self.page("Order of works · Topping Out", "Every step from an idea to a merged job: the 11 steps, each opening into exactly what happens.",
+                '</div></main>' + self.foot() + ROLES_JS + CREW_JS)
+        return self.page("Order of works · Topping Out", "Every step from an idea to a merged job: the 11 steps, each opening into exactly what happens, for either crew.",
                          ROLES_CSS + ORDER_DESK_CSS + OVERVIEW_CSS, "route.html", body,
                          subs=[("#overview", "The whole picture"), ("#once", "Once per head"), ("#every", "For every ticket"), ("#words", "Words used")])
 
@@ -5566,17 +5716,20 @@ class Site:
         arrow_r = '<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7h36" stroke="currentColor" stroke-width="2.5"/><path d="M34 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
         arrow_l = '<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M42 7H6" stroke="currentColor" stroke-width="2.5"/><path d="M10 2l-6 5 6 5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
         flow = f'<div class="flow" aria-hidden="true"><div>{arrow_r}Work order</div><div>{arrow_l}Report</div></div>'
+        crews_ic = ('<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="9" height="9" fill="#F07D1A" stroke="#101316" stroke-width="1.6"/>'
+                    '<rect x="13" y="9" width="9" height="9" fill="#FBB401" stroke="#101316" stroke-width="1.6"/><path d="M6.5 5v3M17.5 5v3M6.5 5h11" stroke="#101316" stroke-width="1.6" fill="none"/></svg>')
+        crew_tab = (f'<button type="button" class="tab o" role="tab" id="crews" data-rtab="overview" aria-selected="true">{crews_ic}'
+                    '<span><b>Two crews</b><span>Pick who builds</span></span></button>')
         body = (f'<main id="roles" data-desk><div class="wrap"><header class="rhead2"><span class="eyebrow">Sheet {sheet_no("playbooks.html")} · Playbooks</span><h1>Who does what</h1>'
                 '<p class="lede">A master builder plans and builds; or split it, and a foreman thinks and checks while a builder builds. Either way, inspectors check and you decide.</p></header>'
-                + crews_html() +
-                '<p class="rpick" id="rpick">Pick a role to read its job <i aria-hidden="true">&darr;</i></p>'
-                f'<div class="tabs" role="tablist" aria-labelledby="rpick">{tabb("f", "foreman", "Foreman", "Plans, writes, reviews", True)}{flow}'
+                f'<div class="tabs" role="tablist" aria-label="Crews and roles">{crew_tab}{tabb("f", "foreman", "Foreman", "Plans, writes, reviews", False)}{flow}'
                 f'{tabb("b", "builder", "Builder", "Builds what is written", False)}{tabb("m", "master", "Master builder", "Plans and builds", False)}{tabb("y", "you", "You", "Decides", False)}</div>'
-                f'<div class="desk">{pane("f", "Foreman-Playbook.md", "Foreman", True)}'
+                f'<div class="desk"><div class="pane full" data-role="overview" role="tabpanel" aria-label="Two crews"><div class="reader">{crews_pane()}</div></div>'
+                f'{pane("f", "Foreman-Playbook.md", "Foreman", False)}'
                 f'{pane("b", "Builder-Playbook.md", "Builder", False)}{pane("m", "", "Master builder", False)}{pane("y", "", "You", False)}</div>'
-                '</div></main>' + self.foot() + ROLES_JS)
-        return self.page("Playbooks · Topping Out", "Who does what: the foreman's, the builder's, the master builder's and your job, and the playbook each role follows.",
-                         ROLES_CSS + PICK_CSS + CREWS_CSS, "playbooks.html", body, subs=[("#foreman", "Foreman"), ("#builder", "Builder"), ("#master-builder", "Master builder"), ("#you", "You")])
+                '</div></main>' + self.foot() + ROLES_JS + CREWS_JS)
+        return self.page("Playbooks · Topping Out", "Who does what: the two crews, the foreman's, the builder's, the master builder's and your job, and the playbook each role follows.",
+                         ROLES_CSS + PICK_CSS + OVERVIEW_CSS + CREWS_CSS, "playbooks.html", body, subs=[("#crews", "Two crews"), ("#foreman", "Foreman"), ("#builder", "Builder"), ("#master-builder", "Master builder"), ("#you", "You")])
 
     # ---------- your repo: a site plan of the folders Topping Out adds, from SETUP.md section 2 ----------
 
@@ -5769,9 +5922,11 @@ class Site:
             rows = "".join(tile(by[n], n, lid) for n in names)
             extra = ""
             if lid == "crew":
+                extra = ('<p class="alt">Or run the foreman or master builder in Antigravity (agy) on a Gemini model. Claude Code is still needed: '
+                         'it grades the site walk and inspects a Gemini model&rsquo;s work (codex when Claude is unavailable). Supported, its first full job still to run.</p>')
                 builders = "".join(tile(b, "builder") for b in F["req_builders"])
                 builders += tile((None, "", "Another builder", "your pick", "Any agent that reads files, runs a shell, writes a report."), "builder")
-                extra = ('<div class="bpick"><h4>And one builder <small>pick one</small></h4>'
+                extra += ('<div class="bpick"><h4>And one builder <small>pick one</small></h4>'
                          '<p>It only builds what the foreman settled, so pick the model for the job: frontier for the hard ones, fast or cheap for the rest. I use Claude Sonnet 5.5 and Claude Haiku 5.5 in Claude Code, Gemini Hydrogen in Antigravity (agy), GPT-6.2 Sol and GPT-6.2 Terra in Pi, and GLM 5.3.</p>'
                          f'<ul class="kits">{builders}</ul></div>')
             lvn = {"ground": "Record", "extra": "Extra"}.get(lid, f"Level {len(blocks):02d}")
@@ -6041,7 +6196,7 @@ class Site:
                    f'<div class="rt-h">Once per head: plan it, check it, cut it into tickets</div><div class="once">{phases(F["route_once"])}</div>'
                    f'<div class="shiftbox">'
                    f'<div class="feed">Then, for every ticket: one job, one branch, one PR</div>'
-                   f'<div class="loop">{phases(F["route_loop"], len(F["route_once"]) + 1)}<span class="ret">&larr; Next job: a fresh foreman starts here</span><svg class="chev cv-down" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 5.5L7.5 10.5L12.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-left" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M9.5 2.5L4.5 7.5L9.5 12.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-up" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 9.5L7.5 4.5L12.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>'
+                   f'<div class="loop">{phases(F["route_loop"], len(F["route_once"]) + 1)}<span class="ret">&larr; Next job: a fresh foreman starts here. With a master builder, one session does the foreman&rsquo;s and builder&rsquo;s steps, with no work orders: <a href="route.html">both crews</a></span><svg class="chev cv-down" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 5.5L7.5 10.5L12.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-left" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M9.5 2.5L4.5 7.5L9.5 12.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-up" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 9.5L7.5 4.5L12.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>'
                    + WALKER.replace("__WHO__", json.dumps([who for _, who, _, _ in F["route_loop"]])).replace("__SAYS__", json.dumps(WALK_SAYS)) + '</div></div>')
         mname = {k: nm for k, nm, *_ in F["memory"]}
         role_of = {s: w for s, w, *_ in F["route_once"] + F["route_loop"]}

@@ -35,6 +35,7 @@ Writing the plan (f-blueprint), not for planning one ticket's job (the foreman's
 - Every verification point is carried by at least one job, and every plan task maps to a job or to "not carried, on purpose" with its reason.
 - `foreman/projects/<slug>/` holds `PROJECT.md`, one ticket file per job with the acceptance quoted and a "Why this job" that says in plain sentences what the job makes possible, never only its plan task, and a `BOARD.json` that `render_board.py` validated and rendered.
 - Each job on the board has a summary: one plain sentence saying what it builds, taken from the blueprint task's Outcome, with plan references after it in brackets, never a summary of references alone.
+- Each job carries a planned difficulty rating (1 to 5) on the board, so you can plan which model builds it; read it as low, mid or high.
 - It committed nothing, and never deleted or rewrote the source plan.
 
 ## The two ways to run it

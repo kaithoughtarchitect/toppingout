@@ -32,6 +32,7 @@ Reconciles content: not for promoting knowledge upward (f-distill), nor for rota
 - The proposal holds at most 10 changes and never retires a CRITICAL card on its own.
 - The output gives the proposal ID, the corpus size, merges, supersessions, new patterns and anything skipped or flagged.
 - When applied, each retired card is copied and the copy checked before the live copy is removed, and an applied manifest can reverse every change.
+- Cards that `/f-shift` marked stale (`checked: <date> stale: ...`) get a proposed update; retiring one stays yours.
 - It staged, committed and pushed nothing.
 
 ## Common questions

@@ -182,7 +182,7 @@ Only when run on its own: it then closes with `APPROVE`, `WARNING` or `BLOCK`. U
 
 ### What does it check besides bugs?
 
-The rules in the repo's own `AGENTS.md` or `CLAUDE.md`, code quality, and minimalism: whether an addition duplicates an existing helper or adds more than the task needed. It also keeps a list of house conventions that look like findings and are not.
+The rules in the repo's own `AGENTS.md` or `CLAUDE.md`, code quality, and minimalism: whether an addition duplicates an existing helper or adds more than the task needed. And code fitted to its tests: code that passes by recognising the tests' exact inputs instead of doing the work. Each such finding names an input the tests don't send that would get the wrong answer. It also keeps a list of house conventions that look like findings and are not.
 
 ### Does it run on QUICK jobs?
 
@@ -1227,6 +1227,9 @@ Cutting a plan into jobs (f-schedule).
 - With no board link yet, it renders locally and asks you before the first publish; after that it republishes to the same private link.
 - The builder is never named on the board.
 - Every job carries a summary that says in plain words what it builds, and `check` warns on a summary that is only plan references.
+- Each job not yet done shows its planned difficulty ("planned 4 (high)"), and the drift once the opener rates it ("planned 4 → rated 3 (mid)").
+- A ticket a change of plan may have made stale waits as "needs a decision" (`ask`), and can't start until you decide.
+- `preflight` says, per job, whether it can run on this machine tonight: `RUN`, or `SKIP` with the reason.
 
 ## Common questions
 
@@ -1651,6 +1654,7 @@ Reconciles content: not for promoting knowledge upward (f-distill), nor for rota
 - The proposal holds at most 10 changes and never retires a CRITICAL card on its own.
 - The output gives the proposal ID, the corpus size, merges, supersessions, new patterns and anything skipped or flagged.
 - When applied, each retired card is copied and the copy checked before the live copy is removed, and an applied manifest can reverse every change.
+- Cards that `/f-shift` marked stale (`checked: <date> stale: ...`) get a proposed update; retiring one stays yours.
 - It staged, committed and pushed nothing.
 
 ## Common questions
@@ -2021,6 +2025,7 @@ Writing the plan (f-blueprint), not for planning one ticket's job (the foreman's
 - Every verification point is carried by at least one job, and every plan task maps to a job or to "not carried, on purpose" with its reason.
 - `foreman/projects/<slug>/` holds `PROJECT.md`, one ticket file per job with the acceptance quoted and a "Why this job" that says in plain sentences what the job makes possible, never only its plan task, and a `BOARD.json` that `render_board.py` validated and rendered.
 - Each job on the board has a summary: one plain sentence saying what it builds, taken from the blueprint task's Outcome, with plan references after it in brackets, never a summary of references alone.
+- Each job carries a planned difficulty rating (1 to 5) on the board, so you can plan which model builds it; read it as low, mid or high.
 - It committed nothing, and never deleted or rewrote the source plan.
 
 ## The two ways to run it

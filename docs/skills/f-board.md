@@ -35,6 +35,9 @@ Cutting a plan into jobs (f-schedule).
 - With no board link yet, it renders locally and asks you before the first publish; after that it republishes to the same private link.
 - The builder is never named on the board.
 - Every job carries a summary that says in plain words what it builds, and `check` warns on a summary that is only plan references.
+- Each job not yet done shows its planned difficulty ("planned 4 (high)"), and the drift once the opener rates it ("planned 4 → rated 3 (mid)").
+- A ticket a change of plan may have made stale waits as "needs a decision" (`ask`), and can't start until you decide.
+- `preflight` says, per job, whether it can run on this machine tonight: `RUN`, or `SKIP` with the reason.
 
 ## Common questions
 
