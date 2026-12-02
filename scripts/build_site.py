@@ -3178,6 +3178,14 @@ CREWS_CSS = r"""
 .crw .sh-inspectors{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #C38BD9}
 .crw .sh-you{background:#FBB401;border:1.5px solid #101316;transform:rotate(45deg)}
 .crt li.yo .sh-you{background:#101316}
+.crw .lg{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid #101316;background:#fff}
+.crw .lg svg{width:17px;height:17px}.crw .lg.mono svg path{fill:#101316}.crw .lg img{width:20px;height:20px;object-fit:contain}
+.crw .lg.qw{background:#615CED;color:#fff;font:800 12px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.02em}
+.crlgs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 2px}
+.crlgs .ri{width:30px;height:30px;color:#101316}
+.crlgs.lens{gap:3px}.crlgs.lens i{display:grid;place-items:center;width:15px;height:15px;background:#F4F4EF;border:1.5px solid #101316}
+.crlgs.lens svg{width:11px;height:11px}
+.crlane>b{display:flex!important;align-items:center;gap:10px}.crlane>b .lg{width:32px;height:32px}
 .crloop{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font:600 10.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--ink-3)}
 .crloop b{color:#F07D1A;font-weight:700}
 .crkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
@@ -3224,12 +3232,41 @@ def crews_pane() -> str:
         return (f'<article class="crcard {cls}"><div class="crch">{icons}<div><b>{title}</b><small>{sub}</small></div></div>'
                 f'<dl class="orw">{dl}</dl><button type="button" class="crgo" data-go="{go}">{golab} &rarr;</button></article>')
 
+    # each tile's logos: who sits in that seat, read from the README chart's own words
+    marks = [("Claude Code", "claude", "#D97757"), ("Claude", "claude", "#D97757"), ("codex", "openai", ""), ("Gemini", "gemini", "#4285F4")]
+
+    def seat_logos(i, st):
+        if i == 6:
+            return '<span class="crlgs">' + ROLE_ICONS["you"] + "</span>"
+        if i == 5:
+            return '<span class="crlgs">' + brand_mark("img:greptile", "") + brand_mark("github", "") + "</span>"
+        if i == 3:
+            n = int(re.match(r"(\d+)", st[1]).group(1)) if len(st) > 1 and re.match(r"\d+", st[1]) else 0
+            return ('<span class="crlgs lens" aria-hidden="true">' + "".join('<i><svg viewBox="0 0 24 24">' + STEP_ICONS["lens"] + "</svg></i>" for _ in range(n)) + "</span>")
+        text, out = " ".join(st[1:2]), []
+        for tok in re.split(r"\s*·\s*", text):
+            if tok.strip().startswith("Qwen"):
+                out.append('<span class="lg qw" aria-hidden="true">Qw</span>')
+                continue
+            for name, m, c in marks:
+                if tok.strip().startswith(name):
+                    out.append(brand_mark(m, c))
+                    break
+        return '<span class="crlgs">' + "".join(out) + "</span>" if out else ""
+
+    def host_logo(t):
+        for key, m, c in (("Claude Code", "claude", "#D97757"), ("codex", "openai", ""), ("Gemini", "gemini", "#4285F4")):
+            if key in t:
+                return brand_mark(m, c)
+        return ""
+
     lanes = ""
     for t, steps in charts:
         tiles = "".join(f'<li class="{kind[i]}"><span><i class="sh sh-{shape[kind[i]]}" aria-hidden="true"></i>{inline(st[0])}</span>'
-                        f'<strong>{inline(st[1]) if len(st) > 1 else "on every PR"}</strong>' + "".join(f"<small>{inline(x)}</small>" for x in st[2:]) + "</li>"
+                        + seat_logos(i, st)
+                        + f'<strong>{inline(st[1]) if len(st) > 1 else "on every PR"}</strong>' + "".join(f"<small>{inline(x)}</small>" for x in st[2:]) + "</li>"
                         for i, st in enumerate(steps))
-        lanes += (f'<section class="crlane"><b>{inline(t)}</b><ol class="crt">{tiles}</ol>'
+        lanes += (f'<section class="crlane"><b>{host_logo(t)}{inline(t)}</b><ol class="crt">{tiles}</ol>'
                   '<p class="crloop"><span><b>&#8634;</b> plan-check findings go back to the plan</span>'
                   '<span><b>&#8634;</b> every accepted fix goes back to the build, test-first</span>'
                   '<span><b>&#8634;</b> Greptile: three rounds at most</span></p></section>')
