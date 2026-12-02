@@ -397,9 +397,9 @@ STEP_NOTES = {
     'Start the shift': ('hat', 'A fresh foreman reads the rules, the notes the last job left, and the lessons that apply to this one, checking each lesson against the code as it is now. Then it checks the code for itself.', 'The opener, the handover, the Logbook and the firm rules.', 'The cards in force, listed in its first reply.', 'If the notes or a lesson disagree with the code, it trusts the code.', [('reads', 'opener'), ('reads', 'handover'), ('reads', 'logbook'), ('reads', 'rules')]),
     'Build': ('brick', 'The builder does one small task at a time, writing the test first. The foreman reviews every change.', "The foreman's work orders.", 'Code and tests, one commit per task.', 'A test that fails only on the new code stops the work.', []),
     'Inspect': ('lens', 'Two separate checks of the finished work. Fresh reviewers look for problems, then a model from another company reads it cold. Reviewers report problems; they never fix them.', 'The changes, and a brief with every model name taken out.', 'Findings, never fixes. Accepted fixes go back to the builder as a work order.', 'Both checks run, even when the first finds nothing.', []),
-    'Open the PR': ('pr', 'The work goes up for review as a pull request, with a description checked against what was actually built.', 'The final changes and test runs.', 'The pull request.', 'Only with your OK, or your /goal.', []),
+    'Open the PR': ('pr', 'The work goes up for review as a pull request, with a description checked against what was actually built.', 'The final changes and test runs.', 'The pull request.', 'Only under your /goal, or on your OK.', []),
     'Review the PR': ('review', 'Greptile reviews the pull request. Each finding is checked, the builder fixes it, and the tests run again.', "The review's findings.", 'Fix commits, pushed with your word or your /goal.', 'Three rounds at most.', []),
-    'Merge': ('merge', 'The work is merged, and the result is checked against what was reviewed.', 'The reviewed branch.', 'The merge.', 'Only with your OK, or your /goal.', []),
+    'Merge': ('merge', 'The work is merged, and the result is checked against what was reviewed.', 'The reviewed branch.', 'The merge.', 'Only under your /goal, or on your OK.', []),
     'Close': ('flag', 'The job is checked against every requirement, then wrapped up: a short report, the lessons saved, any change of plan checked against the open tickets, the board updated, and notes for the next job.', 'The acceptance ledger and the job file.', 'Logbook cards, stale tickets put to you on the board, the board close, the handover and the next opener.', 'Every requirement has passed, with nothing left for later.', [('writes', 'logbook'), ('writes', 'board'), ('writes', 'handover'), ('writes', 'opener')]),
 }
 
@@ -413,9 +413,9 @@ STEP_SHORT = {
     'Start the shift': ('A fresh foreman reads the notes, then the code.', 'Where they disagree, the code wins.'),
     'Build': ('One small task at a time, test first.', 'A test that breaks stops the work.'),
     'Inspect': ('Two reviews: a fresh AI session, then an AI from another company.', 'Both run, always.'),
-    'Open the PR': ('The work goes up as a pull request.', 'Only on your word, or your /goal.'),
+    'Open the PR': ('The work goes up as a pull request.', 'Only under your /goal, or on your word.'),
     'Review the PR': ('Greptile reviews it; findings get fixed.', 'Three rounds at most.'),
-    'Merge': ('Merged, then checked against what was reviewed.', 'Only on your word, or your /goal.'),
+    'Merge': ('Merged, then checked against what was reviewed.', 'Only under your /goal, or on your word.'),
     'Close': ('Every requirement checked, notes left for the next job.', 'Nothing left for later.'),
 }
 
@@ -714,7 +714,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Open a fresh session': 'Paste the opener the last job left.',
     'Stand up as foreman': "Loads the rules, the playbook and this job's lessons.", 'Site walk': 'Quiz answered cold, graded by the other model family too, machine and ticket checked. Then stop.',
     'Pre-flight': 'The builder proves its tools work: ready or blocked.',
-    'Say go': 'Choosing the ticket is not saying go. Your go names the crew, and it holds for later jobs until you say another.',
+    'Say go': 'Choosing the ticket is not starting it. Your /goal, or your go, starts the job and names the crew; it holds for later jobs until you say another.',
     'Mark it started': 'In progress on the board.',
     'Work order 1: setup and t0': 'Worktree, job record, a baseline of every check. No code.',
     'Scoping': 'Every design fork settled, with what was rejected.',
@@ -745,7 +745,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Shift handover and opener': 'Notes, a quiz and the next opener, ready to paste.',
     'Top out (when the head is reached)': 'Every job done: the board is frozen as the record, with a report and three to five next heads.',
     'Push the records': 'The records pushed.',
-    'How the next job runs': 'The 🚧 YOUR CALL card: with you, an autonomous run or a night shift, ★ on the pick. Nothing starts until you paste one.'}
+    'How the next job runs': 'The 🚧 YOUR CALL card: an autonomous run, a night shift, or with you, ★ on the pick. Nothing starts until you paste one.'}
 # words the flow does not mark but the method does: confirming the next job is the owner's (METHOD.md section 10, step 7a)
 ORDER_WORDS = {"Confirm the next job": "yes"}
 
@@ -786,7 +786,7 @@ ORDER_NOTES = {
               "When the last job closes, the board tops out instead: frozen as the record, a report, and three to five next heads for you to pick from."]),
 }
 # A smaller step's title as the page shows it, where build_flow.py's own title would read as a second project plan
-ORDER_TITLE = {"The plan and gate 1": "The job plan and gate 1"}
+ORDER_TITLE = {"The plan and gate 1": "The job plan and gate 1", "Say go": "Start it: your /goal, or go"}
 # Labels that group a long step's smaller steps: {step: {index of the first smaller step in the group: (label, line)}}
 ORDER_GROUPS = {
     "Build": {1: ("Prepare the job", "Once per job."),
@@ -1933,8 +1933,8 @@ PLAIN_ROLES = {
                         "Runs both inspections, read by fresh agents and by another model family", "Opens the PR and fixes the accepted findings",
                         "Does the foreman's end game: the ledger, the report, the close"],
                        ["Reviews its own work: every review is someone else's"]),
-    "owner": (['Say "go"', "Paste the builder's pointers, unless the two sessions are linked", "Watch the PR",
-               "Give your word for each act that needs it (the list is in `RULES.md`)"],
+    "owner": (["Give the /goal line (one job, or a night shift), or say \"go\" live", "Paste the builder's pointers, unless the two sessions are linked",
+               "Read the morning report, or watch the PR live", "Give your word for each act that needs it, up front in the goal or live (the list is in `RULES.md`)"],
               ["Choose between technical options. The foreman decides on evidence and writes down what it turned down"]),
 }
 
@@ -2011,6 +2011,7 @@ PLAIN = {
         ("r", "A test that fails for no clear reason: find out why. Never rerun it until it passes", ""),
         ("r", "A test it asked for that can't exist: fix the work order, keep the builder's work, note the mistake", ""),
         ("r", "An attempt to break the code that should have failed but passed: that's a missing test. Add it", ""),
+        ("r", "A fix that's failed twice: the third try can go to 2 or 3 attempts in turn, and the tests pick the winner", "a model that failed twice tends to fail the same way"),
     ],
     "f-when-you-write-code-yourself": [
         ("p", "Only when you tell it to take over. The same rules apply."),
@@ -2018,6 +2019,7 @@ PLAIN = {
         ("r", "Keep what other code relies on", "one fix dropped an error code other code needed"),
         ("r", "It can't approve its own fix. Security fixes always go back to the reviewer before the merge", ""),
         ("r", "Treat warnings as errors where they could leak input", ""),
+        ("r", "No job numbers or job history in the code", "they mean nothing to the next reader; the history lives in git and the records"),
     ],
     "f-the-end-game": [
         ("p", "Before the merge."),
@@ -2087,6 +2089,7 @@ PLAIN = {
         ("r", "Report only what it saw. No excuses for surprises", ""),
         ("r", "Evidence for every claim. A claim without it counts as not done", "saying it's done when it isn't is the most common failure"),
         ("r", 'A "Not confirmed" section, with where it looked', ""),
+        ("r", "No job numbers or job history in the code", "the next reader never sees the records"),
         ("h", "Testing made thorough by rule"),
         ("r", "Every new line is tested, or has a reason not to be", ""),
         ("r", "Every safety check is tested by trying to break it, straight away", ""),
@@ -2131,21 +2134,21 @@ PLAIN = {
 
 PLAIN_HASH = {
     "m-job": "01bdcc9b77",
-    "m-steps": "1f42ed5ea4",
+    "m-steps": "f53b4afb06",
     "f-job": "b3cac87d49",
     "f-before-you-plan": "ac3f147d05",
     "f-planning": "cc9465b88d",
     "f-writing-a-work-order": "8f85a49163",
     "f-reviewing-a-work-order": "2d933087ab",
-    "f-when-the-builder-stops": "66ea3cb562",
-    "f-when-you-write-code-yourself": "25d508d8f5",
+    "f-when-the-builder-stops": "d1edcf2ed4",
+    "f-when-you-write-code-yourself": "61b8d8eec9",
     "f-the-end-game": "db4b494c3d",
     "f-talking-to-the-owner": "5ecea1b78d",
     "f-tool-hygiene": "9f36e5fffc",
     "f-your-own-scorecard": "1aac6f628f",
     "b-job": "ffc33f1ee4",
     "b-before-the-job": "c986d78075",
-    "b-every-work-order": "1749c881c8",
+    "b-every-work-order": "dd5fd92834",
     "b-handing-work-orders-over": "78a50f75cb",
     "b-after-every-work-order": "252dedbb5a",
     "b-when-to-switch-builders": "91e3942981",
@@ -2542,7 +2545,7 @@ FRONT = {
         ("foreman", "Foreman", "Or split it: Claude Code on your Claude subscription (or agy on a Gemini model) plans and checks; never writes product code."),
         ("builder", "Builder", "Pi, Claude Code or Antigravity (agy), on a fast or cheap model. Builds; never makes design decisions."),
         ("inspectors", "Inspectors", "Fresh review agents, then another model family: Codex, on your ChatGPT subscription. Find problems; never fix them."),
-        ("you", "Owner: you", "OKs each merge, or the whole night at once."),
+        ("you", "Owner: you", "OKs the whole night up front in one line, or each merge live."),
     ],
     # the owner's angle: long runs without drift, the builder of your choice, and proof for every merge (README lead, 2026-11-24).
     # The link preview (scripts/og-card.mjs) carries the headline, read from the built page.
@@ -2564,7 +2567,7 @@ FRONT = {
         (27.5, 29.5, "Job 13", "the shift ends when the list does"),
         (30.5, 31.5, "One summary", "three jobs merged, waiting for you"),
     ],
-    "shift_lede": "List the jobs before bed. Wake up to merged work.",
+    "shift_lede": "One line before bed is your yes for the jobs it names. Wake up to merged work and a morning report.",
     # the morning report under the night: an example, labelled as one. PR titles in the one format (METHOD.md section 10, templates/PR-BODY.md)
     "morning": [
         ("J41 · board 11: sign-in with a magic link", "every ledger row PASS · Greptile 5/5"),
@@ -2867,90 +2870,17 @@ ADDON_SHORT = {
 # D20: one job, start to finish, in the hero: five site stations, your part and its part. The lanes are the site's short words
 # for README "One job, from your side"; each station names the README steps it comes from and the phrases those steps must
 # still hold, so the build stops when the README changes. (role icon, station, README steps, phrases, you, it)
-ONE_JOB = [
-    ("foreman", "Plan", [1, 2], ["Give the foreman a ticket", "It walks the site", '"go"'],
-     'Pick a ticket, then say <q>go</q>.', "Reads the ticket and your code. Writes a plan."),
-    ("builder", "Build", [3], ["It writes work orders", "the pane link passes each pointer to the builder"],
-     "Nothing: Orca passes each step to the builder.", "Small steps, each built tests first by the builder you chose."),
-    ("inspectors", "Check", [3], ["the two inspections and the acceptance ledger"],
-     "", "Two reviews, then proof for every requirement."),
-    ("you", "Your OK", [4], ['("open the PR")', "up to three Greptile review rounds", '**"merge"** when the evidence satisfies you'],
-     '<q>Open the PR</q>, then <q>merge</q> when you&rsquo;re happy with the proof.', 'Opens the PR, then up to three Greptile reviews.'),
-    (None, "Merged", [5], ["It closes the job, saves the lessons", "proposes the next ticket for you to confirm"],
-     "OK the next ticket.", "Saves lessons and suggests the next ticket."),
-]
-
-
-# D20 part 3: the same five stations under an explicit grant. (you, it or None to keep "With you"'s) per station, per mode.
-# Source: README "Three ways to run a job" and "What it is not"; RULES.md "The one exception: an autonomous run" and "A night shift".
-GOAL_AUTO = "/goal autonomous run: <opener>, until done or stopped"
-GOAL_NIGHT = "/goal night shift: jobs 13, 17, until done or stopped"
-ONE_JOB_MODES = {
-    "auto": [
-        (f"In a fresh session, one line: <code>{GOAL_AUTO.replace("<", "&lt;").replace(">", "&gt;")}</code>", "Plans, and answers its own questions with its pick."),
-        ("Nothing: Orca passes each step to the builder.", None),
-        ("", "Two reviews, then the proof check. Fixes what fails."),
-        ("Nothing to say: your goal covers the PR, up to three automated reviews, and the merge.", "Opens the PR, runs the reviews, merges."),
-        ("Read the PR and the report: every answer it gave itself is listed, so you can reverse it.", "Closes the job and stops. Never starts the next."),
-    ],
-    "night": [
-        (f"Before bed, one line: <code>{GOAL_NIGHT}</code>", "A shift manager starts each job in a fresh session."),
-        ("Nothing: Orca passes each step to the builder.", None),
-        ("", "Two reviews, then the proof check. Fixes what fails."),
-        ("Covered by each job&rsquo;s goal.", "Opens the PR, runs the reviews, merges."),
-        ("Read the morning report.", "Closes the job. The next one starts."),
-    ],
-}
-ONE_JOB_RULES = ["**What goes red is repaired, not a stop.**", "Ask only where these rules or `METHOD.md` name an owner step", "**two repair rounds**", "a security-class finding or an unresolved critical one",
-                 "Greptile under 5/5 after three rounds", "spend reaching the cap", "**It never covers:**", "a fourth Greptile round", "or starting the next job",
-                 "**Any stop in a job ends the shift, and so does a topping out**", "a job past 16 hours", "Every survey answer it gave itself",
-                 "shift boss"]
-ONE_JOB_STOPS = ("<b>It still stops and waits</b>, one line saying why, on: the same check still failing after two fixes; a security problem or an "
-                 "unresolved critical finding; the automated review under 5/5 after three rounds; spend reaching your cap.")
-ONE_JOB_NEVER = ("<b>Your goal never covers</b> tracker moves, messages, edits outside the ticket&rsquo;s files or migrations (unless your repo profile holds a standing grant for them), a force push, "
-                 "a fourth automated review, spend over the cap, or starting the next job.")
-ONE_JOB_NIGHT = "<b>The shift ends</b> at any stop in a job, when the whole goal is built, at the spend cap, or when a job passes 16 hours."
-
-
-def one_job_check_rules() -> None:
-    rules = (ROOT / "RULES.md").read_text(encoding="utf-8")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for ph in ONE_JOB_RULES:
-        if ph not in rules:
-            raise SystemExit(f"build_site: RULES.md no longer says {ph!r}: re-check the one-job strip's modes")
-    for ph in ("With an autonomous-run goal", "with the pane link carrying the pointers", "Any other standing goal grants nothing"):
-        if ph not in readme:
-            raise SystemExit(f"build_site: README no longer says {ph!r}: re-check the one-job strip's modes")
-
-
-# D22: what comes after topping out, the same in every mode (README "Topping out", METHOD.md section 11b)
-ONE_JOB_NEXT = (
-    '<div class="ojnext"><span class="ojnl" aria-hidden="true">Then</span>'
-    '<div class="ojb2 ojrep" data-b="0"><div class="ojbh"><span class="ojtag i">AI</span><b>The report</b></div>'
-    '<p>What was built and what&rsquo;s left, plus three to five ideas for the <em>next goal</em>.</p>'
-    '<ul class="ojheads" aria-label="Ideas for the next goal">' + "".join(f'<li style="--h:{k}"{" class=\"pick\"" if k == 1 else ""}>Idea {k + 1}</li>' for k in range(4)) + '</ul></div>'
-    '<div class="ojb2 ojpick" data-b="1"><div class="ojbh"><span class="ojtag y">You</span><b>You pick one</b></div>'
-    '<p>Whenever you&rsquo;re ready. In every mode, the AI never picks it for you.</p></div>'
-    '<div class="ojb2 ojnew" data-b="2"><div class="ojbh"><span class="ojtag i">AI</span><b>A new board</b>'
-    '<svg viewBox="0 0 110 26" aria-hidden="true"><path d="M2 23h54" stroke="currentColor" stroke-width="3"/>'
-    '<rect class="ojplot" x="8" y="4" width="40" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'
-    '<text x="60" y="21" font-family="Martian Mono,monospace" font-weight="700" font-size="10" fill="currentColor">floor 0</text></svg></div>'
-    '<p>A fresh board for the new goal, and the job loop starts again.</p></div></div>')
-
-
 def one_job_steps() -> list:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     sec = re.search(r"^##+ One job, from your side\s*\n(.*?)(?=^---|^## )", text, re.S | re.M)
     if not sec:
         raise SystemExit("build_site: README.md needs '## One job, from your side'")
     steps = re.findall(r"^\d+\. (.+)$", sec.group(1), re.M)
-    if len(steps) != 5:
-        raise SystemExit(f"build_site: README 'One job, from your side' has {len(steps)} steps, the front page draws 5")
-    for _i, name, refs, phrases, _y, _t in ONE_JOB:
-        src = " ".join(steps[r - 1] for r in refs)
-        for ph in phrases:
-            if ph not in src:
-                raise SystemExit(f"build_site: README 'One job' step(s) {refs} no longer say {ph!r}: re-check ONE_JOB[{name!r}]")
+    # the scene's three gates: two inspections, one by another model family, and nothing merging without the owner's word
+    method = (ROOT / "METHOD.md").read_text(encoding="utf-8")
+    for must in ("**Two inspections after gate 2**", "in a fresh session of a different model family"):
+        if must not in method:
+            raise SystemExit(f"build_site: METHOD.md no longer says {must!r}: re-check the one-job scene's gates")
     method = (ROOT / "METHOD.md").read_text(encoding="utf-8")
     for must in ("freezes it as the project's record", "writes what was built and what's carried over",
                  "offers three to five candidate next heads", "You pick one, whenever you're ready, and the cycle starts again on a new board"):
@@ -2962,23 +2892,6 @@ def one_job_steps() -> list:
         if must not in text:
             raise SystemExit(f"build_site: README no longer says {must!r}: re-check the one-job strip's footnote")
     return steps
-
-
-ONE_JOB_VIS = [
-    # what each station shows; at rest every one is in its finished state
-    '<svg class="ojv" viewBox="0 0 64 40" aria-hidden="true"><rect x="16" y="3" width="30" height="35" fill="var(--ground)" stroke="currentColor" stroke-width="2.4"/>'
-    '<path class="ojw" d="M21 12h20M21 19h20M21 26h13" stroke="currentColor" stroke-width="2.4"/></svg>',
-    '<svg class="ojv" viewBox="0 0 64 40" aria-hidden="true">' + "".join(f'<circle class="ojt" style="--d:{k}" cx="{14 + 18 * k}" cy="20" r="7" stroke="currentColor" stroke-width="2.4"/>' for k in range(3))
-    + '</svg>',
-    '<svg class="ojv" viewBox="0 0 64 40" aria-hidden="true"><g class="ojs2" transform="rotate(-8 32 20)"><rect x="9" y="9" width="46" height="22" fill="none" stroke="#2F8F55" stroke-width="3"/>'
-    '<text x="32" y="25.5" text-anchor="middle" font-family="Martian Mono,monospace" font-weight="800" font-size="12" fill="#2F8F55">PASS</text></g></svg>',
-    '<svg class="ojv" viewBox="0 0 64 40" aria-hidden="true"><g class="ojq"><path d="M6 5h52v22H26l-9 9v-9H6Z" fill="#FBB401" stroke="#101316" stroke-width="2.4" stroke-linejoin="round"/>'
-    '<text x="32" y="20.5" text-anchor="middle" font-family="Martian Mono,monospace" font-weight="800" font-size="11" fill="#101316">merge</text></g>'
-    '<g class="ojq ojgoal" transform="rotate(-6 32 20)"><rect x="5" y="8" width="54" height="22" fill="none" stroke="#101316" stroke-width="3"/>'
-    '<text x="32" y="23.5" text-anchor="middle" font-family="Martian Mono,monospace" font-weight="800" font-size="11" fill="#101316">/goal</text></g></svg>',
-    '<svg class="ojv" viewBox="0 0 64 40" aria-hidden="true"><g class="ojm"><rect x="12" y="22" width="40" height="13" fill="#FBB401" stroke="currentColor" stroke-width="2.4"/>'
-    '<path d="M32 4v13M25 11l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6"/></g></svg>',
-]
 
 
 # The receipt's headline figures, each read from its README row: (row, pattern, figure, caption). The build stops if a row
@@ -3037,58 +2950,151 @@ def morning_html() -> str:
             f'<div class="ycall"><span class="ylab">&#x1F6A7; Your call</span><b>{esc(head)}</b><p>{esc(why)}</p><ul>{o}</ul></div></div>')
 
 
+# the night-shift scene's goal line and captions: (clock, text). The clock is an example night's, like the night shift section's.
+OJ_GOAL = "/goal night shift: jobs 2, 3, 4, until done or stopped"
+OJ_CAPS = [
+    ("22:00", "One line before bed."),
+    ("22:00", "That line is your yes for the jobs it names."),
+    ("22:05", "An AI plans job 2 and builds it, tests first."),
+    ("23:20", "Fresh reviewers check every change."),
+    ("23:40", "Then a model from another company reads it cold."),
+    ("23:45", "It finds one thing. The job goes back."),
+    ("00:10", "Fixed, then checked again."),
+    ("00:30", "Your line covers the merge. A floor goes on."),
+    ("02:40", "Job 3 starts in a fresh session. Same checks, same yes."),
+    ("05:10", "Then job 4."),
+    ("07:00", "Morning report: every job merged. It tops out."),
+    ("07:00", "It suggests what to build next. You pick."),
+]
+
+
+def one_job_frames() -> list:
+    """The night as frames: [ms it holds, caption, the slab's station (0 the job, 1-3 the gates, 4 the building), 1 when in
+    the building column, job number, state classes]. Each frame names every state it shows, so any frame can be drawn on its
+    own. Job 2 is followed closely (gate 2 finds one thing and sends it back); jobs 3 and 4 go through the same gates quickly."""
+    f = []
+    add = lambda ms, cap, at, job, flags: f.append([ms, cap, at, 1 if at == 4 else 0, job, flags])
+    add(2800, 0, 0, 2, "t0 a3 hid")
+    add(2200, 1, 0, 2, "ty a3 hid")
+    add(1400, 2, 0, 2, "ty a0")
+    s = "ty bt"
+    add(800, 2, 0, 2, s + " a0")
+    add(750, 3, 1, 2, s + " a1 rd")
+    s += " p1 d1"
+    add(1200, 3, 1, 2, s + " a1")
+    add(2000, 4, 2, 2, s + " a2 rd")
+    add(1500, 5, 2, 2, s + " a2 f2 red")
+    add(900, 5, 0, 2, s + " a0 f2 red")
+    s += " fx"
+    add(1000, 6, 0, 2, s + " a0 f2")
+    add(800, 6, 2, 2, s + " a2 f2 rd")
+    s += " x2 p2 d2"
+    add(1200, 6, 2, 2, s + " a2")
+    add(750, 7, 3, 2, s + " a3 rd")
+    s += " d3"
+    add(950, 7, 3, 2, s + " a3 pm")
+    add(600, 7, 4, 2, s + " ab")
+    add(700, 7, 4, 2, s + " ab dn")
+    add(700, 7, 0, 2, s + " ab n2 hid")
+    done = "ty bt p1 fx x2 p2"
+    for job, cap, floors in ((3, 8, "n2"), (4, 9, "n2 n3")):
+        b = f"{done} {floors} fast"
+        add(560, cap, 0, job, b + " a0")
+        add(360, cap, 1, job, b + " a1")
+        add(360, cap, 2, job, b + " a2 d1")
+        add(360, cap, 3, job, b + " a3 d1 d2 pm")
+        add(360, cap, 4, job, b + " ab d1 d2 d3")
+        add(430, cap, 4, job, b + " ab d1 d2 d3 dn")
+        add(520, cap, 0, job, b + f" ab d1 d2 d3 n{job} hid")
+    m = done + " n2 n3 n4 d1 d2 d3 hid am top ab"
+    add(2900, 10, 0, 4, m)
+    add(1200, 11, 0, 4, m + " ch")
+    add(3400, 11, 0, 4, m + " ch pk")
+    add(380, 11, 0, 4, m + " ch pk rst")
+    return f
+
+
 def one_job_html() -> str:
+    """"Watch one night shift" as one scene. One /goal line before bed is the owner's yes for the jobs it names; each job goes
+    through three gates (fresh reviewers, another company's model, that yes), lands on the building as a floor, and in the
+    morning the building tops out and asks what's next. Without JavaScript, or with reduced motion, it shows the finished
+    morning; ONE_JOB_JS plays one_job_frames() by setting state classes and moving the slab."""
     one_job_steps()
-    one_job_check_rules()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rules = (ROOT / "RULES.md").read_text(encoding="utf-8")
+    for src, name, musts in ((readme, "README.md", ("/goal night shift: jobs", "each in a fresh session", "for the jobs it names",
+                                                    "/goal autonomous run:", "read the morning report")),
+                             (rules, "RULES.md", ("**A night shift: several autonomous runs in a row.**", "**It stops and waits**"))):
+        for must in musts:
+            if must not in src:
+                raise SystemExit(f"build_site: {name} no longer says {must!r}: re-check the night-shift scene (one_job_html)")
+    other = _hat("#C38BD9", '<circle cx="35" cy="38" r="6" fill="#EFE3F5" stroke="#101316" stroke-width="2.4"/>'
+                            '<path d="M39.5 42.5l5 5" stroke="#101316" stroke-width="3.2" stroke-linecap="round"/>')
+    # the building, drawn 1:1 in the scene's own pixels so the travelling slab can land on it: ground at y=244, 24px floors
+    floor = lambda k, extra: (f'<g class="off{extra}" data-f="{k}"><rect x="39" y="{221 - 24 * k}" width="82" height="24" stroke="currentColor" stroke-width="2"/>'
+                              f'<text x="80" y="{236.5 - 24 * k}">Job 0{k + 1}</text></g>')
+    zig = "M134 16" + "".join(f"L{146 if k % 2 else 134} {16 + 19 * k}" for k in range(1, 13))
+    bld = ('<svg class="ofbs" viewBox="0 0 160 250" width="160" height="250" aria-hidden="true">'
+           '<g stroke="currentColor" fill="none" stroke-width="2"><path d="M134 16V244M146 16V244"/>'
+           f'<path d="{zig}" stroke-width="1.3" opacity=".55"/><path d="M6 16H158" stroke-width="3"/>'
+           '<path d="M140 3V16M140 3L34 16M140 3L158 16" stroke-width="1.3"/>'
+           '<rect x="149" y="17.5" width="9" height="12" fill="currentColor"/><rect x="73" y="13" width="14" height="6" fill="currentColor"/>'
+           '<path d="M2 245H158" stroke-width="3"/><path d="M10 246l-5 4M24 246l-5 4M38 246l-5 4M122 246l-5 4M136 246l-5 4M150 246l-5 4" stroke-width="1.3" opacity=".55"/></g>'
+           '<g class="ofmoon"><circle cx="20" cy="124" r="8" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/>'
+           '<circle cx="24.5" cy="120.5" r="6.5" fill="var(--panel-2)"/><path d="M9 100h.1M30 104h.1M14 146h.1M112 62h.1M52 84h.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></g>'
+           '<g class="ofsun"><circle cx="20" cy="124" r="7" fill="#FBB401" stroke="#101316" stroke-width="1.8"/>'
+           '<path d="M20 111v3M20 134v3M7 124h3M30 124h3M10.8 114.8l2.1 2.1M27.1 131.1l2.1 2.1M10.8 133.2l2.1-2.1M27.1 116.9l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g>'
+           + "".join(f'<rect class="ofgh" x="39" y="{221 - 24 * k}" width="82" height="24"/>' for k in (1, 2, 3))
+           + floor(0, " old") + "".join(floor(k, " t") for k in (1, 2, 3))
+           + '<g class="oftopg"><rect x="31" y="141" width="98" height="7" fill="#F4F4EF" stroke="#101316" stroke-width="2"/>'
+           '<path d="M80 141V111" stroke="currentColor" stroke-width="2.4"/><path d="M80 112h20l-5 7 5 7H80Z" fill="#E0442F" stroke="#101316" stroke-width="1.8"/></g></svg>')
+    door = '<span class="ofd" aria-hidden="true"><i></i></span>'
+    card = lambda k, icon, title, who, text, row, gate=True: (
+        f'<li class="ofx o{k}{" og" if gate else ""}"><div class="ofh">{icon}<div><b>{title}</b><small>{who}</small></div></div>'
+        f'<p>{text}</p><div class="ofr">{row}</div>{door if gate else ""}</li>')
+    caps = "".join(f'<span class="c{k}"><b>{clk}</b><span>{esc(text)}</span></span>' for k, (clk, text) in enumerate(OJ_CAPS))
+    jobs = re.search(r"jobs [\d, ]*\d", OJ_GOAL).group(0)
+    return ('<div class="oj" id="oj"><div class="ojk"><b>Watch one night shift</b>'
+            '<span>One line before bed. Built by one AI, checked by another company&rsquo;s, merged on the yes you gave up front.</span></div>'
+            f'<p class="ofgo"><b>You, before bed</b><code>{esc(OJ_GOAL)}</code></p>'
+            '<div class="ofs"><ol class="ofl">'
+            + card(0, ROLE_ICONS["master"], "The job", "An AI", "Plans it and builds it, tests first, one small step at a time.",
+                   '<span class="ofst ofbt">Built</span><span class="ofm offx">1 fix</span>', gate=False)
+            + card(1, ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "A fresh session reads every change, nine kinds of check.",
+                   '<span class="ofst ofp">Pass</span>')
+            + card(2, other, "Check 2", "Another company&rsquo;s model", "Reads it cold. One finding: sent back, fixed, checked again.",
+                   '<span class="ofm offd">1 finding</span><span class="ofst ofp">Pass</span>')
+            + card(3, ROLE_ICONS["you"], "Your yes", "Gate", "Nothing merges without it. That one line gave it, up front.",
+                   f'<span class="ofpm"><b>/goal</b><span>{esc(jobs)}</span></span>')
+            + '</ol>'
+            f'<div class="ob">{bld}<i class="ofcb" aria-hidden="true"></i><b class="oftop">Topped out</b>'
+            '<div class="ofnx"><div class="oftl" aria-hidden="true"><span></span><b></b></div>'
+            '<div class="ofnc"><span>What&rsquo;s next? <b>You pick.</b></span><ul class="ofchips" aria-label="Suggested next goals">'
+            '<li>A</li><li class="pick">B</li><li>C</li></ul></div></div></div>'
+            f'<div class="ofcw"><p class="ofcap" aria-hidden="true">{caps}</p>'
+            '<button class="ofpp" type="button" hidden>Pause</button>'
+            f'<div class="ofpips" aria-hidden="true">{"<i></i>" * len(OJ_CAPS)}</div>'
+            '<p class="ofsum">One line before bed is your yes for the jobs it names. Each job is built test-first, checked by fresh '
+            'reviewers, then read cold by a model from another company; a finding sends it back to be fixed. Each merged job adds a '
+            'floor. When every job is done it tops out and suggests what to build next. You pick.</p></div>'
+            '<span class="oftk" aria-hidden="true">Job 02</span></div>'
+            '<p class="offoot">An example night. The line covers only the jobs it names, and any stop in a job ends the shift and '
+            'waits for you. For a single job, one <code>/goal autonomous run</code> line does the same. Or stay and say &ldquo;merge&rdquo; '
+            'yourself, job by job. <a href="#shift">The night shift &darr;</a></p></div>'
+            + ONE_JOB_JS.replace("__T__", json.dumps(one_job_frames(), separators=(",", ":"))))
 
-    def mv(you_html, auto_html, night_html):
-        return (f'<span class="mv m-you">{you_html}</span><span class="mv m-auto">{auto_html}</span><span class="mv m-night">{night_html}</span>')
-    floor = '<svg class="ri" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40h32M12 40V20h24v20" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="12" y="12" width="24" height="8" fill="#FBB401" stroke="#101316" stroke-width="2.4"/></svg>'
-    cols = []
-    for k, ((icon, name, _r, _p, you, it), vis) in enumerate(zip(ONE_JOB, ONE_JOB_VIS)):
-        ic = ROLE_ICONS[icon] if icon else floor
-        nothing = '<i class="ojnil">Nothing. It carries on.</i>'
-        (ay, ai), (ny, ni) = ONE_JOB_MODES["auto"][k], ONE_JOB_MODES["night"][k]
-        title = mv(esc(name), "Covered by your goal", "Covered by your goal") if k == 3 else esc(name)
-        cols.append(f'<div class="ojst" data-s="{k}"><div class="ojhd"><span class="ojn">{k + 1}</span>{ic}<b>{title}</b>{vis}</div>'
-                    f'<p class="ojy">{mv(you or nothing, ay or nothing, ny or nothing)}</p><p class="oji">{mv(it, ai or it, ni or it)}</p></div>')
-    floors = "".join(f'<rect class="ojf" style="--f:{k}" x="22" y="{128 - 24 * k}" width="76" height="22" fill="var(--panel)" stroke="currentColor" stroke-width="3"/>'
-                     f'<path class="ojf" style="--f:{k}" d="M32 {135 - 24 * k}h10M54 {135 - 24 * k}h10M76 {135 - 24 * k}h10" stroke="currentColor" stroke-width="3"/>' for k in range(4))
-    bld = ('<div class="ojb"><svg viewBox="0 0 120 160" aria-hidden="true"><path d="M4 151h112" stroke="currentColor" stroke-width="3"/>'
-           f'{floors}<g class="ojtop"><rect x="14" y="50" width="92" height="7" fill="#FBB401" stroke="#101316" stroke-width="2.4"/>'
-           '<path d="M98 50V20" stroke="currentColor" stroke-width="2.6"/><path d="M98 21h18l-5 6 5 6H98Z" fill="#E0442F" stroke="#101316" stroke-width="2"/></g>'
-           '<g class="ojfz" transform="rotate(-8 60 140)"><rect x="18" y="131" width="84" height="18" fill="var(--panel)" stroke="#E0442F" stroke-width="2.2"/>'
-           '<text x="60" y="143.5" text-anchor="middle" font-family="Martian Mono,monospace" font-weight="800" font-size="7.6" fill="#E0442F" textLength="76" lengthAdjust="spacingAndGlyphs">FROZEN: THE RECORD</text></g></svg>'
-           '<p class="ojcap"><b>Topped out</b><span>Each merged job adds a floor. When the whole goal is built, the building tops out.</span></p></div>')
-    modes = "".join(f'<input type="radio" name="ojm" id="ojm-{m}" value="{m}"{" checked" if m == "you" else ""}><label for="ojm-{m}"><b>{t}</b><small>{c}</small></label>'
-                    for m, t, c in (("you", "With you", "You give each word: go, open the PR, merge."),
-                                    ("auto", "Autonomous run", "One /goal line takes one job to the merge."),
-                                    ("night", "Night shift", "One line before bed: several jobs in a row.")))
-    lim = (f'<div class="ojlim mvb m-auto m-night"><p>{ONE_JOB_STOPS} After a stop it goes on only on your word.</p><p>{ONE_JOB_NEVER}</p>'
-           f'<p class="mvb m-night">{ONE_JOB_NIGHT} <a href="#shift">The night shift, in full &darr;</a></p></div>')
-    return ('<div class="oj" id="oj"><div class="ojk"><b>Watch one job</b><span>Your part, and the AI&rsquo;s part, from ticket to merge.</span></div>'
-            f'<div class="ojways"><span class="ojwl" id="ojwl">Three ways to run a job<small>Pick one to see its loop</small></span><div class="ojmode" role="radiogroup" aria-labelledby="ojwl">{modes}</div></div>'
-            '<div class="ojg"><div class="ojlab" aria-hidden="true"><span></span><span class="y">You</span><span class="i">The AI</span></div>'
-            + "".join(cols) + bld + ONE_JOB_NEXT + '</div>'
-            '<div class="ojfoot">' + lim + '</div></div>'
-            + ONE_JOB_JS)
 
-
-ONE_JOB_JS = (r"""<script>(function(){var r=document.getElementById("oj");if(!r||matchMedia("(prefers-reduced-motion:reduce)").matches||matchMedia("(max-width:640px)").matches||!window.IntersectionObserver)return;
-var st=[].slice.call(r.querySelectorAll(".ojst")),g=r.querySelector(".ojg"),t=document.createElement("div");t.className="ojtk";t.setAttribute("aria-hidden","true");g.appendChild(t);
-var job=0,s=-1,tm=null,on=false;function place(){var e=st[Math.max(s,0)],a=e.querySelector(".ojhd"),n=e.querySelector(".ojn");t.style.transform="translate("+Math.max(e.offsetLeft+a.offsetWidth-t.offsetWidth-8,e.offsetLeft+n.offsetLeft+n.offsetWidth+6)+"px,"+(e.offsetTop-25)+"px)"}
-function reset(){job=0;s=-1;r.classList.remove("topped");[].forEach.call(r.querySelectorAll(".ojb2"),function(e){e.classList.remove("hit","now")});[].forEach.call(r.querySelectorAll(".ojf"),function(f){f.classList.remove("on")});st.forEach(function(e){e.classList.remove("hit","now")})}
-function tick(){if(!on)return;var d=900;
- if(s===4){[].forEach.call(r.querySelectorAll('.ojf[style*="--f:'+job+'"]'),function(f){f.classList.add("on")});job++;
-  if(job===4){r.classList.add("topped");st.forEach(function(e){e.classList.remove("now")});t.classList.remove("on");var bs=[].slice.call(r.querySelectorAll(".ojb2"));
-   var beat=function(b){bs.forEach(function(e,k){e.classList.toggle("now",k===b);if(k<=b)e.classList.add("hit")});if(b<2){tm=setTimeout(function(){beat(b+1)},2200)}else{tm=setTimeout(function(){reset();tick()},2600)}};
-   tm=setTimeout(function(){beat(0)},1400);return}
-  s=-1;st.forEach(function(e){e.classList.remove("hit","now")});d=500}
- else{s++;st.forEach(function(e,k){e.classList.toggle("now",k===s)});st[s].classList.add("hit");t.textContent="Ticket 0"+(job+1);t.classList.add("on");place();d=s===4?1100:950}
- tm=setTimeout(tick,d)}
-r.classList.add("play");reset();
-new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!on){on=true;tick()}else if(!v&&on){on=false;clearTimeout(tm)}},{threshold:.3}).observe(r);
-addEventListener("resize",function(){if(s>=0)place()})})()</script>""")
+# plays one_job_frames() in a loop while the scene is on screen and the tab is showing; the button pauses and plays it. With
+# reduced motion it stays on the finished scene until the visitor presses Play. No JavaScript keeps the finished scene.
+ONE_JOB_JS = r"""<script>(function(){var r=document.getElementById("oj");if(!r||!window.IntersectionObserver)return;
+var T=__T__,tk=r.querySelector(".oftk"),bt=r.querySelector(".ofpp"),tm=0,vis=false,begun=false,n=0,run=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+function show(){var x=T[n];r.className="oj js play "+x[5];r.setAttribute("data-cap",x[1]);r.style.setProperty("--i",x[2]);r.style.setProperty("--b",x[3]);r.style.setProperty("--k",x[4]);tk.textContent="Job 0"+x[4];
+tm=setTimeout(function(){n=(n+1)%T.length;show()},x[0])}
+function sync(){clearTimeout(tm);var go=run&&vis&&!document.hidden;if(go){begun=true;show()}else if(begun)r.classList.add("pz");
+bt.textContent=run?"Pause":"Play";bt.setAttribute("aria-label",run?"Pause the animation":"Play the animation")}
+if(run){r.className="oj js play hid";r.setAttribute("data-cap","0")}else r.classList.add("js");
+bt.hidden=false;bt.onclick=function(){run=!run;sync()};document.addEventListener("visibilitychange",sync);sync();
+new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v===vis)return;vis=v;if(v&&run)n=0;sync()},{threshold:.15}).observe(r)})()</script>"""
 
 
 def addon_parts() -> list:
@@ -3280,7 +3286,7 @@ def crews_pane() -> str:
             '<h4 class="idea1">Two crews. <em>The same checks.</em></h4>'
             '<p class="lead">Pick who builds: a master builder, or a foreman with a builder. It&rsquo;s about the model you want building, not how hard the job is. '
             'Your first job asks, and your answer holds until you say another.</p>'
-            '<div class="crword"><i>Your word</i>&ldquo;go, master builder&rdquo; &middot; &ldquo;go, foreman&rdquo;</div>'
+            '<div class="crword"><i>In your goal</i>&ldquo;/goal autonomous run: &hellip;, master builder&rdquo; &middot; <i>or live</i>&ldquo;go, master builder&rdquo; &middot; &ldquo;go, foreman&rdquo;</div>'
             '<div class="crc">'
             + card("cm", 0, ROLE_ICONS["master"], "Master builder", "your strong model plans and builds", "m", "Read its job")
             + card("cf", 1, ROLE_ICONS["foreman"] + ROLE_ICONS["builder"], "Foreman and builder", "a fast or cheap model codes", "f", "Read the foreman&rsquo;s job")
@@ -3289,7 +3295,7 @@ def crews_pane() -> str:
             '<p>The same route in Claude Code, codex or agy, each in its own Orca pane. Only the seats change, so no model family ever checks its own work.</p>'
             + lanes +
             '<ul class="crkey"><li><i class="sh sh-master" aria-hidden="true"></i>The master builder</li><li><i class="sh sh-inspectors" aria-hidden="true"></i>Someone else checks</li>'
-            '<li><i class="sh sh-you" aria-hidden="true"></i>Your word, or your /goal unattended</li></ul></section>')
+            '<li><i class="sh sh-you" aria-hidden="true"></i>Your /goal up front, or your word live</li></ul></section>')
 
 
 def enforced_rows() -> list:
@@ -3349,7 +3355,6 @@ PHONE_CSS = r"""
 .tabs[role=tablist]::-webkit-scrollbar{display:none}
 .tabs[role=tablist]>*{flex:0 0 auto!important;width:auto!important;min-width:0;max-width:80vw}
 }
-@media (max-width:480px){.ojmode{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:420px){.mbar .where{display:none}}
 @media (max-width:980px){.rq .pass{order:1}}
 """
@@ -3585,119 +3590,175 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 .addon .adpy b{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 @media (max-width:820px){.addon .adkit{grid-template-columns:1fr}.addon .adc{border-right:0;border-bottom:1px solid var(--line)}.addon .adc:last-child{border-bottom:0}}
 
-/* watch one job: five stations, your lane and its lane, and the building it tops out; complete at rest */
-.oj{padding:20px 28px 18px;border-bottom:3px solid var(--ink)}
-.ojk{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:14px}
-.ojk b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:7px 9px}
-.ojk span{font-size:14px;color:var(--ink-2)}
-.ojg{position:relative;display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr)) 190px;grid-template-rows:auto auto auto;column-gap:8px}
-.ojlab,.ojst{display:grid;grid-template-rows:subgrid;grid-row:1/span 3}
-.ojlab span{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
-.ojlab .y{background:#FBB401;color:#101316;border:2px solid #101316;margin-top:8px}.ojlab .i{background:var(--ink);color:var(--ground);margin-top:6px}
-.ojhd{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:4px 8px;padding:10px 10px 8px;border:2px solid var(--ink);background:var(--ground);transition:background .25s,box-shadow .25s,transform .25s}
-.ojhd .ri{width:30px;height:30px;color:var(--ink)}.ojhd b{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ojn{position:absolute;top:-9px;left:-9px;display:grid;place-items:center;width:20px;height:20px;background:#FBB401;color:#101316;border:2px solid #101316;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace}
-.ojv{grid-column:1/-1;width:64px;height:40px;color:var(--ink);justify-self:start}
-.ojy,.oji{margin:0;padding:9px 10px;font-size:12.5px;line-height:1.4}
-.ojy{margin-top:8px;background:rgba(251,180,1,.22);border-left:4px solid #FBB401}
-.oji{margin-top:6px;padding:8px 10px;font-size:12px;line-height:1.35;background:var(--ink);color:var(--ground);box-shadow:8px 0 0 var(--ink)}
-.ojst[data-s="4"] .oji{box-shadow:none}
-.ojy q,.oji q{font:600 .92em "Martian Mono",ui-monospace,monospace;quotes:"\201C" "\201D"}
-.ojt{fill:#3FAE6A}
-.ojst[data-s="3"] .ojhd{border-bottom-width:0;padding-bottom:16px;background-image:repeating-linear-gradient(-45deg,#101316 0 6px,#FBB401 6px 12px);background-size:100% 8px;background-repeat:no-repeat;background-position:bottom}
-.ojst[data-s="3"] .ojhd .ri [fill="#101316"]{fill:currentColor}.ojst[data-s="3"] .ojhd .ri [stroke="#101316"]{stroke:currentColor}
-.ojgoal [stroke="#101316"]{stroke:currentColor}.ojgoal text{fill:currentColor}
-.ojb{grid-row:1/span 3;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink)}
-.ojb svg{width:100%;max-width:180px;height:auto;align-self:center}
-.ojcap{margin:4px 0 0;text-align:center}.ojcap b{display:block;font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:#E0442F}
-.ojcap span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--ink-2)}
-:root[data-theme="dark"] .ojcap b{color:#FF7A66}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ojcap b{color:#FF7A66}}
-.ojnote{margin:12px 0 0;align-self:start;font-size:13px;color:var(--ink-3)}.ojnote code{font:600 .92em "Martian Mono",ui-monospace,monospace}
-/* playing: stations wait, the ticket moves, floors rise, the beam goes on last */
-.ojtk{position:absolute;left:0;top:0;z-index:2;padding:5px 7px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 #101316;opacity:0;transition:transform .55s cubic-bezier(.5,0,.3,1),opacity .3s;pointer-events:none}
-.ojtk.on{opacity:1}
-.oj.play .ojst .ojw{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .6s}.oj.play .ojst.hit .ojw{stroke-dashoffset:0}
-.oj.play .ojst .ojt{fill:var(--ground);transition:fill .2s calc(var(--d)*.22s)}.oj.play .ojst.hit .ojt{fill:#3FAE6A}
-.oj.play .ojst .ojs2,.oj.play .ojst .ojq,.oj.play .ojst .ojm{transform-box:fill-box;transform-origin:center;transform:scale(.4);opacity:.15;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .2s}
-.oj.play .ojst.hit .ojs2{transform:rotate(-8deg);opacity:1}.oj.play .ojst.hit .ojq,.oj.play .ojst.hit .ojm{transform:none;opacity:1}
-.oj.play .ojst.now .ojhd{background:#FBB401;color:#101316;box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
-.oj.play .ojst.now .ojhd .ojv,.oj.play .ojst.now .ojhd .ri{color:#101316}
-.oj.play .ojf{opacity:.3;transition:opacity .4s}.oj.play .ojf.on{opacity:1}
-.oj.play .ojtop{transform:translateY(-26px);opacity:0;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .3s}.oj.play.topped .ojtop{transform:none;opacity:1}
-.oj.play .ojcap b{opacity:.6;transition:opacity .3s}.oj.play.topped .ojcap b{opacity:1}
-@media (min-width:901px) and (max-width:1240px){.ojhd{padding:10px 8px 8px;column-gap:6px}.ojhd b{font-size:15px}}
-@media (max-width:900px){.ojg{grid-template-columns:repeat(5,minmax(0,1fr))}.ojlab{display:none}.ojb{grid-column:1/-1;grid-row:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;margin-top:12px}.ojb svg{width:90px;flex:none}.ojcap{text-align:left}}
-@media (max-width:640px){.oj{padding:18px 16px}.ojg{display:flex;flex-direction:column;gap:14px}.ojst{display:block}.ojtk{display:none}
- .ojhd{grid-template-columns:auto auto 1fr}.ojv{grid-column:auto;justify-self:end;height:32px}
- .ojy::before,.oji::before{grid-row:1;grid-column:1;align-self:start;display:inline-block;margin-right:7px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 5px;vertical-align:1px}
- .ojy::before{content:"You";background:#FBB401;color:#101316}.oji::before{content:"It";background:var(--ground);color:var(--ink)}.oji{box-shadow:none}}
-
-/* the mode switch: with you, an autonomous run, a night shift; plain radios, so it works without script */
-/* three ways to run a job: equal, always visible; every mode's text sits in the same cell, so nothing changes size */
-.ojways{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px;margin:0 0 30px}
-.ojwl{font:800 19px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ojwl small{display:block;margin-top:5px;font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.ojmode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ojmode input{position:absolute;opacity:0;width:1px;height:1px}
-.ojmode label{position:relative;display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;cursor:pointer;color:var(--ink-2);background:var(--ground);
- border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s}
-.ojmode label b{display:flex;align-items:center;gap:8px;font:700 11px/1.1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.ojmode label b::before{content:"";flex:none;width:12px;height:12px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
-.ojmode label small{font-size:12px;line-height:1.35}
-.ojmode label:hover{background:var(--panel);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
-.ojmode input:checked+label{background:#FBB401;color:#101316;transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.ojmode input:checked+label b{color:#101316}
-.ojmode input:checked+label b::before{background:#101316;box-shadow:inset 0 0 0 2px #FBB401}
-.ojmode input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
-.ojy,.oji,.ojhd>b,.ojfoot{display:grid;grid-template-columns:auto minmax(0,1fr)}
-.ojy>.mv,.oji>.mv,.ojhd>b>.mv{grid-row:1;grid-column:2}
-.ojfoot>*{grid-row:1;grid-column:1/-1}
-.oj:not(:has(#ojm-auto:checked)):not(:has(#ojm-night:checked)) .ojfoot{display:none}
-.oj .mv:not(.m-you),.oj .mvb:not(.m-you){visibility:hidden}
-.oj:has(#ojm-auto:checked) .m-you,.oj:has(#ojm-night:checked) .m-you{visibility:hidden}
-.oj:has(#ojm-auto:checked) .m-auto,.oj:has(#ojm-night:checked) .m-night{visibility:visible}
-.oj .ojgoal{display:none}
-.oj:has(#ojm-auto:checked) .ojgoal,.oj:has(#ojm-night:checked) .ojgoal{display:inline}
-.oj:has(#ojm-auto:checked) .ojq:not(.ojgoal),.oj:has(#ojm-night:checked) .ojq:not(.ojgoal){display:none}
-.ojy code{font:600 .9em "Martian Mono",ui-monospace,monospace;background:var(--ground);padding:1px 4px;overflow-wrap:anywhere}
-.ojnil{color:var(--ink-3)}
-.ojlim{margin-top:12px;padding:12px 14px;border:2px solid var(--ink);border-left:8px solid #E0442F;background:var(--ground)}
-.ojlim p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)}.ojlim p+p{margin-top:6px}.ojlim b{color:var(--ink)}
-.ojlim q{font:600 .92em "Martian Mono",ui-monospace,monospace;quotes:"\201C" "\201D"}
-.ojlim a{font:700 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink);white-space:nowrap}
-@media (max-width:640px){.ojways{grid-template-columns:1fr}.ojmode{gap:8px}.ojmode label{padding:8px 7px;box-shadow:3px 3px 0 var(--ink)}.ojmode label b::before{width:10px;height:10px}.ojmode label b{font-size:9.5px}.ojmode label small{font-size:11px}}
-
+/* the hero's buttons */
 .board .tobtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.board .tobtns .toinst{margin-top:0}
 .tobtns .toinst.tonew,.tobtns .toinst.tonew:visited{background:#FBB401;color:#101316;border-color:#101316}.tobtns .toinst.tonew:hover{background:var(--ink);color:var(--ground)}
 .board .toinst.togh{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--ground)}.board .toinst.togh:hover{background:#FBB401;color:#101316}.board .togh svg{width:13px;height:13px}
 .board .toinst{display:inline-block;margin-top:14px;padding:7px 10px;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:2px solid var(--ink);text-decoration:none}
 .board .toinst:hover{background:#FBB401;color:#101316;border-color:#101316}
 #install{scroll-margin-top:16px}
-
-/* after the last job: the report and its next heads, your pick, a new board; complete at rest */
-.ojnext{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px 20px;margin-top:8px}
-.ojnl{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;border:2px solid var(--ink);color:var(--ink)}
-.ojb2{position:relative;padding:8px 10px 9px;border:2px solid var(--ink);background:var(--ground);transition:background .25s,box-shadow .25s,transform .25s}
-.ojb2+.ojb2::before{content:"\2192";position:absolute;left:-17px;top:50%;transform:translateY(-50%);font:700 13px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink)}
-.ojbh{display:flex;align-items:center;gap:7px;min-height:22px}
-.ojbh>b{font:800 15px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ojb2 p{margin:5px 0 0;font-size:12px;line-height:1.35;color:var(--ink-2)}.ojb2 em{font-style:normal;font-weight:700;color:var(--ink)}
-.ojtag{display:inline-block;padding:3px 5px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-.ojtag.y{background:#FBB401;color:#101316}.ojtag.i{background:var(--ink);color:var(--ground)}
-.ojpick{background:rgba(251,180,1,.22);border-left:6px solid #FBB401}
-.ojheads{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0;padding:0}
-.ojheads li{padding:3px 6px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;border:2px solid var(--ink);background:var(--panel);color:var(--ink)}
-.ojheads li.pick{background:#FBB401;color:#101316;border-color:#101316;box-shadow:2px 2px 0 var(--ink)}
-.ojnew svg{display:block;flex:none;width:86px;height:20px;margin-left:auto;color:var(--ink)}
-.oj.play .ojfz{opacity:0;transition:opacity .3s}.oj.play.topped .ojfz{opacity:1}
-.oj.play .ojb2{opacity:.75}.oj.play .ojb2.hit{opacity:1}
-.oj.play .ojb2.now{box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
-.oj.play .ojheads li{opacity:.25;transition:opacity .3s calc(var(--h)*.25s)}.oj.play .ojrep.hit .ojheads li{opacity:1}
-.oj.play .ojheads li.pick{background:var(--panel);color:var(--ink);border-color:var(--ink);box-shadow:none;transition:opacity .3s,background .2s,box-shadow .2s}
-.oj.play .ojpick.hit~* .ojheads li.pick,.oj.play .ojnext:has(.ojpick.hit) .ojheads li.pick{background:#FBB401;color:#101316;border-color:#101316;box-shadow:2px 2px 0 var(--ink)}
-.oj.play .ojplot{stroke-dashoffset:40;transition:stroke-dashoffset .8s}.oj.play .ojnew.hit .ojplot{stroke-dashoffset:0}
-@media (max-width:900px){.ojnext{grid-row:auto;grid-template-columns:repeat(3,minmax(0,1fr))}.ojnl{display:none}}
-@media (max-width:640px){.ojnext{display:flex;flex-direction:column;gap:14px}.ojb2+.ojb2::before{content:"\2193";left:50%;top:-14px;transform:translateX(-50%)}}
+/* watch one night shift: one scene. One /goal line before bed is the yes; each job rides the rail through three gates (fresh
+   reviewers, another company's model, that yes), is craned onto the building as a floor, and by morning the building tops out
+   and asks what's next. At rest (no JS, reduced motion) every gate is open and the building is topped out. Wide: the rail and
+   the travelling slab. Narrow (the scene under 820px): the cards stack, each gate's door sits in its card, floors drop in. */
+.oj{padding:20px 28px 22px;border-bottom:3px solid var(--ink);container-type:inline-size;--ok:#1E7B4A;--bad:#C2372B;--oink:var(--ink);counter-reset:ofj var(--k,2)}
+:root[data-theme="dark"] .oj{--ok:#5FC98A;--bad:#FF7A6E}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .oj{--ok:#5FC98A;--bad:#FF7A6E}}
+.ojk{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:14px}
+.ojk b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:7px 9px}
+.ojk span{flex:1 1 20ch;font:800 clamp(20px,2.1vw,27px)/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+/* the one line, typed once: it stays up all night as the standing yes */
+.ofgo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;padding:9px 12px;background:#101316;border:2px solid var(--ink);box-shadow:4px 4px 0 #FBB401}
+.ofgo b{flex:none;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#101316;background:#FBB401;padding:6px 7px 5px}
+.ofgo code{flex:1 1 24ch;min-width:0;font:700 clamp(12px,1.25vw,15px)/1.4 "Martian Mono",ui-monospace,monospace;color:#FBB401;background:none;overflow-wrap:anywhere}
+.ofgo code::before{content:"> ";color:#8A938D}
+.ofs{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ofl{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ofx{position:relative;display:flex;flex-direction:column;gap:7px;padding:11px 10px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0;transition:box-shadow .25s,border-color .25s}
+.ofh{display:flex;align-items:center;gap:9px}
+.ofh{padding-right:76px}.og .ofh{padding-right:118px}
+.ofh .ri{width:38px;height:38px;flex:none}
+.ofh b{display:block;font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.ofh small{display:block;margin-top:3px;font:700 10px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ofx p{margin:0;font-size:13.5px;line-height:1.42;color:var(--ink-2)}
+.o1{border-top:6px solid #3FAE6A;--gc:#3FAE6A}.o2{border-top:6px solid #C38BD9;--gc:#C38BD9}.o3{border-top:6px solid #FBB401;--gc:#FBB401}
+.o3 .ofh small{color:var(--ink)}
+.o3 .ofh .ri{background:#FBB401;border:2px solid #101316;padding:3px;box-sizing:border-box}
+/* each card's bottom row: its stamps, and on gate 3 the goal line pinned up as the permit */
+.ofr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:6px;min-height:34px}
+.ofst{font:800 13px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border:3px solid currentColor;transform:rotate(-5deg)}
+.ofp{color:var(--ok)}.ofbt{color:var(--ink)}
+.ofm{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;padding:4px 6px;border:1.5px solid currentColor;white-space:nowrap}
+.offd{font-size:9px;padding:4px 5px;letter-spacing:.02em;color:var(--bad);text-decoration:line-through;text-decoration-thickness:1.5px;transform-origin:0 50%}.offx{color:var(--ok)}
+.ofpm{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;margin-top:4px;padding:8px 9px 6px;font:700 10.5px/1.35 "Martian Mono",ui-monospace,monospace;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+.ofpm b{font-weight:800;font-size:14px}.ofpm span{white-space:nowrap}
+.ofpm::before{content:"";position:absolute;left:50%;top:-6px;width:8px;height:8px;margin-left:-6px;border-radius:50%;background:#E0442F;border:2px solid #101316}
+/* a gate's door: a roller shutter with a lamp on top. Shut and red until the job passes; open and green after */
+.ofd{position:absolute;top:24px;right:12px;width:30px;height:34px;box-sizing:border-box;border:3px solid var(--ink);border-top:5px solid var(--gc);border-bottom:0;z-index:3}
+.ofd::before{content:"";position:absolute;left:50%;top:-20px;width:10px;height:10px;margin-left:-7px;border-radius:50%;border:2px solid var(--ink);background:#3FAE6A}
+.ofd i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,var(--ink) 0 2px,var(--panel-2) 2px 6px);transform-origin:50% 0;transform:scaleY(.16);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.o3 .ofd i{background:repeating-linear-gradient(-45deg,#101316 0 5px,#FBB401 5px 10px)}
+/* the site: a crane over the building, floors labelled by job, tonight's in hi-vis */
+.ob{position:relative;display:flex;flex-direction:column;align-items:center;padding:0;border:2px solid var(--oink);background:var(--panel-2);box-shadow:4px 4px 0 var(--oink);text-align:center;min-width:0;transition:box-shadow .25s,background-color .9s}
+.ofbs{display:block;flex:none;width:160px;height:250px;margin-top:-2px;color:var(--ink);overflow:visible;transition:color .9s}
+.ofbs text{font:700 9.5px "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-anchor:middle;text-transform:uppercase;fill:#101316}
+.ofgh{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 4;opacity:.7}.off rect{fill:#FBB401}.off.old rect{fill:var(--panel)}.off.old text{fill:var(--ink-3)}
+.ofmoon{opacity:0}
+.ofcb{position:absolute;left:50%;top:16px;width:2px;height:22px;margin-left:-1px;background:var(--ink);transition:height .65s cubic-bezier(.45,0,.3,1)}
+.ofcb::after{content:"";position:absolute;left:-3px;bottom:0;width:8px;height:3px;background:var(--ink)}
+.oftop{position:absolute;top:46px;left:0;right:8px;width:max-content;margin:0 auto;padding:4px 9px 3px;background:var(--panel-2);font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#E0442F;border:3px solid #E0442F;transform:rotate(-4deg)}
+:root[data-theme="dark"] .oftop{color:#FF7A6E;border-color:#FF7A6E}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .oftop{color:#FF7A6E;border-color:#FF7A6E}}
+.ofnx{align-self:stretch;flex:1;display:grid;align-items:center;justify-items:center;margin-top:8px;padding:10px 6px 12px;border-top:2px solid var(--oink);background:var(--panel)}
+.ofnx>div{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ofnx>.oftl{display:none}
+.oftl b{font:800 30px/.9 "Big Shoulders Display","Arial Narrow",sans-serif;color:var(--ink)}.oftl b::after{content:"0/3"}.oftl span::after{content:"Merged tonight"}
+.ofnx span{white-space:nowrap;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.ofchips{list-style:none;margin:0;padding:0;display:flex;gap:8px}
+.ofchips li{display:grid;place-items:center;width:32px;height:27px;box-sizing:border-box;font:700 12px/1 "Martian Mono",ui-monospace,monospace;border:1.5px dashed var(--ink-3);color:var(--ink-3);transition:opacity .25s,transform .25s,background-color .2s,box-shadow .2s}
+.ofchips li.pick{background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 var(--oink);transform:translate(-1px,-1px)}
+.ofnx span b{color:var(--oink)}
+.ofcw{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:start}
+.ofcap,.ofpips,.oftk{display:none}
+.ofsum{grid-column:1;margin:0;max-width:78ch;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.ofpp{grid-column:2;grid-row:1;min-width:64px;padding:8px 9px 7px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.ofpp:hover{background:#FBB401;color:#101316;border-color:#101316}.ofpp:focus-visible{outline:3px solid #FBB401;outline-offset:2px}.ofpp:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.oj.pz *,.oj.pz *::before,.oj.pz *::after{animation-play-state:paused!important}
+.offoot{margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.offoot code{font:500 13px/1.4 "Martian Mono",ui-monospace,monospace;background:var(--panel-2);padding:1px 5px}
+.offoot a{color:var(--ink);text-decoration-color:var(--brand);text-underline-offset:3px;white-space:nowrap}
+/* playing: nothing is stamped, every door is shut, the building has only its earlier floor; each state class turns one thing on */
+.oj.play .ofsum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.oj.play .ofcap{display:block;grid-column:1;margin:0;min-height:34px;font:800 clamp(19px,1.9vw,24px)/1.15 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.oj.play .ofcap>span{display:none}
+.oj.play[data-cap="0"] .ofcap>.c0,.oj.play[data-cap="1"] .ofcap>.c1,.oj.play[data-cap="2"] .ofcap>.c2,.oj.play[data-cap="3"] .ofcap>.c3,.oj.play[data-cap="4"] .ofcap>.c4,.oj.play[data-cap="5"] .ofcap>.c5,.oj.play[data-cap="6"] .ofcap>.c6,.oj.play[data-cap="7"] .ofcap>.c7,.oj.play[data-cap="8"] .ofcap>.c8,.oj.play[data-cap="9"] .ofcap>.c9,.oj.play[data-cap="10"] .ofcap>.c10,.oj.play[data-cap="11"] .ofcap>.c11{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;animation:ofcapin .3s ease-out}
+.ofcap b{flex:none;font:700 13px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;background:#101316;color:#FBB401;padding:7px 8px 6px;font-variant-numeric:tabular-nums}
+.oj.play:not(.ty) .ofgo code{clip-path:inset(0 100% 0 0)}
+.oj.play.t0 .ofgo code{animation:oftype 1.5s steps(53,end) .4s both}
+.oj.play.pm .ofgo{animation:ofglow .7s}
+@keyframes ofcapin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes oftype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ofblink{to{opacity:.25}}
+@keyframes ofshake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes ofpulse{40%{transform:rotate(-2deg) scale(1.12);box-shadow:0 0 0 4px rgba(251,180,1,.45)}}
+@keyframes ofland{40%{transform:translateY(2px)}}
+@keyframes ofglow{40%{box-shadow:4px 4px 0 #FBB401,0 0 0 4px rgba(251,180,1,.5)}}
+@keyframes ofhop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.oj.play .ofpips{grid-column:1/-1;display:flex;gap:4px}
+.ofpips i{flex:1;height:4px;background:var(--line)}
+.oj.play[data-cap="0"] .ofpips i:nth-child(-n+1),.oj.play[data-cap="1"] .ofpips i:nth-child(-n+2),.oj.play[data-cap="2"] .ofpips i:nth-child(-n+3),.oj.play[data-cap="3"] .ofpips i:nth-child(-n+4),.oj.play[data-cap="4"] .ofpips i:nth-child(-n+5),.oj.play[data-cap="5"] .ofpips i:nth-child(-n+6),.oj.play[data-cap="6"] .ofpips i:nth-child(-n+7),.oj.play[data-cap="7"] .ofpips i:nth-child(-n+8),.oj.play[data-cap="8"] .ofpips i:nth-child(-n+9),.oj.play[data-cap="9"] .ofpips i:nth-child(-n+10),.oj.play[data-cap="10"] .ofpips i:nth-child(-n+11),.oj.play[data-cap="11"] .ofpips i:nth-child(-n+12){background:var(--hivis,#FBB401)}
+.oj.play .ofst,.oj.play .ofm,.oj.play .ofpm{opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.oj.play .ofst{transform:rotate(-5deg) scale(1.8)}.oj.play .ofm{transform:scale(1.6)}.oj.play .ofpm{transform:rotate(-2deg) scale(1.5)}
+.oj.play.bt .ofbt,.oj.play.p1 .o1 .ofp,.oj.play.p2 .o2 .ofp{opacity:1;transform:rotate(-5deg)}
+.oj.play.fx .offx{opacity:1;transform:none}
+.oj.play.f2 .offd{opacity:1;text-decoration:none;border-width:2px;transform:rotate(-5deg) scale(1.55)}
+.oj.play.x2 .offd{opacity:1;text-decoration:line-through;transform:none}
+.oj.play.ty .ofpm{opacity:1;transform:rotate(-2deg)}
+.oj.play.pm .ofpm{animation:ofpulse .7s}
+.oj.play .ofd i{transform:none}
+.oj.play .ofd::before{background:#E0442F}
+.oj.play.d1 .o1 .ofd i,.oj.play.d2 .o2 .ofd i,.oj.play.d3 .o3 .ofd i{transform:scaleY(.16)}
+.oj.play.d1 .o1 .ofd::before,.oj.play.d2 .o2 .ofd::before,.oj.play.d3 .o3 .ofd::before{background:#3FAE6A}
+.oj.play.f2 .o2 .ofd::before{animation:ofblink .3s steps(2,jump-none) infinite}
+.oj.play.rd.a1 .o1 .ofd::before,.oj.play.rd.a2 .o2 .ofd::before,.oj.play.rd.a3 .o3 .ofd::before{background:#FBB401;animation:ofblink .45s steps(2,jump-none) infinite}
+.oj.play.f2.red.a2 .o2 .ofd{animation:ofshake .5s}
+.oj.play.fast .ofd i{transition-duration:.14s}
+.oj.play.a0 .o0,.oj.play.a1 .o1,.oj.play.a2 .o2,.oj.play.a3 .o3,.oj.play.ab .ob{box-shadow:4px 4px 0 #FBB401,6px 6px 0 var(--oink)}
+/* the night: the site under a dark sky until morning, and a tally of the night's merges where the next goals will go */
+.oj.play:not(.am) .ob{--ink:#E7EAE5;--ink-3:#8191AE;--panel:#16233B;--panel-2:#0E1A2E;background:#0E1A2E}
+.oj.play .ofnx>.oftl{display:flex;transition:opacity .3s}.oj.play.ch .oftl{opacity:0}
+.oj.play.n2 .oftl b::after{content:"1/3"}.oj.play.n3 .oftl b::after{content:"2/3"}.oj.play.n4 .oftl b::after{content:"3/3"}.oj.play.am .oftl span::after{content:"Morning report: merged"}
+.oj.play.f2.a2 .o2{border-color:var(--bad);box-shadow:4px 4px 0 var(--bad),6px 6px 0 var(--ink)}
+.oj.play .off.t,.oj.play .oftopg{opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1)}
+.oj.play.n2 .off[data-f="1"],.oj.play.n3 .off[data-f="2"],.oj.play.n4 .off[data-f="3"],.oj.play.top .oftopg{opacity:1;transform:none}
+.oj.play .oftopg{transition-delay:.5s}
+.oj.play .ofmoon{opacity:1;transition:opacity .5s}.oj.play.am .ofmoon{opacity:0}
+.oj.play .ofsun{opacity:0;transform:translateY(12px);transition:opacity .6s,transform .9s}.oj.play.am .ofsun{opacity:1;transform:none}
+.oj.play .oftop{opacity:0;transform:rotate(-4deg) scale(2.2);transition:opacity .15s 1s,transform .3s cubic-bezier(.3,1.5,.5,1) 1s}
+.oj.play.top .oftop{opacity:1;transform:rotate(-4deg)}
+.oj.play .ofnc>span,.oj.play .ofnc>span b{opacity:0;transition:opacity .35s}.oj.play.ch .ofnc>span,.oj.play.pk .ofnc>span b{opacity:1}
+.oj.play .ofchips li{opacity:0;transform:translateY(6px)}
+.oj.play .ofchips li:nth-child(2){transition-delay:.15s}.oj.play .ofchips li:nth-child(3){transition-delay:.3s}
+.oj.play.ch .ofchips li{opacity:1;transform:none}
+.oj.play .ofchips li.pick{background:transparent;color:var(--ink-3);border:1.5px dashed var(--ink-3);box-shadow:none}
+.oj.play.pk .ofchips li.pick{background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 var(--oink);transform:translate(-1px,-1px);transition-delay:0s}
+.oj.play .ofs{transition:opacity .35s}.oj.play.rst .ofs{opacity:.15}
+@media (max-width:640px){.oj{padding:16px 16px 18px}}
+/* narrow: the caption rides the bottom of the screen while the stacked scene scrolls past */
+@container (max-width:819px){
+.oj.play .ofcw{position:sticky;bottom:10px;z-index:5;padding:10px 12px 11px;background:#101316;border:2px solid #FBB401;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+.oj.play .ofcap{min-height:4.1em;font-size:19px;color:#F4F4EF}
+.oj.play .ofcap b{background:#FBB401;color:#101316}
+.oj.play .ofpp{color:#F4F4EF;background:#101316;border-color:#F4F4EF;box-shadow:none}
+.ofpips i{background:#3B4148}
+.ob{padding-top:0}
+/* no rail here, so the job shows as a tag on the card it has reached */
+.oj.play:not(.hid) .ofx::before{position:absolute;top:13px;right:54px;padding:5px 7px 4px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:2px 2px 0 var(--ink);animation:ofhop .3s ease-out}
+.oj.play:not(.hid) .o0::before{right:12px}
+.oj.play.a0:not(.hid) .o0::before,.oj.play.a1:not(.hid) .o1::before,.oj.play.a2:not(.hid) .o2::before,.oj.play.a3:not(.hid) .o3::before{content:"Job 0" counter(ofj)}
+.oj.play.red:not(.hid) .ofx::before{background:#E0442F;color:#fff}
+}
+@container (min-width:540px) and (max-width:819px){.ofl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* wide: four stations on a rail, a door in each gap after a gate, the building at the end of the line. --c is one card's width;
+   the slab's place comes from --i (its station), --b (1 in the building column) and --k (its job, so its floor) */
+@container (min-width:820px){
+.ofs{grid-template-columns:minmax(0,1fr) 190px;gap:16px 22px;--c:calc((100% - 278px)/4)}
+.ofl{grid-column:1;grid-row:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding-top:66px}
+.ofl::before{content:"";position:absolute;left:0;right:-22px;top:64px;height:2px;background:var(--ink)}
+.o0::after{content:"";position:absolute;right:-17px;top:-9px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid var(--ink)}
+.ofh,.og .ofh{padding-right:0}
+.ofd{top:auto;bottom:100%;right:-30px;width:34px;height:46px;margin-bottom:6px}
+.ob{grid-column:2;grid-row:1/3}
+.ofcw{grid-column:1;grid-row:2;align-self:start}
+.oj.play .oftk{display:block;position:absolute;z-index:2;top:40px;left:calc(var(--i,0)*(var(--c) + 22px) + var(--c)/2 - 42px + var(--b,0)*(95px - var(--c)/2));width:84px;height:24px;box-sizing:border-box;
+ border:2px solid #101316;background:#FBB401;color:#101316;font:700 9.5px/20px "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-align:center;text-transform:uppercase;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);
+ transition:left .7s cubic-bezier(.5,0,.3,1),top .65s cubic-bezier(.45,0,.3,1),opacity .25s,background-color .2s,color .2s,box-shadow .3s}
+.oj.play.fast .oftk{transition-duration:.32s,.4s,.2s,.2s,.2s,.2s}.oj.play.fast .ofcb{transition-duration:.4s}
+.oj.play.dn .oftk{top:calc(244px - var(--k,2)*24px);box-shadow:none}
+.oj.play.dn .ofcb{height:calc(226px - var(--k,2)*24px)}
+.oj.play.hid .oftk{opacity:0;transition:none}
+.oj.play.red .oftk{background:#E0442F;color:#fff;animation:ofshake .5s}
+.oj.play .off.t{transition:none}
+.oj.play.n2 .off[data-f="1"],.oj.play.n3 .off[data-f="2"],.oj.play.n4 .off[data-f="3"]{animation:ofland .3s}
+}
 
 /* D24: "It's working if" is something to learn from, not to tick: plain lines, each with a small static check mark */
 .kchk li::before,.dkt .kins ul.kchk li::before,.reader .body .kchk li::before{content:"\2713";width:auto;height:auto;border:0;margin:0;background:none;font:800 13px/1.5 "Public Sans",sans-serif;color:#1E7B4A}
@@ -5634,7 +5695,7 @@ class Site:
                              f'<b>{esc(step)}</b>' + ('<i class="yw" title="Waits for your word"></i>' if words else "") + "</button></li>")
 
         def pane(key, title, first):
-            side = (f'<ul>{"".join(rows[key])}</ul><p class="key"><i aria-hidden="true"></i>Waits for your word, or your /goal</p>')
+            side = (f'<ul>{"".join(rows[key])}</ul><p class="key"><i aria-hidden="true"></i>Waits for your /goal, or your word</p>')
             return (f'<div class="pane" data-role="{key}" role="tabpanel" aria-label="{title}"{"" if first else " hidden"}>'
                     f'<nav class="side" aria-label="{title}: steps">{side}</nav><div class="reader">{"".join(pages[key])}</div></div>')
 
@@ -5657,7 +5718,7 @@ class Site:
                     '<p class="oret">&larr; Next head: when the board tops out, you pick one and it starts again here, at step 01</p></div>'
                     f'<div class="olane loop"><div class="olh"><b>For every ticket</b><span>{len(stages[1][3])} steps &middot; {esc(stages[1][2])}</span></div><ol class="otiles">{"".join(tiles["every"])}</ol>'
                     '<p class="oret">&larr; Next job: ' + dual("a fresh foreman", "a fresh session") + ' starts here, at step ' + f'{len(stages[0][3]) + 1:02d}</p></div>'
-                    f'<div class="okey"><ul>{legend}</ul><p><i class="ywt" aria-hidden="true">Your word</i>Waits for your word, or your /goal</p></div>'
+                    f'<div class="okey"><ul>{legend}</ul><p><i class="ywt" aria-hidden="true">Your word</i>Waits for your /goal, or your word</p></div>'
                     '<p class="omore">Pick a step to open it: what it reads and writes, its rule, and each smaller step.</p></section></div></div>')
         words_pane = ('<div class="pane full" data-role="words" role="tabpanel" aria-label="Words used" hidden><div class="reader">'
                       '<section class="spage" id="words-list"><div class="sbar"><span>Words used on this page</span></div><h4>Words used</h4><dl class="gl">'
@@ -5720,10 +5781,10 @@ class Site:
                       '<div class="loop"><span class="lab">&#8634; Each job, until every one is done</span><ol class="row">'
                       f'<li>{ic("brick")}<b>Built</b><small>tests first, one small step at a time</small></li>'
                       f'<li>{ic("lens")}<b>Checked</b><small>by AI from other companies</small></li>'
-                      f'<li class="you">{ic("merge")}<b>You say yes</b><small>each time, or once up front for a night shift</small></li></ol></div>'
+                      f'<li class="you">{ic("merge")}<b>Your yes</b><small>once up front in a /goal line, or each time live</small></li></ol></div>'
                       '<div class="down" aria-hidden="true"></div>'
                       f'<ol class="row end"><li class="you">{ic("flag")}<b>Topped out</b><small>the goal is built: you pick what&rsquo;s next</small></li></ol></div>'
-                      '<p>Nothing merges without your yes: you give it each time, or once up front in a one-line goal for a night shift or an autonomous run. Every job leaves a record of what was asked, built, tested and found.</p>')
+                      '<p>Nothing merges without your yes: given once in a one-line <code>/goal</code> for a night shift or an autonomous run, or each time, live. Every job leaves a record of what was asked, built, tested and found.</p>')
                 + sec(2, "Is it for you?",
                       '<div class="nhfit"><div class="y"><h3>Yes, if</h3><ul><li>you already use a coding agent (Claude Code, codex or agy) on a real project</li>'
                       '<li>you want it to keep going for hours, even overnight</li><li>you want proof each job works, not just &ldquo;done&rdquo;</li></ul></div>'
@@ -5754,8 +5815,8 @@ class Site:
                       '<ol class="nhtrack">'
                       f'<li><div class="k">{ic("idea")}<b>Tell it your idea</b></div><p>Type <code>/f-survey</code>, then say what you want in your own words, for example &ldquo;customers can book and pay for an appointment online&rdquo;. '
                       'It asks you a few questions, then writes it up: a small idea becomes one ticket, a bigger one a plan cut into several jobs on a board, each with what &ldquo;done&rdquo; looks like.</p></li>'
-                      f'<li class="you"><div class="k">{ic("hat")}<b>Say &ldquo;go&rdquo;</b></div><p>The first job asks who builds: one strong model (a master builder), or a planner with a faster builder. Your answer holds until you change it.</p></li>'
-                      f'<li><div class="k">{ic("merge")}<b>It builds and checks</b></div><p>Then it opens a pull request (the change, waiting for your approval). You read what it found and merge, or let your goal merge it overnight. The next job starts from what this one learned.</p></li></ol>')
+                      f'<li class="you"><div class="k">{ic("hat")}<b>Give the goal</b></div><p>One <code>/goal</code> line runs the job to the merge, or a night shift runs several. Or say &ldquo;go&rdquo; and give each yes live. The first job asks who builds; your answer holds.</p></li>'
+                      f'<li><div class="k">{ic("merge")}<b>It builds and checks</b></div><p>It opens a pull request (the change) and merges it on your goal, or waits for your yes if you&rsquo;re running it live. You read the PR and the report (the morning report, after a night shift); the next job starts from what this one learned.</p></li></ol>')
                 + sec(7, "Where next",
                       '<ul class="nhnext"><li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
                       '<li><a href="route.html"><b>Order of works</b><span>every step of a job, in order</span><i>Open &rarr;</i></a></li>'
@@ -5899,8 +5960,8 @@ class Site:
                     tags = "".join(f"<q>{esc(x.strip())}</q>" for x in re.split(r"\s*[\u00b7]\s*", w))
                     wrows.append(f'<li><span class="wq">{tags}</span><a href="route.html#{slug}"><b>{num:02d} {esc(step)}</b></a></li>')
         order.append(("y", "You", "y-words", "Your words", "",
-                      '<div class="body"><p class="lead">Nothing on this list happens without your word. In an autonomous run, your <code>/goal</code> stands in for most of them; '
-                      '<code>RULES.md</code> lists which. Typed by you, in the session: a message relayed by voice (marked <code>[voice]</code>) is never your word.</p><ul class="ywords">' + "".join(wrows) + "</ul></div>", 0))
+                      '<div class="body"><p class="lead">Nothing on this list happens without your yes. In an autonomous run or a night shift your <code>/goal</code> covers the push, the PR, the merge and the records pushes; '
+                      'tracker moves, messages, edits outside the ticket, migrations and a fourth review round still need your word (<code>RULES.md</code>, &ldquo;It never covers&rdquo;). Live, you say each one. Typed by you, in the session: a message relayed by voice (marked <code>[voice]</code>) is never your word.</p><ul class="ywords">' + "".join(wrows) + "</ul></div>", 0))
 
         def nav_btn(j, arrow_left):
             key, title, pid, short, *_ = order[j]
@@ -6385,7 +6446,7 @@ class Site:
                    '<p class="pre"><b>To start:</b> git, Node 18+, Python 3.9+, Bash and Claude Code. <code>/f-setup</code> checks the rest: Pi, Codex (ChatGPT), Orca, Greptile and an OpenRouter key (<a href="#needs">what you need</a>).</p>'
                    f'<ol class="tsteps"><li><span class="tn">1</span><span class="tw">Anywhere</span>{cmd(first)}</li>'
                    f'<li><span class="tn">2</span><span class="tw">In Claude Code, in your repo</span>{cmd(then)}</li>'
-                   '<li><span class="tn">3</span><span class="tw">Your first job</span><p><code>/f-survey</code> turns an idea into a ticket, <code>/f-schedule</code> cuts a big plan into tickets, or paste the first-job opener for a ticket you have.</p></li></ol>'
+                   '<li><span class="tn">3</span><span class="tw">Your first job</span><p><code>/f-survey</code> turns an idea into a ticket, <code>/f-schedule</code> cuts a big plan into tickets, or paste the first-job opener for a ticket you have. Then start it with one <code>/goal</code> line, one job or a night shift, or say go and give each word yourself.</p></li></ol>'
                    '<p class="then2"><code>/f-setup</code> installs what&rsquo;s missing, profiles your repo and asks only what it can&rsquo;t find. It never overwrites or commits.</p>'
                    f'<a class="gh" href="https://github.com/{esc(repo)}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="{GH_MARK}"/></svg>'
                    f'<span><b>{esc(repo).replace("/", "/<wbr>")}</b><small>Open source on GitHub · MIT</small></span><i aria-hidden="true">&#8599;</i></a></div></div>'
@@ -6423,8 +6484,8 @@ class Site:
                           f'<span class="who"><b class="r-{who}">{role_name[who]}</b></span></div></li>')
             return f'<ol class="track" style="--n:{len(li)}">{"".join(li)}</ol>'
 
-        out.append('<p class="rtkey"><span class="rtl">The same job as <a href="#oj">Watch one job</a>, step by step, with the planning before it.</span>'
-                   '<span class="rtk"><i aria-hidden="true"></i>Waits for your word, or your /goal</span></p>'
+        out.append('<p class="rtkey"><span class="rtl">The same work as <a href="#oj">Watch one night shift</a>, step by step, with the planning before it.</span>'
+                   '<span class="rtk"><i aria-hidden="true"></i>Waits for your /goal, or your word</span></p>'
                    f'<div class="rt-h">Once per head: plan it, check it, cut it into tickets</div><div class="once">{phases(F["route_once"])}</div>'
                    f'<div class="shiftbox">'
                    f'<div class="feed">Then, for every ticket: one job, one branch, one PR</div>'
