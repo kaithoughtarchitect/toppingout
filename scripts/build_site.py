@@ -51,6 +51,7 @@ RAW = {
 # the site plan: one sheet per page, in this order
 SHEETS = [
     ("index.html", "Start"),
+    ("start.html", "New here"),
     ("playbooks.html", "Who does what"),
     ("route.html", "Order of works"),
     ("repo.html", "Your repo"),
@@ -1192,7 +1193,7 @@ SKILLS_DESK_CSS = r"""
 
 COPY_JS = '<script>(function(){var tip;function say(t){if(!tip){tip=document.createElement("div");tip.className="cptip";tip.setAttribute("role","status");document.body.appendChild(tip)}tip.textContent="Copied: "+t;tip.classList.add("on");clearTimeout(say.t);say.t=setTimeout(function(){tip.classList.remove("on")},1400)}function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();return Promise.resolve()}function go(el){var t=el.getAttribute("data-copy");Promise.resolve(copy(t)).then(function(){say(t);el.classList.add("copied");setTimeout(function(){el.classList.remove("copied")},900)},function(){say(t)})}document.addEventListener("click",function(e){var el=e.target.closest("[data-copy]");if(el)go(el)});document.addEventListener("keydown",function(e){var el=e.target.closest&&e.target.closest("[data-copy]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(el)}})})()</script>'
 
-WELCOME_JS = '<script>(function(){var K="to-welcome";var force=/[?&]welcome(=|&|$)/.test(location.search);try{if(!force&&localStorage.getItem(K))return}catch(e){if(!force)return}if(!force&&/about\\.html$/.test(location.pathname))return;\nvar home=document.querySelector(".brand"),base=home?home.getAttribute("href").replace(/index\\.html$/,""):"";\nvar w=document.createElement("aside");w.className="welcome";w.setAttribute("role","complementary");w.setAttribute("aria-label","Welcome");\nw.innerHTML=\'<img class="wbadge" src="\'+base+\'assets/brand/kai-badge-160.png" alt="" width="96" height="96"><div class="wbub"><button type="button" class="wx" aria-label="Close">&times;</button>\'\n +\'<p><b>Yo, what\\u2019s up.</b> <span class="wlong">Glad something sparked your interest enough to pop in. I\\u2019m Kai: three years building AI coding systems, and Topping Out is the latest. Have a look around.</span><span class="wshort">I\\u2019m Kai, I built this. Have a look around.</span></p>\'\n +\'<div class="wact"><button type="button" class="wgo">Show me around</button><a href="\'+base+\'about.html">Who\\u2019s Kai? &rarr;</a></div></div>\';\nfunction shut(){try{localStorage.setItem(K,"1")}catch(e){}w.classList.remove("on");setTimeout(function(){w.remove()},300)}\nw.querySelector(".wx").addEventListener("click",shut);w.querySelector(".wgo").addEventListener("click",shut);w.querySelector("a").addEventListener("click",function(){try{localStorage.setItem(K,"1")}catch(e){}});\ndocument.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.contains(w))shut()});\nfunction show(){var bar=[].filter.call(document.querySelectorAll(".strip"),function(b){var r=b.getBoundingClientRect();return r.top<innerHeight&&r.bottom>innerHeight-4})[0];if(bar)w.style.bottom=(innerHeight-bar.getBoundingClientRect().top+14)+"px";document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})})}\nvar oj=document.getElementById("oj"),phone=matchMedia("(max-width:560px)").matches;if(force){setTimeout(show,1100)}else if(!oj&&phone&&(document.querySelector("iframe.frame")||document.documentElement.scrollHeight<=innerHeight*1.6)){setTimeout(show,1100)}else if(!oj&&phone){var sd=false,sc=function(){if(!sd&&scrollY>innerHeight*.6){sd=true;removeEventListener("scroll",sc);setTimeout(show,400)}};addEventListener("scroll",sc,{passive:true})}else if(!oj){setTimeout(show,1100)}else{var done=false,chk=function(){if(!done&&oj.getBoundingClientRect().bottom<0){done=true;removeEventListener("scroll",chk);setTimeout(show,500)}};addEventListener("scroll",chk,{passive:true})}})()</script>'
+WELCOME_JS = '<script>(function(){var K="to-welcome";var force=/[?&]welcome(=|&|$)/.test(location.search);try{if(!force&&localStorage.getItem(K))return}catch(e){if(!force)return}if(!force&&/(about|start)\\.html$/.test(location.pathname))return;\nvar home=document.querySelector(".brand"),base=home?home.getAttribute("href").replace(/index\\.html$/,""):"";\nvar w=document.createElement("aside");w.className="welcome";w.setAttribute("role","complementary");w.setAttribute("aria-label","Welcome");\nw.innerHTML=\'<img class="wbadge" src="\'+base+\'assets/brand/kai-badge-160.png" alt="" width="96" height="96"><div class="wbub"><button type="button" class="wx" aria-label="Close">&times;</button>\'\n +\'<p><b>Yo, what\\u2019s up.</b> <span class="wlong">Glad something sparked your interest enough to pop in. I\\u2019m Kai: three years building AI coding systems, and Topping Out is the latest. New here? Start with the two-minute page.</span><span class="wshort">I\\u2019m Kai, I built this. New here? Start below.</span></p>\'\n +\'<div class="wact"><a class="wgo" href="\'+base+\'start.html">New here? Start here &rarr;</a><a href="\'+base+\'about.html">Who\\u2019s Kai? &rarr;</a></div></div>\';\nfunction shut(){try{localStorage.setItem(K,"1")}catch(e){}w.classList.remove("on");setTimeout(function(){w.remove()},300)}\nw.querySelector(".wx").addEventListener("click",shut);[].forEach.call(w.querySelectorAll("a"),function(a){a.addEventListener("click",function(){try{localStorage.setItem(K,"1")}catch(e){}})});\ndocument.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.contains(w))shut()});\nfunction show(){var bar=[].filter.call(document.querySelectorAll(".strip"),function(b){var r=b.getBoundingClientRect();return r.top<innerHeight&&r.bottom>innerHeight-4})[0];if(bar)w.style.bottom=(innerHeight-bar.getBoundingClientRect().top+14)+"px";document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})})}\nvar oj=document.getElementById("oj"),phone=matchMedia("(max-width:560px)").matches;if(force){setTimeout(show,1100)}else if(!oj&&phone&&(document.querySelector("iframe.frame")||document.documentElement.scrollHeight<=innerHeight*1.6)){setTimeout(show,1100)}else if(!oj&&phone){var sd=false,sc=function(){if(!sd&&scrollY>innerHeight*.6){sd=true;removeEventListener("scroll",sc);setTimeout(show,400)}};addEventListener("scroll",sc,{passive:true})}else if(!oj){setTimeout(show,1100)}else{var done=false,chk=function(){if(!done&&oj.getBoundingClientRect().bottom<0){done=true;removeEventListener("scroll",chk);setTimeout(show,500)}};addEventListener("scroll",chk,{passive:true})}})()</script>'
 
 FLIP_JS = '<script>(function(){document.addEventListener("keydown",function(e){if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;var a=document.querySelector(\'.flip a[data-key="\'+e.key+\'"]\');if(a){e.preventDefault();location.href=a.href}})})()</script>'
 
@@ -2749,6 +2750,111 @@ INSTALL = {
     ],
 }
 
+# The New here page's two prompts (the reply that started it, on Reddit, 2026-12-02): the install goes through AGENTS.md,
+# which sends any coding agent to skills/f-setup/SKILL.md
+NEW_HERE_SETUP = ("Install Topping Out into this project: clone https://github.com/kaithoughtarchitect/toppingout into scratch/topping-out-package, "
+                  "then read its AGENTS.md and follow it.")
+NEW_HERE_LEARN = ("Read github.com/kaithoughtarchitect/toppingout and explain Topping Out to me like a beginner, "
+                  "with a simple flowchart from my idea to a finished project, showing where I have to say yes, "
+                  "and what it needs to run and why. Don't install anything yet.")
+
+START_CSS = r"""
+/* New here: the site's induction desk. One column, big type, nothing that moves; the site's plates, logos and hi-vis */
+#newhere .wrap{max-width:1180px;margin:0 auto;padding:30px 32px 56px}
+.nh{max-width:860px}
+.nh .lg{flex:none;width:44px;height:44px;display:grid;place-items:center;border:2px solid #101316;background:#fff}
+.nh .lg svg{width:24px;height:24px}.nh .lg.mono svg path{fill:#101316}
+.nh .lg img{width:30px;height:30px;object-fit:contain}
+.nh .lg .pi{fill:#101316}
+/* the hero plate */
+.nhhero{position:relative;border:2px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);padding:30px 30px 26px;margin:6px 0 8px}
+.nhhero::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:repeating-linear-gradient(-45deg,#101316 0 12px,#FBB401 12px 24px);border:2px solid #101316}
+.nhhero .eyebrow{display:block;margin-top:8px;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.nhhero h1{margin:10px 0 12px;font:800 clamp(46px,7vw,84px)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.nhhero h1 em{font-style:normal;color:var(--brand)}
+.nhhero .lede{margin:0 0 18px;max-width:58ch;font-size:19px;line-height:1.5;color:var(--ink-2)}
+.nhworks{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0}
+.nhworks>span{font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.nhworks b{display:inline-flex;align-items:center;gap:8px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhworks .lg{width:36px;height:36px}.nhworks .lg svg{width:20px;height:20px}
+/* sections: a hi-vis number plate, then the content */
+.nhs{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 20px;margin:40px 0 0}
+.nhs>.n{align-self:start;display:grid;place-items:center;width:64px;height:64px;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 var(--ink);font:800 34px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
+.nhs h2{margin:4px 0 12px;font:800 34px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhs p,.nhs li{font-size:17px;line-height:1.6;color:var(--ink)}
+.nhs p{margin:0 0 12px}
+.nhs .soft{color:var(--ink-2);font-size:15.5px}
+.nhs code{font:500 14.5px/1.4 "Martian Mono",ui-monospace,monospace;background:var(--panel-2);padding:1px 5px}
+.nhflow{margin:8px 0 16px;padding:16px;border:2px solid var(--ink);background:var(--panel-2);box-shadow:4px 4px 0 var(--ink)}
+.nhflow .row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.nhflow .row.end{grid-template-columns:minmax(0,1fr);max-width:calc((100% - 44px)/3);margin:0 auto}
+.nhflow li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink)}
+.nhflow li svg{width:34px;height:34px;padding:3px;background:#F4F4EF;border:2px solid #101316;margin-bottom:2px}
+.nhflow li b{font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhflow li small{font-size:13px;line-height:1.35;color:var(--ink-2)}
+.nhflow li.you{background:#FBB401;border-color:#101316;box-shadow:3px 3px 0 #101316}.nhflow li.you b,.nhflow li.you small{color:#101316}
+.nhflow .row li:not(:last-child)::after{content:"";position:absolute;right:-20px;top:50%;width:16px;height:2px;background:var(--ink)}
+.nhflow .row li:not(:last-child)::before{content:"";position:absolute;right:-20px;top:calc(50% - 5px);border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid var(--ink)}
+.nhflow .down{width:2px;height:22px;margin:4px auto 10px;background:var(--ink);position:relative}
+.nhflow .down::after{content:"";position:absolute;left:-5px;bottom:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid var(--ink)}
+.nhflow .loop{position:relative;padding:28px 12px 12px;border:2px dashed var(--brand)}
+.nhflow .loop .lab{position:absolute;top:-11px;left:12px;padding:3px 8px;background:var(--brand);color:#101316;font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:820px){.nhflow .row,.nhflow .row.end{grid-template-columns:minmax(0,1fr);max-width:none}.nhflow .row li::after,.nhflow .row li::before{display:none}}
+/* is it for you */
+.nhfit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.nhfit>div{border:2px solid var(--ink);background:var(--panel);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.nhfit>div.y{border-top:8px solid #3FAE6A}.nhfit>div.n{border-top:8px solid #D9534F}
+.nhfit h3{margin:0 0 8px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhfit ul{margin:0;padding:0;list-style:none}
+.nhfit li{position:relative;padding-left:26px;margin:6px 0;font-size:15.5px;line-height:1.45}
+.nhfit .y li::before{content:"\2713";position:absolute;left:0;top:0;font-weight:800;color:#3FAE6A}
+.nhfit .n li::before{content:"\2715";position:absolute;left:0;top:0;font-weight:800;color:#D9534F}
+[data-theme="light"] .nhfit .y li::before{color:#1F7A44}
+/* the kit, as logo tiles */
+.nhkg{margin:0 0 8px;font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.nhkg+.nhkit{margin-bottom:18px}
+.nhkit{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nhkit li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink)}
+.nhkit .lgs{display:flex;gap:4px;flex:none}.nhkit .lgs .lg{width:34px;height:34px}.nhkit .lgs .lg svg{width:19px;height:19px}.nhkit .lgs .lg img{width:22px;height:22px}
+.nhkit b{display:block;font:700 15.5px/1.25 "Public Sans",system-ui,sans-serif}
+.nhkit span{display:block;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.nhkit.full li{border-style:dashed;box-shadow:none}
+/* try it: a terminal plate */
+.nhwhere{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--brand);background:var(--panel-2);font-size:15.5px;line-height:1.5}
+.nhterm{margin:4px 0 12px;border:2px solid #101316;box-shadow:5px 5px 0 #FBB401;background:#101316}
+.nhterm .tb{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:2px solid #2A3036;background:#1B2024}
+.nhterm .tb i{width:10px;height:10px;border-radius:50%;background:#3A4046}.nhterm .tb i:first-child{background:#FBB401}
+.nhterm .tb span{margin-left:8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9AA3AB}
+.nhterm q{display:block;quotes:none;padding:16px 16px 18px;font:600 16.5px/1.6 "Martian Mono",ui-monospace,monospace;color:#F4F4EF;overflow-wrap:anywhere;user-select:all}
+.nhterm q::before{content:"> ";color:#FBB401}
+.nhterm.alt{box-shadow:5px 5px 0 var(--ink)}
+/* the first job as a track */
+.nhtrack{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.nhtrack li{position:relative;padding:14px 14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.nhtrack li:not(:last-child)::after{content:"";position:absolute;right:-22px;top:42px;width:18px;height:2px;background:var(--ink)}
+.nhtrack li:not(:last-child)::before{content:"";position:absolute;right:-22px;top:37px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid var(--ink)}
+.nhtrack .k{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.nhtrack .k svg{width:40px;height:40px;flex:none;padding:4px;background:#F4F4EF;border:2px solid #101316}
+.nhtrack .k b{font:800 20px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhtrack p{margin:0;font-size:15px;line-height:1.5}
+.nhguide{padding:18px 20px;border:2px solid var(--ink);border-left:10px solid #FBB401;background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.nhguide .big{margin:0 0 10px;font:800 clamp(26px,3.4vw,36px)/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhguide .big em{font-style:normal;color:var(--brand)}.nhguide .nhterm{margin-bottom:4px}
+.nhtrack li.you p,.nhtrack li.you b{color:#101316!important}.nhtrack li.you p{font-weight:600}
+.nhtrack li.you{background:#FBB401;border-color:#101316;box-shadow:4px 4px 0 #101316}.nhtrack li.you *{color:#101316}
+/* where next */
+.nhnext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.nhnext a{display:block;height:100%;padding:14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none}
+.nhnext a:hover{background:#FBB401;color:#101316;border-color:#101316}
+.nhnext b{display:block;font:800 22px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhnext span{display:block;margin-top:5px;font-size:14px;color:inherit;opacity:.85}
+.nhnext i{display:block;margin-top:10px;font:700 11px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em}
+@media (max-width:820px){.nhtrack,.nhnext{grid-template-columns:minmax(0,1fr)}
+ .nhtrack li::after,.nhtrack li::before{display:none}.nhkit{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){#newhere .wrap{padding:20px 16px 40px}.nhhero{padding:26px 18px 20px}.nhs{grid-template-columns:minmax(0,1fr)}.nhs>.n{width:48px;height:48px;font-size:26px;margin-bottom:10px}
+ .nhfit{grid-template-columns:minmax(0,1fr)}.nhterm q{font-size:14.5px}}
+"""
+
 # D14: the Deep Agents add-on, one short line per part of addons/deep-agents/README.md (the build checks the parts still match)
 ADDON_SHORT = {
     "skill/deep/": ("/deep", "Sends any agent to the reference before it plans, builds or reviews agent code."),
@@ -3234,7 +3340,7 @@ BASE_CSS = r"""
 .welcome p{margin:0 18px 0 0;font-size:14.5px;line-height:1.5}.welcome p b{font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;display:block;margin-bottom:4px}
 .welcome .wx{position:absolute;right:6px;top:4px;width:28px;height:28px;font:700 20px/1 "Public Sans",sans-serif;background:none;border:0;color:#101316;cursor:pointer}
 .welcome .wact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
-.welcome .wgo{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;background:#101316;color:#FBB401;border:2px solid #101316;cursor:pointer}
+.welcome .wgo{display:inline-block;text-decoration:none;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;background:#101316;color:#FBB401;border:2px solid #101316;cursor:pointer}
 .welcome .wact a{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#101316}
 .welcome .wshort{display:none}
 @media (max-width:560px){.welcome{left:10px;right:10px;bottom:10px;max-width:none;align-items:center;gap:8px}.welcome .wbadge{width:48px;height:48px}
@@ -3519,6 +3625,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 @media (max-width:640px){.ojways{grid-template-columns:1fr}.ojmode{gap:8px}.ojmode label{padding:8px 7px;box-shadow:3px 3px 0 var(--ink)}.ojmode label b::before{width:10px;height:10px}.ojmode label b{font-size:9.5px}.ojmode label small{font-size:11px}}
 
 .board .tobtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.board .tobtns .toinst{margin-top:0}
+.toinst.tonew{background:#FBB401;color:#101316;border-color:#101316}.toinst.tonew:hover{background:var(--ink);color:var(--ground)}
 .board .toinst.togh{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--ground)}.board .toinst.togh:hover{background:#FBB401;color:#101316}.board .togh svg{width:13px;height:13px}
 .board .toinst{display:inline-block;margin-top:14px;padding:7px 10px;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:2px solid var(--ink);text-decoration:none}
 .board .toinst:hover{background:#FBB401;color:#101316;border-color:#101316}
@@ -5532,6 +5639,91 @@ class Site:
                          ROLES_CSS + ORDER_DESK_CSS + OVERVIEW_CSS, "route.html", body,
                          subs=[("#overview", "The whole picture"), ("#once", "Once per head"), ("#every", "For every ticket"), ("#words", "Words used")])
 
+    def start(self) -> str:
+        """New here: the most beginner-friendly page on the site. What it is, whether it's for you, what you need,
+        the one prompt to paste (or the one to learn first), the first job, and three places to go next."""
+        def sec(n, title, inner, sid=""):
+            return (f'<section class="nhs"{f" id={sid}" if sid else ""}><span class="n" aria-hidden="true">{n:02d}</span>'
+                    f'<div><h2>{title}</h2>{inner}</div></section>')
+
+        def logos(*ms):
+            return '<span class="lgs">' + "".join(brand_mark(m, c) for m, c in ms) + "</span>"
+        agents = [("claude", "#D97757"), ("openai", ""), ("gemini", "#4285F4")]
+        ic = lambda k: f'<svg viewBox="0 0 24 24" aria-hidden="true">{STEP_ICONS[k]}</svg>'
+        kit_must = [(agents, "Claude Code, codex or agy", "your coding agent: where you paste the prompt. Claude Code is the most tested"),
+                    ([("git", "#F03C2E")], "git", "every job and lesson is a file"),
+                    ([("nodedotjs", "#5FA04E"), ("python", "#3776AB")], "Node 18+ and Python 3.9+", "run the installer, the checks and the board"),
+                    ([("gnubash", "#4EAA25")], "Bash", "on Windows, Git Bash")]
+        kit_full = [([("openai", "")], "Codex (your ChatGPT plan)", "another company's model reviews every job"),
+                    ([("img:orca", "")], "Orca", "runs the agents side by side, and overnight"),
+                    ([("img:greptile", "")], "Greptile", "reviews every pull request (the change you approve)"),
+                    ([("img:openrouter", "")], "An OpenRouter key", "extra reviewers from other model families, paid per use within the cap you set")]
+
+        def kit(rows, cls=""):
+            return (f'<ul class="nhkit{cls}">' + "".join(f"<li>{logos(*ms)}<div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>" for ms, a, b in rows) + "</ul>")
+        works = "".join(f"<b>{brand_mark(m, c)}{n}</b>" for (m, c), n in zip(agents, ("Claude Code", "codex", "agy")))
+        body = ('<main id="newhere"><div class="wrap"><div class="nh">'
+                '<header class="nhhero">'
+                f'<span class="eyebrow">Sheet {sheet_no("start.html")} · New here</span>'
+                '<h1>New here? <em>Start here.</em></h1>'
+                '<p class="lede">Two minutes, top to bottom, nothing moving. Everything else on the site is detail you can come back to.</p>'
+                f'<div class="nhworks"><span>Works with</span>{works}</div></header>'
+                + sec(1, "What it is",
+                      '<p>Topping Out lets an AI coding agent work through your tickets one at a time, for hours or even days, without drifting.</p>'
+                      '<p>One model plans each job and one builds it test-first (or one strong model does both), and AI models from other companies check every job before you see it.</p>'
+                      f'<div class="nhflow" role="img" aria-label="Your idea becomes a plan checked by other AI models, then small jobs on a board. Each job is built tests first, checked by AI from other companies, and merged on your yes, given each time or once up front in a goal. When every job is done the project tops out and you pick what is next.">'
+                      '<ol class="row">'
+                      f'<li>{ic("idea")}<b>Your idea</b><small>in your own words</small></li>'
+                      f'<li>{ic("plan")}<b>A plan</b><small>checked by other AI models</small></li>'
+                      f'<li>{ic("cut")}<b>Small jobs</b><small>on a board you can watch</small></li></ol>'
+                      '<div class="down" aria-hidden="true"></div>'
+                      '<div class="loop"><span class="lab">&#8634; Each job, until every one is done</span><ol class="row">'
+                      f'<li>{ic("brick")}<b>Built</b><small>tests first, one small step at a time</small></li>'
+                      f'<li>{ic("lens")}<b>Checked</b><small>by AI from other companies</small></li>'
+                      f'<li class="you">{ic("merge")}<b>You say yes</b><small>each time, or once up front for a night shift</small></li></ol></div>'
+                      '<div class="down" aria-hidden="true"></div>'
+                      f'<ol class="row end"><li class="you">{ic("flag")}<b>Topped out</b><small>the goal is built: you pick what&rsquo;s next</small></li></ol></div>'
+                      '<p>Nothing merges without your yes: you give it each time, or once up front in a one-line goal for a night shift or an autonomous run. Every job leaves a record of what was asked, built, tested and found.</p>')
+                + sec(2, "Is it for you?",
+                      '<div class="nhfit"><div class="y"><h3>Yes, if</h3><ul><li>you already use a coding agent (Claude Code, codex or agy) on a real project</li>'
+                      '<li>you want it to keep going for hours, even overnight</li><li>you want proof each job works, not just &ldquo;done&rdquo;</li></ul></div>'
+                      '<div class="n"><h3>Not yet, if</h3><ul><li>you&rsquo;ve never used a coding agent: start there first</li>'
+                      '<li>you need a one-off script: this is more than you need</li></ul></div></div>')
+                + sec(3, "What you need",
+                      '<p class="nhkg">To start</p>' + kit(kit_must)
+                      + '<p class="nhkg">For the full checks &middot; you can add these after setup</p>' + kit(kit_full, " full")
+                      + '<p class="soft" style="margin-top:14px">Setup still finishes without the second group, and tells you what&rsquo;s missing. '
+                        'They&rsquo;re what make the checks real: a different company&rsquo;s model reads every job, so nothing grades its own work.</p>')
+                + sec(4, "Try it",
+                      '<p class="soft">Not sure yet? Skip to 05 and learn it first.</p>'
+                      '<p class="nhwhere">Open your coding agent <b>inside your project&rsquo;s folder</b>. The folder must be a git repo (if unsure, ask your agent: &ldquo;is this a git repo?&rdquo;). '
+                      'If a tool is missing, setup stops and names it: install it and paste again.</p>'
+                      f'<div class="nhterm"><div class="tb"><i></i><i></i><i></i><span>Paste into your coding agent</span></div><q>{esc(NEW_HERE_SETUP)}</q></div>'
+                      '<p class="soft">Your agent will ask permission to download it and run commands. Say yes.</p>'
+                      '<p>It checks what you&rsquo;ve got, reads your repo, and asks only what it can&rsquo;t find out. It copies files in, never over yours, '
+                      'and ends with a list of files for you to commit. It never pushes.</p>', "try")
+                + sec(5, "Or learn it first",
+                      '<p>Not sure yet? Ask your agent to explain it before anything is installed:</p>'
+                      f'<div class="nhterm alt"><div class="tb"><i></i><i></i><i></i><span>Paste into your coding agent</span></div><q>{esc(NEW_HERE_LEARN)}</q></div>', "learn")
+                + sec(6, "Your agent is your guide",
+                      '<div class="nhguide"><p class="big">You don&rsquo;t have to learn it all. <em>Your agent does.</em></p>'
+                      '<p>Once it&rsquo;s set up, your coding agent knows Topping Out: the steps, the rules, what&rsquo;s done and what&rsquo;s next. '
+                      'Every job starts fresh from the records in your repo, so you never have to manage its memory or context. When in doubt, just ask:</p>'
+                      '<div class="nhterm"><div class="tb"><i></i><i></i><i></i><span>Ask your coding agent, any time</span></div><q>What should I do next?</q></div></div>'
+                      '<p class="nhkg" style="margin-top:22px">A first job looks like this</p>'
+                      '<ol class="nhtrack">'
+                      f'<li><div class="k">{ic("idea")}<b>Tell it your idea</b></div><p>Type <code>/f-survey</code>, then say what you want in your own words, for example &ldquo;customers can book and pay for an appointment online&rdquo;. '
+                      'It asks you a few questions, then writes it up: a small idea becomes one ticket, a bigger one a plan cut into several jobs on a board, each with what &ldquo;done&rdquo; looks like.</p></li>'
+                      f'<li class="you"><div class="k">{ic("hat")}<b>Say &ldquo;go&rdquo;</b></div><p>The first job asks who builds: one strong model (a master builder), or a planner with a faster builder. Your answer holds until you change it.</p></li>'
+                      f'<li><div class="k">{ic("merge")}<b>It builds and checks</b></div><p>Then it opens a pull request (the change, waiting for your approval). You read what it found and merge, or let your goal merge it overnight. The next job starts from what this one learned.</p></li></ol>')
+                + sec(7, "Where next",
+                      '<ul class="nhnext"><li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="route.html"><b>Order of works</b><span>every step of a job, in order</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li></ul>')
+                + '</div></div></main>' + self.foot())
+        return self.page("New here · Topping Out", "New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.",
+                         START_CSS, "start.html", body)
+
     def about(self) -> str:
         """Who drew the plans: the owner, and the systems Topping Out grew from, as the floors of a building."""
         A = ABOUT
@@ -6141,7 +6333,7 @@ class Site:
         repo = INSTALL["repo"]
         out.append(f'<section class="board" id="access" aria-labelledby="h"><div class="haz" role="presentation"></div>'
                    f'<div class="bh">{self.mark}<div><div class="kick">{esc(F["board_kicker"])}</div>'
-                   f'<h1 id="h">{"".join(f"<span>{esc(x)}</span>" for x in F["headline"])}</h1><p class="sub">{esc(F["subline"])}</p><div class="tobtns"><a class="toinst" href="#install">Install &darr;</a>'
+                   f'<h1 id="h">{"".join(f"<span>{esc(x)}</span>" for x in F["headline"])}</h1><p class="sub">{esc(F["subline"])}</p><div class="tobtns"><a class="toinst tonew" href="start.html">New here? Start here &rarr;</a><a class="toinst" href="#install">Install &darr;</a>'
                    f'<a class="toinst togh" href="https://github.com/{INSTALL["repo"]}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{BRAND_MARKS["github"]}" fill="currentColor"/></svg>View on GitHub &#8599;</a></div></div>'
                    '<div class="jhw"><div class="jh" id="jh" role="img" aria-label="One night on site: by day you plan the floors; in the evening one line starts the shift; through the night a crane builds one floor per job, an inspection rejects a bad block and it is replaced, and each floor is merged; at dawn the tower is topped out with a flag"></div>'
                    '<div class="jcap" id="jcap" aria-hidden="true"><b class="clk">09:00</b><span class="cap"><b>You plan</b> get each ticket ready by day</span>'
@@ -6652,6 +6844,7 @@ def main() -> int:
     write("atlas.html", site.framed("atlas.html", "Skill Atlas", "Every Topping Out skill and agent as a map, with the links between them.", RAW["atlas"][0],
                                      "How the skills connect: each line is one skill using another. Pick anything to see its links."))
     write("board.html", site.board())
+    write("start.html", site.start())
     write("playbooks.html", site.playbooks())
     write("repo.html", site.repo())
     write("logbook.html", site.logbook())
