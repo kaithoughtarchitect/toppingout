@@ -101,6 +101,7 @@ Only when the owner says "you take over". **Nothing relaxes for you**:
 - A fix must keep what callers need. One leak fix dropped the typed error code its callers acted on.
 - **You can't sign off your own repair**, except a fix the reviewer specified, implemented as specified, and proven in both states. **Not for security or concurrency repairs:** every one, whoever built it, goes back to the same reviewer with the changed-since-review diff and the final SHA, for an acknowledgment before merge (`templates/ADJUDICATION.md`). Anything else goes to the next independent round.
 - Treat warnings as errors where a warning could echo input: a validation library once repeated the caller's bad value inside a warning.
+- **No job history in the code**, the same rule a builder gets (`Builder-Playbook.md`, "Every work order"): no job, work-order, round or board IDs and no story of how the code got here in code, comments, docstrings or tests.
 
 ---
 

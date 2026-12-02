@@ -39,6 +39,7 @@ So the foreman does all the thinking, and the builder does precise execution. Th
 | **"Report only what you observed. Do not explain differences away."** | a builder once called two new skipped tests "environment-dependent" when its own new test module caused them |
 | **Evidence on every claim.** Every claim in the report cites its evidence: the command run and its output, the commit hash, the test name. A claim without evidence is treated as not done | agents often say they've finished when they haven't; it's the most common failure |
 | **A "Not confirmed" section.** Anything the builder couldn't confirm goes there, with where it looked | "where I looked" makes an excuse checkable |
+| **No job history in the code.** Job, work-order, round and board IDs, and the story of how the code got here ("added in round 2", "fixed after review", "previously did X"), never go in code, comments, docstrings or tests; they live in git and the job's records. A decision ID may stay only beside the reason, in words (`D7: per-user cache because ...`); a bare ID goes | the next reader of the code never sees the records, so the IDs mean nothing there; an outside audit of a product built with the method found them in module docstrings and test docstrings |
 
 ### Make test breadth mechanical
 

@@ -211,6 +211,10 @@ RULES THAT ARE NOT NEGOTIABLE
    mutation and the output, and STOP. Never re-aim the probe, never
    swap in a contrived input to make it bite, never weaken the
    mutation. The foreman decides what test is missing.
+8. No job history in the code: never write job, work-order, round or
+   board IDs, or how the code got here ("added in round 2", "previously
+   did X"), into code, comments, docstrings or tests. A decision ID may
+   stay only beside the reason, in words.
 
 ### END OF WORK ORDER <m>. WRITE THE REPORT FILE, THEN STOP.
 <<<<<<<<<< END OF PROMPT - payload ends on the line above <<<<<<<<<<
