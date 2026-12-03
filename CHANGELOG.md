@@ -2,6 +2,11 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-03
+
+- **An autonomous run repairs what goes red; it no longer reads as stopping on any failure.** The Foreman Playbook line on an autonomous run said "any failure stops it", which contradicted `RULES.md` ("What goes red is repaired, not a stop"). It now says what goes red is repaired, and the run stops only on the conditions `RULES.md` lists. No change to how a run behaves: the rule was already the one in `RULES.md`.
+- **Where it runs, said plainly.** The README, `AGENTS.md` and `SETUP.md` §9 now say it runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca), and that nothing in the core method needs Windows. The tested setup line in `SETUP.md` §9 is unchanged.
+
 ## 2026-12-02
 
 - **Best of N, for a stuck repair.** When two repairs of the same task have each ended with the same target tests still red, the third repair may go to 2 or 3 attempts, one after another, each in its own worktree from the same commit, on different models where you have them. The tests pick the winner: an attempt that changes, skips or weakens a test it wasn't given is out; then target tests green, nothing red at head only, the fewest changed lines, the lowest attempt number. Only the winner is reviewed and inspected; the others are never pushed and go at the job's cleanup. No attempt left standing is a HALT. It counts as one repair against the budget, and a master builder does the same with helper agents (`METHOD.md`, "Best of N"; `Foreman-Playbook.md`, "When the builder stops").

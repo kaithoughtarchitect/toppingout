@@ -98,7 +98,7 @@ Every PR is titled `J<N> · board <id>: <what it delivers>` (`METHOD.md` §10).
 | Antigravity's agy CLI | a builder option, a free Gemini plan-check seat, and the foreman or master builder on a Gemini model |
 | A Linux server and Tailscale | jobs that run while your computer sleeps (`SETUP.md` §8b) |
 
-Tested on Windows 11 and an Ubuntu 24.04 server through Orca; macOS and desktop Linux expected to work, not yet verified (`SETUP.md` §9).
+Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing in the core method needs Windows (`SETUP.md` §9).
 
 ## The crew
 

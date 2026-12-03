@@ -282,105 +282,83 @@ GH_MARK = ("M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
            " 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07"
            "-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z")
 
-# Why Topping Out, as four safety signs bolted to the site hoarding. Each pictogram acts its pillar out
-# on a loop: the builder fills in only what the foreman drew; a scan rejects a bad block; a tower tops
-# out overnight; the site diary turns its pages. CSS keyframes only; the resting frame (what reduced
-# motion shows) is always the finished picture.
+# Why Topping Out, as four landscape safety signs bolted to the site hoarding: a black band with the sign's
+# wording, a colour panel with the pictogram, and the claim beside it. Each pictogram acts its pillar out on a
+# loop: a tower tops out overnight under the crane; two different hats tick one checklist and it is stamped;
+# three sizes of hat fill in the same drawn wall; a handover card is filed in the site diary. CSS keyframes
+# only; the resting frame (what reduced motion shows) is always the finished picture.
+def _sign_hat(cx: int, y: int, fill: str, k: float = 1.0) -> str:
+    return (f'<g transform="translate({cx} {y}) scale({k})"><path d="M-13 0c0-10 5-16 13-16s13 6 13 16Z" fill="{fill}" stroke="#101316" stroke-width="2.5" stroke-linejoin="round"/>'
+            f'<rect x="-17" y="-1" width="34" height="5" fill="{fill}" stroke="#101316" stroke-width="2.5" stroke-linejoin="round"/></g>')
+
+
+# (colour, the band's wording, the picture's label, the picture), in the order of FRONT["pillars"]
 SIGNS = [
-    ("blue", "Build only what is drawn",
-     '<circle cx="100" cy="66" r="60" fill="#1F5FA8"/>'
-     '<path d="M86 34c0-9 6-14 14-14s14 5 14 14Z" fill="#fff"/><rect x="82" y="33" width="36" height="4.5" fill="#fff"/>'
-     '<path d="M100 40v12" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 3"/>'
-     '<rect x="52" y="56" width="96" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity=".75"/>'
-     + "".join(f'<rect class="brk" style="animation-delay:{k * 0.32:.2f}s" x="{x}" y="{y}" width="22" height="11" fill="#fff"/>'
-               for k, (x, y) in enumerate([(54, 83), (78, 83), (102, 83), (126, 83), (66, 70), (90, 70), (114, 70), (54, 58), (78, 58), (102, 58), (126, 58)]))
-     + '<text x="100" y="114" text-anchor="middle" class="tag" fill="#fff">BUILDER</text>'),
-    ("yellow", "Inspection zone",
-     '<path d="M100 8L190 122H10Z" fill="#FBB401" stroke="#101316" stroke-width="7" stroke-linejoin="round"/>'
-     '<path d="M46 106h108" stroke="#101316" stroke-width="3"/>'
-     '<rect x="54" y="86" width="20" height="20" fill="#101316"/><rect x="78" y="86" width="20" height="20" fill="#101316"/>'
-     '<rect class="bad" x="102" y="86" width="20" height="20" fill="#101316"/>'
-     '<rect class="fresh" x="102" y="86" width="20" height="20" fill="#101316"/>'
-     '<rect x="126" y="86" width="20" height="20" fill="#101316"/>'
-     '<g class="beam"><rect x="46" y="58" width="5" height="52" fill="#1E9E57"/><path d="M48.5 54l-6-8h12Z" fill="#101316"/></g>'
-     '<text x="100" y="78" text-anchor="middle" class="tag stamp" fill="#C42B1C">REJECTED</text>'),
-    ("night", "Works continue overnight",
-     '<rect width="200" height="130" fill="#14233B"/>'
-     '<g class="sky"><circle cx="100" cy="30" r="10" fill="#F4E9C8"/><circle cx="104" cy="27" r="9" fill="#14233B"/></g>'
+    ("night", "Works continue overnight", "A tower tops out overnight: three jobs merged by morning",
+     '<g class="sky"><circle cx="124" cy="26" r="10" fill="#F4E9C8"/><circle cx="128" cy="23" r="9" fill="#14233B"/></g>'
      + "".join(f'<circle class="star" style="animation-delay:{d}s" cx="{x}" cy="{y}" r="1.4" fill="#fff"/>'
-               for x, y, d in [(22, 18, 0), (48, 40, 1.1), (160, 22, .5), (182, 48, 1.7), (140, 12, 2.3), (30, 60, .8)])
-     + '<path d="M0 122h200" stroke="#2C3E5A" stroke-width="16"/>'
-     '<rect x="72" y="70" width="56" height="44" fill="#2A3A52"/>'
-     + "".join(f'<rect class="win w{n}" x="{x}" y="{y}" width="10" height="7" fill="#FBB401"/>'
-               for n, y in ((1, 102), (2, 88), (3, 74)) for x in (78, 95, 112))
-     + "".join(f'<text x="64" y="{y + 7}" text-anchor="end" class="tag job j{n}" fill="#FBB401">J{10 + n}</text>' for n, y in ((1, 102), (2, 88), (3, 74)))
-     + '<g class="flag"><path d="M100 70V52" stroke="#E7EAE5" stroke-width="2"/><path d="M101 52h14l-4 4 4 4h-14Z" fill="#3FAE6A"/></g>'),
-    ("green", "Site diary kept at all times",
-     '<rect width="200" height="130" fill="#1E7B4A"/>'
-     '<path d="M40 30h58v74H44c-2 0-4-2-4-4Z" fill="#fff"/><path d="M160 30h-58v74h54c2 0 4-2 4-4Z" fill="#fff"/>'
-     '<path d="M100 28v78" stroke="#0F4D2C" stroke-width="3"/>'
-     + "".join(f'<path d="M50 {y}h40M110 {y}h40" stroke="#1E7B4A" stroke-width="3" opacity=".55"/>' for y in (44, 54, 64, 74, 84))
-     + '<path class="pg" d="M102 30h56v74h-56Z" fill="#E6F2EA" stroke="#0F4D2C" stroke-width="1.5"/>'
-     '<g class="cd"><rect x="112" y="8" width="38" height="24" fill="#FBB401" stroke="#101316" stroke-width="2"/><path d="M118 16h26M118 23h18" stroke="#101316" stroke-width="2.5"/></g>'
-     '<text x="100" y="122" text-anchor="middle" class="tag" fill="#fff">LOGBOOK · HANDOVER</text>'),
+               for x, y, d in [(16, 20, 0), (40, 44, 1.1), (84, 14, .5), (148, 58, 1.7), (62, 30, 2.3), (14, 72, .8)])
+     + '<path d="M126 132V50M100 50h44M126 40l-22 10M126 40l16 10M126 50v-10" fill="none" stroke="#FBB401" stroke-width="2.5" stroke-linejoin="round"/>'
+     '<path d="M108 50v14" stroke="#FBB401" stroke-width="1.5"/><rect x="103" y="64" width="10" height="5" fill="#FBB401"/>'
+     '<rect x="50" y="82" width="56" height="50" fill="#2A3A52"/><path d="M12 133h136" stroke="#4E627E" stroke-width="3"/>'
+     + "".join(f'<rect class="win w{n}" x="{x}" y="{y}" width="10" height="8" fill="#FBB401"/>'
+               for n, y in ((1, 118), (2, 103), (3, 88)) for x in (56, 73, 90))
+     + "".join(f'<text x="44" y="{y + 8}" text-anchor="end" class="tag job j{n}" fill="#FBB401">J{10 + n}</text>' for n, y in ((1, 118), (2, 103), (3, 88)))
+     + '<g class="flag"><path d="M64 82V64" stroke="#E7EAE5" stroke-width="2"/><path d="M65 64h14l-4 4 4 4h-14Z" fill="#3FAE6A"/></g>'
+     '<text x="80" y="152" text-anchor="middle" class="tag mg" fill="#F4E9C8">3 JOBS MERGED</text>'),
+    ("yellow", "Inspection zone", "Two different hats check one list: every row ticked, then stamped PASS",
+     _sign_hat(46, 34, "#3FAE6A") + _sign_hat(114, 34, "#1F5FA8")
+     + '<path d="M46 42l16 14M114 42L98 56" stroke="#101316" stroke-width="2" stroke-dasharray="3 3"/>'
+     '<rect x="42" y="58" width="76" height="88" fill="#F4F4EF" stroke="#101316" stroke-width="3"/><rect x="42" y="58" width="76" height="13" fill="#101316"/>'
+     '<text x="80" y="68" text-anchor="middle" class="tag" fill="#FBB401" style="font-size:7px">LEDGER</text>'
+     + "".join(f'<path d="M51 {y}h38" stroke="#101316" stroke-width="3" opacity=".45"/>'
+               f'<path class="tk" style="animation-delay:{k * 0.45:.2f}s" d="M96 {y}l4.5 4.5l9-10" fill="none" stroke="#1E7B4A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+               for k, y in enumerate((84, 98, 112, 126)))
+     + '<g class="stamp"><rect x="92" y="124" width="52" height="20" fill="#F4F4EF" stroke="#C42B1C" stroke-width="2.5"/>'
+     '<text x="118" y="138" text-anchor="middle" class="tag big" fill="#C42B1C" style="font-size:10px">PASS</text></g>'),
+    ("blue", "Bring your own model", "Three sizes of hat, one drawn wall: whichever builds, it builds what is drawn",
+     _sign_hat(36, 44, "#F07D1A", 1.2) + _sign_hat(84, 44, "#FBB401") + _sign_hat(124, 44, "#F4F4EF", .8)
+     + '<path d="M36 54v8h88v-6M84 52v22" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>'
+     '<rect x="29" y="76" width="102" height="44" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>'
+     + "".join(f'<rect class="brk" style="animation-delay:{k * 0.32:.2f}s" x="{x}" y="{y}" width="22" height="11" fill="#fff"/>'
+               for k, (x, y) in enumerate([(33, 106), (57, 106), (81, 106), (105, 106), (45, 92.5), (69, 92.5), (93, 92.5), (33, 79), (57, 79), (81, 79), (105, 79)]))
+     + '<text x="80" y="140" text-anchor="middle" class="tag" fill="#fff">BUILT AS DRAWN</text>'),
+    ("green", "Site diary kept at all times", "The site diary, open, with a handover card filed in it",
+     '<path d="M22 34h56v76H26c-2 0-4-2-4-4Z" fill="#fff"/><path d="M138 34H82v76h52c2 0 4-2 4-4Z" fill="#fff"/>'
+     '<path d="M80 32v80" stroke="#0F4D2C" stroke-width="3"/>'
+     + "".join(f'<path d="M30 {y}h40M90 {y}h40" stroke="#1E7B4A" stroke-width="3" opacity=".55"/>' for y in (48, 59, 70, 81, 92))
+     + '<path class="pg" d="M82 34h54v76H82Z" fill="#E6F2EA" stroke="#0F4D2C" stroke-width="1.5"/>'
+     '<g class="cd"><rect x="30" y="62" width="40" height="26" fill="#FBB401" stroke="#101316" stroke-width="2"/><path d="M36 71h28M36 79h18" stroke="#101316" stroke-width="2.5"/></g>'
+     '<text x="80" y="134" text-anchor="middle" class="tag" fill="#fff">READ FIRST,</text><text x="80" y="147" text-anchor="middle" class="tag" fill="#fff">EVERY JOB</text>'),
 ]
 
 # The skeptic's queries as stickers on the site office door: (short sticker text, sticker style), in the
-# order of FRONT["skeptic"]. The full question, the response and the evidence show on the notice beside it.
+# order of FRONT["skeptic"], plus the sticker's colours for its number in the query log under the door.
+# The full question, the response and the evidence show on the notice beside it and in the log.
 STICKERS = [
-    ("One agent for the lot?", "st-yel"),
-    ("Why not just better prompts?", "st-red"),
-    ("Why does it need my OK?", "st-wht"),
-    ("Isn't it slow and costly?", "st-haz"),
-    ("Am I locked in?", "st-grn"),
-    ("What if it breaks at night?", "st-oct"),
-    ("What if the builder cuts corners?", "st-tape"),
-    ("Will it fit my project?", "st-blu"),
-    ("Mac or Linux?", "st-note"),
+    ("One agent for the lot?", "st-yel", "#FBB401", "#101316"),
+    ("Why not just better prompts?", "st-red", "#E0442F", "#fff"),
+    ("Why does it need my OK?", "st-wht", "#F4F4EF", "#101316"),
+    ("Isn't it slow and costly?", "st-haz", "#FBB401", "#101316"),
+    ("Am I locked in?", "st-grn", "#3FAE6A", "#101316"),
+    ("What if it breaks at night?", "st-oct", "#F07A1A", "#101316"),
+    ("What if the builder cuts corners?", "st-tape", "#E6D9AE", "#101316"),
+    ("Will it fit my project?", "st-blu", "#2462B0", "#fff"),
+    ("Mac or Linux?", "st-note", "#FFF08A", "#101316"),
 ]
 
-# The route's walker: one small worker who walks the per-ticket loop, stops at each step in the hat of
-# whoever does it, says a word, and walks back round for the next job. A quip per loop step, same order
-# as FRONT["route_loop"].
-WALK_SAYS = ["Clocking on", "One work order", "Two inspections", "Your go, or /goal", "Fixing findings", "Merged!", "Topped out!"]
+RULE_ICONS = {
+    "stop": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 2h16l10 10v16L28 38H12L2 28V12Z" fill="#C42B1C" stroke="#101316" stroke-width="2"/><text x="20" y="24.5" text-anchor="middle" font-family="Big Shoulders Display,Arial Narrow,sans-serif" font-weight="800" font-size="13" fill="#fff">STOP</text></svg>',
+    "no": '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#C42B1C" stroke-width="5"/><path d="M8 8l24 24" stroke="#C42B1C" stroke-width="5"/></svg>',
+    "ok": '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" fill="#1E7B4A" stroke="#101316" stroke-width="2"/><path d="M10 21l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="square"/></svg>',
+    "flag": '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" fill="#1E7B4A" stroke="#101316" stroke-width="2"/><path d="M13 32V9" stroke="#fff" stroke-width="3.5"/><path d="M13 10h16l-5 5.5 5 5.5H13Z" fill="#fff"/></svg>',
+    "pause": '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" fill="#FBB401" stroke="#101316" stroke-width="2"/><path d="M14.5 11v18M25.5 11v18" stroke="#101316" stroke-width="5"/></svg>',
+}
 
-WALKER = r"""<div class="walker" aria-hidden="true"><span class="bub"></span><svg viewBox="0 0 28 40" class="wk">
-<path class="hat" d="M7 10C7 5 10 2 14 2s7 3 7 8Z" stroke="#101316" stroke-width="1.6"/><rect class="hat" x="5" y="9" width="18" height="3" stroke="#101316" stroke-width="1.6"/>
-<circle cx="14" cy="15.5" r="3.6" fill="#E8C4A0" stroke="#101316" stroke-width="1.4"/>
-<path d="M8.5 20h11l1 10h-13Z" fill="#FBB401" stroke="#101316" stroke-width="1.5"/><path d="M8.2 25h11.6" stroke="#ECEEEA" stroke-width="1.6"/>
-<path class="arm a1" d="M9 21l-3 7" stroke="#101316" stroke-width="2.2" stroke-linecap="round"/><path class="arm a2" d="M19 21l3 7" stroke="#101316" stroke-width="2.2" stroke-linecap="round"/>
-<path class="leg l1" d="M11.5 30l-1 9" stroke="#2C3337" stroke-width="2.8" stroke-linecap="round"/><path class="leg l2" d="M16.5 30l1 9" stroke="#2C3337" stroke-width="2.8" stroke-linecap="round"/>
-</svg></div><script>(function(){
-var loop=document.currentScript.parentNode,w=loop.querySelector(".walker"),bub=w.querySelector(".bub"),fig=w.querySelector(".wk");
-var WHO=__WHO__,SAYS=__SAYS__,HAT={foreman:"#F4F4EF",builder:"#FBB401",inspectors:"#3FAE6A",you:"#E0442F"};
-var still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),on=true,pts=[],seg=0,u=0,last=0,wait=0,dir=1;
-function hat(c){[].forEach.call(w.querySelectorAll(".hat"),function(h){h.setAttribute("fill",c)})}
-function measure(){var lr=loop.getBoundingClientRect(),mk=loop.querySelectorAll(".loop .phs .mk");pts=[];
- [].forEach.call(mk,function(m){var r=m.getBoundingClientRect();pts.push({x:r.left+r.width/2-lr.left,y:r.top-lr.top,stop:pts.length})});
- if(!pts.length)return;var right=lr.width-2,bottom=lr.height-14;
- pts.push({x:right,y:pts[0].y},{x:right,y:bottom},{x:2,y:bottom},{x:2,y:pts[0].y})}
-function place(x,y){w.style.transform="translate("+(x-18)+"px,"+(y-50)+"px)"}
-function say(i){if(i==null){bub.textContent="";w.classList.remove("talk");return}bub.textContent=SAYS[i];w.classList.add("talk");hat(HAT[WHO[i]]||HAT.foreman)}
-function frame(t){if(!on){last=0;return}if(window.walkPaused){last=t;w.classList.remove("walking");requestAnimationFrame(frame);return}var dt=last?Math.min(60,t-last):16;last=t;
- if(!pts.length){requestAnimationFrame(frame);return}
- if(wait>0){wait-=dt;w.classList.remove("walking");if(wait<=0)say(null);requestAnimationFrame(frame);return}
- var a=pts[seg],b=pts[(seg+1)%pts.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy));
- u+=dt*0.075/len;w.classList.add("walking");if(Math.abs(dx)>1){dir=dx>0?1:-1;fig.style.transform="scaleX("+dir+")"}
- if(u>=1){u=0;seg=(seg+1)%pts.length;var p=pts[seg];place(p.x,p.y);if(p.stop!=null){say(p.stop);wait=1500;if(window.walkHook)window.walkHook(p.stop)}if(seg===0)hat(HAT.foreman)}
- else place(a.x+dx*u,a.y+dy*u);
- requestAnimationFrame(frame)}
-function reset(){measure();if(pts.length){seg=0;u=0;place(pts[0].x,pts[0].y);say(0);wait=1500}}
-var ro;if(window.ResizeObserver){ro=new ResizeObserver(function(){measure();if(pts.length){var p=pts[seg];place(p.x,p.y)}});ro.observe(loop)}
-reset();if(still){w.classList.remove("walking");return}
-if(window.IntersectionObserver)new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(frame)}else if(!v)on=false}).observe(loop);
-requestAnimationFrame(frame)})()</script>"""
+CUTAWAY = '<svg class="cut" viewBox="0 0 820 440" role="group" aria-label="Where the method keeps memory: a cutaway of the site. The higher up, the shorter it lasts"><defs><pattern id="soilp" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" class="c-soil"/><circle cx="3" cy="4" r="1.2" class="c-grit"/><circle cx="10" cy="10" r="1" class="c-grit"/></pattern><pattern id="conp" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#9AA29C"/><circle cx="2" cy="3" r=".9" fill="#7C847E"/><circle cx="7" cy="7" r=".8" fill="#B9C0BA"/></pattern><linearGradient id="deep" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><radialGradient id="glowg"><stop offset="0" stop-color="#FFD28A" stop-opacity=".38"/><stop offset="1" stop-color="#FFD28A" stop-opacity="0"/></radialGradient><radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><marker id="mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#FBB401" stroke-width="2.4"/></marker><marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#5AA0F0" stroke-width="2.4"/></marker><g id="tok"><rect x="-7" y="-5" width="14" height="10" fill="#FBB401" stroke="#101316" stroke-width="1.6"/><path d="M-4 -1.5h8M-4 1.5h5" stroke="#101316" stroke-width="1.2"/></g><g id="tokb"><rect x="-7" y="-5" width="14" height="10" fill="#5AA0F0" stroke="#101316" stroke-width="1.6"/><path d="M-4 -1.5h8M-4 1.5h5" stroke="#101316" stroke-width="1.2"/></g></defs><rect width="820" height="250" class="c-sky"/><rect y="258" width="820" height="182" fill="url(#soilp)"/><rect y="258" width="776" height="182" fill="url(#deep)"/><rect y="250" width="820" height="8" class="c-ground"/><ellipse cx="258" cy="252" rx="98" ry="7" fill="url(#shad)"/><ellipse cx="578" cy="252" rx="160" ry="7" fill="url(#shad)"/><ellipse cx="58" cy="252" rx="46" ry="5" fill="url(#shad)"/><ellipse class="c-glow" cx="572" cy="212" rx="230" ry="84" fill="url(#glowg)"/><path d="M0 180H770M0 258H770" class="c-band"/><rect x="776" y="0" width="44" height="180" class="b-ses"/><rect x="776" y="180" width="44" height="78" class="b-job"/><rect x="776" y="258" width="44" height="182" class="b-perm"/><text class="rt" transform="translate(802 90) rotate(-90)" text-anchor="middle">ONE SESSION</text><text class="rt" transform="translate(802 219) rotate(-90)" text-anchor="middle">EVERY JOB</text><text class="rt" transform="translate(802 349) rotate(-90)" text-anchor="middle">PERMANENT</text><path d="M16 20h30" class="lk w" marker-end="url(#mw)"/><text class="lt" x="54" y="24">writes</text><path d="M110 20h30" class="lk r" marker-end="url(#mr)"/><text class="lt" x="148" y="24">reads</text><g transform="translate(30 0)"><rect x="150" y="100" width="140" height="50" class="c-next"/><path d="M290 100l14-8v50l-14 8" class="c-next"/><text x="220" y="130" text-anchor="middle" class="tg tg-next">J13 · NEXT</text><g class="nd" data-n="job" tabindex="0" role="button" aria-label="1, J12, being built"><rect class="hit" x="146" y="146" width="164" height="108"/><path d="M290 150L304 142V242L290 250Z" class="c-side"/><rect x="150" y="200" width="140" height="50" class="c-done"/><text x="220" y="230" text-anchor="middle" class="tg">J11 · MERGED</text><rect x="150" y="150" width="140" height="50" class="c-now"/><rect x="186" y="163" width="18" height="14" class="c-win"/><rect x="212" y="163" width="18" height="14" class="c-win"/><rect x="238" y="163" width="18" height="14" class="c-win"/><rect x="264" y="163" width="18" height="14" class="c-win"/><text x="220" y="193" text-anchor="middle" class="tg tg-now">J12 · NOW</text><g class="pin"><circle cx="166" cy="170" r="10"/><text x="166" y="174" text-anchor="middle">1</text></g></g></g><g class="nd" data-n="opener" tabindex="0" role="button" aria-label="3, The next opener"><rect class="hit" x="90" y="84" width="50" height="37"/><g transform="rotate(-5 114 104)"><rect x="94" y="90" width="40" height="28" class="c-paper"/><path d="M100 99h26M100 105h20M100 111h24" class="c-lines"/></g><circle cx="114" cy="91" r="3" fill="#C42B1C"/><g class="pin"><circle cx="76" cy="100" r="10"/><text x="76" y="104" text-anchor="middle">3</text></g></g><g class="nd" data-n="handover" tabindex="0" role="button" aria-label="2, The handover"><rect class="hit" x="90" y="124" width="48" height="34"/><rect x="94" y="128" width="40" height="26" class="c-paper"/><path d="M94 128l20 14 20-14" class="c-lines"/><g class="pin"><circle cx="76" cy="136" r="10"/><text x="76" y="140" text-anchor="middle">2</text></g></g><g class="nd" data-n="board" tabindex="0" role="button" aria-label="4, The board"><rect class="hit" x="11" y="181" width="86" height="73"/><path d="M30 250v-30M78 250v-30" class="c-post"/><rect x="16" y="186" width="76" height="38" class="c-paper"/><rect x="22" y="192" width="64" height="6" fill="#3FAE6A"/><rect x="22" y="202" width="44" height="6" fill="#FBB401"/><rect x="22" y="212" width="28" height="6" class="c-dash"/><text x="28" y="172" class="tg">BOARD</text><g class="pin"><circle cx="14" cy="164" r="10"/><text x="14" y="168" text-anchor="middle">4</text></g></g><path d="M724 172L738 164V242L724 250Z" class="c-cabside"/><path d="M420 172L434 164H738L724 172Z" class="c-roof"/><rect x="420" y="172" width="304" height="78" class="c-cabin"/><rect x="420" y="170" width="304" height="6" fill="#101316"/><text x="630" y="160" text-anchor="middle" class="tg">SITE OFFICE</text><g class="nd" data-n="logbook" tabindex="0" role="button" aria-label="5, The Logbook"><rect class="hit" x="443" y="180" width="107" height="68"/><rect x="446" y="184" width="100" height="60" class="c-drawer"/><text x="496" y="196" text-anchor="middle" class="tg tg-plate">LOGBOOK</text><rect x="454" y="202" width="84" height="16" class="c-paper"/><rect x="454" y="222" width="84" height="16" class="c-paper"/><text x="496" y="213.5" text-anchor="middle" class="tg tg-slot">INDEX</text><text x="496" y="233.5" text-anchor="middle" class="tg tg-slot">LINKS</text><g class="pin"><circle cx="430" cy="192" r="10"/><text x="430" y="196" text-anchor="middle">5</text></g></g><text x="644" y="188" text-anchor="middle" class="tg tg-key">ITS TOOLS</text><g class="nd tool" data-n="search" tabindex="0" role="button" aria-label="/f-search"><rect class="hit" x="565" y="192" width="38" height="40"/><rect x="568" y="196" width="32" height="32" class="c-paper"/><g transform="translate(568 198)"><circle cx="15" cy="14" r="7" fill="none" stroke="#101316" stroke-width="2.6"/><path d="M20 19l6 6" stroke="#101316" stroke-width="3" stroke-linecap="round"/></g></g><g class="nd tool" data-n="context" tabindex="0" role="button" aria-label="/f-context"><rect class="hit" x="605" y="192" width="38" height="40"/><rect x="608" y="196" width="32" height="32" class="c-paper"/><g transform="translate(608 198)"><path d="M5 9l7-3 8 3 7-3v18l-7 3-8-3-7 3Z" fill="#DDEFE3" stroke="#101316" stroke-width="1.8"/><path d="M12 6v18M20 9v18" stroke="#101316" stroke-width="1.2"/><circle cx="16" cy="15" r="2.4" fill="#C42B1C"/></g></g><g class="nd tool" data-n="catchup" tabindex="0" role="button" aria-label="/f-catchup"><rect class="hit" x="645" y="192" width="38" height="40"/><rect x="648" y="196" width="32" height="32" class="c-paper"/><g transform="translate(648 198)"><rect x="5" y="14" width="14" height="11" fill="#C8A46A" stroke="#101316" stroke-width="1.6"/><rect x="8" y="10" width="14" height="11" fill="#D9B97E" stroke="#101316" stroke-width="1.6"/><path d="M21 8h7v6" fill="none" stroke="#101316" stroke-width="2"/><rect x="22" y="16" width="8" height="10" fill="#FBB401" stroke="#101316" stroke-width="1.4"/></g></g><g class="nd tool" data-n="dream" tabindex="0" role="button" aria-label="/f-dream"><rect class="hit" x="685" y="192" width="38" height="40"/><rect x="688" y="196" width="32" height="32" class="c-paper"/><g transform="translate(688 198)"><path d="M20 6a9 9 0 1 0 6 15a7 7 0 1 1-6-15Z" fill="#F4E9C8" stroke="#101316" stroke-width="1.8"/><path d="M22 9h4l-4 4h4" fill="none" stroke="#101316" stroke-width="1.4"/></g></g><path d="M195 258v38M250 258v38M305 258v38" stroke="#9AA29C" stroke-width="10"/><g class="nd" data-n="rules" tabindex="0" role="button" aria-label="6, The foundations"><rect class="hit" x="94" y="290" width="258" height="92"/><path d="M324 300L336 293V345L324 352Z" class="c-conside"/><path d="M120 300h204v52H120Z" fill="url(#conp)" stroke="#101316" stroke-width="2.5"/><path d="M130 312h184M130 340h184" stroke="#7A5434" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round"/><text x="222" y="330" text-anchor="middle" class="tg tg-dk">FIRM RULES</text><text x="222" y="372" text-anchor="middle" class="tg tg-files">AGENTS.md · CLAUDE.md · RULES.md</text><g class="pin"><circle cx="80" cy="304" r="10"/><text x="80" y="308" text-anchor="middle">6</text></g></g><g class="nd" data-n="archive" tabindex="0" role="button" aria-label="7, The archive"><rect class="hit" x="464" y="328" width="165" height="108"/><path d="M610 340L622 333V407L610 414Z" class="c-vside"/><rect x="470" y="340" width="140" height="74" class="c-vault"/><rect x="482" y="374" width="36" height="30" class="c-box"/><rect x="524" y="374" width="36" height="30" class="c-box"/><rect x="566" y="374" width="36" height="30" class="c-box"/><rect x="502" y="347" width="36" height="27" class="c-box"/><rect x="544" y="347" width="36" height="27" class="c-box"/><text x="540" y="430" text-anchor="middle" class="tg">ARCHIVE</text><g class="pin"><circle cx="452" cy="324" r="10"/><text x="452" y="328" text-anchor="middle">7</text></g></g><path id="p-card" class="lk w lk-logbook lk-job lk-card" marker-end="url(#mw)" d="M336 172 C 384 172 406 232 442 232"/><path id="p-load" class="lk r lk-logbook lk-search" marker-end="url(#mr)" d="M540 184 C 540 104 420 112 342 122"/><path id="p-open" class="lk w lk-opener lk-job" marker-end="url(#mw)" d="M178 158 C 166 128 154 110 138 108"/><path id="p-hand" class="lk w lk-handover lk-job" marker-end="url(#mw)" d="M178 166 C 164 154 152 144 140 142"/><path id="p-board" class="lk w lk-board lk-job" marker-end="url(#mw)" d="M178 192 C 140 194 116 200 98 204"/><path id="p-distill" class="lk w lk-rules lk-logbook" marker-end="url(#mw)" d="M470 248 C 470 304 420 326 342 326"/><path id="p-arch" class="lk w lk-archive lk-logbook" marker-end="url(#mw)" d="M520 248 L 520 330"/><path id="p-asearch" class="lk r lk-archive" marker-end="url(#mr)" d="M614 334 L 614 252"/><path id="p-rule0" class="lk r lk-rules" marker-end="url(#mr)" d="M195 296 L 195 256"/><path id="p-rule1" class="lk r lk-rules" marker-end="url(#mr)" d="M250 296 L 250 256"/><path id="p-rule2" class="lk r lk-rules" marker-end="url(#mr)" d="M305 296 L 305 256"/><text class="lt" x="14" y="66">end of job: /f-signoff</text><text class="lt lt-r" x="556" y="118">/f-shift loads the cards</text><text class="lt lt-r" x="556" y="132">in force, and checks them</text><g class="nd" data-n="card" tabindex="0" role="button" aria-label="How a lesson becomes a card" transform="translate(16 0)"><rect class="hit" x="324" y="148" width="72" height="96"/><rect x="352" y="168" width="34" height="22" class="c-press"/><rect x="363" y="160" width="12" height="9" class="c-press"/><path d="M369 152v8" class="c-pressrod"/><rect x="356" y="190" width="26" height="4" fill="#FBB401" stroke="#101316" stroke-width="1"/><text class="lt lt-w" x="360" y="236" text-anchor="middle">/f-card</text></g><text class="lt lt-w lt-s" x="78" y="172">/f-board</text><text class="lt lt-w lt-e" x="360" y="273">/f-distill</text><text class="lt lt-w lt-e" x="360" y="286">with your OK</text><text class="lt lt-w lt-e" x="528" y="290">/f-archive</text><text class="lt lt-w lt-e" x="528" y="304">past 250</text><text class="lt lt-r lt-e" x="622" y="304">/f-archive-search</text><text class="lt lt-r lt-e" x="14" y="272">every session</text><text class="lt lt-r lt-e" x="14" y="286">reads them</text><use class="amb" href="#tok"><animateMotion dur="3.6s" repeatCount="indefinite" begin="-0s"><mpath href="#p-card"/></animateMotion></use><use class="amb" href="#tokb"><animateMotion dur="4.4s" repeatCount="indefinite" begin="-1.6s"><mpath href="#p-load"/></animateMotion></use><use class="amb" href="#tok"><animateMotion dur="6.5s" repeatCount="indefinite" begin="-3s"><mpath href="#p-distill"/></animateMotion></use><g id="tt" class="tourtok" transform="translate(-40 -40)"><use href="#tok" transform="scale(1.7)"/></g></svg>'
 
-RULE_ICONS = ['<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 2h16l10 10v16L28 38H12L2 28V12Z" fill="#C42B1C" stroke="#101316" stroke-width="2"/><text x="20" y="24.5" text-anchor="middle" font-family="Big Shoulders Display,Arial Narrow,sans-serif" font-weight="800" font-size="13" fill="#fff">STOP</text></svg>', '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" fill="#1E7B4A" stroke="#101316" stroke-width="2"/><path d="M10 21l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="square"/></svg>', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#C42B1C" stroke-width="5"/><path d="M8 8l24 24" stroke="#C42B1C" stroke-width="5"/></svg>', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1F5FA8" stroke="#101316" stroke-width="2"/><text x="20" y="25.5" text-anchor="middle" font-family="Big Shoulders Display,Arial Narrow,sans-serif" font-weight="800" font-size="15" fill="#fff">2&#8211;3</text></svg>']
-
-CUTAWAY = '<svg class="cut" viewBox="0 0 820 440" role="group" aria-label="Where the method keeps memory: a cutaway of the site. The higher up, the shorter it lasts"><defs><pattern id="soilp" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" class="c-soil"/><circle cx="3" cy="4" r="1.2" class="c-grit"/><circle cx="10" cy="10" r="1" class="c-grit"/></pattern><pattern id="conp" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#9AA29C"/><circle cx="2" cy="3" r=".9" fill="#7C847E"/><circle cx="7" cy="7" r=".8" fill="#B9C0BA"/></pattern><linearGradient id="deep" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><radialGradient id="glowg"><stop offset="0" stop-color="#FFD28A" stop-opacity=".38"/><stop offset="1" stop-color="#FFD28A" stop-opacity="0"/></radialGradient><radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><marker id="mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#FBB401" stroke-width="2.4"/></marker><marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#5AA0F0" stroke-width="2.4"/></marker><g id="tok"><rect x="-7" y="-5" width="14" height="10" fill="#FBB401" stroke="#101316" stroke-width="1.6"/><path d="M-4 -1.5h8M-4 1.5h5" stroke="#101316" stroke-width="1.2"/></g><g id="tokb"><rect x="-7" y="-5" width="14" height="10" fill="#5AA0F0" stroke="#101316" stroke-width="1.6"/><path d="M-4 -1.5h8M-4 1.5h5" stroke="#101316" stroke-width="1.2"/></g></defs><rect width="820" height="250" class="c-sky"/><rect y="258" width="820" height="182" fill="url(#soilp)"/><rect y="258" width="776" height="182" fill="url(#deep)"/><rect y="250" width="820" height="8" class="c-ground"/><ellipse cx="258" cy="252" rx="98" ry="7" fill="url(#shad)"/><ellipse cx="578" cy="252" rx="160" ry="7" fill="url(#shad)"/><ellipse cx="58" cy="252" rx="46" ry="5" fill="url(#shad)"/><ellipse class="c-glow" cx="572" cy="212" rx="230" ry="84" fill="url(#glowg)"/><path d="M0 180H770M0 258H770" class="c-band"/><rect x="776" y="0" width="44" height="180" class="b-ses"/><rect x="776" y="180" width="44" height="78" class="b-job"/><rect x="776" y="258" width="44" height="182" class="b-perm"/><text class="rt" transform="translate(802 90) rotate(-90)" text-anchor="middle">ONE SESSION</text><text class="rt" transform="translate(802 219) rotate(-90)" text-anchor="middle">EVERY JOB</text><text class="rt" transform="translate(802 349) rotate(-90)" text-anchor="middle">PERMANENT</text><path d="M16 20h30" class="lk w" marker-end="url(#mw)"/><text class="lt" x="54" y="24">writes</text><path d="M110 20h30" class="lk r" marker-end="url(#mr)"/><text class="lt" x="148" y="24">reads</text><g transform="translate(30 0)"><rect x="150" y="100" width="140" height="50" class="c-next"/><path d="M290 100l14-8v50l-14 8" class="c-next"/><text x="220" y="130" text-anchor="middle" class="tg tg-next">J13 · NEXT</text><g class="nd" data-n="job" tabindex="0" role="button" aria-label="1, J12, being built"><rect class="hit" x="146" y="146" width="164" height="108"/><path d="M290 150L304 142V242L290 250Z" class="c-side"/><rect x="150" y="200" width="140" height="50" class="c-done"/><text x="220" y="230" text-anchor="middle" class="tg">J11 · MERGED</text><rect x="150" y="150" width="140" height="50" class="c-now"/><rect x="186" y="163" width="18" height="14" class="c-win"/><rect x="212" y="163" width="18" height="14" class="c-win"/><rect x="238" y="163" width="18" height="14" class="c-win"/><rect x="264" y="163" width="18" height="14" class="c-win"/><text x="220" y="193" text-anchor="middle" class="tg tg-now">J12 · NOW</text><g class="pin"><circle cx="166" cy="170" r="10"/><text x="166" y="174" text-anchor="middle">1</text></g></g></g><g class="nd" data-n="opener" tabindex="0" role="button" aria-label="3, The next opener"><rect class="hit" x="90" y="84" width="50" height="37"/><g transform="rotate(-5 114 104)"><rect x="94" y="90" width="40" height="28" class="c-paper"/><path d="M100 99h26M100 105h20M100 111h24" class="c-lines"/></g><circle cx="114" cy="91" r="3" fill="#C42B1C"/><g class="pin"><circle cx="76" cy="100" r="10"/><text x="76" y="104" text-anchor="middle">3</text></g></g><g class="nd" data-n="handover" tabindex="0" role="button" aria-label="2, The handover"><rect class="hit" x="90" y="124" width="48" height="34"/><rect x="94" y="128" width="40" height="26" class="c-paper"/><path d="M94 128l20 14 20-14" class="c-lines"/><g class="pin"><circle cx="76" cy="136" r="10"/><text x="76" y="140" text-anchor="middle">2</text></g></g><g class="nd" data-n="board" tabindex="0" role="button" aria-label="4, The board"><rect class="hit" x="11" y="181" width="86" height="73"/><path d="M30 250v-30M78 250v-30" class="c-post"/><rect x="16" y="186" width="76" height="38" class="c-paper"/><rect x="22" y="192" width="64" height="6" fill="#3FAE6A"/><rect x="22" y="202" width="44" height="6" fill="#FBB401"/><rect x="22" y="212" width="28" height="6" class="c-dash"/><text x="28" y="172" class="tg">BOARD</text><g class="pin"><circle cx="14" cy="164" r="10"/><text x="14" y="168" text-anchor="middle">4</text></g></g><path d="M724 172L738 164V242L724 250Z" class="c-cabside"/><path d="M420 172L434 164H738L724 172Z" class="c-roof"/><rect x="420" y="172" width="304" height="78" class="c-cabin"/><rect x="420" y="170" width="304" height="6" fill="#101316"/><text x="630" y="160" text-anchor="middle" class="tg">SITE OFFICE</text><g class="nd" data-n="logbook" tabindex="0" role="button" aria-label="5, The Logbook"><rect class="hit" x="443" y="180" width="107" height="68"/><rect x="446" y="184" width="100" height="60" class="c-drawer"/><text x="496" y="196" text-anchor="middle" class="tg tg-plate">LOGBOOK</text><rect x="454" y="202" width="84" height="16" class="c-paper"/><rect x="454" y="222" width="84" height="16" class="c-paper"/><text x="496" y="213.5" text-anchor="middle" class="tg tg-slot">INDEX</text><text x="496" y="233.5" text-anchor="middle" class="tg tg-slot">LINKS</text><g class="pin"><circle cx="430" cy="192" r="10"/><text x="430" y="196" text-anchor="middle">5</text></g></g><text x="644" y="188" text-anchor="middle" class="tg tg-key">ITS TOOLS</text><g class="nd tool" data-n="search" tabindex="0" role="button" aria-label="/f-search"><rect class="hit" x="565" y="192" width="38" height="40"/><rect x="568" y="196" width="32" height="32" class="c-paper"/><g transform="translate(568 198)"><circle cx="15" cy="14" r="7" fill="none" stroke="#101316" stroke-width="2.6"/><path d="M20 19l6 6" stroke="#101316" stroke-width="3" stroke-linecap="round"/></g></g><g class="nd tool" data-n="context" tabindex="0" role="button" aria-label="/f-context"><rect class="hit" x="605" y="192" width="38" height="40"/><rect x="608" y="196" width="32" height="32" class="c-paper"/><g transform="translate(608 198)"><path d="M5 9l7-3 8 3 7-3v18l-7 3-8-3-7 3Z" fill="#DDEFE3" stroke="#101316" stroke-width="1.8"/><path d="M12 6v18M20 9v18" stroke="#101316" stroke-width="1.2"/><circle cx="16" cy="15" r="2.4" fill="#C42B1C"/></g></g><g class="nd tool" data-n="catchup" tabindex="0" role="button" aria-label="/f-catchup"><rect class="hit" x="645" y="192" width="38" height="40"/><rect x="648" y="196" width="32" height="32" class="c-paper"/><g transform="translate(648 198)"><rect x="5" y="14" width="14" height="11" fill="#C8A46A" stroke="#101316" stroke-width="1.6"/><rect x="8" y="10" width="14" height="11" fill="#D9B97E" stroke="#101316" stroke-width="1.6"/><path d="M21 8h7v6" fill="none" stroke="#101316" stroke-width="2"/><rect x="22" y="16" width="8" height="10" fill="#FBB401" stroke="#101316" stroke-width="1.4"/></g></g><g class="nd tool" data-n="dream" tabindex="0" role="button" aria-label="/f-dream"><rect class="hit" x="685" y="192" width="38" height="40"/><rect x="688" y="196" width="32" height="32" class="c-paper"/><g transform="translate(688 198)"><path d="M20 6a9 9 0 1 0 6 15a7 7 0 1 1-6-15Z" fill="#F4E9C8" stroke="#101316" stroke-width="1.8"/><path d="M22 9h4l-4 4h4" fill="none" stroke="#101316" stroke-width="1.4"/></g></g><path d="M195 258v38M250 258v38M305 258v38" stroke="#9AA29C" stroke-width="10"/><g class="nd" data-n="rules" tabindex="0" role="button" aria-label="6, The foundations"><rect class="hit" x="94" y="290" width="258" height="92"/><path d="M324 300L336 293V345L324 352Z" class="c-conside"/><path d="M120 300h204v52H120Z" fill="url(#conp)" stroke="#101316" stroke-width="2.5"/><path d="M130 312h184M130 340h184" stroke="#7A5434" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round"/><text x="222" y="330" text-anchor="middle" class="tg tg-dk">FIRM RULES</text><text x="222" y="372" text-anchor="middle" class="tg tg-files">AGENTS.md · CLAUDE.md · RULES.md</text><g class="pin"><circle cx="80" cy="304" r="10"/><text x="80" y="308" text-anchor="middle">6</text></g></g><g class="nd" data-n="archive" tabindex="0" role="button" aria-label="7, The archive"><rect class="hit" x="464" y="328" width="165" height="108"/><path d="M610 340L622 333V407L610 414Z" class="c-vside"/><rect x="470" y="340" width="140" height="74" class="c-vault"/><rect x="482" y="374" width="36" height="30" class="c-box"/><rect x="524" y="374" width="36" height="30" class="c-box"/><rect x="566" y="374" width="36" height="30" class="c-box"/><rect x="502" y="347" width="36" height="27" class="c-box"/><rect x="544" y="347" width="36" height="27" class="c-box"/><text x="540" y="430" text-anchor="middle" class="tg">ARCHIVE</text><g class="pin"><circle cx="452" cy="324" r="10"/><text x="452" y="328" text-anchor="middle">7</text></g></g><path id="p-card" class="lk w lk-logbook lk-job lk-card" marker-end="url(#mw)" d="M336 172 C 384 172 406 232 442 232"/><path id="p-load" class="lk r lk-logbook lk-search" marker-end="url(#mr)" d="M540 184 C 540 104 420 112 342 122"/><path id="p-open" class="lk w lk-opener lk-job" marker-end="url(#mw)" d="M178 158 C 166 128 154 110 138 108"/><path id="p-hand" class="lk w lk-handover lk-job" marker-end="url(#mw)" d="M178 166 C 164 154 152 144 140 142"/><path id="p-board" class="lk w lk-board lk-job" marker-end="url(#mw)" d="M178 192 C 140 194 116 200 98 204"/><path id="p-distill" class="lk w lk-rules lk-logbook" marker-end="url(#mw)" d="M470 248 C 470 304 420 326 342 326"/><path id="p-arch" class="lk w lk-archive lk-logbook" marker-end="url(#mw)" d="M520 248 L 520 330"/><path id="p-asearch" class="lk r lk-archive" marker-end="url(#mr)" d="M598 336 L 598 252"/><path id="p-rule0" class="lk r lk-rules" marker-end="url(#mr)" d="M195 296 L 195 256"/><path id="p-rule1" class="lk r lk-rules" marker-end="url(#mr)" d="M250 296 L 250 256"/><path id="p-rule2" class="lk r lk-rules" marker-end="url(#mr)" d="M305 296 L 305 256"/><text class="lt" x="14" y="66">end of job: /f-signoff</text><text class="lt lt-r" x="556" y="118">/f-shift loads</text><text class="lt lt-r" x="556" y="132">the cards in force</text><g class="nd" data-n="card" tabindex="0" role="button" aria-label="How a lesson becomes a card" transform="translate(16 0)"><rect class="hit" x="324" y="148" width="72" height="74"/><rect x="352" y="168" width="34" height="22" class="c-press"/><rect x="363" y="160" width="12" height="9" class="c-press"/><path d="M369 152v8" class="c-pressrod"/><rect x="356" y="190" width="26" height="4" fill="#FBB401" stroke="#101316" stroke-width="1"/><text class="lt lt-w" x="330" y="216">/f-card</text></g><text class="lt lt-w lt-s" x="78" y="172">/f-board</text><text class="lt lt-w" x="352" y="280">/f-distill</text><text class="lt lt-w" x="352" y="294">with your OK</text><text class="lt lt-w" x="528" y="290">/f-archive</text><text class="lt lt-w" x="528" y="304">past 250</text><text class="lt lt-r" x="606" y="304">/f-archive-search</text><text class="lt lt-r" x="14" y="272">every session</text><text class="lt lt-r" x="14" y="286">reads them</text><use class="amb" href="#tok"><animateMotion dur="3.6s" repeatCount="indefinite" begin="-0s"><mpath href="#p-card"/></animateMotion></use><use class="amb" href="#tokb"><animateMotion dur="4.4s" repeatCount="indefinite" begin="-1.6s"><mpath href="#p-load"/></animateMotion></use><use class="amb" href="#tok"><animateMotion dur="6.5s" repeatCount="indefinite" begin="-3s"><mpath href="#p-distill"/></animateMotion></use><g id="tt" class="tourtok" transform="translate(-40 -40)"><use href="#tok" transform="scale(1.7)"/></g></svg>'
-
-CALLOUT_JS = '<script>(function(){var m=document.getElementById("memmap");if(!m)return;var box=m.querySelector(".mems"),sc=m.querySelector(".cutsc"),svg=sc.querySelector("svg"),\n ar=document.createElement("i"),nav=box.querySelector(".mems>.mnav"),sh=document.createElement("button"),wide=matchMedia("(min-width:1200px)");\nar.className="marrow";ar.setAttribute("aria-hidden","true");m.appendChild(ar);sh.type="button";sh.className="mshut";sh.textContent="Hide";nav.appendChild(sh);\nsh.addEventListener("click",function(){m.classList.add("shut")});\nfunction pin(){if(!wide.matches){box.style.cssText="";return}var n=svg.querySelector(".nd.on");if(!n)return;\n var M=m.getBoundingClientRect(),S=sc.getBoundingClientRect(),r=n.getBoundingClientRect(),G=14,A=11,W=box.offsetWidth;\n box.style.maxHeight=(S.height-16)+"px";var H=box.offsetHeight,x=r.right-M.left+G+A,side="r";\n if(x+W>S.right-M.left-8){x=r.left-M.left-G-A-W;side="l"}if(x<S.left-M.left+8){x=S.left-M.left+8;side=""}\n var cy=r.top+r.height/2-M.top,y=Math.max(S.top-M.top+8,Math.min(S.bottom-M.top-H-8,cy-H/2));\n box.style.left=x+"px";box.style.top=y+"px";ar.className="marrow "+side;ar.style.opacity=side?1:0;\n ar.style.top=Math.max(y+12,Math.min(y+H-34,cy-A))+"px";ar.style.left=(side==="r"?x-2*A:x+W)+"px"}\n/* the card follows whichever part is lit: a tap, Previous and Next, or the tour */\nnew MutationObserver(function(){m.classList.remove("shut");requestAnimationFrame(pin)}).observe(svg,{subtree:true,attributes:true,attributeFilter:["class"]});\naddEventListener("resize",pin);addEventListener("load",pin);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);if(!svg.querySelector(".nd.on"))m.classList.add("shut");pin()})()</script>'
-MEMORY_JS = '<script>(function(){var m=document.getElementById("memmap");if(!m)return;m.classList.add("js");\nvar svg=m.querySelector("svg"),nodes=[].slice.call(m.querySelectorAll(".nd")),cards=[].slice.call(m.querySelectorAll(".mem:not(.tour)")),links=[].slice.call(m.querySelectorAll(".lk[id]")),\n order=cards.map(function(c){return c.dataset.m}),tour=m.querySelector(".tour"),tb=m.querySelector("[data-tour]"),tt=svg.getElementById("tt"),\n TOUR=__TOUR__,still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),cur="logbook",ts=-1,tt0=0,raf=0,seen=true;\nfunction light(k,path){nodes.forEach(function(n){var on=n.dataset.n===k;n.classList.toggle("on",on);n.setAttribute("aria-pressed",on?"true":"false")});\n links.forEach(function(l){l.classList.toggle("hot",path?l.id===path:l.classList.contains("lk-"+k))});svg.classList.add("picked")}\nfunction pick(k){stop();cur=k;light(k);cards.forEach(function(c){c.hidden=c.dataset.m!==k});tour.hidden=true}\nfunction go(d){var i=order.indexOf(cur);pick(order[(i+d+order.length)%order.length])}\nnodes.forEach(function(n){n.addEventListener("click",function(){pick(n.dataset.n)});n.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(n.dataset.n)}})});\n[].forEach.call(m.querySelectorAll("[data-go]"),function(b){b.addEventListener("click",function(){go(+b.dataset.go)})});\n/* the tour: one lesson, from the job that learned it to the foundations and the archive */\nvar STEP=4200;\nfunction show(i){ts=i;tt0=performance.now();var s=TOUR[i];light(s[0],s[1]);cards.forEach(function(c){c.hidden=true});tour.hidden=false;\n tour.querySelector(".tn").textContent="Step "+(i+1)+" of "+TOUR.length;tour.querySelector("h3").textContent=s[3];tour.querySelector("p").textContent=s[4];\n tour.querySelector("[data-next]").textContent=i===TOUR.length-1?"Done":"Next →";\n if(still||!s[1])place(s[1],1)}\nvar PARK={job:"220 172",logbook:"496 158"};function place(path,u){if(!path){tt.setAttribute("transform","translate("+(PARK[ts>=0?TOUR[ts][0]:"job"]||PARK.job)+")");return}var p=svg.getElementById(path),L=p.getTotalLength(),pt=p.getPointAtLength(L*u);tt.setAttribute("transform","translate("+pt.x+" "+pt.y+")")}\nfunction frame(now){if(ts<0)return;var s=TOUR[ts],e=now-tt0;\n if(s[1]&&seen){var reps=s[2],per=Math.min(1700,(STEP-400)/reps),k=Math.floor(e/per);place(s[1],k<reps?(e%per)/per:1)}\n if(!still&&seen&&e>STEP){if(ts<TOUR.length-1)show(ts+1);else{stop();pick("logbook");return}}\n raf=requestAnimationFrame(frame)}\nfunction start(){svg.classList.add("touring");tb.textContent="Stop";tb.setAttribute("aria-pressed","true");show(0);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}\nfunction stop(){if(ts<0)return;ts=-1;cancelAnimationFrame(raf);svg.classList.remove("touring");tb.textContent="▶ Follow one lesson";tb.setAttribute("aria-pressed","false");tt.setAttribute("transform","translate(-40 -40)")}\ntb.addEventListener("click",function(){ts<0?start():(stop(),pick(cur))});\ntour.querySelector("[data-next]").addEventListener("click",function(){if(ts<TOUR.length-1)show(ts+1);else{stop();pick("logbook")}});\n[].forEach.call(m.querySelectorAll(".mx"),function(x){var d=document.createElement("dialog"),b=x.querySelector(".mxb");d.className="mdlg";d.setAttribute("aria-label",x.dataset.title);d.innerHTML=\'<div class="mdh"><span></span><button type="button">Close</button></div><div class="mdb"></div>\';d.querySelector(".mdh span").textContent=x.dataset.title;d.querySelector(".mdb").appendChild(b);b.classList.remove("mxb");document.body.appendChild(d);d.querySelector(".mdh button").addEventListener("click",function(){d.close()});d.addEventListener("click",function(e){if(e.target===d)d.close()});x.querySelector(".mdiag").addEventListener("click",function(){if(d.showModal)d.showModal();else d.setAttribute("open","")})});\ncards.forEach(function(c){c.hidden=c.dataset.m!=="logbook"});tour.hidden=true;\nif(svg.pauseAnimations){if(still)svg.pauseAnimations();else if(window.IntersectionObserver)new IntersectionObserver(function(es){seen=es[0].isIntersecting;seen?svg.unpauseAnimations():svg.pauseAnimations();if(seen&&ts>=0)tt0=performance.now()}).observe(svg)}\n})()</script>'
+CALLOUT_JS = '<script>(function(){var m=document.getElementById("memmap");if(!m)return;var box=m.querySelector(".mems"),sc=m.querySelector(".cutsc"),svg=sc.querySelector("svg"),\n ar=document.createElement("i"),nav=box.querySelector(".mems>.mnav"),sh=document.createElement("button"),wide=matchMedia("(min-width:1200px)");\nar.className="marrow";ar.setAttribute("aria-hidden","true");m.appendChild(ar);sh.type="button";sh.className="mshut";sh.textContent="Hide";nav.appendChild(sh);\nsh.addEventListener("click",function(){m.classList.add("shut")});\nfunction pin(){if(!wide.matches){box.style.cssText="";return}var n=svg.querySelector(".nd.on");if(!n)return;\n var M=m.getBoundingClientRect(),S=sc.getBoundingClientRect(),r=n.getBoundingClientRect(),G=14,A=11,W=box.offsetWidth;\n box.style.maxHeight=(S.height-16)+"px";var H=box.offsetHeight,x=r.right-M.left+G+A,side="r";\n if(x+W>S.right-M.left-8){x=r.left-M.left-G-A-W;side="l"}if(x<S.left-M.left+8){x=S.left-M.left+8;side=""}\n var cy=r.top+r.height/2-M.top,y=Math.max(S.top-M.top+8,Math.min(S.bottom-M.top-H-8,cy-H/2));\n /* during the tour the card docks in the corner that hides least of the lit part and the path the lesson is travelling */\n if(svg.classList.contains("touring")){var hot=svg.querySelector(".lk.hot"),av=hot?[r,hot.getBoundingClientRect()]:[r],x0=S.left-M.left+8,x1=S.right-M.left-W-8,y0=S.top-M.top+8,y1=S.bottom-M.top-H-8,best=null;\n  [[x0,y1],[x0,y0],[x1,y1],[x1,y0]].forEach(function(c){var o=0;av.forEach(function(a){var w=Math.min(c[0]+W,a.right-M.left)-Math.max(c[0],a.left-M.left),h=Math.min(c[1]+H,a.bottom-M.top)-Math.max(c[1],a.top-M.top);if(w>0&&h>0)o+=w*h});if(!best||o<best[2])best=[c[0],c[1],o]});\n  x=best[0];y=best[1];side=""}\n box.style.left=x+"px";box.style.top=y+"px";ar.className="marrow "+side;ar.style.opacity=side?1:0;\n ar.style.top=Math.max(y+12,Math.min(y+H-34,cy-A))+"px";ar.style.left=(side==="r"?x-2*A:x+W)+"px"}\n/* the card follows whichever part is lit: a tap, Previous and Next, or the tour */\nnew MutationObserver(function(){m.classList.remove("shut");requestAnimationFrame(pin)}).observe(svg,{subtree:true,attributes:true,attributeFilter:["class"]});\naddEventListener("resize",pin);addEventListener("load",pin);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);if(!svg.querySelector(".nd.on"))m.classList.add("shut");pin()})()</script>'
+MEMORY_JS = '<script>(function(){var m=document.getElementById("memmap");if(!m)return;m.classList.add("js");\nvar svg=m.querySelector("svg"),sc=m.querySelector(".cutsc"),nodes=[].slice.call(m.querySelectorAll(".nd")),cards=[].slice.call(m.querySelectorAll(".mem:not(.tour)")),links=[].slice.call(m.querySelectorAll(".lk[id]")),\n order=cards.map(function(c){return c.dataset.m}),tour=m.querySelector(".tour"),tb=m.querySelector("[data-tour]"),tt=svg.getElementById("tt"),\n TOUR=__TOUR__,still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),cur="logbook",ts=-1,tt0=0,raf=0,seen=true;\nfunction light(k,path){nodes.forEach(function(n){var on=n.dataset.n===k;n.classList.toggle("on",on);n.setAttribute("aria-pressed",on?"true":"false")});\n links.forEach(function(l){l.classList.toggle("hot",path?l.id===path:l.classList.contains("lk-"+k))});svg.classList.add("picked");seek(k)}\n/* on a narrow screen the drawing scrolls sideways: bring the lit part into view */\nfunction seek(k){if(sc.scrollWidth<=sc.clientWidth+1)return;var n=nodes.filter(function(x){return x.dataset.n===k})[0];if(!n)return;var r=n.getBoundingClientRect(),S=sc.getBoundingClientRect();\n if(r.left>=S.left+8&&r.right<=S.right-8)return;var x=Math.max(0,sc.scrollLeft+r.left+r.width/2-S.left-S.width/2);if(sc.scrollTo&&!still)sc.scrollTo({left:x,behavior:"smooth"});else sc.scrollLeft=x}\nfunction pick(k){stop();cur=k;light(k);cards.forEach(function(c){c.hidden=c.dataset.m!==k});tour.hidden=true}\nfunction go(d){var i=order.indexOf(cur);pick(order[(i+d+order.length)%order.length])}\nnodes.forEach(function(n){n.addEventListener("click",function(){pick(n.dataset.n)});n.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(n.dataset.n)}})});\n[].forEach.call(m.querySelectorAll("[data-go]"),function(b){b.addEventListener("click",function(){go(+b.dataset.go)})});\n/* the tour: one lesson, from the job that learned it to the foundations and the archive. Each step holds long enough to read its text */\nvar STEP=4200;\nfunction show(i){ts=i;tt0=performance.now();var s=TOUR[i];STEP=Math.max(4200,1200+38*(s[3].length+s[4].length));light(s[0],s[1]);cards.forEach(function(c){c.hidden=true});tour.hidden=false;\n tour.querySelector(".tn").textContent="Step "+(i+1)+" of "+TOUR.length;tour.querySelector("h3").textContent=s[3];tour.querySelector("p").textContent=s[4];\n tour.querySelector("[data-next]").textContent=i===TOUR.length-1?"Done":"Next →";\n if(still||!s[1])place(s[1],1)}\nvar PARK={job:"220 172",logbook:"496 158"};function place(path,u){if(!path){tt.setAttribute("transform","translate("+(PARK[ts>=0?TOUR[ts][0]:"job"]||PARK.job)+")");return}var p=svg.getElementById(path),L=p.getTotalLength(),pt=p.getPointAtLength(L*u);tt.setAttribute("transform","translate("+pt.x+" "+pt.y+")")}\nfunction frame(now){if(ts<0)return;var s=TOUR[ts],e=now-tt0;\n if(s[1]&&seen){var reps=s[2],per=Math.min(1700,(STEP-400)/reps),k=Math.floor(e/per);place(s[1],k<reps?(e%per)/per:1)}\n if(!still&&seen&&e>STEP){if(ts<TOUR.length-1)show(ts+1);else{stop();pick("logbook");return}}\n raf=requestAnimationFrame(frame)}\nfunction start(){svg.classList.add("touring");tb.textContent="Stop";tb.setAttribute("aria-pressed","true");show(0);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}\nfunction stop(){if(ts<0)return;ts=-1;cancelAnimationFrame(raf);svg.classList.remove("touring");tb.textContent="▶ Follow one lesson";tb.setAttribute("aria-pressed","false");tt.setAttribute("transform","translate(-40 -40)")}\ntb.addEventListener("click",function(){ts<0?start():(stop(),pick(cur))});\ntour.querySelector("[data-next]").addEventListener("click",function(){if(ts<TOUR.length-1)show(ts+1);else{stop();pick("logbook")}});\n[].forEach.call(m.querySelectorAll(".mx"),function(x){var d=document.createElement("dialog"),b=x.querySelector(".mxb");d.className="mdlg";d.setAttribute("aria-label",x.dataset.title);d.innerHTML=\'<div class="mdh"><span></span><button type="button">Close</button></div><div class="mdb"></div>\';d.querySelector(".mdh span").textContent=x.dataset.title;d.querySelector(".mdb").appendChild(b);b.classList.remove("mxb");document.body.appendChild(d);d.querySelector(".mdh button").addEventListener("click",function(){d.close()});d.addEventListener("click",function(e){if(e.target===d)d.close()});x.querySelector(".mdiag").addEventListener("click",function(){if(d.showModal)d.showModal();else d.setAttribute("open","")})});\ncards.forEach(function(c){c.hidden=c.dataset.m!=="logbook"});tour.hidden=true;\nif(svg.pauseAnimations){if(still)svg.pauseAnimations();else if(window.IntersectionObserver)new IntersectionObserver(function(es){seen=es[0].isIntersecting;seen?svg.unpauseAnimations():svg.pauseAnimations();if(seen&&ts>=0)tt0=performance.now()}).observe(svg)}\n})()</script>'
 MEMORY_TOUR = [('job', None, 1, 'J12 learns something', 'Mid-job, the foreman finds a lesson worth keeping: a trap in this repo, a method that worked, a decision and the reason for it.'), ('logbook', 'p-card', 1, '/f-card makes it a card', 'It picks a type, checks the Logbook for a twin, scores the card and shows it to you. With your yes it is filed: the card, its row in the index, its links.'), ('logbook', None, 1, 'It links to what it builds on', 'The index gets a row for the new card, and logbook_links.md records that it refines an older one. Well-linked cards are the ones that stay live when the Logbook is thinned.'), ('logbook', 'p-load', 1, 'J13 starts knowing it', "A fresh session remembers nothing. Before any work, /f-shift searches the Logbook for the job's area, lists the cards in force and checks what each one says against the repo as it is now: holds, or stale. A stale card stays listed, but the job follows the repo, and /f-dream proposes the update."), ('logbook', 'p-load', 3, 'It keeps coming back', 'J14 and J15 load the same card. A lesson that keeps coming back is a rule waiting to be written.'), ('rules', 'p-distill', 1, '/f-distill pours a rule', "It proposes a firm rule and shows it to you first. With your OK it goes into the repo's own instructions or RULES.md, for good."), ('archive', 'p-arch', 1, 'Old cards go down to the archive', 'Past 250 live cards, /f-shift has /f-archive move older ones to the archive and leave 50 index cards. /f-archive-search still finds them.')]
 
 LOGBOOK_GRAPH = '<figure class="lgraph"><div class="lgh"><span><code>logbook_index.md</code> every live card: its type, summary, impact and cluster</span><span><code>logbook_links.md</code> the typed links between them</span></div><svg viewBox="0 0 960 252" role="img" aria-label="An example Logbook graph. Cluster billing: a new insight refines an older one and contradicts another; the older one was derived from a build record. Cluster test-runs: one method supersedes an older method. Each card shows its number of links; the cards with one link are archived first."><defs><marker id="gm-plain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="2.2"/></marker><marker id="gm-new" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#B07A00" stroke-width="2.2"/></marker><marker id="gm-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#C42B1C" stroke-width="2.2"/></marker><marker id="gm-dash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="2.2"/></marker></defs><rect x="14" y="26" width="626" height="214" class="gcl"/><text x="22" y="19" class="gcn">cluster: billing</text><rect x="664" y="26" width="282" height="214" class="gcl"/><text x="672" y="19" class="gcn">cluster: test-runs</text><path class="ge g-plain" d="M400 79 L 466 79" marker-end="url(#gm-plain)"/><text x="433" y="48" text-anchor="middle" class="gl g-plain">derived-from</text><path class="ge g-new" d="M325 172 L 325 106" marker-end="url(#gm-new)"/><text x="362" y="146" text-anchor="middle" class="gl g-new">refines</text><path class="ge g-bad" d="M258 182 L 130 106" marker-end="url(#gm-bad)"/><text x="160" y="156" text-anchor="middle" class="gl g-bad">contradicts</text><path class="ge g-dash" d="M180 79 L 246 79" marker-end="url(#gm-dash)"/><text x="213" y="70" text-anchor="middle" class="gl g-dash">relates</text><path class="ge g-plain" d="M770 102 L 840 168" marker-end="url(#gm-plain)"/><text x="850" y="128" text-anchor="middle" class="gl g-plain">supersedes</text><path class="ge g-dash" d="M400 196 C 540 196 600 90 686 84" marker-end="url(#gm-dash)"/><text x="590" y="138" text-anchor="middle" class="gl g-dash">relates</text><g class="gc"><rect x="30" y="56" width="150" height="46"/><text x="40" y="75" class="gid">I-05</text><text x="40" y="92" class="gk">INSIGHT</text><text x="170" y="75" text-anchor="end" class="gn">2 links</text></g><g class="gc"><rect x="250" y="56" width="150" height="46"/><text x="260" y="75" class="gid">I-11</text><text x="260" y="92" class="gk">INSIGHT</text><text x="390" y="75" text-anchor="end" class="gn">3 links</text></g><g class="gc gweak"><rect x="470" y="56" width="150" height="46"/><text x="480" y="75" class="gid">B-06</text><text x="480" y="92" class="gk">BUILD</text><text x="610" y="75" text-anchor="end" class="gn">1 link</text><text x="470" y="118" class="gweakt">archived first</text></g><g class="gc gnew"><rect x="250" y="172" width="150" height="46"/><text x="260" y="191" class="gid">I-17</text><text x="260" y="208" class="gk">INSIGHT</text><text x="390" y="191" text-anchor="end" class="gn">3 links</text><rect x="356" y="160" width="44" height="14" class="gtag"/><text x="378" y="170" text-anchor="middle" class="gtagt">NEW</text></g><g class="gc"><rect x="690" y="56" width="150" height="46"/><text x="700" y="75" class="gid">M-09</text><text x="700" y="92" class="gk">METHOD</text><text x="830" y="75" text-anchor="end" class="gn">2 links</text></g><g class="gc gweak"><rect x="776" y="172" width="150" height="46"/><text x="786" y="191" class="gid">M-04</text><text x="786" y="208" class="gk">METHOD</text><text x="916" y="191" text-anchor="end" class="gn">1 link</text><text x="776" y="234" class="gweakt">archived first</text></g></svg><figcaption>Past 250 cards, <code>/f-archive</code> keeps the best-linked and most recent cards live, so the faded ones go first. An example, not a real Logbook.</figcaption></figure>'
@@ -433,11 +411,6 @@ STEP_ICONS = {
     "flag": '<path d="M6 21V3" stroke="#101316" stroke-width="2"/><path d="M7 4h12l-3 3.5 3 3.5H7Z" fill="#3FAE6A" stroke="#101316" stroke-width="1.6" stroke-linejoin="round"/>',
 }
 
-ORDER_JS = '<script>(function(){var sec=document.getElementById("route"),strip=document.getElementById("stepbox");if(!sec||!strip)return;sec.classList.add("js");\nvar steps=[].slice.call(sec.querySelectorAll(".phs[data-step]")),items=[].slice.call(strip.querySelectorAll(".sitem")),mode=strip.querySelector(".smode"),pb=strip.querySelector("[data-play]"),\n order=items.map(function(it){return it.dataset.step}),loop=[].slice.call(sec.querySelectorAll(".loop .phs[data-step]")).map(function(s){return s.dataset.step}),cur=loop[0],held=false;\nfunction show(k){cur=k;var al=strip.querySelector(".sall");if(al)al.setAttribute("href","route.html#"+k);items.forEach(function(it){var off=it.dataset.step!==k;it.classList.toggle("off",off);it.setAttribute("aria-hidden",off?"true":"false")});steps.forEach(function(s){var on=s.dataset.step===k;s.classList.toggle("on",on);s.setAttribute("aria-pressed",on?"true":"false")})}\n/* held: you are reading; the walker waits. Playing: the strip follows the walker again. */\nfunction hold(k){held=true;window.walkPaused=true;strip.classList.add("pinned");mode.textContent="Paused";pb.setAttribute("aria-label","Play");if(k)show(k)}\nfunction play(){held=false;window.walkPaused=false;strip.classList.remove("pinned");mode.textContent="Now";pb.setAttribute("aria-label","Pause")}\npb.addEventListener("click",function(){held?play():hold()});\n[].forEach.call(strip.querySelectorAll("[data-sgo]"),function(b){b.addEventListener("click",function(){var i=order.indexOf(cur);hold(order[(i+(+b.dataset.sgo)+order.length)%order.length])})});\nsteps.forEach(function(s){s.addEventListener("click",function(e){if(e.target.closest("a"))return;hold(s.dataset.step)});s.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hold(s.dataset.step)}})});\nwindow.walkHook=function(i){if(!held)show(loop[i])};\n[].forEach.call(strip.querySelectorAll("[data-mem]"),function(b){b.addEventListener("click",function(){var n=document.querySelector(\'#memmap .nd[data-n="\'+b.dataset.mem+\'"]\'),mm=document.getElementById("memmap");if(!n||!mm)return;n.dispatchEvent(new MouseEvent("click",{bubbles:true}));mm.scrollIntoView({behavior:"smooth",block:"start"})})});\nif(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)hold(loop[0]);else show(loop[0])})()</script>'
-
-CONVEYOR = '<svg class="conv" aria-hidden="true" focusable="false"><path class="cvl"/><text class="cvt">the tickets, one at a time</text><g class="cvk"></g></svg>\n<script>(function(){var sec=document.getElementById("route");if(!sec)return;var svg=sec.querySelector("svg.conv"),path=svg.querySelector(".cvl"),txt=svg.querySelector(".cvt"),kg=svg.querySelector(".cvk"),\n track=sec.querySelector(".once .track"),loop=sec.querySelector(".shiftbox .loop"),box=sec.querySelector(".shiftbox");if(!track||!loop||!box)return;\nvar still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),on=true,L=0,toks=[];\nfor(var i=0;i<3;i++){var g=document.createElementNS("http://www.w3.org/2000/svg","g");g.innerHTML=\'<rect x="-9" y="-6" width="18" height="12" fill="#FBB401" stroke="#101316" stroke-width="1.6"/><path d="M-5 -1.5h10M-5 2h6" stroke="#101316" stroke-width="1.2"/>\';kg.appendChild(g);toks.push(g)}\nfunction draw(){var s=sec.getBoundingClientRect(),tr=track.getBoundingClientRect(),lp=loop.getBoundingClientRect(),bx=box.getBoundingClientRect();\n svg.setAttribute("width",s.width);svg.setAttribute("height",s.height);\n var vert=parseFloat(getComputedStyle(track).borderLeftWidth)>0,sx,sy;\n if(vert){sx=tr.left-s.left+1.5;sy=tr.bottom-s.top}else{sx=tr.right-s.left-1.5;sy=tr.top-s.top+1.5}\n var ex=lp.left-s.left+1.5,ey=lp.top-s.top+(vert?20:0),ob=sec.querySelector(".once").getBoundingClientRect().bottom-s.top,cy=(ob+bx.top-s.top)/2;\n path.setAttribute("d","M"+sx+" "+sy+"V"+cy+"H"+ex+"V"+ey);L=path.getTotalLength();\n txt.setAttribute("x",vert?ex+14:(sx+ex)/2);txt.setAttribute("y",cy-9);txt.setAttribute("text-anchor",vert?"start":"middle")}\nfunction frame(now){if(!on)return;toks.forEach(function(g,i){var u=((now/1000)/9+i/3)%1,pt=path.getPointAtLength(L*u);g.setAttribute("transform","translate("+pt.x+" "+pt.y+")")});requestAnimationFrame(frame)}\ndraw();if(window.ResizeObserver)new ResizeObserver(draw).observe(sec);\nif(still){toks.forEach(function(g){g.style.display="none"});return}\nif(window.IntersectionObserver)new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(frame)}else if(!v)on=false}).observe(sec);\nrequestAnimationFrame(frame)})()</script>'
-
-NIGHT_STRIP = '<div class="nstrip" id="nstrip" style="--t:1"><span class="nstars" aria-hidden="true"></span><span class="nmoon" aria-hidden="true"></span><span class="nsun" aria-hidden="true"></span>\n<div class="nrow">\n<div class="ntype"><span class="nt">22:30 &middot; Before bed</span><b>You type one line</b><code><span class="nty">/goal night shift: jobs 11, 12, 13</span><span class="ncar" aria-hidden="true"></span></code></div>\n<div class="nline" role="img" aria-label="An example night: jobs 11, 12 and 13 each built, checked and merged, one after another, between 22:40 and 05:50">\n<div class="nclock" aria-hidden="true"><span>Night shift</span><b class="nck">06:30</b></div>\n<div class="ntrack" aria-hidden="true">\n<div class="njob" style="--a:.02;--b:.33"><i class="nfill"></i><b>Job 11</b><span>built, checked</span><em>Merged</em></div>\n<div class="njob" style="--a:.345;--b:.65"><i class="nfill"></i><b>Job 12</b><span>on top of 11</span><em>Merged</em></div>\n<div class="njob" style="--a:.665;--b:.92"><i class="nfill"></i><b>Job 13</b><span>last on the list</span><em>Merged</em></div>\n<span class="ncur"></span></div>\n<div class="nticks" aria-hidden="true"><span>23:00</span><span>01:00</span><span>03:00</span><span>05:00</span></div>\n</div>\n<div class="nmorn"><span class="nt">07:00 &middot; Morning</span><b>3 jobs merged</b><span>The links, and anything only you can decide.</span></div>\n</div><button type="button" class="nreplay" hidden>&#8635; Replay the night</button></div>\n<p class="nextra">Name the jobs, or say <code>3 jobs, auto-pick</code> and it picks them. <a href="skills/f-night-shift.html">How it works &rarr;</a></p>\n<script>(function(){var n=document.getElementById("nstrip");if(!n)return;\nvar jobs=[].slice.call(n.querySelectorAll(".njob")),ck=n.querySelector(".nck"),ty=n.querySelector(".nty"),rb=n.querySelector(".nreplay"),cmd=ty.textContent,raf=0;\nfunction set(t){n.style.setProperty("--t",t.toFixed(4));var h=22.5+8*t,hh=Math.floor(h)%24,mm=Math.floor((h%1)*60);ck.textContent=(hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;\n jobs.forEach(function(j){var a=+j.style.getPropertyValue("--a"),b=+j.style.getPropertyValue("--b"),f=Math.max(0,Math.min(1,(t-a)/(b-a)));j.style.setProperty("--f",f.toFixed(3));j.classList.toggle("on",f>0&&f<1);j.classList.toggle("done",f>=1)});\n n.classList.toggle("dawn",t>=1)}\nfunction play(){cancelAnimationFrame(raf);n.classList.add("live");set(0);ty.textContent="";var i=0,t0=0;\n (function type(){ty.textContent=cmd.slice(0,++i);if(i<cmd.length)raf=setTimeout(type,38);else{n.classList.add("typed");raf=requestAnimationFrame(function go(now){if(!t0)t0=now;var t=Math.min(1,(now-t0)/7000);set(t);if(t<1)raf=requestAnimationFrame(go)})}})()}\nset(1);\nif(!window.IntersectionObserver||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;\nrb.hidden=false;rb.addEventListener("click",function(){clearTimeout(raf);n.classList.remove("typed");play()});\nnew IntersectionObserver(function(es,o){if(!es[0].isIntersecting)return;o.disconnect();play()},{threshold:.4}).observe(n)})()</script>'
 
 
 CLOSER = '<section class="closer" aria-labelledby="closer-h"><div class="haz" role="presentation"></div><div class="cl">__MARK__<div><h2 id="closer-h">Top out your first job.</h2>\n<p>Two lines: install, then set up.</p>__CMD__<a class="gh" href="https://github.com/__REPO__"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="__GH__"/></svg><span><b>__REPOB__</b><small>Open source on GitHub · MIT</small></span><i aria-hidden="true">&#8599;</i></a>\n<a class="clnext" href="#needs">What you need &uarr;</a></div></div></section>'
@@ -2041,7 +2014,7 @@ PLAIN = {
         ("r", "Ask you only for the acts listed in `RULES.md`", "everything else is its call"),
         ("r", 'A general "yes" approves the goal, not each act', "it asks again for each act that needs your word"),
         ("r", "A standing goal isn't your word for each act", 'it stops at "ready for your word"'),
-        ("r", "Except an autonomous run you started: that covers every step of that one job, and any failure stops it", ""),
+        ("r", "Except an autonomous run you started: that covers every step of that one job. What goes red is repaired; it stops only on the conditions in RULES.md", ""),
         ("r", "Explain plainly before asking for your word", "twice in one job the owner had to ask why"),
         ("r", "Say plainly when it is asking you to switch builders", ""),
         ("h", "How it reports"),
@@ -2143,7 +2116,7 @@ PLAIN_HASH = {
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",
     "f-the-end-game": "db4b494c3d",
-    "f-talking-to-the-owner": "5ecea1b78d",
+    "f-talking-to-the-owner": "15e574540a",
     "f-tool-hygiene": "9f36e5fffc",
     "f-your-own-scorecard": "1aac6f628f",
     "b-job": "ffc33f1ee4",
@@ -2260,119 +2233,222 @@ def reader_html(blocks):
     flush()
     return "".join(out), total
 
-REQ_JS = r"""<script>(function(){var r=document.getElementById("req"),pass=document.getElementById("pass");if(!r||!pass)return;r.classList.add("js");
-var kits=[].slice.call(r.querySelectorAll(".kit")),keys=[],K="to-kit",have={};kits.forEach(function(k){if(!k.dataset.opt&&keys.indexOf(k.dataset.k)<0)keys.push(k.dataset.k)});
+REQ_JS = r"""<script>(function(){var r=document.getElementById("req"),kc=document.getElementById("check");if(!r||!kc)return;r.classList.add("js");
+var K="to-kit-2",have={},boxes=[].slice.call(kc.querySelectorAll("input[type=checkbox]")),rows=[].slice.call(r.querySelectorAll(".rt[data-k]")),
+ res=kc.querySelector(".kc-res"),num=res.querySelector(".kc-n"),bar=res.querySelector(".kc-bar i"),msg=res.querySelector(".kc-msg"),miss=res.querySelector(".kc-miss"),
+ go=kc.querySelector(".kc-go"),goh=go.querySelector(".kc-goh span"),was=-1;
 try{have=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){have={}}
-var n=pass.querySelector(".pn"),bar=pass.querySelector(".pbar i"),msg=pass.querySelector(".pmsg"),was=-1;
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
-function paint(){var got=keys.filter(function(k){return have[k]}).length,all=got===keys.length;
- kits.forEach(function(k){var on=k.dataset.k==="builder"?have.builder===k.querySelector("b").textContent:!!have[k.dataset.k];k.classList.toggle("on",on);k.querySelector("button").setAttribute("aria-pressed",on?"true":"false")});
- n.textContent=got;bar.style.width=(100*got/keys.length)+"%";
- msg.textContent=all?"Everything the method needs is on site.":got?(keys.length-got)+" to go.":"Tap each piece of kit you already have.";
- pass.classList.toggle("done",all);if(all&&was>=0&&was<keys.length)pass.classList.add("fresh");was=got}
-kits.forEach(function(k){k.querySelector("button").addEventListener("click",function(){var key=k.dataset.k,name=k.querySelector("b").textContent;
- if(key==="builder")have.builder=have.builder===name?"":name;else have[key]=!have[key];save();paint()})});
-pass.querySelector(".preset").addEventListener("click",function(){have={};save();pass.classList.remove("fresh");paint()});
+function bay(b){return boxes.filter(function(x){return x.dataset.bay===b})}
+function left(b){return bay(b).filter(function(x){return !x.checked})}
+function names(a){return a.map(function(x){return x.dataset.name})}
+function paint(){boxes.forEach(function(x){x.checked=!!have[x.value]});
+ rows.forEach(function(x){x.classList.toggle("have",!!have[x.dataset.k])});
+ var need=bay("need"),nl=left("need"),got=need.length-nl.length,all=!nl.length;
+ num.textContent=got;bar.style.width=(100*got/need.length)+"%";
+ ["later","night"].forEach(function(b){var t=bay(b),l=left(b),m=res.querySelector('.kc-m[data-bay="'+b+'"]');m.querySelector("b").textContent=(t.length-l.length)+" / "+t.length;m.classList.toggle("full",!l.length)});
+ miss.innerHTML="";nl.forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.href="#k-"+x.value;a.textContent=x.dataset.name;li.appendChild(a);miss.appendChild(li)});
+ miss.hidden=all||!got&&!boxes.some(function(x){return x.checked});
+ var t;if(all){var l=names(left("later")),n=left("night").length;
+   t="You have what a first job needs. Paste the line below."+(l.length?" Add after setup: "+l.join(", ")+".":"")+(n?" Orca comes in when you want it to run without you.":"")}
+ else if(miss.hidden)t="Tick what you already have. Five tools get a first job started.";
+ else t="Still to get, "+nl.length+" of "+need.length+":";
+ msg.textContent=t;kc.classList.toggle("done",all);
+ goh.textContent=all?"Cleared. One paste":"Then, one paste";
+ if(all&&was>=0&&was<need.length)kc.classList.add("fresh");if(!all)kc.classList.remove("fresh");was=got}
+boxes.forEach(function(x){x.addEventListener("change",function(){have[x.value]=x.checked;save();paint()})});
+kc.querySelector(".kc-reset").addEventListener("click",function(){have={};save();paint();boxes[0].focus()});
 paint()})()</script>"""
 
 REQ_CSS = r"""
-.kit0{list-style:none}.kit0 .kb0{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;padding:10px 12px;border:2px dashed var(--line);opacity:.9}
-.kit0 .kb0 .lg{grid-row:1/span 3}.kit0 .kb0 b{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.kit0 .kb0 .role{font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.kit0 .kb0 p{margin:0;font-size:13px;color:var(--ink-2)}
-.lvl0{border-style:dashed!important}
-.kit.opt .role{color:var(--ink-3)}
-.rq{padding-bottom:40px}
+/* Requirements: the kit check (a checklist in the home rack's three bays, and a pass that fills), then every tool on a schedule
+   keyed the way the home page's My setup is (needed to start, add after setup, for unattended runs, mine) */
+.rq{padding-bottom:48px}
 .rq .rhead2{padding-bottom:6px}
-.rq h2{margin:34px 0 6px;font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:12px}
-.rq h2 small{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;padding:5px 7px;color:#101316}
-.rq .k-core small{background:#3FAE6A}.rq .k-build small{background:#FBB401}.rq .k-opt small{background:var(--line);color:var(--ink)}
-.rq .hint{margin:0 0 14px;max-width:70ch;color:var(--ink-2);font-size:15px}
-.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.tile{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 rgba(0,0,0,.12)}
-.tile .lg{grid-row:1/span 3;width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--ink);background:#fff}
-.tile .lg svg{width:30px;height:30px}
-.tile .lg.mono{background:var(--ink)}.tile .lg.mono svg{fill:var(--ground)}
-.tile .lg.img{padding:0;overflow:hidden}.tile .lg.img img{display:block;width:100%;height:100%}.tile .lg .pi{fill:#111}
-.tile .lg.ini{font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:#fff;letter-spacing:.02em}
-.tile b{font:800 20px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.tile .role{font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.tile p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
-.k-build .tile{border-color:#FBB401;box-shadow:4px 4px 0 rgba(251,180,1,.35)}
-.rq .anyb{margin-top:12px;padding:10px 14px;border-left:4px solid #FBB401;background:var(--panel);font-size:14.5px;max-width:80ch}
-.rq .intro{margin:22px 0 0;max-width:72ch;font-size:15.5px;color:var(--ink-2)}.rq .intro b{color:var(--ink)}
-.ind{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start;margin-top:14px}
-.lvl{position:relative;margin-top:22px;padding:18px 18px 20px 22px;border:2px solid var(--ink);background:var(--panel)}
-.lvl::before{content:"";position:absolute;left:-2px;top:-2px;bottom:-2px;width:8px;background:repeating-linear-gradient(-45deg,#FBB401 0 8px,#101316 8px 16px)}
-.lvh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:baseline;margin-bottom:14px}
-.lvh .lvn{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#101316;color:#FBB401;padding:6px 8px;grid-row:1/span 2;align-self:center}
-.lvh h2{margin:0;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.lvh p{margin:0;color:var(--ink-3);font-size:14px}
-.kits{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
-.kit{transform-origin:50% 0;transform:rotate(-.6deg)}.kit:nth-child(even){transform:rotate(.6deg)}
-.kit button::before{content:"";position:absolute;left:50%;top:5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--panel);border:2px solid var(--ink)}
-.kit button::after{content:"";position:absolute;right:0;top:0;bottom:0;width:7px;background:#B9C0BC;border-left:2px solid var(--ink);border-radius:0 7px 0 0;transition:background .25s}
-.kit.on button::after{background:#3FAE6A}
-@media (max-width:560px){.kits{grid-template-columns:minmax(0,1fr)}}
-.kit button{position:relative;width:100%;height:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:start;
- padding:18px 20px 14px 13px;border:2px solid var(--ink);border-radius:10px 10px 2px 2px;background:var(--ground);box-shadow:3px 3px 0 rgba(0,0,0,.14);transition:transform .15s,box-shadow .15s,background .2s,border-color .2s}
-.kit button:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 rgba(0,0,0,.16)}
-.kit button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.kit .lg{grid-row:1/span 3;width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--ink);background:#fff}
-.kit .lg svg{width:26px;height:26px}.kit .lg.mono{background:var(--ink)}.kit .lg.mono svg{fill:var(--ground)}
-.kit .lg.img{overflow:hidden}.kit .lg.img img{display:block;width:100%;height:100%}.kit .lg .pi{fill:#111}
-.kit .lg.ini{font:800 24px/1 "Big Shoulders Display",sans-serif;color:#fff}
-.kit b{font:800 18px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.kit button{padding-bottom:30px}
-.kit .role{font:700 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.kit p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
-.kit .got{position:absolute;right:16px;bottom:8px;font:700 8.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;font-style:normal;
- padding:4px 5px;border:1.5px dashed var(--ink-3);color:var(--ink-3);transform:rotate(4deg)}
-.rq:not(.js) .kit .got{display:none}.rq:not(.js) .kit button{cursor:default}.rq:not(.js) .pass{display:none}.rq:not(.js) .ind{grid-template-columns:minmax(0,1fr)}
-.kit.on button{border-color:#1E7B4A;background:color-mix(in srgb,#3FAE6A 14%,var(--ground));box-shadow:3px 3px 0 #1E7B4A}
-.kit.on .got{border:1.5px solid #101316;background:#3FAE6A;color:#101316;animation:got .28s cubic-bezier(.3,1.6,.5,1)}
-@keyframes got{from{transform:rotate(4deg) scale(1.8);opacity:0}to{transform:rotate(4deg) scale(1);opacity:1}}
-.lvl .alt{margin:12px 0 0;padding:9px 12px;border-left:3px solid #F07D1A;background:var(--panel-2);font-size:14px;line-height:1.5;color:var(--ink-2)}
-.bpick{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
-.bpick h4{margin:0 0 4px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.bpick h4 small{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;background:#FBB401;color:#101316;padding:4px 6px;margin-left:8px;vertical-align:middle}
-.bpick>p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2)}
-/* the pass: a lanyard card that fills as you check your kit */
-.pass{position:sticky;top:22px;margin-top:22px;background:#F4F4EF;color:#101316;border:3px solid #101316;box-shadow:6px 7px 0 rgba(0,0,0,.25);transform:rotate(1deg)}
-.pass .clip{position:absolute;left:50%;top:-16px;width:44px;height:22px;margin-left:-22px;border:3px solid #101316;border-bottom:0;border-radius:12px 12px 0 0;background:#8A9096}
-.pass .ph{display:flex;justify-content:space-between;align-items:center;background:#1E5BB0;color:#fff;padding:12px 14px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.pass .ph span{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;color:#C9D8F0}
-.pass .pb{position:relative;padding:14px 16px 16px;overflow:hidden}
-.pass .pname{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#5B6368}
-.pass .pcount{margin:6px 0 10px;font:800 46px/1 "Big Shoulders Display",sans-serif}.pass .pcount b{font:inherit}
-.pass .pbar{height:14px;border:2px solid #101316;background:#E2E4E1}
-.pass .pbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#FBB401 0 7px,#101316 7px 14px);transition:width .45s cubic-bezier(.3,.7,.3,1)}
-.pass.done .pbar i{background:#3FAE6A}
-.pass .pmsg{margin:10px 0 0;font-size:13.5px;color:#30363B}
-.pass .pstamp{position:absolute;right:10px;top:10px;padding:6px 10px;border:3px solid #1E7B4A;color:#1E7B4A;font:800 18px/.95 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-transform:uppercase;text-align:center;transform:rotate(-12deg) scale(.6);opacity:0;transition:opacity .2s,transform .2s}
-.pass.done .pstamp{opacity:1;transform:rotate(-12deg) scale(1)}
-.pass.fresh .pstamp{animation:stamp .45s cubic-bezier(.3,1.5,.5,1)}
-@keyframes stamp{0%{transform:rotate(-12deg) scale(2.4);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:1}}
-.pass .pgo{display:block;margin-top:12px;padding-top:12px;border-top:1px dashed #9AA29C}.pass.done .pgo{display:block}
-.pass .pgo p{margin:0 0 8px;font-size:13px;font-weight:600}.pass .pgo .pthen{margin:10px 0 6px;font-weight:500}
-.pass .pgo .cmdline{display:block;max-width:100%}.pass .pgo .cmdline code{display:block;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.45}
-.pass .preset{margin-top:12px;background:none;border:0;padding:0;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#5B6368;cursor:pointer;text-decoration:underline}
-@media (prefers-reduced-motion:reduce){.kit.on .got,.pass.fresh .pstamp{animation:none}.kit button{transition:none}}
-@media (max-width:980px){.ind{grid-template-columns:minmax(0,1fr)}.pass{order:-1;position:relative;top:auto;transform:none;margin-top:18px}
- .pass .clip{display:none}.pass .pcount{font-size:30px;margin:2px 0 6px}.pass .pb{padding:10px 14px 12px}.pass .ph{padding:8px 12px;font-size:16px}}
-.rq .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:34px}
-.rq .rno,.rq .ryours{border:3px solid var(--ink);padding:16px 18px 18px}
-.rq .rno{background:repeating-linear-gradient(-45deg,rgba(224,68,47,.08) 0 10px,transparent 10px 20px),var(--panel)}
-.rq .rno h3,.rq .ryours h3{margin:0 0 10px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.rq .rno h3{color:#C42B1C}:root[data-theme="dark"] .rq .rno h3{color:#FF7A66}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rq .rno h3{color:#FF7A66}}
-.rq .ryours{background:#1E7B4A;color:#F4F4EF;border-color:#101316}
-.rq .rno p,.rq .ryours p{margin:0;font-size:14.5px;line-height:1.55}
-.rq .rfork{display:inline-block;margin-top:14px;padding:9px 13px;background:#FBB401;color:#101316;border:2px solid #101316;font:700 12px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
-.rq .wn{margin-top:34px;border:2px solid var(--ink);background:var(--panel);padding:16px 20px}
-.rq .wn h3{margin:0 0 8px;font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.rq .wn ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}.rq .wn li+li{margin-top:6px}
-@media (max-width:760px){.rq .two{grid-template-columns:minmax(0,1fr)}}
+.rq .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.kc .lg,.sch .lg{flex:none;display:grid;place-items:center;border:2px solid #101316;background:#fff}
+.kc .lg.mono svg path,.sch .lg.mono svg path{fill:#101316}
+.kc .lg.img,.sch .lg.img{overflow:hidden}.kc .lg.img img,.sch .lg.img img{display:block;width:100%;height:100%}.sch .lg .pi{fill:#111}
+.sch .lg.ini{font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:#fff}
+/* the kit check */
+.kc{position:relative;margin-top:26px;border:3px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);margin-right:6px}
+.kc-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 20px;border-bottom:3px solid var(--ink);
+ background:linear-gradient(var(--panel),var(--panel)) padding-box}
+.kc-h::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(-45deg,#FBB401 0 12px,#101316 12px 24px);border-bottom:2px solid #101316}
+.kc-h{padding-top:26px}
+.kc-h .al{flex:none;background:#101316;color:#FBB401;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 9px}
+.kc-h h2{margin:0;font:800 34px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em}
+.kc-h p{margin:0 0 0 auto;font-size:14.5px;color:var(--ink-2)}
+.kc-b{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:0}
+.kc-bays{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:20px;align-content:start}
+.kc-bay{margin:0;padding:0 12px 12px;min-width:0;border:2px solid var(--ink);background:var(--ground);box-shadow:3px 3px 0 var(--ink)}
+.kc-bay.need{grid-column:1/-1}
+.kc-bay.later{border-style:dashed;box-shadow:none}
+.kc-bay.night{background:#14203A;border-color:#101316;box-shadow:3px 3px 0 #FBB401}
+.kc-bay legend{float:left;width:calc(100% + 24px);margin:0 -12px 12px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;background:#101316;color:#FBB401}
+.kc-bay legend+*{clear:both}
+.kc-bay legend b{font:700 11px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.kc-bay legend small{font:500 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;color:#9AA3AB}
+.kc-bay.later legend{background:transparent;color:var(--ink);border-bottom:2px dashed var(--ink)}.kc-bay.later legend small{color:var(--ink-3)}
+.kc-bay ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.kc-bay.later ul,.kc-bay.night ul{flex-direction:column}
+.kc-bay li{display:flex;flex:1 1 auto;min-width:0}
+.kc-i{position:relative;flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 8px;border:2px solid var(--ink);background:var(--panel);cursor:pointer;
+ font:600 14.5px/1.25 "Public Sans",system-ui,sans-serif;color:var(--ink);transition:background .15s,transform .12s,box-shadow .12s}
+.kc-bay.night .kc-i{background:#0E1626;border-color:#3A4C6E;color:#F4F4EF}
+.kc-i:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}.kc-bay.night .kc-i:hover{box-shadow:3px 3px 0 #FBB401}
+.kc-i input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.kc-i .bx{flex:none;width:24px;height:24px;display:grid;place-items:center;border:2px solid currentColor;background:var(--ground)}
+.kc-bay.night .kc-i .bx{background:#14203A}
+.kc-i .bx svg{width:16px;height:16px;fill:none;stroke:#101316;stroke-width:3.2;stroke-linecap:square;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .2s .03s}
+.kc-i .lg{width:30px;height:30px;border-width:1.5px}.kc-i .lg svg{width:18px;height:18px}.kc-i .lg.img img{width:100%;height:100%}
+.kc-bay .kc-i input:checked~.bx{background:#3FAE6A;border-color:#101316}.kc-i input:checked~.bx svg{stroke-dashoffset:0}
+.kc-i:has(input:checked){background:color-mix(in srgb,#3FAE6A 16%,var(--panel));border-color:#1E7B4A;box-shadow:3px 3px 0 #1E7B4A}
+.kc-bay.night .kc-i:has(input:checked){background:#12301F;border-color:#3FAE6A;box-shadow:3px 3px 0 #3FAE6A}
+.kc-i .ring{position:absolute;inset:-5px;pointer-events:none}.kc-i input:focus-visible~.ring{outline:3px solid var(--focus)}
+.kc-note{grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.kc-note code{font-size:.92em}
+/* the pass */
+.kc-res{position:relative;display:flex;flex-direction:column;border-left:3px solid var(--ink);background:#F4F4EF;color:#101316;overflow:hidden}
+.kc-ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#1E5BB0;color:#fff;border-bottom:3px solid #101316;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.kc-ph::before,.kc-ph::after{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#F4F4EF;border:2px solid #101316}
+.kc-ph span{margin-right:auto}
+.kc-pb{position:relative;flex:1;display:flex;flex-direction:column;padding:16px 18px 16px}
+.kc-k{font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#5B6368}
+.kc-count{margin:4px 0 10px;font:800 64px/.95 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em}
+.kc-count b{font:inherit}.kc-count i{font-style:normal;color:#8A9096}
+.kc-bar{height:16px;border:2px solid #101316;background:#E2E4E1}
+.kc-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#FBB401 0 7px,#101316 7px 14px);transition:width .45s cubic-bezier(.3,.7,.3,1)}
+.kc.done .kc-bar i{background:#3FAE6A}
+.kc-msg{margin:12px 0 0;font-size:14px;line-height:1.45;font-weight:600;color:#101316}
+.kc-miss{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.kc-miss[hidden]{display:none}
+.kc-miss a{display:block;padding:4px 8px;border:2px solid #101316;background:#FBB401;color:#101316;font:700 11px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;text-decoration:none}
+.kc-miss a:hover{background:#101316;color:#FBB401}
+.kc-miss a:focus-visible,.kc-reset:focus-visible{outline:3px solid #1E5BB0;outline-offset:2px}
+.kc-ms{list-style:none;margin:0;padding:16px 0 14px;display:grid;gap:8px}
+.kc-m{display:flex;align-items:center;gap:8px;padding:7px 9px;border:2px dashed #101316;font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#30363B}
+.kc-m[data-bay="night"]{border-style:solid;background:#14203A;color:#F4F4EF;box-shadow:2px 2px 0 #FBB401}
+.kc-m b{margin-left:auto;font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;white-space:nowrap}
+.kc-m.full b::after{content:"";display:inline-block;width:11px;height:6px;margin:0 0 4px 7px;border-left:3px solid #3FAE6A;border-bottom:3px solid #3FAE6A;transform:rotate(-45deg)}
+.kc-pf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px;border-top:2px dashed #9AA29C;font:600 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#5B6368}
+.kc-reset{background:none;border:0;padding:2px 0;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#5B6368;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.kc-stamp{position:absolute;right:12px;top:14px;padding:6px 10px;border:3px solid #1E7B4A;color:#1E7B4A;background:rgba(244,244,239,.86);font:800 19px/.95 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-transform:uppercase;text-align:center;transform:rotate(-10deg) scale(.6);opacity:0;transition:opacity .2s,transform .2s}
+.kc.done .kc-stamp{opacity:1;transform:rotate(-10deg) scale(1)}
+.kc.fresh .kc-stamp{animation:kcstamp .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes kcstamp{0%{transform:rotate(-10deg) scale(2.4);opacity:0}100%{transform:rotate(-10deg) scale(1);opacity:1}}
+/* the one paste */
+.kc-go{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:16px 24px;align-items:center;padding:20px 26px 24px 20px;border-top:3px solid var(--ink);background:var(--panel-2)}
+.kc-goh{margin:0;font:800 26px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.kc-goh b{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;background:#FBB401;color:#101316;border:2px solid #101316;font:inherit;font-size:20px;vertical-align:2px}
+.kc-got{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.kc-go .tplate{margin:0!important}.kc-go .tplate q{font-size:15px;line-height:1.6;padding:16px 18px 18px}
+.kc.done .kc-go .tplate{box-shadow:6px 6px 0 #3FAE6A}
+.rq:not(.js) .kc-dyn{display:none}
+.rq:not(.js) .kc-nojs{display:block}.kc-nojs{display:none;margin:0;font-size:14px;line-height:1.5}
+/* the schedule */
+.sch{margin-top:34px;border:3px solid var(--ink);background:var(--panel)}
+.sch-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 20px;border-bottom:3px solid var(--ink)}
+.sch-h h2{margin:0;font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.sch-h h2 small{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;vertical-align:middle;margin-left:8px;padding:5px 7px;background:#3FAE6A;color:#101316;white-space:nowrap}
+.sch-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.sch-key li{display:inline-flex;align-items:center;gap:7px}
+.sch-key li::before,.rt-k::before{content:"";flex:none;width:18px;height:12px;border:2px solid var(--ink);background:var(--ground)}
+.sch-key .need::before,.rt.need .rt-k::before{box-shadow:2px 2px 0 var(--ink)}
+.sch-key .later::before,.rt.later .rt-k::before{border-style:dashed}
+.sch-key .night::before,.rt.night .rt-k::before{background:#14203A;border-color:#101316;box-shadow:2px 2px 0 #FBB401}
+.sch-key .mine::before,.rt.mine .rt-k::before{background:linear-gradient(90deg,#FBB401 0 6px,var(--ink) 6px 8px,var(--ground) 8px)}
+.sch-row{display:grid;grid-template-columns:196px minmax(0,1fr);border-top:3px solid var(--ink);scroll-margin-top:14px}
+.sch-h+.sch-row{border-top:0}
+.sch-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-content:start;padding:18px 14px 18px 20px;border-right:2px solid var(--ink);background:var(--panel-2)}
+.sch-l>span{width:28px;height:28px;display:grid;place-items:center;background:#FBB401;color:#101316;border:2px solid #101316;font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+.sch-l h3{margin:0;align-self:center;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--ink)}
+.sch-l p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}.sch-l p b{color:var(--ink)}
+.sch-l .cnt{grid-column:1/-1;margin-top:4px;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.sch-c{min-width:0}
+.rts{list-style:none;margin:0;padding:0}
+.rt{position:relative;display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px 22px;align-items:start;padding:16px 20px 16px 18px;scroll-margin-top:14px}
+.rt+.rt{border-top:2px dashed var(--line)}
+.rt:target{background:color-mix(in srgb,#FBB401 12%,transparent)}
+.chip{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:10px;min-height:54px;padding:6px 10px 6px 6px;border:2px solid var(--ink);background:var(--ground);color:var(--ink)}
+.chip .lg{grid-row:1/-1;align-self:center;width:38px;height:38px}.chip .lg svg{width:23px;height:23px}
+.chip b{grid-row:2;font:800 18px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.chip>span:not(.lg){grid-row:3;margin-top:3px;font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-3)}
+.need>.chip,.chip.need{box-shadow:3px 3px 0 var(--ink)}
+.later>.chip,.chip.later{border-style:dashed}
+.night>.chip,.chip.night{background:#14203A;border-color:#101316;color:#F4F4EF;box-shadow:3px 3px 0 #FBB401}.night>.chip>span:not(.lg){color:#B7C3DA}
+.mine>.chip,.chip.mine{padding-left:14px;background:linear-gradient(90deg,#FBB401 0 6px,var(--ink) 6px 8px,transparent 8px),var(--ground)}
+.rt-d{min-width:0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.rt-d p{margin:0}.rt-d p+p,.rt-d ul+p{margin-top:6px}
+.rt-d a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.rt-k{display:flex;align-items:center;gap:8px;margin:0 0 6px!important;font:700 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.rt-k em{font-style:normal;font-weight:500;letter-spacing:.06em;color:var(--ink-3)}
+.rt-d ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.rt-d ul li{position:relative;padding-left:18px}
+.rt-d ul li::before{content:"";position:absolute;left:1px;top:.62em;width:8px;height:8px;background:#FBB401;border:1.5px solid var(--ink)}
+.rt-d .alt{margin-top:10px;padding:9px 12px;border-left:4px solid #F07D1A;background:var(--panel-2);font-size:13.5px;line-height:1.5}
+.rt-d .alt b{color:var(--ink)}
+.rt-have{display:none;position:absolute;right:-9px;top:-9px;width:24px;height:24px;place-items:center;background:#3FAE6A;border:2px solid #101316}
+.rt-have svg{width:14px;height:14px;fill:none;stroke:#101316;stroke-width:3.4;stroke-linecap:square}
+.rt.have .rt-have{display:grid}
+/* builders: where one runs, then my picks, small */
+.bld{padding:18px 20px 20px 18px}
+.bld>p{margin:0;max-width:74ch;font-size:14.5px;line-height:1.55;color:var(--ink-2)}.bld>p b{color:var(--ink)}
+.bld h4{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:18px 0 10px;font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.bld h4 small{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;padding:4px 6px;background:#FBB401;color:#101316;border:1.5px solid #101316}
+.bld h4 small.q{background:none;border:0;padding:0;font-weight:500;letter-spacing:.06em;color:var(--ink-3)}
+.hns{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);background:var(--ground)}
+.hns li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-content:start;padding:12px 14px}
+.hns li+li{border-left:2px dashed var(--line)}
+.hns .lg{width:32px;height:32px;grid-row:1/span 2;border-width:1.5px}.hns .lg svg{width:19px;height:19px}
+.hns b{align-self:end;font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.hns small{font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hns p{grid-column:1/-1;margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.picks .chip.any{border-style:dashed;background:none}
+/* runs on, make it yours */
+.rfoot{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:26px}
+.rfoot h2{margin:0 0 10px;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.runs{display:flex;flex-direction:column;border:3px solid var(--ink);background:var(--panel);padding:18px 20px 16px;scroll-margin-top:14px}
+.runs p{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--ink-2)}.runs p b{color:var(--ink)}
+.runs .os{list-style:none;margin:2px 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.runs .os li{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:2px solid var(--ink);background:var(--ground);font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.runs .os .lg{width:26px;height:26px;display:grid;place-items:center;border:1.5px solid #101316;background:#fff}.runs .os .lg svg{width:16px;height:16px}
+.runs .rcloud{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:auto 0 0;padding-top:12px;border-top:2px dashed var(--line);font-weight:600}
+.runs .rcloud b{flex:none;padding:5px 8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316}
+.runs .rcloud a{color:var(--ink);text-underline-offset:3px}
+.yours{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border:3px solid #101316;background:#1E7B4A;color:#F4F4EF;padding:18px 20px 20px;box-shadow:5px 5px 0 var(--ink)}
+.yours h2{font-size:34px}.yours p{margin:0 0 18px;font-size:16.5px;line-height:1.5;max-width:30ch}
+.yours a{padding:10px 14px;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 #101316;font:700 12px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.yours a:hover,.yours a:focus-visible{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #101316}
+.rq #addon{margin-top:34px;scroll-margin-top:14px}
+/* Windows notes */
+.wn{margin-top:34px;border:3px solid var(--ink);background:var(--panel);scroll-margin-top:14px}
+.wn-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 20px;border-bottom:3px solid var(--ink)}
+.wn-h .lg{width:34px;height:34px;display:grid;place-items:center;border:2px solid #101316;background:#fff}.wn-h .lg svg{width:20px;height:20px}
+.wn-h h2{margin:0;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.wn-h small{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:5px 7px;border:2px dashed var(--ink);color:var(--ink)}
+.wn-h p{margin:0 0 0 auto;font-size:13.5px;color:var(--ink-2)}
+.wn ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wn li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:start;padding:16px 20px 18px;border-top:2px dashed var(--line)}
+.wn li:nth-child(-n+2){border-top:0}.wn li:nth-child(odd){border-right:2px dashed var(--line)}
+.wn li>span{grid-row:1/span 3;width:30px;height:30px;display:grid;place-items:center;background:#101316;color:#FBB401;font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+.wn li b{align-self:center;font:800 19px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.wn li p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.wn li .fix{margin-top:6px;padding-left:10px;border-left:4px solid #3FAE6A;color:var(--ink)}
+.wn li .fix i{font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:6px}
+.wn code{overflow-wrap:anywhere}
+@media (max-width:1180px){.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.rt{grid-template-columns:210px minmax(0,1fr);gap:8px 18px}}
+@media (max-width:1040px){.kc-b{grid-template-columns:minmax(0,1fr)}.kc-res{border-left:0;border-top:3px solid var(--ink)}.kc-ms{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kc-go{grid-template-columns:minmax(0,1fr)}.kc-h p{margin-left:0;flex-basis:100%}.kc-stamp{right:30px}
+ .sch-row{grid-template-columns:minmax(0,1fr)}.sch-l{border-right:0;border-bottom:2px dashed var(--line);padding:14px 16px}.sch-l p{grid-column:2}.sch-l .cnt{grid-column:2}}
+@media (max-width:760px){.kc{box-shadow:4px 4px 0 var(--ink);margin-right:4px}.kc-h{padding:24px 14px 12px}.kc-h h2{font-size:28px}.kc-bays{padding:14px;gap:14px}.kc-go{padding:16px 18px 20px 14px}.kc-go .tplate q{font-size:13px;padding:14px 12px 16px}.kc-goh{font-size:23px}
+ .sch-h{padding:14px}.rt{grid-template-columns:minmax(0,1fr);padding:14px}.rt>.chip{max-width:300px}.bld{padding:14px}
+ .picks{grid-template-columns:repeat(2,minmax(0,1fr))}.hns{grid-template-columns:minmax(0,1fr)}.hns li+li{border-left:0;border-top:2px dashed var(--line)}
+ .rfoot{grid-template-columns:minmax(0,1fr)}.wn ol{grid-template-columns:minmax(0,1fr)}.wn li:nth-child(n){border-top:2px dashed var(--line);border-right:0;padding:14px}.wn li:first-child{border-top:0}
+ .wn-h{padding:12px 14px}.wn-h p{margin-left:0;flex-basis:100%}}
+@media (max-width:560px){.kc-bays{grid-template-columns:minmax(0,1fr)}.kc-bay.need ul{flex-direction:column}.kc-count{font-size:52px}.kc-ms{grid-template-columns:minmax(0,1fr)}
+ .picks{grid-template-columns:minmax(0,1fr)}.rt>.chip{max-width:none}.sch-h h2{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.kc.fresh .kc-stamp{animation:none}.kc-i,.kc-i .bx svg,.kc-bar i,.yours a{transition:none}}
 """
 
 # Who does what: the three role tabs read as a choice, like the job modes on the front page: a radio dot, one selected look
@@ -2540,24 +2616,29 @@ FRONT = {
     "board_kicker": "A software factory methodology",
     # the owner's pick (2026-11-26): "Get the proof." replaces "Hire a foreman." as the hi-vis line, since a master builder job has no foreman
     "headline": ["Stop babysitting agents.", "Get the proof."],
-    # the site board's list of who runs the site: (icon, role, the one line that sets it apart)
+    # the site board's crew strip: (icon, role, the one line that sets it apart). The first two are the two crews a job can have
+    # (METHOD.md, "MASTER BUILDER"); the page draws them as one seat with an "or" between
     "roles": [
-        ("master", "Master builder", "One strong model plans and builds the job. Every review stays with someone else."),
-        ("foreman", "Foreman", "Or split it: Claude Code on your Claude subscription (or agy on a Gemini model) plans and checks; never writes product code."),
-        ("builder", "Builder", "Pi, Claude Code or Antigravity (agy), on a fast or cheap model. Builds; never makes design decisions."),
-        ("inspectors", "Inspectors", "Fresh review agents, then another model family: Codex, on your ChatGPT subscription. Find problems; never fix them."),
-        ("you", "Owner: you", "OKs the whole night up front in one line, or each merge live."),
+        ("master", "Master builder", "One strong model plans and builds."),
+        ("foreman", "Foreman + builder", "One plans and checks. A fast or cheap model builds."),
+        ("inspectors", "Inspectors", "Fresh reviewers, one from another model family. They find, never fix."),
+        ("you", "You", "One line, up front. Nothing merges without it."),
     ],
     # the owner's angle: long runs without drift, the builder of your choice, and proof for every merge (README lead, 2026-11-24).
     # The link preview (scripts/og-card.mjs) carries the headline, read from the built page.
     "subline": "You name what your product must do; it builds it job by job, floor by floor, until the board tops out. Every job starts fresh from files, so nothing drifts, a rival model family reads every plan and change, and nothing merges without evidence.",
     "shift_cmd": "/goal night shift: 3 jobs, auto-pick",
-    # why Topping Out, in four pillars: (title, the one line); the sign each one is posted as is in SIGNS, same order
+    # why Topping Out, in four pillars: (title, the one line, the proof as chips; a chip starting with "/" is a command, one ending in ":" a plain label).
+    # The sign each one is posted as is in SIGNS, same order: the night shift leads, as the rest of the page does.
     "pillars": [
-        ("Any builder", "Frontier, fast or cheap: the foreman decides and the proof checks, so the choice is yours."),
-        ("Checked end to end", "Two separate reviews and a checklist. “Done” has to be proven."),
-        ("Runs the night shift", "Hand it a list at night. Wake up to merged jobs."),
-        ("Nothing forgotten", "A new session picks up where the last one stopped."),
+        ("Merged by morning", "One line before bed starts a night shift. Nothing merges without your yes: the goal is that yes, given up front.",
+         ["You type:", "/goal night shift: jobs 11, 12, 13"]),
+        ("Checked by a rival", "Three separate reviews before anything merges, one by a model from another company. A ledger proves every requirement.",
+         ["1 Lens inspectors", "2 Rival model", "3 Greptile", "Ledger: all PASS"]),
+        ("Any model builds", "Frontier, fast or cheap. One strong model plans and builds, or a foreman plans and checks every step while a builder codes.",
+         ["Master builder", "Foreman + builder"]),
+        ("Nothing forgotten", "Every job starts a fresh session from files, not from a long chat. Lessons are checked against the repo, so nothing drifts.",
+         ["Handover", "Quiz", "Logbook"]),
     ],
     # the hero's night, one caption per step: (clock from, clock to, step, what happens), hours past midnight of the first day
     "night_caps": [
@@ -2568,32 +2649,50 @@ FRONT = {
         (27.5, 29.5, "Job 13", "the shift ends when the list does"),
         (30.5, 31.5, "One summary", "three jobs merged, waiting for you"),
     ],
-    "shift_lede": "One line before bed is your yes for the jobs it names. Wake up to merged work and a morning report.",
-    # the morning report under the night: an example, labelled as one. PR titles in the one format (METHOD.md section 10, templates/PR-BODY.md)
+    "shift_lede": "The scene at the top of this page is the night. This is the morning after: the report that waits for you, and the rules that would have ended the shift early.",
+    # the line, in two parts (RULES.md, "A night shift"): the jobs it names, and the end state it names. Same jobs as the "Merged by morning" sign.
+    "shift_goal": [("j", "jobs 11, 12, 13", "Your yes, for these jobs and nothing else. Or let it pick: `3 jobs, auto-pick`."),
+                   ("e", "until done or stopped", "Done means every job merged. Any stop in a job ends the shift.")],
+    # the morning report: an example, labelled as one. The columns are the shift record's (skills/f-night-shift, section 3);
+    # PR titles in the one format (METHOD.md section 10, templates/PR-BODY.md): (job, PR title, merged at, spend, owed to the owner)
     "morning": [
-        ("J41 · board 11: sign-in with a magic link", "every ledger row PASS · Greptile 5/5"),
-        ("J42 · board 12: magic-link emails, retried and logged", "every ledger row PASS · Greptile 5/5"),
-        ("J43 · board 13: sessions that expire and renew", "every ledger row PASS · Greptile 5/5"),
+        ("J11", "J11 · board 11: sign-in with a magic link", "00:30", "0 USD", ""),
+        ("J12", "J12 · board 12: magic-link emails, retried and logged", "03:20", "0 USD", ""),
+        ("J13", "J13 · board 13: sessions that expire and renew", "05:50", "0 USD", "1 call"),
     ],
-    # what waits for the owner: a pick a job made alone, inside its board entry, marked for review (CHANGELOG 2026-11-17)
-    "morning_call": ("J43 picked one default without you",
-                     "Sessions renew for 14 days. A cold second opinion agreed, and it stays inside the board's entry.",
-                     ["★ Keep it", "Reverse it in a follow-up job"]),
-    # the shift clock: (when, title, text, command, kind)
-    "shift": [
-        ("By day", "You plan", "Get each ticket ready and answer its open questions, so nothing stalls at night.", "", "you"),
-        ("Evening", "One line starts the shift", "Name the jobs, or let it pick them. Add a spend cap if a walkthrough needs a live key.", "/goal night shift: jobs 11, 12, 13", "you"),
-        ("Night", "Job 11", "A fresh foreman takes it from its opener to the merge, closes it, and writes the next opener.", "", "job"),
-        ("Night", "Job 12", "Starts from the opener job 11 left, on top of its merged code.", "", "job"),
-        ("Night", "Job 13", "Same again. The shift ends when the list does.", "", "job"),
-        ("Morning", "One summary", "Each job merged or stopped, the PR links, the spend, and any verdict only you can give.", "", "you"),
+    "morning_checks": ["every ledger row PASS", "Greptile 5/5"],
+    # what waits for the owner: a pick a job made alone, inside its board entry, marked for review (RULES.md, "A question with no clear recommendation")
+    "morning_call": ("J13 picked one default without you",
+                     "Sessions renew for 14 days. A cold second opinion from the other model family agreed, and the pick stays inside the board's entry.",
+                     "decided under the autonomous run, second opinion agreed",
+                     ["★ Keep it", "Reverse it in a later job"]),
+    # the rules board (RULES.md, "The one exception" and "A night shift"; skills/f-night-shift): what ends a shift, what the line never covers
+    "shift_stops": [
+        "A security finding, or a critical one left unresolved",
+        "The same failure still red after two repair rounds",
+        "Greptile under 5/5 after three rounds",
+        "A walkthrough failure it can't repair",
+        "A question the cold second opinion doesn't settle",
+        "The merge not matching what was reviewed",
+        "Spend reaching the cap you named",
+        "A job past 16 hours, or one idle for 90 minutes",
+        "An answer beyond the board&rsquo;s entry, with no option inside it",
+        "Main&rsquo;s CI red after a merge",
+        "A next job that isn&rsquo;t the next one on your list",
     ],
-    "shift_rules": [
-        "Any problem stops the shift and says why. A usage limit only pauses it.",
-        "Done means merged, never \"done\" in the chat.",
-        "Nothing outside the ticket: no messages, migrations, force pushes or spend over the cap.",
-        "Start small: two or three jobs a night.",
+    "shift_never": [
+        "A force push",
+        "A fourth Greptile round",
+        "Spend over the cap",
+        "A message to a stakeholder, or a ticket-tracker change",
+        "A file outside the ticket, or a migration, without your standing grant",
+        "A payment method, a plan or a credential",
+        "A change that makes a check easier to pass",
+        "Adding or removing jobs on the board",
     ],
+    "shift_notes": [("ok", "Done means merged, never \"done\" in the chat."),
+                    ("pause", "A usage limit pauses the shift, if it resets within six hours."),
+                    ("flag", "The board tops out: the shift ends, and the next head is your pick.")],
     "lost_lede": "Sessions forget. Topping Out writes down what each job learned and where it stopped, and the next session starts there.",
     # what carries over between sessions: (name, where, what)
     # Nothing is lost: where the method keeps memory, as a cutaway of the site.
@@ -2609,7 +2708,7 @@ FRONT = {
          "`/f-board`, one event at a time.", "You, on `board.html`; each close, to pick the next job.", "The project", "project"),
         ("card", "From lesson to card", "skills/f-card/ and /f-signoff step 3.2", "A lesson is found, checked for a twin, shown to you, then filed.",
          "`/f-card` any time; `/f-signoff` at the close.", "Filed without your yes.", "", "process"),
-        ("logbook", "The Logbook", "foreman/logbook/", "Every lasting lesson as a card, with its evidence.",
+        ("logbook", "The Logbook", "foreman/logbook/", "Every lasting lesson as a card, with its evidence. Each job checks the cards it loads against the repo.",
          "`/f-card` any time; `/f-signoff` at the close.", "`/f-shift` at every job start; `/f-search` any time.", "The project", "project"),
         ("search", "/f-search", "skills/f-search/", "Finds the cards on a topic.",
          "Any time.", "Current cards only. For older ones: `/f-archive-search`.", "", "tool"),
@@ -2617,8 +2716,8 @@ FRONT = {
          "New to a repo, or before re-planning.", "`/f-shift` already does this for each job.", "", "tool"),
         ("catchup", "/f-catchup", "skills/f-catchup/", "Writes cards for past jobs that never got any.",
          "By itself at every close, up to three past jobs; by hand to seed many.", "By hand: waits for your yes.", "", "tool"),
-        ("dream", "/f-dream", "skills/f-dream/", "Merges repeated lessons and spots repeat mistakes.",
-         "By itself every 10th close; by hand any time.", "Only safe merges by itself, never a critical card; every change can be undone.", "", "tool"),
+        ("dream", "/f-dream", "skills/f-dream/", "Merges repeated lessons, spots repeat mistakes and updates stale cards.",
+         "By itself every 10th close; by hand any time.", "Only safe changes by itself, never a critical card; every change can be undone.", "", "tool"),
         ("rules", "The foundations", "AGENTS.md or CLAUDE.md, and RULES.md", "Lessons that keep coming back, made firm rules.",
          "`/f-distill`, with your approval: a preview waits for you every 10th close.", "Every session, before any work.", "For good", "forever"),
         ("archive", "The archive", "foreman/logbook/archived/", "Old cards moved aside, with an index to find them.",
@@ -2682,60 +2781,76 @@ FRONT = {
         ("tailscale", "", "Tailscale", "the private network", "Runs jobs on a Linux server of your own while your computer sleeps. See Cloud setup."),
         ("headset", "", "Topping Out Gaffer", "the voice add-on", "In this repo only: ask your live sessions how they're doing, hear stop alerts, reply by voice. A voice message is never your word for a gated act."),
     ],
-    # the skeptic's questions: (question, the answer in one line, one short sentence of proof, the source)
+    # the skeptic's questions: (question, the answer in one line, the proof, the source, (where the site shows it, link))
     "skeptic": [
         ("Why not one agent for everything?",
          "The agent that made a mistake would be the one judging it.",
-         "So an AI from another company checks the work cold. It once caught a race condition the foreman had passed.",
-         "Foreman Playbook, \"The one idea\""),
+         "Even when a master builder plans and builds in one session, every review is someone else's: fresh reviewers, and a model from another company reading the work cold. One such review found a race condition the foreman's own reviews had passed.",
+         "`README.md`, \"Site rules\" 2 and 7; Foreman Playbook, \"The one idea\"",
+         ("The playbooks", "playbooks.html")),
         ("Why not just write better prompts?",
          "A prompt asks. A check proves.",
-         "Each test must fail before the code and pass after it, and every requirement needs evidence before the job closes.",
-         "`METHOD.md` sections 7 and 10"),
+         "Each work order names the tests that must fail before the code is written, and every requirement needs a PASS with evidence before the job closes.",
+         "`METHOD.md` sections 7 and 10",
+         ("Order of works", "#route")),
         ("Why does it need my OK?",
-         "Merging and pushing reach beyond your machine.",
-         "They wait for you. On a night shift, your /goal line is the OK, for those jobs only.",
-         "`RULES.md`, \"Acts that need the owner's exact word\""),
+         "A merge or a push leaves your machine. It waits for your yes.",
+         "Give the yes up front, in one /goal line for the jobs it names and nothing else, or act by act as a job runs. Any other standing goal grants nothing. This is a rule the agents follow, not a technical lock.",
+         "`RULES.md`, \"Acts that need the owner's exact word\" and \"The one exception\"; `README.md`, \"What software enforces\"",
+         ("What the line never covers", "#shift")),
         ("Isn't it slow and costly?",
          "More steps per job. Less of your time.",
-         "The builder can be a cheap model on a flat subscription, the checks catch problems first, and jobs run while you sleep.",
-         "the Requirements page; the night shift above"),
+         "The foreman and the outside review run on your Claude and ChatGPT subscriptions, the builder on any model you pick. Other paid calls stay inside a cap you name, and a night shift works while you sleep.",
+         "`README.md`, \"What you need\"; `RULES.md`, the spend cap",
+         ("Requirements", "requirements.html")),
         ("Am I locked in?",
-         "No. It is plain text files in your own repo.",
-         "Stop using it, and the plans, the lessons and the board stay.",
-         "`SETUP.md`, \"What Topping Out adds to your repo\""),
+         "No. It is plain files in your own repo, under the MIT licence.",
+         "Any agent that can read a file, run a shell and write a report can build. Every file the install added is listed in one receipt, so removing it is deleting those. Your job records, Logbook cards and board stay.",
+         "`SETUP.md` section 9, \"Removing it\"; `README.md`, \"What it is not\"",
+         ("Your repo", "repo.html")),
         ("What if it breaks at night?",
-         "The shift stops, and says why.",
-         "A red check, a failed walkthrough or a security finding halts it.",
-         "the night shift above"),
+         "It repairs what goes red. What it can't repair ends the shift.",
+         "The same failure still red after two repair rounds, a security finding, or spend reaching your cap: any stop in a job ends the shift. It says why in one line, and waits for you.",
+         "`RULES.md`, \"The one exception\" and \"A night shift\"",
+         ("What ends the shift", "#shift")),
         ("What if the builder cuts corners?",
          "Its report is never taken on its word.",
-         "Every requirement needs a pass with evidence, or the job does not close.",
-         "`METHOD.md` section 10, the acceptance ledger"),
+         "The foreman checks the commits before it reads the report. Every requirement needs a PASS with evidence in the acceptance ledger, or the job does not close.",
+         "`README.md`, \"Site rules\" 4 and 5; `METHOD.md` section 10",
+         ("Order of works, in full", "route.html")),
         ("Will it fit my project?",
-         "Yes. It adds files and overwrites nothing.",
-         "Setup adds the skills and agents under .claude/, one foreman/ folder with a short profile of your project, and a few scripts.",
-         "`SETUP.md` section 1"),
+         "It reads your repo first, adds files, and overwrites nothing.",
+         "/f-setup writes a short profile of your project from what the repo has, and asks only what it can't find. It adds the skills and agents under .claude/, one foreman/ folder and a few scripts. A file you already have is kept.",
+         "`SETUP.md` section 1",
+         ("Your repo", "repo.html")),
         ("Does it work on Mac or Linux?",
-         "Linux, yes, on a server of your own. Mac: expected, not yet verified.",
-         "It is built on Windows 11, and runs on a Linux server through Orca (the Cloud setup sheet). The installer and checks are Node and Python, and the work orders are Bash.",
-         "`SETUP.md` sections 8b and 9"),
+         "Yes. It runs on Windows 11 and on Linux, and nothing in it needs Windows.",
+         "Every step runs on Windows 11, and jobs and night shifts run on an Ubuntu 24.04 server through Orca. The installer and checks are Node and Python, and the work orders are Bash.",
+         "`SETUP.md` sections 8b and 9",
+         ("Requirements", "requirements.html")),
     ],
     "install_lede": "My own setup, shared as it is. I can only support what I use.",
     "gaps": [
         "The example board is synthetic: a made-up project, labelled as one.",
     ],
+    # the drawing register on the home page: each sheet below sits in exactly one set, so the sets stay three across
+    # and no row is ever left with one card. (title, what the set is for, its sheets)
+    "see_sets": [
+        ("Learn the method", "Who does what, in what order, and what the next job starts with.", ("playbooks.html", "route.html", "logbook.html")),
+        ("See it run", "Every skill and agent, and a made-up project's board.", ("skills.html", "atlas.html", "board.html")),
+        ("Set it up", "What lands in your repo, the kit I use, and a server of your own.", ("repo.html", "requirements.html", "cloud.html")),
+    ],
     # the sheets, each with its preview image (docs/assets/see/<preview>-<light|dark>.webp, made by scripts/previews.mjs)
     # and the page it was taken from, so the build can say when a preview is older than its page
     "see": [
-        ("playbooks.html", "Who does what", "Three roles: what each one does, and never does.", "", "playbooks", "playbooks.html"),
-        ("route.html", "Order of works", "Every step, who does it, where you say OK.", "", "route", "route.html"),
-        ("repo.html", "Your repo", "Every folder it adds, and what writes it.", "", "repo", "repo.html"),
-        ("logbook.html", "Logbook", "Every lesson a job learned, kept as a card.", "", "logbook", "logbook.html"),
-        ("skills.html", "Skills and agents", "Each one: what it does, how to tell it worked.", "", "skills", "skills.html"),
-        ("atlas.html", "Skill Atlas", "Every skill on one map, with its links.", "", "atlas", "raw/atlas.html"),
-        ("board.html", "Example board", "Eleven jobs: merged, next, stuck.", "Synthetic data", "board", "raw/board.html"),
-        ("requirements.html", "Requirements", "The kit, as a site induction.", "", "requirements", "requirements.html"),
+        ("playbooks.html", "Who does what", "Two crews, the same checks: who plans, builds, checks and decides.", "", "playbooks", "playbooks.html"),
+        ("route.html", "Order of works", "All 11 steps: who does each one, and where you say OK.", "", "route", "route.html"),
+        ("repo.html", "Your repo", "Every folder it adds to your repo, and what makes it.", "", "repo", "repo.html"),
+        ("logbook.html", "Logbook", "What one job learns, kept as a card for the next.", "", "logbook", "logbook.html"),
+        ("skills.html", "Skills and agents", "{skills} skills and {agents} agents: what each does, and how to tell it worked.", "", "skills", "skills.html"),
+        ("atlas.html", "Skill Atlas", "Every skill and agent on one map, with its links.", "", "atlas", "raw/atlas.html"),
+        ("board.html", "Example board", "A made-up shop's eleven jobs: merged, in progress, blocked.", "Synthetic data", "board", "raw/board.html"),
+        ("requirements.html", "Requirements", "Every tool in my setup, and what each one does here.", "", "requirements", "requirements.html"),
         ("cloud.html", "Cloud setup", "Your own server: jobs run while your computer sleeps.", "", "cloud", "cloud.html"),
     ],
 }
@@ -2763,108 +2878,178 @@ NEW_HERE_LEARN = ("Read github.com/kaithoughtarchitect/toppingout and explain To
                   "and what it needs to run and why. Don't install anything yet.")
 
 START_CSS = r"""
-/* New here: the site's induction desk. One column, big type, nothing that moves; the site's plates, logos and hi-vis */
-#newhere .wrap{max-width:1180px;margin:0 auto;padding:30px 32px 56px}
-.nh{max-width:860px}
-.nh .lg{flex:none;width:44px;height:44px;display:grid;place-items:center;border:2px solid #101316;background:#fff}
-.nh .lg svg{width:24px;height:24px}.nh .lg.mono svg path{fill:#101316}
-.nh .lg img{width:30px;height:30px;object-fit:contain}
-.nh .lg .pi{fill:#101316}
+/* New here: the site's induction desk. One column, big type, nothing that moves. The paste plates and the kit rack are the
+   home page's own (their rules are read from FRONT_CSS in start()); the rest is this sheet's */
+#newhere .wrap{max-width:1180px;margin:0 auto;padding:30px 32px 64px}
+.nh{max-width:940px;margin:0 auto}
+.nh .al{display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
 /* the hero plate */
-.nhhero{position:relative;border:2px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);padding:30px 30px 26px;margin:6px 0 8px}
+.nhhero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:center;border:2px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);padding:36px 32px 28px;margin:6px 0 0}
 .nhhero::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:repeating-linear-gradient(-45deg,#101316 0 12px,#FBB401 12px 24px);border:2px solid #101316}
-.nhhero .eyebrow{display:block;margin-top:8px;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.nhhero h1{margin:10px 0 12px;font:800 clamp(46px,7vw,84px)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
-.nhhero h1 em{font-style:normal;color:var(--brand)}
-.nhhero .lede{margin:0 0 18px;max-width:58ch;font-size:19px;line-height:1.5;color:var(--ink-2)}
-.nhworks{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0}
+.nhhero .eyebrow{display:block;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.nhhero h1{margin:10px 0 14px;font:800 clamp(44px,6.6vw,76px)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.nhhero h1 em{font-style:normal;color:var(--brand);white-space:nowrap}
+.nhhero .lede{margin:0;max-width:56ch;font-size:19px;line-height:1.5;color:var(--ink-2)}
+.nhstamp{justify-self:end;transform:rotate(5deg);margin:0 6px 0 0;padding:10px 14px 8px;border:4px double var(--brand);color:var(--brand);text-align:center;font:800 44px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.nhstamp small{display:block;margin-top:6px;font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em}
+.nhworks{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line)}
 .nhworks>span{font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .nhworks b{display:inline-flex;align-items:center;gap:8px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhworks .lg{width:36px;height:36px}.nhworks .lg svg{width:20px;height:20px}
-/* sections: a hi-vis number plate, then the content */
-.nhs{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 20px;margin:40px 0 0}
-.nhs>.n{align-self:start;display:grid;place-items:center;width:64px;height:64px;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 var(--ink);font:800 34px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.nhs h2{margin:4px 0 12px;font:800 34px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhworks .lg{flex:none;width:32px;height:32px;display:grid;place-items:center;border:2px solid #101316;background:#fff}
+.nhworks .lg svg{width:18px;height:18px}.nhworks .lg.mono svg path{fill:#101316}
+.nhworks a{margin-left:auto;font:700 12px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:10px 14px;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink)}
+.nhworks a:hover,.nhworks a:focus-visible{background:var(--ink);color:var(--ground)}
+/* sections: the home page's head (a hi-vis number, a big title, a rule), then the content */
+.nhs{margin:54px 0 0}
+.nhh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+.nhh .n{align-self:center;display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;background:#FBB401;color:#101316;font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
+.nhh h2{margin:0;font:800 clamp(34px,4.6vw,46px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhh .k{margin-left:auto;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .nhs p,.nhs li{font-size:17px;line-height:1.6;color:var(--ink)}
 .nhs p{margin:0 0 12px}
+.nhs .lead{max-width:62ch;font-size:20px;line-height:1.5;margin-bottom:20px}
 .nhs .soft{color:var(--ink-2);font-size:15.5px}
-.nhs code{font:500 14.5px/1.4 "Martian Mono",ui-monospace,monospace;background:var(--panel-2);padding:1px 5px}
-.nhflow{margin:8px 0 16px;padding:16px;border:2px solid var(--ink);background:var(--panel-2);box-shadow:4px 4px 0 var(--ink)}
-.nhflow .row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.nhflow .row.end{grid-template-columns:minmax(0,1fr);max-width:calc((100% - 44px)/3);margin:0 auto}
-.nhflow li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink)}
-.nhflow li svg{width:34px;height:34px;padding:3px;background:#F4F4EF;border:2px solid #101316;margin-bottom:2px}
-.nhflow li b{font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhflow li small{font-size:13px;line-height:1.35;color:var(--ink-2)}
-.nhflow li.you{background:#FBB401;border-color:#101316;box-shadow:3px 3px 0 #101316}.nhflow li.you b,.nhflow li.you small{color:#101316}
-.nhflow .row li:not(:last-child)::after{content:"";position:absolute;right:-20px;top:50%;width:16px;height:2px;background:var(--ink)}
-.nhflow .row li:not(:last-child)::before{content:"";position:absolute;right:-20px;top:calc(50% - 5px);border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid var(--ink)}
-.nhflow .down{width:2px;height:22px;margin:4px auto 10px;background:var(--ink);position:relative}
-.nhflow .down::after{content:"";position:absolute;left:-5px;bottom:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid var(--ink)}
-.nhflow .loop{position:relative;padding:28px 12px 12px;border:2px dashed var(--brand)}
-.nhflow .loop .lab{position:absolute;top:-11px;left:12px;padding:3px 8px;background:var(--brand);color:#101316;font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
-@media (max-width:820px){.nhflow .row,.nhflow .row.end{grid-template-columns:minmax(0,1fr);max-width:none}.nhflow .row li::after,.nhflow .row li::before{display:none}}
-/* is it for you */
-.nhfit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.nhfit>div{border:2px solid var(--ink);background:var(--panel);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
-.nhfit>div.y{border-top:8px solid #3FAE6A}.nhfit>div.n{border-top:8px solid #D9534F}
-.nhfit h3{margin:0 0 8px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhs code{font:500 .86em/1.4 "Martian Mono",ui-monospace,monospace;background:var(--panel-2);padding:1px 5px}
+.nhs a.more{font:600 12.5px/1.3 "Martian Mono",ui-monospace,monospace;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:4px;white-space:nowrap}
+.nhs a.more:hover,.nhs a.more:focus-visible{background:var(--hivis);color:#101316}
+/* 01 the flow: once, then every job, then topped out */
+.nhflow{border:2px solid var(--ink);background:var(--panel-2);box-shadow:5px 5px 0 var(--ink)}
+.nhflow .fb{padding:18px 20px 22px}
+.nhflow .fb+.fb{border-top:2px solid var(--ink)}
+.fbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
+.fbh h3{margin:0;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.frow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.frow.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.frow li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:start;align-items:center;padding:14px 14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.frow li>svg{width:44px;height:44px}
+.frow li>svg.si{padding:5px;background:#F4F4EF;border:2px solid #101316}
+.frow li b{font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.frow li b small{display:block;margin-top:5px;font:700 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;color:var(--ink-3)}
+.frow li p{grid-column:1/-1;margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.frow li:not(:last-child)::after{content:"";position:absolute;right:-22px;top:34px;width:14px;height:2px;background:var(--ink)}
+.frow li:not(:last-child)::before{content:"";position:absolute;right:-24px;top:29px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid var(--ink)}
+.frow.four li:not(:last-child)::after{right:-18px;width:10px}.frow.four li:not(:last-child)::before{right:-20px}
+.frow li.you{background:#FBB401;border-color:#101316;box-shadow:4px 4px 0 var(--ink)}
+.frow li.you b,.frow li.you p,.frow li.you b small{color:#101316}
+.frow li.you code{background:#101316;color:#FBB401}
+.frow li.c1{background-image:linear-gradient(#3FAE6A,#3FAE6A)}.frow li.c2{background-image:linear-gradient(#C38BD9,#C38BD9)}
+.frow li.c1,.frow li.c2{background-size:100% 5px;background-repeat:no-repeat}
+.nhflow .back{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.nhflow .back::before{content:"\21BA";flex:none;display:grid;place-items:center;width:26px;height:26px;border:2px dashed var(--brand);color:var(--brand);font:700 15px/1 "Martian Mono",ui-monospace,monospace}
+.nhflow .ftop{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 16px;padding:16px 20px;border-top:2px solid var(--ink);background:#101316}
+.nhflow .ftop svg{width:44px;height:44px;padding:5px;background:#F4F4EF;border:2px solid #101316}
+.nhflow .ftop b{font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#FBB401}
+.nhflow .ftop p{margin:0;font-size:16px;line-height:1.45;color:#F4F4EF}
+.nhflow+p{margin-top:18px}
+/* 02 is it for you */
+.nhfit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+.nhfit>div{border:2px solid var(--ink);background:var(--panel);padding:0 18px 12px;box-shadow:4px 4px 0 var(--ink)}
+.nhfit h3{margin:0 -18px 10px;padding:9px 18px 8px;border-bottom:2px solid var(--ink);font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nhfit .y h3{background:#1E7B4A;color:#fff}.nhfit .n h3{background:var(--panel-2)}
 .nhfit ul{margin:0;padding:0;list-style:none}
-.nhfit li{position:relative;padding-left:26px;margin:6px 0;font-size:15.5px;line-height:1.45}
-.nhfit .y li::before{content:"\2713";position:absolute;left:0;top:0;font-weight:800;color:#3FAE6A}
-.nhfit .n li::before{content:"\2715";position:absolute;left:0;top:0;font-weight:800;color:#D9534F}
-[data-theme="light"] .nhfit .y li::before{color:#1F7A44}
-/* the kit, as logo tiles */
-.nhkg{margin:0 0 8px;font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.nhkg+.nhkit{margin-bottom:18px}
-.nhkit{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.nhkit li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink)}
-.nhkit .lgs{display:flex;gap:4px;flex:none}.nhkit .lgs .lg{width:34px;height:34px}.nhkit .lgs .lg svg{width:19px;height:19px}.nhkit .lgs .lg img{width:22px;height:22px}
-.nhkit b{display:block;font:700 15.5px/1.25 "Public Sans",system-ui,sans-serif}
-.nhkit span{display:block;font-size:14px;line-height:1.4;color:var(--ink-2)}
-.nhkit.full li{border-style:dashed;box-shadow:none}
-/* try it: a terminal plate */
-.nhwhere{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--brand);background:var(--panel-2);font-size:15.5px;line-height:1.5}
-.nhterm{margin:4px 0 12px;border:2px solid #101316;box-shadow:5px 5px 0 #FBB401;background:#101316}
-.nhterm .tb{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:2px solid #2A3036;background:#1B2024}
-.nhterm .tb i{width:10px;height:10px;border-radius:50%;background:#3A4046}.nhterm .tb i:first-child{background:#FBB401}
-.nhterm .tb span{margin-left:8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9AA3AB}
-.nhterm q{display:block;quotes:none;padding:16px 16px 18px;font:600 16.5px/1.6 "Martian Mono",ui-monospace,monospace;color:#F4F4EF;overflow-wrap:anywhere;user-select:all}
-.nhterm q::before{content:"> ";color:#FBB401}
-.nhterm.alt{box-shadow:5px 5px 0 var(--ink)}
-/* the first job as a track */
-.nhtrack{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.nhtrack li{position:relative;padding:14px 14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
-.nhtrack li:not(:last-child)::after{content:"";position:absolute;right:-22px;top:42px;width:18px;height:2px;background:var(--ink)}
-.nhtrack li:not(:last-child)::before{content:"";position:absolute;right:-22px;top:37px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid var(--ink)}
-.nhtrack .k{display:flex;align-items:center;gap:10px;margin:0 0 8px}
-.nhtrack .k svg{width:40px;height:40px;flex:none;padding:4px;background:#F4F4EF;border:2px solid #101316}
-.nhtrack .k b{font:800 20px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhtrack p{margin:0;font-size:15px;line-height:1.5}
-.nhguide{padding:18px 20px;border:2px solid var(--ink);border-left:10px solid #FBB401;background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
-.nhguide .big{margin:0 0 10px;font:800 clamp(26px,3.4vw,36px)/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhguide .big em{font-style:normal;color:var(--brand)}.nhguide .nhterm{margin-bottom:4px}
-.nhtrack li.you p,.nhtrack li.you b{color:#101316!important}.nhtrack li.you p{font-weight:600}
-.nhtrack li.you{background:#FBB401;border-color:#101316;box-shadow:4px 4px 0 #101316}.nhtrack li.you *{color:#101316}
-/* where next */
-.nhnext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
-.nhnext a{display:block;height:100%;padding:14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none}
-.nhnext a:hover{background:#FBB401;color:#101316;border-color:#101316}
-.nhnext b{display:block;font:800 22px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhnext span{display:block;margin-top:5px;font-size:14px;color:inherit;opacity:.85}
-.nhnext i{display:block;margin-top:10px;font:700 11px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em}
-@media (max-width:820px){.nhtrack,.nhnext{grid-template-columns:minmax(0,1fr)}
- .nhtrack li::after,.nhtrack li::before{display:none}.nhkit{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:720px){#newhere .wrap{padding:20px 16px 40px}.nhhero{padding:26px 18px 20px}.nhs{grid-template-columns:minmax(0,1fr)}.nhs>.n{width:48px;height:48px;font-size:26px;margin-bottom:10px}
- .nhfit{grid-template-columns:minmax(0,1fr)}.nhterm q{font-size:14.5px}}
+.nhfit li{position:relative;padding-left:30px;margin:9px 0;font-size:16.5px;line-height:1.45}
+.nhfit li::before{position:absolute;left:0;top:.05em;font:800 17px/1.3 "Public Sans",system-ui,sans-serif}
+.nhfit .y li::before{content:"\2713";color:#3FAE6A}
+.nhfit .n li::before{content:"\2715";color:#D9534F}
+[data-theme="light"] .nhfit .y li::before{color:#1E7B4A}[data-theme="light"] .nhfit .n li::before{color:#B3261E}
+/* 03 the kit rack, a size up from the home page's */
+.nh .krack{gap:16px;margin-bottom:16px}
+.nh .kbay{padding:0 12px 12px}.nh .kbh{margin:0 -12px 12px;padding:8px 12px}
+.nh .kbh b{font-size:11.5px}.nh .kbh small{font-size:10.5px}
+.nh .kbay ul{gap:8px}
+.nh .kbay li{font-size:14.5px;line-height:1.25;padding:4px 12px 4px 4px;gap:9px}
+.nh .krack .lg{width:30px;height:30px}.nh .krack .lg svg{width:18px;height:18px}.nh .krack .lg img{width:21px;height:21px}
+.nhkn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:baseline}
+.nhkn p{margin:0}
+/* 04 try it: the one loud board on the sheet */
+.nhtry{position:relative;border:2px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);padding:32px 24px 24px}
+.nhtry::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:repeating-linear-gradient(-45deg,#101316 0 12px,#FBB401 12px 24px);border:2px solid #101316}
+.nhtry .where{margin:0 0 16px;font-size:18px;line-height:1.5}
+.nhtry .where small{display:block;margin-top:2px;font-size:15px;color:var(--ink-2)}
+.nh .tplate{margin:0 6px 0 0!important}
+.nh .tplate q{font-size:14.5px}
+.nh .tplate.go q{font-size:17px;line-height:1.6;padding:18px 20px 20px}
+.nh .tplate .talt q{font-size:13px}
+.nhticks{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
+.nhticks li{position:relative;padding-left:26px;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.nhticks li b{display:block;color:var(--ink);font-weight:700}
+.nhticks li::before{content:"";position:absolute;left:0;top:.3em;width:11px;height:11px;border:2px solid var(--ink)}
+.nhticks li::after{content:"";position:absolute;left:5px;top:.02em;width:6px;height:13px;border:solid #3FAE6A;border-width:0 3px 3px 0;transform:rotate(40deg)}
+.nhlearn{margin:26px -24px -24px;padding:20px 24px 24px;border-top:2px dashed var(--ink);background:var(--panel-2)}
+.nhlearn .fbh{margin-bottom:12px}
+.nhlearn>p{margin:12px 0 0;font-size:15px;color:var(--ink-2)}
+/* 05 your agent is your guide, then a first job as three steps down the page */
+.nhguide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 28px;align-items:center;padding:22px 24px;border:2px solid var(--ink);border-left:12px solid #FBB401;background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
+.nhguide .big{margin:0 0 10px;font:800 clamp(28px,3.6vw,38px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhguide .big em{font-style:normal;color:var(--brand)}
+.nhguide p{margin:0;font-size:16px;line-height:1.55}
+.nhguide .tplate q{font-size:17px;padding:18px 16px 20px}
+.nhsub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:34px 0 4px}
+.nhsub h3{margin:0;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nhjob{list-style:none;margin:0;padding:0}
+.nhjob>li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.05fr);gap:8px 20px;align-items:start;padding:22px 0}
+.nhjob>li+li{border-top:1px dashed var(--line)}
+.nhjob .sn{display:grid;place-items:center;width:44px;height:44px;border:2px solid #101316;background:#FBB401;color:#101316;font:800 26px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
+.nhjob h4{margin:8px 0 8px;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nhjob p{margin:0 0 8px;font-size:16px;line-height:1.55;color:var(--ink-2)}
+.nhjob p:last-child{margin-bottom:0}
+.nhjob .say{margin:0 6px 0 0;padding:12px 14px 13px;border:2px solid var(--ink);border-top:0;background:var(--panel-2);box-shadow:5px 5px 0 var(--ink);font-size:15px;line-height:1.45;color:var(--ink)}
+.nhjob .say span{display:block;margin-bottom:4px;font:700 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.nhback{position:relative;margin:0 6px 0 0;padding:16px 16px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
+.nhback .stamp{position:absolute;right:14px;top:12px;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 17px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
+.nhback b{display:block;margin:12px 0 2px;font:800 22px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nhback .nhticks{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:2px dashed var(--ink);gap:8px 16px}
+.nhback .nhticks li{font-size:14.5px}
+/* 06 where next */
+.nhnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.nhnext a{display:flex;flex-direction:column;height:100%;padding:14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none}
+.nhnext a:hover,.nhnext a:focus-visible{background:#FBB401;color:#101316;border-color:#101316}
+.nhnext b{display:block;font:800 23px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nhnext span{display:block;margin:6px 0 12px;font-size:14.5px;line-height:1.4;color:inherit;opacity:.85}
+.nhnext i{display:block;margin-top:auto;font:700 11px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:1100px){.frow.four{grid-template-columns:repeat(2,minmax(0,1fr))}.frow.four li:nth-child(2)::after,.frow.four li:nth-child(2)::before{display:none}
+ .nhnext{grid-template-columns:repeat(2,minmax(0,1fr))}.nhticks{grid-template-columns:minmax(0,1fr)}.nhback .nhticks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nhguide{grid-template-columns:minmax(0,1fr)}.nhjob>li{grid-template-columns:44px minmax(0,1fr)}.nhjob>li>.art{grid-column:2}}
+@media (max-width:760px){#newhere .wrap{padding:20px 16px 44px}.nhhero{grid-template-columns:minmax(0,1fr);padding:30px 18px 20px}.nhstamp{display:none}.nhhero .lede{font-size:17.5px}
+ .nhworks a{margin-left:0}.nhs{margin-top:42px}.nhs .lead{font-size:18px}.nhh .k{display:none}
+ .frow,.frow.four{grid-template-columns:minmax(0,1fr);gap:12px}.frow li::after,.frow li::before{display:none!important}.frow li p{grid-column:2;margin-top:2px}.frow li{align-items:start}.frow li>svg{grid-row:span 2}
+ .nhflow .fb{padding:16px 14px 18px}.nhflow .ftop{grid-template-columns:auto minmax(0,1fr);padding:14px}.nhflow .ftop p{grid-column:1/-1}
+ .nhfit{grid-template-columns:minmax(0,1fr)}.nh .krack{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nh .kbay.need{grid-column:1/-1}.nhkn{grid-template-columns:minmax(0,1fr)}
+ .nhtry{padding:28px 14px 16px}.nhlearn{margin:22px -14px -16px;padding:18px 14px 20px}.nh .tplate.go q,.nhguide .tplate q{font-size:14.5px;padding:14px 12px 16px}.nh .tplate q{font-size:13px}
+ .nhguide{padding:18px 16px;border-left-width:8px}.nhjob>li{grid-template-columns:38px minmax(0,1fr);gap:10px 14px}.nhjob>li>.art{grid-column:1/-1}.nhjob .sn{width:38px;height:38px;font-size:22px}.nhjob h4{margin-top:6px}}
+@media (max-width:520px){.nh .krack{grid-template-columns:minmax(0,1fr)}.nhnext{grid-template-columns:minmax(0,1fr)}.nhback .nhticks{grid-template-columns:minmax(0,1fr)}.nhback .stamp{position:static;display:inline-block}}
 """
 
-# D14: the Deep Agents add-on, one short line per part of addons/deep-agents/README.md (the build checks the parts still match)
+# D14: the Deep Agents add-on, one tile per part of addons/deep-agents/README.md (the build checks the parts still match, and
+# that the README still holds each tile's phrases). (icon, what it is, name, what lands in the repo, one line, the detail
+# requirements.html adds, README phrases)
 ADDON_SHORT = {
-    "skill/deep/": ("/deep", "Sends any agent to the reference before it plans, builds or reviews agent code."),
-    "deepagents-ref/": ("deepagents-ref/", "A wiki checked against the real deepagents code, with checked recipes and a beginner's guide."),
-    "mcp.json": (".mcp.json", "LangChain's live docs server, for what the reference doesn't cover."),
-    "starter/": ("The skeleton", "A running agent with six tests and CI, and SQLite and Postgres checkpoints. Only for a new project."),
+    "skill/deep/": ("deep", "Skill", "/deep", ".claude/skills/deep/",
+                    "Sends any agent to the reference before it plans, builds or reviews agent code.",
+                    "Set as the repo profile&rsquo;s framework check, so the ground investigation runs it too.",
+                    ("`.claude/skills/deep/`", "framework check")),
+    "deepagents-ref/": ("ref", "Reference", "The wiki", "deepagents-ref/",
+                        "Checked against the real deepagents code, with checked recipes and a beginner&rsquo;s guide.",
+                        "Decisions, anti-patterns, a symptom to cause table, and <code>LEARN.md</code> for LangChain, LangGraph and Deep Agents.",
+                        ("checked against the real `deepagents` code", "anti-patterns", "symptom to cause table", "`LEARN.md`")),
+    "mcp.json": ("live", "Live docs", "Docs server", ".mcp.json",
+                 "LangChain&rsquo;s live docs server, for what the reference doesn&rsquo;t cover.",
+                 "Written only if the repo has no <code>.mcp.json</code>. If it has one, you add the <code>docs-langchain</code> entry by hand.",
+                 ("only if the repo has none", "`docs-langchain` entry added by hand")),
+    "starter/": ("frame", "New projects only", "The skeleton", "src/agent/",
+                 "A running agent with six tests and CI, on SQLite or Postgres.",
+                 "Memory per workspace, no shell, and a real two-process restart test. Never copied over existing files.",
+                 ("only for a new agent project", "6 tests", "memory per workspace, no shell", "two-process restart", "Never copied over existing files")),
+}
+ADDON_ICONS = {
+    # a signpost: /deep points every agent at the reference
+    "deep": '<path d="M11 2.5v19M7.5 21.5h7"/><path d="M4 5h12.5l4 3.5-4 3.5H4Z" fill="#F4F4EF"/><path d="M7.5 8.5h7"/>',
+    # an open book with a tick: the wiki, checked
+    "ref": '<path d="M12 7v13M12 7c-2-1.6-5-2-8-2v13c3 0 6 .4 8 2 2-1.6 5-2 8-2V5c-3 0-6 .4-8 2Z" fill="#F4F4EF"/><path d="M14.2 11.6l1.6 1.6 2.6-3.2"/>',
+    # a mast sending: the live docs server
+    "live": '<path d="M12 12v9M8.5 21h7"/><circle cx="12" cy="9.5" r="2.3" fill="#F4F4EF"/><path d="M7.4 14a6.5 6.5 0 0 1 0-9M16.6 5a6.5 6.5 0 0 1 0 9M4.3 16.6a10.6 10.6 0 0 1 0-14.2M19.7 2.4a10.6 10.6 0 0 1 0 14.2"/>',
+    # a braced steel frame: the skeleton
+    "frame": '<path d="M2.5 21.5h19M6 21.5V3h12v18.5M6 9h12M6 15h12"/><path d="M6 21.5 18 15M6 15l12 6.5" stroke-width="1.4"/>',
 }
 
 
@@ -2943,30 +3128,64 @@ def receipt_html() -> str:
             f'<div class="rstub"><b id="rcpt-kept">On file</b><ul aria-labelledby="rcpt-kept">{kept}</ul></div></div></div>')
 
 
-def morning_html() -> str:
-    """The night's morning report: three PRs in the one title format, each stamped, and the one call that waits for you."""
-    prs = "".join(f'<li><code>{esc(ti)}</code><span>{esc(note)}</span><em class="rstamp">Merged</em></li>' for ti, note in FRONT["morning"])
-    head, why, opts = FRONT["morning_call"]
+def shift_html() -> str:
+    """The night shift section: the line typed in the dusk, the morning report in the dawn (the shift record's own columns,
+    each PR in the one title format, the one call that waits), then the rules board: what ends a shift, what the line never covers."""
+    F = FRONT
+    line = "/goal night shift: " + ", ".join(f'<span class="g-{k}">{esc(seg)}</span>' for k, seg, _ in F["shift_goal"])
+    parts = "".join(f'<div><dt><span class="g-{k}">{esc(seg)}</span></dt><dd>{inline(text)}</dd></div>' for k, seg, text in F["shift_goal"])
+    checks = "".join(f"<span>{esc(c)}</span>" for c in F["morning_checks"])
+    rows = "".join(
+        f'<li style="--i:{i}"><b class="jn">{esc(job)}</b><div class="pr"><code>{esc(title)}</code><p>{checks}<span>merged {esc(at)}</span></p></div>'
+        f'<span class="sp"><small>Spend</small>{esc(spend)}</span>'
+        f'<span class="ow"><small>Owed to you</small>' + (f'<a href="#nx-call">{esc(owed)} &darr;</a>' if owed else "Nothing") + "</span>"
+        '<em class="st">Merged</em></li>' for i, (job, title, at, spend, owed) in enumerate(F["morning"]))
+    head, why, mark, opts = F["morning_call"]
     o = "".join(f"<li>{esc(x)}</li>" for x in opts)
-    return ('<div class="mrep" aria-labelledby="mrep-h"><div class="mrep-hd"><span class="al">07:00 &middot; The morning report</span>'
-            f'<h3 id="mrep-h">{len(FRONT["morning"])} PRs merged while you slept</h3><small>An example morning, from a made-up project.</small></div>'
-            f'<ol class="mprs">{prs}</ol>'
-            f'<div class="ycall"><span class="ylab">&#x1F6A7; Your call</span><b>{esc(head)}</b><p>{esc(why)}</p><ul>{o}</ul></div></div>')
+    n = len(F["morning"])
+    stops = "".join(f"<li>{esc(x)}</li>" for x in F["shift_stops"])
+    never = "".join(f"<li>{esc(x)}</li>" for x in F["shift_never"])
+    notes = "".join(f"<li>{RULE_ICONS[k]}<span>{esc(t)}</span></li>" for k, t in F["shift_notes"])
+    return (
+        '<div class="nx"><span class="nx-stars" aria-hidden="true"></span><span class="nx-moon" aria-hidden="true"></span><span class="nx-sun" aria-hidden="true"></span>'
+        '<div class="nx-bed"><div class="nx-bh"><span class="nx-k">22:00 &middot; Before bed</span><h3>The line you typed</h3>'
+        '<p class="nx-srv"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="18" width="26" height="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9.5h2M8 22.5h2M14 9.5h10M14 22.5h10" stroke="currentColor" stroke-width="2"/></svg>'
+        '<span>It runs inside Orca: on your computer, or <a href="cloud.html">on a server of your own</a>, so your computer can sleep too.</span></p></div>'
+        f'<div class="nx-ln"><code class="nx-goal"><i aria-hidden="true">&gt;</i>{line}</code><dl class="nx-parts">{parts}</dl></div></div>'
+        '<article class="nx-rep" id="nx-rep" aria-labelledby="nx-rep-h"><header><p class="nx-tab"><span class="al">07:00 &middot; The morning report</span>'
+        '<span class="fp">foreman/handovers/NIGHT-SHIFT-&lt;date&gt;.md</span></p>'
+        f'<h3 id="nx-rep-h">{n} jobs merged. The list is done.</h3><small>An example morning, from a made-up project, laid out for reading. The record quotes your line, then lists every job.</small></header>'
+        '<p class="nx-cols" aria-hidden="true"><span>Job</span><span>PR / merge</span><span>Spend</span><span>Owed to you</span><span>Result</span></p>'
+        f'<ol class="nx-jobs">{rows}</ol>'
+        f'<div class="nx-call" id="nx-call"><span class="ylab">&#x1F6A7; Your call</span><b>{esc(head)}</b><p>{esc(why)}</p>'
+        f'<p class="mk">Marked <code>{esc(mark)}</code></p><ul>{o}</ul></div>'
+        '<p class="nx-next"><b>Next</b><span>What runs next is always your pick.</span></p></article></div>'
+        '<div class="nx-rules"><div class="nx-rh"><b>Night shift rules</b><span>All workers &middot; every night</span></div>'
+        f'<div class="nx-rg"><section class="rs">{RULE_ICONS["stop"]}<h3>What ends the shift</h3><p>Any of these. It says why in one line, and waits for you.</p><ul>{stops}</ul></section>'
+        f'<section class="rn">{RULE_ICONS["no"]}<h3>Your line never covers</h3><p>These stay yours, whatever the goal says.</p><ul>{never}</ul></section></div>'
+        f'<ul class="nx-also">{notes}</ul></div>'
+        '<p class="ordmore"><a class="ordall" href="skills/f-night-shift.html">How a night shift runs, step by step &rarr;</a>'
+        '<a href="cloud.html">Set it up on a server of your own &rarr;</a></p>'
+        '<script>(function(){var r=document.getElementById("nx-rep");if(!r||!window.IntersectionObserver||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;'
+        'r.classList.add("arm");new IntersectionObserver(function(es,o){if(!es[0].isIntersecting)return;o.disconnect();r.classList.add("go")},{threshold:.35}).observe(r)})()</script>')
+
 
 
 # the night-shift scene's goal line and captions: (clock, text). The clock is an example night's, like the night shift section's.
-OJ_GOAL = "/goal night shift: jobs 2, 3, 4, until done or stopped"
+# The jobs are the same example jobs as the morning report and the Logbook cutaway: 11, 12 and 13, on top of job 10, built before.
+OJ_JOBS = (11, 12, 13)
+OJ_GOAL = f"/goal night shift: jobs {', '.join(map(str, OJ_JOBS))}, until done or stopped"
 OJ_CAPS = [
     ("22:00", "One line before bed."),
     ("22:00", "That line is your yes for the jobs it names."),
-    ("22:05", "An AI plans job 2 and builds it, tests first."),
+    ("22:05", f"Job {OJ_JOBS[0]} is planned and built, tests first."),
     ("23:20", "Fresh reviewers check every change."),
     ("23:40", "Then a model from another company reads it cold."),
     ("23:45", "It finds one thing. The job goes back."),
     ("00:10", "Fixed, then checked again."),
     ("00:30", "Your line covers the merge. A floor goes on."),
-    ("02:40", "Job 3 starts in a fresh session. Same checks, same yes."),
-    ("05:10", "Then job 4."),
+    ("02:40", f"Job {OJ_JOBS[1]} starts in a fresh session. Same checks, same yes."),
+    ("05:10", f"Then job {OJ_JOBS[2]}."),
     ("07:00", "Morning report: every job merged. It tops out."),
     ("07:00", "It suggests what to build next. You pick."),
 ]
@@ -2974,8 +3193,10 @@ OJ_CAPS = [
 
 def one_job_frames() -> list:
     """The night as frames: [ms it holds, caption, the slab's station (0 the job, 1-3 the gates, 4 the building), 1 when in
-    the building column, job number, state classes]. Each frame names every state it shows, so any frame can be drawn on its
-    own. Job 2 is followed closely (gate 2 finds one thing and sends it back); jobs 3 and 4 go through the same gates quickly."""
+    the building column, the floor it lands on (2 to 4: floor 1 is job 10, built before the night), state classes]. The job
+    number is the floor plus OJ_JOBS[0] - 2, and the classes n2 to n4 mean that floor is on. Each frame names every state it
+    shows, so any frame can be drawn on its own. Job 11 is followed closely (gate 2 finds one thing and sends it back); jobs
+    12 and 13 go through the same gates quickly."""
     f = []
     add = lambda ms, cap, at, job, flags: f.append([ms, cap, at, 1 if at == 4 else 0, job, flags])
     add(2800, 0, 0, 2, "t0 a3 hid")
@@ -3018,6 +3239,35 @@ def one_job_frames() -> list:
     return f
 
 
+def try_plate(label: str, line: str, cls: str = "", alt: str = "") -> str:
+    """A paste plate (the home page's Try it, and New here): the line to select in one click (user-select:all); a URL may
+    break after a slash, a <placeholder> shows in hi-vis."""
+    q = re.sub(r"https?://\S+", lambda m: re.sub(r"(?<![:/])/(?!/)", "/<wbr>", m.group(0)), esc(line))
+    q = re.sub(r"&lt;[^&]+&gt;", lambda m: f"<i>{m.group(0)}</i>", q)
+    return f'<div class="tplate{" " + cls if cls else ""}"><div class="tb"><i></i><i></i><i></i><span>{label}</span></div><q>{q}</q>{alt}</div>'
+
+
+# a newcomer's first goal is one job (README, "Autonomous run"; RULES.md, "The one exception"); the night shift line is the scene's
+ONE_GOAL = "/goal autonomous run: <opener path>, until done or stopped"
+
+
+def kit_rack() -> str:
+    """The Try it panel's kit, as a rack of three bays of logo chips: what you need to start, what the full checks add (after
+    setup), and what an unattended run or night shift needs. Pi is left out on purpose (the owner's call: optional)."""
+    bays = [("need", "Needs", "", [("claude", "#D97757", "Claude Code"), ("git", "#F03C2E", "git"), ("nodedotjs", "#5FA04E", "Node 18+"),
+                                    ("python", "#3776AB", "Python 3.9+"), ("gnubash", "#4EAA25", "Bash")]),
+            ("full", "Full checks", "add after setup", [("openai", "", "A second model family, e.g. Codex"), ("img:greptile", "", "Greptile"),
+                                                         ("img:openrouter", "", "OpenRouter key, optional")]),
+            ("night", "Unattended", "runs and night shifts", [("img:orca", "", "Orca")])]
+    return "".join(f'<div class="kbay {k}"><span class="kbh"><b>{t}</b>' + (f"<small>{sub}</small>" if sub else "") + "</span><ul>"
+                   + "".join(f"<li>{brand_mark(m, c)}<span>{esc(n)}</span></li>" for m, c, n in items) + "</ul></div>" for k, t, sub, items in bays)
+
+
+# the reviewer from another company: the inspectors' hat and magnifier, in the rival's lilac (the night-shift scene, and New here)
+RIVAL_HAT = _hat("#C38BD9", '<circle cx="35" cy="38" r="6" fill="#EFE3F5" stroke="#101316" stroke-width="2.4"/>'
+                            '<path d="M39.5 42.5l5 5" stroke="#101316" stroke-width="3.2" stroke-linecap="round"/>')
+
+
 def one_job_html() -> str:
     """"Watch one night shift" as one scene. One /goal line before bed is the owner's yes for the jobs it names; each job goes
     through three gates (fresh reviewers, another company's model, that yes), lands on the building as a floor, and in the
@@ -3032,11 +3282,10 @@ def one_job_html() -> str:
         for must in musts:
             if must not in src:
                 raise SystemExit(f"build_site: {name} no longer says {must!r}: re-check the night-shift scene (one_job_html)")
-    other = _hat("#C38BD9", '<circle cx="35" cy="38" r="6" fill="#EFE3F5" stroke="#101316" stroke-width="2.4"/>'
-                            '<path d="M39.5 42.5l5 5" stroke="#101316" stroke-width="3.2" stroke-linecap="round"/>')
+    other = RIVAL_HAT
     # the building, drawn 1:1 in the scene's own pixels so the travelling slab can land on it: ground at y=244, 24px floors
     floor = lambda k, extra: (f'<g class="off{extra}" data-f="{k}"><rect x="39" y="{221 - 24 * k}" width="82" height="24" stroke="currentColor" stroke-width="2"/>'
-                              f'<text x="80" y="{236.5 - 24 * k}">Job 0{k + 1}</text></g>')
+                              f'<text x="80" y="{236.5 - 24 * k}">Job {OJ_JOBS[0] - 1 + k}</text></g>')
     zig = "M134 16" + "".join(f"L{146 if k % 2 else 134} {16 + 19 * k}" for k in range(1, 13))
     bld = ('<svg class="ofbs" viewBox="0 0 160 250" width="160" height="250" aria-hidden="true">'
            '<g stroke="currentColor" fill="none" stroke-width="2"><path d="M134 16V244M146 16V244"/>'
@@ -3062,9 +3311,9 @@ def one_job_html() -> str:
             '<span>One line before bed. Built by one AI, checked by another company&rsquo;s, merged on the yes you gave up front.</span></div>'
             f'<p class="ofgo"><b>You, before bed</b><code>{esc(OJ_GOAL)}</code></p>'
             '<div class="ofs"><ol class="ofl">'
-            + card(0, ROLE_ICONS["master"], "The job", "An AI", "Plans it and builds it, tests first, one small step at a time.",
+            + card(0, ROLE_ICONS["master"], "The job", "Your crew", "Planned and built test-first, by one AI or a foreman and a builder.",
                    '<span class="ofst ofbt">Built</span><span class="ofm offx">1 fix</span>', gate=False)
-            + card(1, ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "A fresh session reads every change, nine kinds of check.",
+            + card(1, ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "Fresh reviewers read every change, up to nine kinds of check.",
                    '<span class="ofst ofp">Pass</span>')
             + card(2, other, "Check 2", "Another company&rsquo;s model", "Reads it cold. One finding: sent back, fixed, checked again.",
                    '<span class="ofm offd">1 finding</span><span class="ofst ofp">Pass</span>')
@@ -3081,18 +3330,18 @@ def one_job_html() -> str:
             '<p class="ofsum">One line before bed is your yes for the jobs it names. Each job is built test-first, checked by fresh '
             'reviewers, then read cold by a model from another company; a finding sends it back to be fixed. Each merged job adds a '
             'floor. When every job is done it tops out and suggests what to build next. You pick.</p></div>'
-            '<span class="oftk" aria-hidden="true">Job 02</span></div>'
+            f'<span class="oftk" aria-hidden="true">Job {OJ_JOBS[0]}</span></div>'
             '<p class="offoot">An example night. The line covers only the jobs it names, and any stop in a job ends the shift and '
             'waits for you. For a single job, one <code>/goal autonomous run</code> line does the same. Or stay and say &ldquo;merge&rdquo; '
             'yourself, job by job. <a href="#shift">The night shift &darr;</a></p></div>'
-            + ONE_JOB_JS.replace("__T__", json.dumps(one_job_frames(), separators=(",", ":"))))
+            + ONE_JOB_JS.replace("__T__", json.dumps(one_job_frames(), separators=(",", ":"))).replace("__J__", str(OJ_JOBS[0] - 2)))
 
 
 # plays one_job_frames() in a loop while the scene is on screen and the tab is showing; the button pauses and plays it. With
 # reduced motion it stays on the finished scene until the visitor presses Play. No JavaScript keeps the finished scene.
 ONE_JOB_JS = r"""<script>(function(){var r=document.getElementById("oj");if(!r||!window.IntersectionObserver)return;
 var T=__T__,tk=r.querySelector(".oftk"),bt=r.querySelector(".ofpp"),tm=0,vis=false,begun=false,n=0,run=!matchMedia("(prefers-reduced-motion:reduce)").matches;
-function show(){var x=T[n];r.className="oj js play "+x[5];r.setAttribute("data-cap",x[1]);r.style.setProperty("--i",x[2]);r.style.setProperty("--b",x[3]);r.style.setProperty("--k",x[4]);tk.textContent="Job 0"+x[4];
+function show(){var x=T[n];r.className="oj js play "+x[5];r.setAttribute("data-cap",x[1]);r.style.setProperty("--i",x[2]);r.style.setProperty("--b",x[3]);r.style.setProperty("--k",x[4]);r.style.setProperty("--j",x[4]+__J__);tk.textContent="Job "+(x[4]+__J__);
 tm=setTimeout(function(){n=(n+1)%T.length;show()},x[0])}
 function sync(){clearTimeout(tm);var go=run&&vis&&!document.hidden;if(go){begun=true;show()}else if(begun)r.classList.add("pz");
 bt.textContent=run?"Pause":"Play";bt.setAttribute("aria-label",run?"Pause the animation":"Play the animation")}
@@ -3103,21 +3352,24 @@ new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v===vis)retu
 
 def addon_parts() -> list:
     text = (ROOT / "addons" / "deep-agents" / "README.md").read_text(encoding="utf-8")
-    parts = re.findall(r"^\| `([^`]+)` \|", text, re.M)
-    if sorted(parts) != sorted(ADDON_SHORT):
-        raise SystemExit(f"build_site: addons/deep-agents/README.md parts {parts} no longer match ADDON_SHORT")
-    return [ADDON_SHORT[k] for k in parts]
+    rows = dict(re.findall(r"^\| `([^`]+)` \|(.*)$", text, re.M))
+    if sorted(rows) != sorted(ADDON_SHORT):
+        raise SystemExit(f"build_site: addons/deep-agents/README.md parts {list(rows)} no longer match ADDON_SHORT")
+    for k, row in rows.items():
+        gone = [ph for ph in ADDON_SHORT[k][6] if ph not in row]
+        if gone:
+            raise SystemExit(f"build_site: addons/deep-agents/README.md row {k} no longer says {gone}: update ADDON_SHORT")
+    return [ADDON_SHORT[k] for k in rows]
 
 
-# D19: the add-on's kit, with LangChain's own logos (langchain.com/brand-assets, as supplied: the light file on a light page,
-# the dark one on a dark page, never recoloured or stretched, clear space kept). Shown as works-with, never as a partner badge.
-# Facts: addons/deep-agents/starter/requirements.txt, .env.example, deepagents-ref/LEARN.md sections 1, 5 and 6.
+# D19: the add-on card: who it fits, the one question /f-setup asks, the four parts a yes puts in, and the spec plate.
+# LangChain's own logos (langchain.com/brand-assets, as supplied: never recoloured or stretched, clear space kept; the gate
+# band is dark in both themes, so it carries the dark files). Shown as works-with, never as a partner badge.
+# Facts: addons/deep-agents/README.md, starter/requirements.txt, .env.example, deepagents-ref/LEARN.md sections 1, 5 and 6,
+# skills/f-setup/SKILL.md ("The one question asked first").
+ADDON_Q = "Is this product an AI agent built on LangChain, LangGraph or Deep Agents?"
 ADDON_KIT = {
-    "installed": [
-        ("deepagents", "Deep Agents", "Version 0.7.44, pinned."),
-        ("langchain", "LangChain", "Comes with Deep Agents."),
-        ("langgraph", "LangGraph", "Comes with LangChain."),
-    ],
+    "installed": [("langchain", "LangChain"), ("langgraph", "LangGraph"), ("deepagents", "Deep Agents")],
     "optional": ("langsmith", "LangSmith", "A free account for tracing and LangGraph Studio; paid hosting later. The add-on needs none of it."),
 }
 
@@ -3128,23 +3380,46 @@ def lc_logo(key: str, name: str, ext_dark: str = "png") -> str:
 
 
 def addon_html(parts: bool = False) -> str:
-    req = (ROOT / "addons" / "deep-agents" / "starter" / "requirements.txt").read_text(encoding="utf-8")
-    if "deepagents==0.7.44" not in req:
-        raise SystemExit("build_site: the skeleton no longer pins deepagents==0.7.44: update ADDON_KIT")
-    inst = ('<li><span class="lcrow">' + "".join(lc_logo(k, n) for k, n, _d in ADDON_KIT["installed"]) + '</span>'
-            '<span><b>deepagents</b> 0.7.44, pinned. Brings LangChain and LangGraph with it.</span></li>')
+    """The card on the home page; parts=True (requirements.html) adds each part's detail and the install by hand."""
+    root = ROOT / "addons" / "deep-agents"
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    setup = (ROOT / "skills" / "f-setup" / "SKILL.md").read_text(encoding="utf-8")
+    if "deepagents==0.7.44" not in (root / "starter" / "requirements.txt").read_text(encoding="utf-8") or "`deepagents` 0.7.44" not in readme:
+        raise SystemExit("build_site: the add-on is no longer on deepagents 0.7.44: update addon_html")
+    for text, name, phrases in ((setup, "skills/f-setup/SKILL.md", (ADDON_Q, "yes / no / not sure", "`requirements.txt`, `pyproject.toml` or `package.json`")),
+                                (readme, "addons/deep-agents/README.md", ("Not installed by default", "Python 3.11 or later", "pip and network access",
+                                                                          "`deepagents` is MIT", "--addon deep-agents", "`--starter`"))):
+        gone = [ph for ph in phrases if ph not in text]
+        if gone:
+            raise SystemExit(f"build_site: {name} no longer says {gone}: update addon_html")
     ok, on, od = ADDON_KIT["optional"]
-    tiles = "".join(f'<li><code>{esc(n)}</code><span>{esc(d)}</span></li>' for n, d in addon_parts()) if parts else ""
-    return ('<div class="addon"><div class="adh"><span class="adt">Optional add-on</span><h3>Deep Agents</h3>'
-            '<p>Only for an AI agent built on LangChain, LangGraph or Deep Agents. <code>/f-setup</code> asks first, and installs it only on yes. '
-            'Topping Out itself needs none of it.</p></div>'
-            '<div class="adkit">'
-            f'<div class="adc"><h4>Needs</h4><div class="adpy">{brand_mark("python", "#3776AB")}<b>Python 3.11+</b><span>Deep Agents requires it.</span></div></div>'
-            f'<div class="adc adin"><h4>Installed for you <small>on yes</small></h4><ul>{inst}</ul></div>'
-            f'<div class="adc"><h4>Optional</h4><ul><li>{lc_logo(ok, on, "svg")}<span>{esc(od)}</span></li></ul></div></div>'
-            + (f'<ul class="adparts">{tiles}</ul>' if parts else "")
-            + '<p class="adneed">Works with LangChain&rsquo;s open-source tools. The logos are LangChain&rsquo;s own, shown as supplied; '
-            'no partnership or endorsement is implied. The docs and the package the add-on cites are fetched at install, not shipped.</p></div>')
+    icon = lambda k: f'<span class="adi"><svg viewBox="0 0 24 24" aria-hidden="true">{ADDON_ICONS[k]}</svg></span>'
+    tiles = "".join(
+        f'<li>{icon(ic)}<div class="adpn"><small>{n:02d} &middot; {esc(kind)}</small><h4>{esc(name)}</h4></div>'
+        f'<code>{esc(lands)}</code><p>{one}</p>' + (f'<p class="admore">{more}</p>' if parts else "") + '</li>'
+        for n, (ic, kind, name, lands, one, more, _ph) in enumerate(addon_parts(), 1))
+    logos = "".join(lc_logo(k, n) for k, n in ADDON_KIT["installed"])
+    more = ('<p class="adby"><b>By hand</b><code>install.mjs --repo &lt;repo&gt; --addon deep-agents</code><span>Add <code>--starter</code> for the skeleton.</span></p>'
+            if parts else '<a class="adby adgo" href="requirements.html#addon"><b>Every part, in detail</b><i aria-hidden="true">&rarr;</i></a>')
+    return ('<div class="addon">'
+            '<div class="adh"><div class="adhd"><p class="adtags"><span class="adt">Optional add-on</span><span class="adt off">Off by default</span></p>'
+            '<h3>Deep Agents</h3>'
+            '<p>Extra kit for one kind of product: an AI agent built on LangChain, LangGraph or Deep Agents. '
+            'Building anything else? Leave it off.</p><p class="adnone">Topping Out itself needs none of it.</p></div>'
+            '<dl class="adplate"><div class="adpv"><dt>Checked against</dt><dd><code>deepagents</code><b>0.7.44</b><i>Pinned</i></dd></div>'
+            '<div><dt>Brings</dt><dd>LangChain and LangGraph</dd></div>'
+            f'<div><dt>Needs</dt><dd class="adpy">{brand_mark("python", "#3776AB")}Python 3.11+ and pip</dd></div>'
+            '<div><dt>Licence</dt><dd>MIT</dd></div></dl></div>'
+            '<div class="adgate"><div class="adq"><p class="adk"><i></i><i></i><i></i><span><code>/f-setup</code> asks one question first</span></p>'
+            f'<q>{esc(ADDON_Q)}</q><div class="lcrow">{logos}</div></div>'
+            '<ul class="adans"><li class="y"><b>Yes</b><span>Four parts go into your <span>repo <i aria-hidden="true">&darr;</i></span></span></li>'
+            '<li class="n"><b>No</b><span>Skipped. Nothing is added.</span></li>'
+            '<li class="u"><b>Not sure</b><span>It reads your <code>requirements.txt</code>, <code>pyproject.toml</code> or <code>package.json</code> and answers from those.</span></li></ul></div>'
+            '<p class="adph"><b>Yes</b><span>installs four parts</span><small>Three always, the skeleton only for a new project</small></p>'
+            f'<ol class="adparts{" more" if parts else ""}">{tiles}</ol>'
+            f'<div class="adfoot"><div class="adopt"><small>Optional, later</small>{lc_logo(ok, on, "svg")}<span>{esc(od)}</span></div>{more}</div>'
+            '<p class="adneed">The logos are LangChain&rsquo;s own, shown as supplied. No partnership or endorsement is implied. '
+            'The docs and the package the reference cites are fetched at install, not shipped.</p></div>')
 
 
 CREWS_CSS = r"""
@@ -3323,19 +3598,85 @@ def enforced_rows() -> list:
 
 
 def enforced_html() -> str:
-    lis = []
+    """The README's table as a register in two sets, the README's own two: backed by a script, and site rule.
+    Each row's plate says no more than the README's "enforced by" words; the strongest rows come first."""
+    lock = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="5.5" width="8" height="5.5" fill="currentColor"/></svg>'
+    post = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="6" fill="currentColor"/><rect x="5.2" y="7" width="1.6" height="4.5" fill="currentColor"/></svg>'
+    plate = ('<svg class="eg" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" fill="#1E7B4A" stroke="#101316" stroke-width="2"/>'
+             '<g fill="#0E3D25"><circle cx="8" cy="8" r="1.8"/><circle cx="40" cy="8" r="1.8"/><circle cx="8" cy="40" r="1.8"/><circle cx="40" cy="40" r="1.8"/></g>'
+             '<path d="M17 22v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#F4F4EF" stroke-width="3.2"/><rect x="13" y="22" width="22" height="15" fill="#F4F4EF"/>'
+             '<circle cx="24" cy="28" r="2.4" fill="#1E7B4A"/><rect x="23" y="28" width="2" height="5.5" fill="#1E7B4A"/></svg>')
+    sign = ('<svg class="eg" viewBox="0 0 48 48" aria-hidden="true"><rect class="pst" x="22" y="27" width="4" height="17"/><rect class="pst" x="14" y="43" width="20" height="3"/>'
+            '<rect x="3" y="3" width="42" height="25" rx="2" fill="#1F5FA8" stroke="#101316" stroke-width="2"/>'
+            '<rect x="9" y="9" width="30" height="3" fill="#fff"/><rect x="9" y="14.5" width="30" height="3" fill="#fff"/><rect x="9" y="20" width="19" height="3" fill="#fff"/></svg>')
+    order = ("Enforced", "In part", "When used", "Instruction")
+    rows = []
     for promise, by, rest, gap in enforced_rows():
         kind = "ins" if by.startswith("instruction") else "chk"
         # the label says no more than the README's own "enforced by" words: a script used only when called, or one that covers part of it
-        label = "Instruction" if kind == "ins" else "When used" if "when used" in by else "In part" if "plus instruction" in by else "Enforced"
+        # (a check the foreman runs is part script, part instruction: the README says one lane's tree comparison is not scripted)
+        label = "Instruction" if kind == "ins" else "When used" if "when used" in by else "In part" if ("plus instruction" in by or "foreman runs" in by) else "Enforced"
         # the README cell is "**by** rest": a rest that opens with a bracket carries on the same sentence
         tail = rest.rstrip(".")
         how = inline(cap(by)) + ((" " + inline(tail) if tail[:1] in "(," else ". " + inline(tail[:1].upper() + tail[1:])) if tail else "") + "."
-        lis.append(f'<li class="{kind}"><details><summary><b>{inline(promise)}</b><span class="eby">{label}</span><i aria-hidden="true"></i></summary>'
-                   f'<p><span class="elb">How</span>{how}</p><p class="egap"><span class="elb">What it doesn&rsquo;t stop</span>{inline(gap[:1].upper() + gap[1:])}.</p></details></li>')
-    return ('<div class="enf"><h3>Enforced, or only instructed <small>from the README</small></h3>'
-            '<p>Most of the method is instructions the agents follow; a few checks are scripts that refuse.</p>'
-            f'<ul>{"".join(lis)}</ul></div>')
+        # what holds it, by name: the first script the README cell names, or failing that the first file or skill it names
+        spans = re.findall(r"`([^`]+)`", by + " " + rest)
+        script = next((s for s in spans if re.search(r"\.(mjs|ts|sh|py)\b", s)), "")
+        held = script or (spans[0] if spans else "")
+        if not held:
+            raise SystemExit(f"build_site: README enforced table row {promise!r} names no file or skill")
+        if kind == "ins" and script:
+            raise SystemExit(f"build_site: README enforced table row {promise!r} is an instruction but names a script: check its label")
+        what = "Script" if script else "Skill" if held.startswith("/") else "Written in"
+        # under the promise, the README's own "enforced by" words (who runs it), unless the plate already says exactly that
+        words = "" if by.lower() == label.lower() else f"<small>{inline(cap(by))}</small>"
+        name = held if held.startswith("/") else held.rsplit("/", 1)[-1]
+        cls = "rule" if kind == "ins" else "full" if label == "Enforced" else "part"
+        li = (f'<li class="{cls}"><details><summary><span class="em">{post if kind == "ins" else lock}{label}</span><b>{inline(promise)}{words}</b>'
+              f'<span class="eh">{what}<code>{esc(name)}</code></span><i aria-hidden="true"></i></summary>'
+              f'<div class="ed"><p><span class="elb">How it holds</span>{how}</p>'
+              f'<p class="egap"><span class="elb">What it doesn&rsquo;t stop</span>{inline(gap[:1].upper() + gap[1:])}.</p></div></details></li>')
+        rows.append((order.index(label), kind, cls, li))
+    rows.sort(key=lambda r: r[0])  # stable: the README's order holds within a label
+    locked = [r for r in rows if r[1] == "chk"]
+    ruled = [r for r in rows if r[1] == "ins"]
+    if not locked or not ruled:
+        raise SystemExit("build_site: README enforced table needs both scripted rows and instruction rows")
+    limited = sum(1 for r in locked if r[2] == "part")
+    n = len(rows)
+    num = lambda k: ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[k] if k < 10 else str(k)
+    limits = (f" {cap(num(limited))} of them {'covers' if limited == 1 else 'cover'} only part, or only when used." if limited else "")
+    pips = "".join(f'<i class="{r[2]}"></i>' for r in rows)
+    tally = f"{n} promises: {len(locked)} backed by a script, {len(ruled)} site {'rule' if len(ruled) == 1 else 'rules'}"
+
+    def group(cls, icon, title, note, members):
+        return (f'<section class="enf-g {cls}" aria-labelledby="enf-{cls}"><div class="enf-gh">{icon}<b aria-hidden="true">{len(members)}</b>'
+                f'<div><h4 id="enf-{cls}">{title} <small>{len(members)} of {n}</small></h4><p>{note}</p></div></div>'
+                f'<ul>{"".join(m[3] for m in members)}</ul></section>')
+    readme = f'https://github.com/{esc(INSTALL["repo"])}#what-software-enforces-and-what-is-only-instructed'
+    return ('<div class="enf" id="enf"><div class="enf-h"><div><h3>Enforced, or only instructed <small>from the README</small></h3>'
+            '<p>Most of the method is instructions the agents follow; a few checks are scripts that refuse.</p></div>'
+            f'<div class="enf-t"><span class="enf-p" role="img" aria-label="{tally}">{pips}</span>'
+            f'<span class="enf-n" aria-hidden="true"><b>{len(locked)}</b> backed by a script <b>{len(ruled)}</b> site {"rule" if len(ruled) == 1 else "rules"}</span></div></div>'
+            + group("lk", plate, "Backed by a script", "A script does some or all of the checking." + limits, locked)
+            + group("sr", sign, "Site rule", "The agents follow it. No script in the package holds it.", ruled)
+            + '<div class="enf-f"><span>Open a row for how it holds, and what it doesn&rsquo;t stop.</span>'
+            f'<a href="{readme}">The table in the README &#8599;</a>'
+            '<button type="button" class="enf-all" aria-expanded="false" hidden>Open all</button></div></div>'
+            '<script>(function(){var e=document.getElementById("enf");if(!e)return;var a=e.querySelector(".enf-all"),d=[].slice.call(e.querySelectorAll("details"));if(!a||!d.length)return;'
+            'function all(){return d.every(function(x){return x.open})}'
+            'function sync(){var on=all();a.textContent=on?"Close all":"Open all";a.setAttribute("aria-expanded",on?"true":"false")}'
+            'a.hidden=false;a.addEventListener("click",function(){var on=!all();d.forEach(function(x){x.open=on});sync()});'
+            'd.forEach(function(x){x.addEventListener("toggle",sync)})})()</script>')
+
+
+def snag_html(gaps: list) -> str:
+    """Known gaps, as a snag list ticket in the same family as the register above it: a stub, a perforation, one unticked box per gap."""
+    n = len(gaps)
+    return ('<aside class="snag" aria-labelledby="snag-h"><div class="snag-s"><span>Snag list</span><h3 id="snag-h">Known gaps</h3>'
+            f'<small>{n} listed</small></div><ol>'
+            + "".join(f'<li><b aria-hidden="true">{k:02d}</b><span>{inline(g)}</span><i>Open</i></li>' for k, g in enumerate(gaps, 1))
+            + "</ol></aside>")
 
 # The phone layer, last in every page's CSS: what hover does on a computer happens on a touch screen when it scrolls
 # into view (TOUCH_JS adds .touch to <html> and the classes below), and the layouts that crowd a phone loosen.
@@ -3544,57 +3885,166 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 .rcloud{display:flex;align-items:center;gap:10px;margin-top:12px!important;padding-top:12px;border-top:2px dashed var(--line);font-weight:600}
 .rcloud b{flex:none;padding:5px 8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316}
 .access .then2{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
-/* the Deep Agents add-on */
-.addon{margin-top:22px;border:3px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
-.addon .adh{padding:16px 18px 12px;border-bottom:2px solid var(--ink)}
-.addon .adt{display:inline-block;margin-bottom:8px;padding:4px 7px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--ground)}
-.addon h3{margin:0 0 6px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.addon .adh p{margin:0;font-size:14.5px;line-height:1.5;max-width:68ch}
-.addon .adparts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.addon .adparts li{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.addon .adparts code{align-self:flex-start;font:700 12.5px/1.2 "Martian Mono",ui-monospace,monospace;padding:4px 7px;background:#FBB401;color:#101316;border:2px solid #101316}
-.addon .adparts span{font-size:13.5px;line-height:1.45;color:var(--ink-2)}
-.addon .adneed{margin:0;padding:9px 18px;font:400 12px/1.5 "Public Sans",system-ui,sans-serif;color:var(--ink-3)}
-/* enforced, or only instructed: each promise, what keeps it, and what it doesn't stop */
-.enf{margin-top:26px}
-.enf h3{margin:0 0 6px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.enf h3 small{margin-left:8px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:none;color:var(--ink-3)}
-.enf>p{margin:0 0 12px;color:var(--ink-2);font-size:14.5px}
-.enf ul{list-style:none;margin:0;padding:0;border:2px solid var(--ink)}
-.enf li{border-bottom:1px solid var(--line);background:var(--panel)}
-.enf summary{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:6px 14px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none}
-.enf summary::-webkit-details-marker{display:none}
-.enf summary:hover{background:var(--panel-2)}
-.enf summary i{font:700 16px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;color:var(--ink-3);text-align:center}
-.enf summary i::before{content:"+"}.enf details[open] summary i::before{content:"\2212"}
-.enf .elb{display:block;margin-bottom:2px;font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.enf details>p{margin:0 14px 10px}
-.enf li:last-child{border-bottom:0}
-.enf summary>b{font-weight:600;font-size:14.5px;line-height:1.4}
-.enf .eby{justify-self:end;padding:5px 8px;font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;border:2px solid #101316;text-align:right}
-.enf li.chk .eby{background:#1E7B4A;color:#F4F4EF}
-.enf li.ins .eby{background:repeating-linear-gradient(-45deg,#FBB401 0 6px,#F4D47A 6px 12px);color:#101316}
-.enf details p{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-.enf details p.egap{padding-left:10px;border-left:3px solid #C42B1C}
-@media (max-width:560px){.enf summary{grid-template-columns:minmax(0,1fr) 16px}.enf .eby{grid-row:2;justify-self:start;text-align:left}}
-
-/* the add-on's kit: needs, installed for you, optional; LangChain's logos, light or dark file by theme, with clear space */
-.addon .adkit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1fr);border-bottom:2px solid var(--ink)}
-.addon .adc{padding:14px 16px 16px;border-right:1px solid var(--line)}.addon .adc:last-child{border-right:0}
-.addon .adc h4{margin:0 0 10px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.addon .adc h4 small{margin-left:6px;padding:3px 5px;font-size:9px;letter-spacing:.08em;background:#FBB401;color:#101316}
-.addon .adc ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.addon .adc li{display:grid;gap:4px}.addon .adc li>span,.addon .adpy span{font-size:13px;line-height:1.45;color:var(--ink-2)}
-.addon .lcrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.addon .lcrow .lcl{padding:4px 0}
-.addon .adin li>span b{font:700 13px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--ink)}
-.addon .lcl{display:block;padding:12px 0 8px}.addon .lcl img{display:block;height:22px;width:auto;max-width:100%}
+/* the Deep Agents add-on: who it fits and its spec plate, the one question setup asks, the four parts a yes puts in */
+.addon{margin-top:26px;border:3px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);container:addon/inline-size}
+.addon p,.addon h3,.addon h4,.addon dl,.addon dd,.addon ol,.addon ul{margin:0;padding:0}.addon ol,.addon ul{list-style:none}
+.addon code{font-family:"Martian Mono",ui-monospace,monospace;background:none;padding:0;border:0}
+.addon .adh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:20px 36px;align-items:center;padding:22px 24px 24px}
+.addon .adtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.addon .adt{padding:5px 8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--ink);background:var(--ink);color:var(--ground)}
+.addon .adt.off{background:none;color:var(--ink-2);border-style:dashed}
+.addon h3{font:800 46px/.92 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
+.addon .adhd>p{margin-top:12px;font-size:15.5px;line-height:1.5;color:var(--ink-2);max-width:60ch}.addon .adhd>.adtags{margin-top:0}
+.addon .adhd>.adnone{margin-top:10px;padding-left:10px;border-left:4px solid #FBB401;font-weight:700;color:var(--ink)}
+.addon .adplate{position:relative;border:2px solid var(--ink);background:var(--ground);box-shadow:4px 4px 0 #FBB401;margin-right:4px}
+.addon .adplate>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line)}
+.addon .adplate dt{font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adplate dd{font:600 12.5px/1.35 "Public Sans",system-ui,sans-serif;color:var(--ink)}
+.addon .adplate .adpv{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 12px 11px;border-top:0;background:#FBB401}
+.addon .adplate .adpv dt{color:#101316}
+.addon .adplate .adpv dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;color:#101316}
+.addon .adplate .adpv code{font-size:13px;font-weight:700}
+.addon .adplate .adpv b{font:800 34px/.8 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em}
+.addon .adplate .adpv i{margin-left:auto;align-self:center;padding:4px 6px;font:700 9px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401}
+.addon .adpy{display:flex;align-items:center;gap:8px}
+.addon .adpy .lg{flex:none;width:22px;height:22px;display:grid;place-items:center;border:1.5px solid #101316;background:#fff}.addon .adpy .lg svg{width:14px;height:14px}
+/* the gate: setup's question on a dark plate in both themes, and what each answer does */
+.addon .adgate{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);background:#101316;color:#F4F4EF;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.addon .adq{padding:0 24px 20px;border-right:2px dashed #3A4046}
+.addon .adk{display:flex;align-items:center;gap:7px;margin:0 -24px 16px;padding:9px 24px;background:#1B2024;border-bottom:2px solid #2A3036;font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9AA3AB}
+.addon .adk i{flex:none;width:10px;height:10px;border-radius:50%;background:#3A4046}.addon .adk i:first-child{background:#FBB401}
+.addon .adk span{margin-left:6px}.addon .adk code{color:#FBB401;font-weight:700;text-transform:none;letter-spacing:.04em;font-size:11px}
+.addon .adq q{display:block;quotes:none;font:600 17px/1.55 "Martian Mono",ui-monospace,monospace;color:#F4F4EF;padding-left:1.3em;text-indent:-1.3em}
+.addon .adq q::before{content:"? ";color:#FBB401;font-weight:700}
+.addon .lcrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:16px;padding-left:22px}
+.addon .lcl{display:block}.addon .lcl img{display:block;height:20px;width:auto;max-width:100%}
 .addon .lcl .dk{display:none}
 :root[data-theme="dark"] .addon .lcl .lt{display:none}:root[data-theme="dark"] .addon .lcl .dk{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .addon .lcl .lt{display:none}:root:not([data-theme="light"]) .addon .lcl .dk{display:block}}
-.addon .adpy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center}
-.addon .adpy .lg{grid-row:1/span 2;width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);background:#fff}.addon .adpy .lg svg{width:24px;height:24px}
-.addon .adpy b{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-@media (max-width:820px){.addon .adkit{grid-template-columns:1fr}.addon .adc{border-right:0;border-bottom:1px solid var(--line)}.addon .adc:last-child{border-bottom:0}}
+.addon .adgate .lcl .lt{display:none!important}.addon .adgate .lcl .dk{display:block!important}
+.addon .adans{display:grid;align-content:center;gap:0;padding:8px 24px}
+.addon .adans li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;padding:11px 0;border-top:1px solid #2A3036}
+.addon .adans li:first-child{border-top:0}
+.addon .adans span span{white-space:nowrap;font:inherit;color:inherit}.addon .adans span i{margin-left:4px;font:700 16px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;color:#FBB401}
+.addon .adans b,.addon .adph b{padding:7px 4px;text-align:center;white-space:nowrap;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border:2px solid #F4F4EF;color:#F4F4EF}
+.addon .adans .y b,.addon .adph b{background:#FBB401;border-color:#FBB401;color:#101316}
+.addon .adans .u b{border-style:dashed;border-color:#8A938D;color:#C9CFC7}
+.addon .adans span{font-size:13.5px;line-height:1.45;color:#B4BBB6}.addon .adans .y span{font-size:15px;font-weight:700;color:#F4F4EF}
+.addon .adans code{font-size:11.5px;color:#E7EAE5}
+/* the four parts */
+.addon .adph{display:flex;align-items:center;gap:10px;padding:12px 24px;border-bottom:2px solid var(--ink);background:var(--panel-2);font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.addon .adph b{padding:6px 12px;border-color:#101316}.addon .adph small{margin-left:auto;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;color:var(--ink-3);text-align:right}
+.addon .adparts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.addon .adparts li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;gap:12px 12px;align-content:start;padding:18px 18px 20px;border-right:2px solid var(--ink)}
+.addon .adparts.more li{grid-row:span 4}
+.addon .adparts li:last-child{border-right:0}
+.addon .adi{width:46px;height:46px;display:grid;place-items:center;background:#FBB401;border:2px solid #101316;box-shadow:3px 3px 0 var(--ink)}
+.addon .adi svg{width:28px;height:28px;fill:none;stroke:#101316;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.addon .adpn{align-self:center;min-width:0}
+.addon .adpn small{display:block;margin-bottom:5px;font:600 9px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adparts h4{font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--ink)}
+.addon .adparts li>code{grid-column:1/-1;justify-self:start;max-width:100%;overflow-wrap:anywhere;padding:5px 8px;font-size:11.5px;font-weight:600;line-height:1.2;border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink)}
+.addon .adparts li>p{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.addon .adparts .admore{padding-top:10px;border-top:2px dashed var(--line);font-size:13px;color:var(--ink-3)}.addon .admore code{font-size:11.5px;color:var(--ink-2)}
+/* optional, later; then the way on */
+.addon .adfoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;padding:16px 24px;border-top:2px solid var(--ink)}
+.addon .adopt{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:10px 14px;border:2px dashed var(--ink-3)}
+.addon .adopt small{font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adopt .lcl img{height:19px}
+.addon .adopt>span:last-child{font-size:13px;line-height:1.45;color:var(--ink-2)}
+.addon .adby{display:grid;gap:5px;justify-items:start;font-size:12.5px;color:var(--ink-3)}
+.addon .adby b{font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adby>code{max-width:100%;padding:7px 10px;font-size:11.5px;font-weight:600;line-height:1.4;background:#101316;color:#F4F4EF;border:2px solid var(--ink);overflow-wrap:anywhere}.addon .adby span code{font-size:11.5px;color:var(--ink-2)}
+.addon a.adgo{display:inline-flex;align-items:center;gap:10px;padding:11px 14px;text-decoration:none;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink)}
+.addon a.adgo b{color:#101316;font-size:11px}.addon a.adgo i{font:700 14px/1 "Martian Mono",ui-monospace,monospace;font-style:normal}
+.addon a.adgo:hover,.addon a.adgo:focus-visible{background:var(--ink);color:var(--ground)}.addon a.adgo:hover b,.addon a.adgo:focus-visible b{color:var(--ground)}
+.addon .adneed{padding:0 24px 14px;font:400 11px/1.5 "Public Sans",system-ui,sans-serif;color:var(--ink-3)}
+@container addon (max-width:940px){.addon .adfoot{grid-template-columns:minmax(0,1fr)}.addon .adby{justify-self:start}.addon .adparts{grid-template-columns:repeat(2,minmax(0,1fr))}.addon .adparts li:nth-child(2n){border-right:0}.addon .adparts li:nth-child(n+3){border-top:2px solid var(--ink)}}
+@container addon (max-width:760px){.addon .adh{grid-template-columns:minmax(0,1fr)}.addon .adplate{max-width:430px}.addon .adgate{grid-template-columns:minmax(0,1fr)}.addon .adq{border-right:0;border-bottom:2px dashed #3A4046}
+ .addon .adfoot{grid-template-columns:minmax(0,1fr)}.addon .adopt{grid-template-columns:auto minmax(0,1fr)}.addon .adopt>span:last-child{grid-column:1/-1}}
+@container addon (max-width:520px){.addon .adh{padding:18px 16px 20px}.addon h3{font-size:40px}.addon .adq{padding:0 16px 18px}.addon .adk{margin:0 -16px 14px;padding:9px 16px}.addon .adq q{font-size:14.5px}
+ .addon .adans{padding:6px 16px}.addon .adans li{grid-template-columns:82px minmax(0,1fr);gap:12px}.addon .adans b{letter-spacing:.06em}.addon .adph{flex-wrap:wrap}.addon .adph small{margin-left:0;flex-basis:100%;text-align:left}.addon .adph{padding:11px 16px}
+ .addon .adparts{grid-template-columns:minmax(0,1fr)}.addon .adparts li{border-right:0;padding:16px}.addon .adparts li+li{border-top:2px solid var(--ink)}
+ .addon .adfoot{padding:14px 16px}.addon .adneed{padding:0 16px 14px}}
+/* enforced, or only instructed: each promise, what keeps it, and what it doesn't stop */
+/* enforced, or only instructed: a register in the README's own two sets. Green plate = a script, blue sign = a rule the agents follow */
+.enf{margin-top:26px;border:3px solid var(--ink);background:var(--panel);container-type:inline-size;--ok:#1E7B4A;--sr:#1F5FA8;--bad:#C42B1C}
+:root[data-theme="dark"] .enf,:root[data-theme="dark"] .snag{--ok:#5FC98A;--sr:#7DB8F5;--bad:#FF7A6E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .enf,:root:not([data-theme="light"]) .snag{--ok:#5FC98A;--sr:#7DB8F5;--bad:#FF7A6E}}
+.enf-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;padding:16px 20px;border-bottom:3px solid var(--ink)}
+.enf-h h3{margin:0 0 7px;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.enf-h h3 small{display:inline-block;vertical-align:middle;margin-left:8px;padding:5px 7px;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;background:var(--ink);color:var(--ground)}
+.enf-h p{margin:0;color:var(--ink-2);font-size:14.5px;max-width:60ch}
+.enf-t{display:grid;gap:8px}
+.enf-p{display:flex;gap:5px}
+.enf-p i{flex:none;width:26px;height:16px;border:2px solid #101316;box-shadow:2px 2px 0 rgba(0,0,0,.28)}
+.enf-p i.full{background:#1E7B4A}
+.enf-p i.part{background:transparent;border-color:var(--ok);border-style:dashed;box-shadow:none}
+.enf-p i.rule{background:#1F5FA8;border-radius:3px;margin-left:5px}
+.enf-p i.part+i.rule,.enf-p i.full+i.rule{margin-left:12px}
+.enf-n{font:600 10px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.enf-n b{font-weight:700;color:var(--ink)}.enf-n b+b,.enf-n b:not(:first-child){margin-left:12px}
+.enf-g+.enf-g{border-top:3px solid var(--ink)}
+.enf-gh{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 14px;align-items:center;padding:12px 20px;background:var(--panel-2);border-bottom:2px solid var(--ink)}
+.enf-gh .eg{display:block;width:46px;height:46px}.enf-gh .eg .pst{fill:var(--ink)}
+.enf-gh>b{font:800 50px/.86 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ok)}
+.enf-g.sr .enf-gh>b{color:var(--sr)}
+.enf-gh h4{margin:0 0 3px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.enf-gh h4 small{margin-left:6px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;color:var(--ink-3);vertical-align:middle}
+.enf-gh p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.enf ul{list-style:none;margin:0;padding:0}
+.enf li+li{border-top:1px solid var(--line)}
+.enf summary{display:grid;grid-template-columns:132px minmax(0,1fr) auto 26px;gap:6px 16px;align-items:center;padding:10px 20px;cursor:pointer;list-style:none}
+.enf summary::-webkit-details-marker{display:none}
+.enf summary:hover{background:var(--panel-2)}
+.enf summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.enf .em{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 7px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;border:2px solid #101316;box-shadow:2px 2px 0 rgba(0,0,0,.28)}
+.enf .em svg{flex:none;width:12px;height:12px}
+.enf li.full .em{background:#1E7B4A;color:#F4F4EF}
+.enf li.part .em{background:transparent;color:var(--ok);border:2px dashed var(--ok);box-shadow:none}
+.enf li.rule .em{background:#1F5FA8;color:#fff;border-radius:3px}
+.enf summary>b{font-weight:600;font-size:15.5px;line-height:1.4}
+.enf summary>b small{display:block;margin-top:2px;font:500 11px/1.45 "Martian Mono",ui-monospace,monospace;letter-spacing:.02em;color:var(--ink-3)}
+.enf .eh{display:inline-flex;align-items:center;gap:8px;min-width:0;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.enf .eh code{font:600 11.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--ground);border:1px solid var(--line);padding:4px 7px;overflow-wrap:anywhere}
+.enf summary i{font-style:normal;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font:700 15px/1 "Public Sans",sans-serif}
+.enf summary i::before{content:"+"}
+.enf details[open] summary i{background:var(--hivis);border-color:#101316;color:#101316}
+.enf details[open] summary i::before{content:"\2212"}
+.enf details[open]{background:var(--panel-2)}
+.enf .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;padding:4px 62px 18px 168px}
+.enf .ed p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.enf .ed p.egap{padding-left:12px;border-left:3px solid var(--bad)}
+.enf .elb{display:block;margin-bottom:3px;font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.enf .egap .elb{color:var(--bad)}
+.enf-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 20px;background:#101316;color:#C9CFC7;font:500 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em}
+.enf-f span{margin-right:auto}
+.enf-f a{color:#FBB401;font-weight:600}
+.enf-all{font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#101316;background:#FBB401;border:2px solid #FBB401;padding:5px 9px;cursor:pointer}
+.enf-all:hover{background:#FFC93A}
+@container (max-width:860px){.enf summary{grid-template-columns:132px minmax(0,1fr) 26px;gap:5px 16px}.enf .em{grid-row:1/3;align-self:start;margin-top:1px}.enf summary>b{grid-column:2}.enf .eh{grid-column:2;grid-row:2;justify-self:start}
+ .enf summary i{grid-column:3;grid-row:1/3}.enf .ed{grid-template-columns:minmax(0,1fr);padding-right:20px}}
+@container (max-width:520px){.enf-h,.enf-gh,.enf summary,.enf-f{padding-left:14px;padding-right:14px}
+ .enf summary{grid-template-columns:minmax(0,1fr) 26px;gap:7px 12px}.enf .em{grid-row:1;grid-column:1;margin:0}.enf summary i{grid-column:2;grid-row:1}.enf summary>b{grid-column:1/-1;grid-row:2}.enf .eh{grid-column:1/-1;grid-row:3}
+ .enf .ed{padding:2px 14px 16px}.enf-gh{gap:0 10px}.enf-gh .eg{width:38px;height:38px}.enf-gh>b{font-size:42px}.enf-gh h4{font-size:21px}.enf-gh h4 small{display:block;margin:4px 0 0}}
+/* known gaps: a snag list ticket, torn from the same pad */
+.snag{position:relative;margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);--bad:#C42B1C}
+.snag-s{position:relative;display:grid;align-content:center;gap:4px;padding:12px 22px 12px 16px;background:#101316;color:#F4F4EF;border-right:2px dashed var(--ink)}
+.snag-s::before,.snag-s::after{content:"";position:absolute;right:-9px;width:14px;height:14px;border-radius:50%;background:var(--ground);border:2px solid var(--ink)}
+.snag-s::before{top:-9px}.snag-s::after{bottom:-9px}
+.snag-s span{font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#FBB401}
+.snag-s h3{margin:0;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;white-space:nowrap}
+.snag-s small{font:500 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#B4BBB6}
+.snag ol{list-style:none;margin:0;padding:6px 16px 6px 22px;display:grid;align-content:center}
+.snag li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0}
+.snag li+li{border-top:1px dashed var(--line)}
+.snag li b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3)}
+.snag li span{font-weight:600;font-size:14.5px;line-height:1.45}
+.snag li i{display:inline-flex;align-items:center;gap:7px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--bad);white-space:nowrap}
+.snag li i::before{content:"";width:13px;height:13px;border:2px solid var(--bad)}
+@media (max-width:640px){.snag{grid-template-columns:minmax(0,1fr)}.snag-s{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 14px;border-right:0;border-bottom:2px dashed var(--ink)}
+ .snag-s::before,.snag-s::after{top:auto;bottom:-9px}.snag-s::before{left:-9px;right:auto}.snag-s::after{right:-9px}.snag-s span{grid-column:1/-1}.snag-s small{justify-self:end}
+ .snag ol{padding:6px 14px}.snag li{grid-template-columns:auto minmax(0,1fr)}.snag li i{grid-column:2}}
 
 /* the hero's buttons */
 .board .tobtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.board .tobtns .toinst{margin-top:0}
@@ -3607,7 +4057,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
    reviewers, another company's model, that yes), is craned onto the building as a floor, and by morning the building tops out
    and asks what's next. At rest (no JS, reduced motion) every gate is open and the building is topped out. Wide: the rail and
    the travelling slab. Narrow (the scene under 820px): the cards stack, each gate's door sits in its card, floors drop in. */
-.oj{padding:20px 28px 22px;border-bottom:3px solid var(--ink);container-type:inline-size;--ok:#1E7B4A;--bad:#C2372B;--oink:var(--ink);counter-reset:ofj var(--k,2)}
+.oj{padding:20px 28px 22px;border-bottom:3px solid var(--ink);container-type:inline-size;--ok:#1E7B4A;--bad:#C2372B;--oink:var(--ink);counter-reset:ofj var(--j,11)}
 :root[data-theme="dark"] .oj{--ok:#5FC98A;--bad:#FF7A6E}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .oj{--ok:#5FC98A;--bad:#FF7A6E}}
 .ojk{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:14px}
 .ojk b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:7px 9px}
@@ -3678,7 +4128,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 .oj.play[data-cap="0"] .ofcap>.c0,.oj.play[data-cap="1"] .ofcap>.c1,.oj.play[data-cap="2"] .ofcap>.c2,.oj.play[data-cap="3"] .ofcap>.c3,.oj.play[data-cap="4"] .ofcap>.c4,.oj.play[data-cap="5"] .ofcap>.c5,.oj.play[data-cap="6"] .ofcap>.c6,.oj.play[data-cap="7"] .ofcap>.c7,.oj.play[data-cap="8"] .ofcap>.c8,.oj.play[data-cap="9"] .ofcap>.c9,.oj.play[data-cap="10"] .ofcap>.c10,.oj.play[data-cap="11"] .ofcap>.c11{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;animation:ofcapin .3s ease-out}
 .ofcap b{flex:none;font:700 13px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;background:#101316;color:#FBB401;padding:7px 8px 6px;font-variant-numeric:tabular-nums}
 .oj.play:not(.ty) .ofgo code{clip-path:inset(0 100% 0 0)}
-.oj.play.t0 .ofgo code{animation:oftype 1.5s steps(53,end) .4s both}
+.oj.play.t0 .ofgo code{animation:oftype 1.5s steps(56,end) .4s both}
 .oj.play.pm .ofgo{animation:ofglow .7s}
 @keyframes ofcapin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes oftype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -3739,7 +4189,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 /* no rail here, so the job shows as a tag on the card it has reached */
 .oj.play:not(.hid) .ofx::before{position:absolute;top:13px;right:54px;padding:5px 7px 4px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:2px 2px 0 var(--ink);animation:ofhop .3s ease-out}
 .oj.play:not(.hid) .o0::before{right:12px}
-.oj.play.a0:not(.hid) .o0::before,.oj.play.a1:not(.hid) .o1::before,.oj.play.a2:not(.hid) .o2::before,.oj.play.a3:not(.hid) .o3::before{content:"Job 0" counter(ofj)}
+.oj.play.a0:not(.hid) .o0::before,.oj.play.a1:not(.hid) .o1::before,.oj.play.a2:not(.hid) .o2::before,.oj.play.a3:not(.hid) .o3::before{content:"Job " counter(ofj)}
 .oj.play.red:not(.hid) .ofx::before{background:#E0442F;color:#fff}
 }
 @container (min-width:540px) and (max-width:819px){.ofl{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -3819,29 +4269,32 @@ FRONT_CSS = r"""
 .jcap .cap span{display:block}
 .jcap .pips{grid-column:1/-1;display:flex;gap:4px}.jcap .pips i{flex:1;height:4px;background:var(--line)}.jcap .pips i.on{background:var(--hivis)}
 .board .sub{margin:16px 0 0;max-width:44ch;font-size:16px;line-height:1.45;color:var(--ink-3)}
-.board .bb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.roster{margin:0;padding:0;display:flex;flex-direction:column}
-.roster>div{flex:1 1 auto}
-.roster>div{display:grid;grid-template-columns:40px 132px minmax(0,1fr);gap:14px;padding:11px 28px;border-bottom:1px dashed var(--line);align-items:center}
-.roster .ri{width:40px;height:40px;display:block}
-.roster>div:last-child{border-bottom:0}
-.roster dt{font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.roster dd{margin:0;font-size:14.5px;color:var(--ink-2)}
-.roster .you{background:var(--hivis);color:#101316;border-bottom:0}
-.roster .you dd{color:#101316}
-.roster dd{font:500 12.5px/1.45 "Martian Mono",ui-monospace,monospace}
-.access{border-left:3px solid var(--ink);padding:22px 26px 24px;display:flex;flex-direction:column;gap:10px}
-.access .al{align-self:flex-start;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
+.board .bb{display:block}
+.cstrip{padding:22px 26px 26px}
+.bbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
+.bbh .al{background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
+.bbh b{font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.bbh a{margin-left:auto;font:600 12px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:4px}
+.bbh a:hover,.bbh a:focus-visible{background:var(--hivis);color:#101316}
+.cs-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+.cs-g>li{display:flex;flex-direction:column;min-width:0;border:2px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
+.cs-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 14px 7px;border-bottom:2px solid var(--ink);font:700 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.cs-l i{font-style:normal;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--ink-3)}
+.cs-alt{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.cs-c{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px;align-content:start;align-items:center;padding:14px 14px 16px;min-width:0}
+.cs-c .hats{display:flex;gap:2px}
+.cs-c .ri{width:40px;height:40px;display:block}
+.cs-c b{font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.cs-c p{grid-column:1/-1;margin:2px 0 0;font:400 13.5px/1.45 "Public Sans",system-ui,sans-serif;color:var(--ink-2)}
+.cs-or{position:relative;display:grid;place-items:center;width:34px}
+.cs-or::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--ink-3)}
+.cs-or span{position:relative;background:#101316;color:#FBB401;font:800 15px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:6px 7px 5px;transform:rotate(-4deg)}
+.cs-g>.you{background:var(--hivis);border-color:#101316;box-shadow:5px 5px 0 var(--ink)}
+.cs-g>.you .cs-l{border-color:#101316;color:#101316}.cs-g>.you b,.cs-g>.you p{color:#101316}
+.access{border-top:3px solid var(--ink);padding:22px 26px 24px;display:flex;flex-direction:column;gap:10px}
 .access p{margin:0;color:var(--ink-2);font-size:14.5px}
 .access .then{margin-top:6px}
 .access .cmdline code{white-space:normal;overflow-wrap:break-word;line-height:1.5;padding:12px 14px;font-size:12.5px}
-.access .gh{margin-top:auto;position:relative;top:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--ink);color:var(--ink);text-decoration:none}
-.access .gh svg{width:26px;height:26px;flex:none}
-.access .gh span{display:flex;flex-direction:column;gap:3px;min-width:0}
-.access .gh b{font:600 13px/1.3 "Martian Mono",ui-monospace,monospace}
-.access .gh small{font:500 11px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);letter-spacing:.02em}
-.access .gh i{margin-left:auto;font-style:normal;font:600 16px/1 "Martian Mono",ui-monospace,monospace}
-.access .gh:hover,.access .gh:focus-visible{border-color:var(--hivis);box-shadow:inset 4px 0 0 var(--hivis)}
 .sec{padding-top:64px}
 .sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
 .sec-h .n{flex:none;font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;background:var(--hivis);color:#101316;padding:4px 7px 2px;font-variant-numeric:tabular-nums}
@@ -3849,36 +4302,32 @@ FRONT_CSS = r"""
 .sec .lede{max-width:70ch;color:var(--ink-2);margin:0 0 22px}
 .more-row{margin-top:20px}
 /* why Topping Out: four pillars */
-/* the hoarding: plywood boards behind hazard tape; the signs are bolted on, each a little off true */
+/* the hoarding: plywood boards behind hazard tape; the signs are bolted on, each a little off true. Each is a
+   landscape safety sign: a black band with its wording, a colour panel with the pictogram, the claim beside it */
 .hoard{overflow:hidden;border:3px solid var(--ink);background:var(--panel-2) repeating-linear-gradient(90deg,transparent 0 118px,var(--line) 118px 120px)}
 .hoard>.haz{height:12px}
-.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:28px 24px 30px}
-.pil{position:relative;background:var(--panel);border:3px solid var(--ink);box-shadow:5px 6px 0 rgba(0,0,0,.18)}
-.pil:nth-child(1){transform:rotate(-1.3deg)}.pil:nth-child(2){transform:rotate(.9deg) translateY(6px)}
-.pil:nth-child(3){transform:rotate(-.6deg)}.pil:nth-child(4){transform:rotate(1.4deg) translateY(4px)}
-.pil::before,.pil::after{content:"";position:absolute;top:7px;width:8px;height:8px;border-radius:50%;background:#8C949A;border:2px solid #101316;z-index:2}
-.pil::before{left:7px}.pil::after{right:7px}
-.pil .sgn{background:#F4F4EF;border-bottom:3px solid var(--ink)}
-.pic{display:block;width:100%;height:auto;aspect-ratio:200/130}
-.pil .cap{height:14px}
-.s-blue .cap{background:#1F5FA8;color:#fff}.s-yellow .cap{background:#FBB401;color:#101316}
-.s-night .cap{background:#14233B;color:#FBB401}.s-green .cap{background:#1E7B4A;color:#fff}
-.pil .pt{padding:14px 16px 18px}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px 26px;padding:30px 26px 34px}
+.pil{position:relative;display:grid;grid-template-columns:clamp(112px,35%,166px) minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--panel);border:3px solid var(--ink);box-shadow:6px 7px 0 rgba(0,0,0,.22)}
+.pil:nth-child(1){transform:rotate(-.7deg)}.pil:nth-child(2){transform:rotate(.5deg) translateY(5px)}
+.pil:nth-child(3){transform:rotate(.45deg)}.pil:nth-child(4){transform:rotate(-.6deg) translateY(3px)}
+.pil .pb{position:relative;grid-column:1/-1;margin:0;padding:9px 30px 8px;background:#101316;color:#FBB401;font:700 10.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pil .pb::before,.pil .pb::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-6px;border-radius:50%;background:#8C949A;border:2px solid #101316;box-shadow:0 0 0 1px #4A5258}
+.pil .pb::before{left:9px}.pil .pb::after{right:9px}
+.pil .sgn{display:flex;align-items:center;padding:4px;border-right:3px solid var(--ink)}
+.s-night .sgn{background:#14233B}.s-yellow .sgn{background:#FBB401}.s-blue .sgn{background:#1F5FA8}.s-green .sgn{background:#1E7B4A}
+.pic{display:block;flex:1 1 0;min-width:0;width:100%;height:auto;aspect-ratio:1}
+.pil .pt{display:flex;flex-direction:column;min-width:0;padding:16px 18px 16px}
 .pic .tag{font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em}
 .pic *{transform-box:fill-box;transform-origin:center;animation-play-state:paused}
 .hoard.live .pic *{animation-play-state:running}
 .pic .brk{animation:brk 6s infinite both}
 @keyframes brk{0%{opacity:0;transform:translateY(-18px)}9%{opacity:1;transform:none}80%{opacity:1;transform:none}90%,100%{opacity:0;transform:none}}
-.pic .beam{animation:beam 5s infinite linear}
-@keyframes beam{0%{transform:translateX(0);opacity:1}68%{transform:translateX(100px);opacity:1}72%,100%{transform:translateX(100px);opacity:0}}
-.pic .bad{animation:bad 5s infinite}
-@keyframes bad{0%,32%{fill:#101316;transform:none;opacity:1}36%,50%{fill:#C42B1C;transform:none;opacity:1}62%{fill:#C42B1C;transform:translate(26px,26px) rotate(40deg);opacity:0}63%,100%{opacity:0}}
-.pic .fresh{opacity:0;animation:fresh 5s infinite}
-@keyframes fresh{0%,62%{opacity:0;transform:translateY(-34px)}66%{opacity:1;transform:translateY(-34px)}76%{opacity:1;transform:none;fill:#1E9E57}90%{opacity:1;fill:#101316;transform:none}100%{opacity:0;transform:none}}
-.pic .stamp{opacity:0;animation:stamp 5s infinite}
-@keyframes stamp{0%,34%{opacity:0;transform:scale(1.6)}38%{opacity:1;transform:scale(1)}58%{opacity:1}64%,100%{opacity:0}}
-.pic .sky{animation:sky 8s infinite ease-in-out;transform-box:view-box;transform-origin:100px 150px}
-@keyframes sky{0%{transform:rotate(-58deg)}100%{transform:rotate(58deg)}}
+.pic .tk{animation:tk 6s infinite both}
+@keyframes tk{0%,10%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.3)}20%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+.pic .stamp{transform:rotate(-13deg);animation:stamp 6s infinite both}
+@keyframes stamp{0%,50%{opacity:0;transform:rotate(-13deg) scale(1.7)}55%{opacity:1;transform:rotate(-13deg) scale(1)}86%{opacity:1;transform:rotate(-13deg) scale(1)}94%,100%{opacity:0;transform:rotate(-13deg) scale(1)}}
+.pic .sky{animation:sky 8s infinite ease-in-out;transform-box:view-box;transform-origin:80px 190px}
+@keyframes sky{0%{transform:rotate(-52deg)}100%{transform:rotate(8deg)}}
 .pic .star{animation:tw 2.6s infinite}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.2}}
 .pic .w1{animation:win1 8s infinite}.pic .w2{animation:win2 8s infinite}.pic .w3{animation:win3 8s infinite}
@@ -3891,21 +4340,19 @@ FRONT_CSS = r"""
 @keyframes jl3{0%,62%{fill:#4E627E}66%,92%{fill:#FBB401}100%{fill:#4E627E}}
 .pic .flag{animation:flag 8s infinite;transform-origin:bottom center}
 @keyframes flag{0%,72%{transform:scaleY(0);opacity:0}78%,92%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.pic .pg{animation:page 4.5s infinite ease-in-out;transform-box:view-box;transform-origin:100px 67px}
+.pic .mg{animation:mg 8s infinite}
+@keyframes mg{0%,74%{opacity:.15}80%,92%{opacity:1}100%{opacity:.15}}
+.pic .pg{animation:page 4.5s infinite ease-in-out;transform-box:view-box;transform-origin:80px 72px}
 @keyframes page{0%,30%{transform:scaleX(1)}55%,100%{transform:scaleX(-1)}}
 .pic .cd{animation:card 4.5s infinite}
-@keyframes card{0%,55%{transform:translate(40px,-20px);opacity:0}65%{opacity:1}80%,92%{transform:translate(-62px,42px);opacity:1}100%{transform:translate(-62px,42px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pic *{animation:none!important}.pic .fresh,.pic .stamp,.pic .cd{opacity:0}}
-.pil h3{margin:8px 0 10px;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.pil .pw{margin:0 0 8px;font-weight:600;font-size:15px}
-.pil .ph{margin:0;color:var(--ink-2);font-size:14px}
-/* the route's outer frame: the night shift, job after job */
-.shiftbox{position:relative;margin-top:72px;padding:30px 16px 14px}
-.rtkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 18px;font-size:14px;color:var(--ink-2)}
-.rtkey a{color:var(--ink);text-decoration-color:var(--brand);text-underline-offset:3px}
-.rtkey .rtk{display:inline-flex;align-items:center;gap:8px;font:600 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.rtkey i{width:11px;height:11px;background:var(--hivis);border:2px solid #101316;transform:rotate(45deg)}
-.shiftbox .feed{margin-top:0}
+@keyframes card{0%,50%{transform:translate(60px,-46px);opacity:0}60%{transform:translate(60px,-46px);opacity:1}78%,92%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pic *{animation:none!important}}
+.pil h3{margin:0 0 9px;font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.pil .pw{margin:0 0 16px;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.pil .pf{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pil .pf{align-items:center}.pil .pf li{padding:5px 7px 4px;border:1.5px solid var(--line);background:var(--panel-2);font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.pil .pf li.cmd{border-color:#101316;background:#FBB401;color:#101316;text-transform:none;letter-spacing:0;font-size:10.5px;box-shadow:2px 2px 0 var(--ink)}.pil .pf li.lab{padding-left:0;padding-right:2px;border-color:transparent;background:none;color:var(--ink-3)}
+@media (max-width:560px){.pillars{padding:22px 14px 26px;gap:24px}.pil{grid-template-columns:108px minmax(0,1fr)}.pil .sgn{padding:2px}.pic .tag:not(.big){display:none}.pil .pt{padding:13px 13px 14px}.pil h3{font-size:26px}.pil .pw{font-size:15px}.pil .pb{letter-spacing:.1em}}
 /* the night shift: a clock from day to morning */
 .clock{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid var(--ink)}
 .ck{position:relative;padding:18px 12px 14px 0;display:flex;flex-direction:column;gap:6px}
@@ -3917,68 +4364,6 @@ FRONT_CSS = r"""
 .ck .cmdline{margin-top:4px}
 .ck .cmdline code{font-size:11.5px;padding:10px;white-space:normal;line-height:1.45}
 .notice.rules{margin-top:6px}
-/* the night shift as one strip: dusk on the left, the jobs through the night, the morning on the right */
-.nstrip{position:relative;overflow:hidden;border:3px solid var(--ink);color:#F4F4EF;padding:38px 22px 26px;
- background:linear-gradient(90deg,#3A3F6B 0%,#151B33 22%,#0E1326 55%,#1B2440 78%,#C9783A 93%,#F2B45C 100%)}
-.nstars{position:absolute;left:14%;right:24%;top:0;height:46%;pointer-events:none;opacity:.8;
- background:radial-gradient(1.4px 1.4px at 8% 30%,#fff,transparent),radial-gradient(1px 1px at 21% 62%,#fff,transparent),radial-gradient(1.6px 1.6px at 37% 22%,#fff,transparent),radial-gradient(1px 1px at 52% 70%,#fff,transparent),radial-gradient(1.3px 1.3px at 66% 35%,#fff,transparent),radial-gradient(1px 1px at 80% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 93% 58%,#fff,transparent)}
-.nmoon{position:absolute;left:24%;top:10px;width:20px;height:20px;border-radius:50%;box-shadow:-6px 3px 0 0 #F4E9C8;transform:rotate(-20deg)}
-.nsun{position:absolute;right:-26px;top:-26px;width:74px;height:74px;border-radius:50%;background:radial-gradient(#FFE29A 0 45%,rgba(255,226,154,0) 70%)}
-.nextra{margin:14px 0 26px;font-size:14px;color:var(--ink-2)}.nextra code{font-size:12.5px}.nextra a{font-weight:700;color:var(--ink);white-space:nowrap}
-/* the night on a clock: dawn lifts with --t (0 at 22:30, 1 at 06:30); the moon sets, the sun rises, each job's bar fills and is stamped */
-.nstrip{padding:30px 22px 22px}
-.nstrip::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 40%,rgba(242,180,92,.55));opacity:calc(var(--t) * var(--t))}
-.nstrip>.nstars{left:0;right:30%;height:60%;opacity:calc(.9 - var(--t) * .6);animation:twinkle 3.2s ease-in-out infinite alternate}
-@keyframes twinkle{to{filter:brightness(1.6)}}
-.nstrip>.nmoon{left:calc(36% + var(--t) * 22%);top:calc(6px + var(--t) * 12px);opacity:calc(1 - var(--t) * .7)}
-.nstrip>.nsun{top:calc(40px - var(--t) * 66px);width:90px;height:90px;opacity:calc(.25 + var(--t) * .75)}
-.nrow{position:relative;z-index:1;display:grid;grid-template-columns:230px minmax(0,1fr) 210px;gap:22px;align-items:stretch}
-.ntype,.nmorn{display:flex;flex-direction:column;gap:6px;padding:14px;border:2px solid rgba(244,244,239,.9);background:rgba(16,19,22,.6)}
-.nrow .nt{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#C9D2E8}
-.ntype b,.nmorn b{font:800 21px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ntype code{display:block;min-height:3.1em;font:600 12.5px/1.45 "Martian Mono",ui-monospace,monospace;color:#FBB401;background:#101316;padding:8px 9px;border:1px solid #FBB401;word-break:break-word}
-.ncar{display:inline-block;width:7px;height:1.1em;margin-left:2px;vertical-align:-2px;background:#FBB401;animation:caret 1s steps(1) infinite}
-@keyframes caret{50%{opacity:0}}
-.nstrip:not(.live) .ncar,.nstrip.typed .ncar{display:none}
-.nmorn{background:#F4F4EF;color:#101316;border-color:#101316;box-shadow:4px 4px 0 rgba(0,0,0,.3);transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
-.nmorn .nt{color:#8A5A00}.nmorn>span:not(.nt){font-size:13px;line-height:1.4;color:#30363B}
-.nmorn b{font-size:26px}
-.nstrip.live:not(.dawn) .nmorn{opacity:.18;transform:translateY(10px)}
-.nline{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
-.nclock{display:flex;justify-content:space-between;align-items:baseline}
-.nclock span{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#C9D2E8}
-.nclock b{font:700 26px/1 "Martian Mono",ui-monospace,monospace;color:#FBB401;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.ntrack{position:relative;min-height:96px;border-bottom:2px solid rgba(244,244,239,.7)}
-.njob{position:absolute;top:6px;bottom:10px;left:calc(var(--a) * 100%);width:calc((var(--b) - var(--a)) * 100%);display:flex;flex-direction:column;gap:3px;padding:9px 10px 14px;
- border:2px solid rgba(244,244,239,.85);background:rgba(16,19,22,.6);transition:border-color .3s,background .3s}
-.njob b{font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.njob span{max-width:100%;font-size:12px;line-height:1.3;color:#DCE2EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.njob .nfill{position:absolute;left:0;bottom:0;height:7px;width:calc(var(--f, 1) * 100%);background:repeating-linear-gradient(-45deg,#FBB401 0 7px,#101316 7px 14px);background-size:20px 20px}
-.njob.on .nfill{animation:nbuild .5s linear infinite}
-@keyframes nbuild{to{background-position:20px 0}}
-.njob.on{border-color:#FBB401}
-.njob em{position:absolute;right:-5px;top:-11px;z-index:1;font:800 12px/1 "Big Shoulders Display",sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;background:#3FAE6A;color:#101316;border:2px solid #101316;padding:4px 6px;transform:rotate(-8deg);opacity:0}
-.njob:not(.on):not(.done) em{opacity:0}
-.njob.done{border-color:#3FAE6A;background:rgba(30,123,74,.28)}.njob.done .nfill{background:#3FAE6A}
-.njob.done em{opacity:1;animation:nstamp .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes nstamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
-.nstrip:not(.live) .njob{--f:1}
-.ncur{position:absolute;top:0;bottom:-2px;left:calc(var(--t) * 100%);width:2px;background:#FBB401;box-shadow:0 0 10px 2px rgba(251,180,1,.6)}
-.ncur::after{content:"";position:absolute;left:-5px;bottom:-6px;border:6px solid transparent;border-bottom-color:#FBB401;border-top:0}
-.nstrip:not(.live) .ncur,.nstrip.dawn .ncur{opacity:0}
-.nticks{display:flex;justify-content:space-around;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:#AEB8CC}
-.nreplay{position:absolute;z-index:2;right:12px;bottom:8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#101316;background:#F4F4EF;border:2px solid #101316;padding:5px 8px;cursor:pointer}
-.nstrip:not(.dawn) .nreplay{visibility:hidden}
-.nstrip.dawn .nmorn{animation:nland .6s cubic-bezier(.3,1.5,.5,1)}
-@keyframes nland{from{transform:translateY(10px) rotate(-2deg)}to{transform:none}}
-.nstrip{padding-bottom:40px}
-@media (min-width:981px) and (max-width:1240px){.nrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nline{grid-column:1/-1;grid-row:2}.nmorn{grid-column:2;grid-row:1}.ntype{grid-row:1}.ntrack{min-height:90px}}
-@media (max-width:980px){.nstrip{padding:26px 16px 44px;background:linear-gradient(180deg,#3A3F6B 0%,#151B33 16%,#0E1326 55%,#1B2440 80%,#C9783A 93%,#F2B45C 100%)}
- .nstrip::after{background:linear-gradient(180deg,transparent 50%,rgba(242,180,92,.55))}
- .nrow{grid-template-columns:minmax(0,1fr);gap:16px}.nstrip>.nmoon{left:auto;right:22px}.nstrip>.nsun{right:auto;left:50%;top:auto;bottom:calc(-60px + var(--t) * 30px);margin-left:-45px}
- .ntrack{min-height:0;border-bottom:0;display:grid;gap:10px}.njob{position:relative;left:auto;top:auto;bottom:auto;width:auto;min-height:62px}
- .ncur,.nticks{display:none}}
-@media (prefers-reduced-motion:reduce){.nstrip>.nstars,.njob.on .nfill,.ncar{animation:none}}
 .npair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin:6px 0 26px}
 .npair article{border:3px solid var(--ink);background:var(--panel);padding:0 0 18px;display:flex;flex-direction:column}
 .npair .nh{display:flex;flex-direction:column;gap:6px;padding:14px 18px 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
@@ -4004,24 +4389,115 @@ FRONT_CSS = r"""
 @media (max-width:900px){.npair{grid-template-columns:minmax(0,1fr)}}
 .watch{margin:0 0 22px;font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em}
 .watch a{color:var(--ink)}
-/* the rules board: a white site board with a red header, a pictogram per rule */
-.rboard{position:relative;background:#F4F4EF;color:#101316;border:3px solid #101316;box-shadow:5px 6px 0 rgba(0,0,0,.2)}
-.rboard::before,.rboard::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:#8C949A;border:2px solid #101316}
-.rboard::before{left:8px}.rboard::after{right:8px}
-.rbh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;background:#C42B1C;color:#fff;padding:12px 30px 10px;border-bottom:3px solid #101316}
-.rbh b{font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.rbh span{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-.rboard ul{list-style:none;margin:0;padding:6px 24px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-.rboard li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed #B9C0B8;font:600 14.5px/1.45 "Public Sans",system-ui,sans-serif}
-.rboard li svg{width:40px;height:40px;display:block}
-.rboard code{background:rgba(16,19,22,.1);color:#101316}
-@media (max-width:900px){.rboard ul{grid-template-columns:1fr}}
+/* 03 the night shift, the morning after: the line typed in the dusk on the left, the report on paper in the dawn on the right,
+   then the rules board. The sky is the scene's; the paper and the board are printed, so they stay light in both themes */
+.nx{position:relative;overflow:hidden;border:3px solid var(--ink);color:#F4F4EF;padding:28px 28px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:30px;
+ background:linear-gradient(180deg,#0E1326 0%,#151B33 16%,#232A52 30%,#3A3F6B 42%,#8C5A4E 60%,#C9783A 80%,#F2B45C 100%)}
+.nx-stars{position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none;opacity:.85;
+ background:radial-gradient(1.4px 1.4px at 4% 22%,#fff,transparent),radial-gradient(1px 1px at 17% 8%,#fff,transparent),radial-gradient(1.6px 1.6px at 31% 86%,#fff,transparent),radial-gradient(1px 1px at 44% 10%,#fff,transparent),radial-gradient(1.3px 1.3px at 58% 5%,#fff,transparent),radial-gradient(1px 1px at 69% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 83% 7%,#fff,transparent),radial-gradient(1px 1px at 96% 30%,#fff,transparent),radial-gradient(1.4px 1.4px at 2% 78%,#fff,transparent),radial-gradient(1px 1px at 98% 74%,#fff,transparent)}
+.nx-moon{position:absolute;left:236px;top:17px;width:22px;height:22px;border-radius:50%;box-shadow:-7px 3px 0 0 #F4E9C8;transform:rotate(-20deg)}
+.nx-sun{position:absolute;right:-90px;bottom:-110px;width:300px;height:300px;border-radius:50%;background:radial-gradient(#FFE9B0 0 30%,rgba(255,226,154,.55) 46%,rgba(255,226,154,0) 70%)}
+.nx-bed{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,244px) minmax(0,1fr);gap:18px 30px;align-items:start;min-width:0}
+.nx-bh{display:flex;flex-direction:column;gap:10px;min-width:0}
+.nx-k{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#C9D2E8}
+.nx-bed h3{margin:0;font:800 36px/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:#F4F4EF}
+.nx-ln{min-width:0;display:grid;gap:16px}
+.nx-goal{display:block;font:600 14px/1.9 "Martian Mono",ui-monospace,monospace;color:#FBB401;background:#0A0C0E;border:2px solid #F4F4EF;box-shadow:5px 5px 0 #FBB401;padding:10px 16px 11px;white-space:normal}
+.nx-goal i{font-style:normal;color:#8A938D;margin-right:12px}
+.nx .g-j,.nx .g-e{white-space:nowrap}
+.nx .g-j{background:#FBB401;color:#101316;padding:3px 7px}
+.nx .g-e{color:#FBB401;border:1px dashed #FBB401;padding:2px 6px}
+.nx-parts{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 26px}
+.nx-parts div{display:grid;gap:7px;justify-items:start;align-content:start;padding-left:12px;border-left:2px solid rgba(244,244,239,.4)}
+.nx-parts dt{font:600 11px/1.5 "Martian Mono",ui-monospace,monospace}
+.nx-parts dt .g-j{padding:2px 5px}.nx-parts dt .g-e{padding:1px 4px;background:#0A0C0E}
+.nx-parts dd{margin:0;font-size:14px;line-height:1.45;color:#E3E7F0}
+.nx-parts dd code{font:600 12px/1 "Martian Mono",ui-monospace,monospace;background:rgba(244,244,239,.16);color:#F4F4EF;padding:2px 5px;white-space:nowrap}
+.nx-srv{margin:6px 0 0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-size:13.5px;line-height:1.45;color:#E3E7F0}
+.nx-srv svg{width:24px;height:24px;color:#FBB401;margin-top:2px}
+.nx-srv a{color:#F4F4EF;font-weight:700}
+.nx-srv a:hover,.nx-srv a:focus-visible{color:#FBB401}
+/* the report: paper */
+.nx-rep{position:relative;z-index:1;min-width:0;container-type:inline-size;background:#F4F4EF;color:#101316;border:3px solid #101316;box-shadow:8px 8px 0 rgba(16,19,22,.5)}
+.nx-rep header{padding:18px 22px 14px}
+.nx-tab{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px}
+.nx-tab .fp{font:500 10.5px/1.3 "Martian Mono",ui-monospace,monospace;color:#5A6266;overflow-wrap:anywhere}
+.nx-rep h3{margin:14px 0 6px;font:800 clamp(28px,3vw,36px)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nx-rep header small{display:block;font:500 11px/1.5 "Martian Mono",ui-monospace,monospace;color:#5A6266}
+.nx-cols,.nx-jobs li{display:grid;grid-template-columns:50px minmax(0,1fr) 64px 104px 92px;gap:4px 18px;align-items:center;padding:0 22px}
+.nx-cols{margin:0;padding-top:8px;padding-bottom:8px;background:#101316;color:#F4F4EF;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.nx-cols span{white-space:nowrap}.nx-cols span:last-child{text-align:right}
+.nx-jobs{list-style:none;margin:0;padding:0}
+.nx-jobs li{padding-top:13px;padding-bottom:13px;border-bottom:1px dashed #B9C0B8}
+.nx-jobs .jn{font:800 24px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:#101316}
+.nx-jobs .pr{min-width:0}
+.nx-jobs code{display:block;font:600 12.5px/1.45 "Martian Mono",ui-monospace,monospace;color:#101316;background:none;padding:0;overflow-wrap:anywhere}
+.nx-jobs .pr p{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font:500 12.5px/1.3 "Public Sans",system-ui,sans-serif;color:#454C50}
+.nx-jobs .pr p span{white-space:nowrap}
+.nx-jobs .pr p span::before{content:"\2713";margin-right:4px;font-weight:800;color:#1E7B4A}
+.nx-jobs .sp,.nx-jobs .ow{font:600 11.5px/1.3 "Martian Mono",ui-monospace,monospace;color:#30363B}
+.nx-jobs small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nx-jobs .ow a{display:inline-block;background:#FBB401;color:#101316;border:2px solid #101316;padding:3px 6px;text-decoration:none;white-space:nowrap}
+.nx-jobs .ow a:hover,.nx-jobs .ow a:focus-visible{background:#101316;color:#FBB401}
+.nx-jobs .st{justify-self:end;font-style:normal;transform:rotate(-4deg);border:4px double #1E7B4A;color:#1E7B4A;font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px 4px}
+.nx-jobs li:nth-child(2) .st{transform:rotate(3deg)}
+.nx-rep.arm .st{opacity:0}
+.nx-rep.arm.go .st{opacity:1;animation:nxstamp .34s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(.25s + var(--i) * .28s)}
+@keyframes nxstamp{from{transform:rotate(-4deg) scale(2.3);opacity:0}}
+.nx-call{margin:18px 22px 0;background:#FBB401;color:#101316;border:3px solid #101316;box-shadow:5px 5px 0 #101316;padding:13px 16px 15px;scroll-margin-top:90px}
+.nx-call .ylab{display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:7px 9px}
+.nx-call b{display:block;margin-top:10px;font:800 23px/1.02 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nx-call p{margin:6px 0 0;max-width:74ch;font-size:14.5px;line-height:1.45}
+.nx-call .mk{font:500 11px/1.6 "Martian Mono",ui-monospace,monospace}
+.nx-call .mk code{font:inherit;font-weight:600;background:rgba(16,19,22,.12);color:#101316;padding:2px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.nx-call ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.nx-call li{font:600 12px/1 "Martian Mono",ui-monospace,monospace;border:2px solid #101316;padding:8px 10px}
+.nx-call li:first-child{background:#101316;color:#FBB401}
+.nx-next{margin:22px 0 0;padding:12px 22px 14px;border-top:2px solid #101316;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font:600 14.5px/1.4 "Public Sans",system-ui,sans-serif}
+.nx-next b{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#F4F4EF;padding:6px 8px}
+@container (max-width:640px){
+ .nx-cols{display:none}
+ .nx-jobs{border-top:2px solid #101316}
+ .nx-jobs li{grid-template-columns:44px minmax(0,1fr) auto;align-items:start}
+ .nx-jobs .pr{grid-column:2/-1;grid-row:1}
+ .nx-jobs .jn{grid-row:1}
+ .nx-jobs .sp{grid-column:2;grid-row:2;margin-top:6px}.nx-jobs .ow{grid-column:2;grid-row:3}
+ .nx-jobs .st{grid-column:3;grid-row:2/span 2;align-self:center}
+ .nx-jobs small{position:static;width:auto;height:auto;clip-path:none;display:inline-block;min-width:108px;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#5A6266}
+}
+/* the rules board: a printed site board, red header, a pictogram per rule */
+.nx-rules{position:relative;margin-top:30px;background:#F4F4EF;color:#101316;border:3px solid #101316;box-shadow:6px 6px 0 var(--ink-3)}
+.nx-rules::before,.nx-rules::after{content:"";position:absolute;top:9px;width:9px;height:9px;border-radius:50%;background:#8C949A;border:2px solid #101316}
+.nx-rules::before{left:9px}.nx-rules::after{right:9px}
+.nx-rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;background:#C42B1C;color:#fff;padding:13px 34px 10px;border-bottom:3px solid #101316}
+.nx-rh b{font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.nx-rh span{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.nx-rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.nx-rg section{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 14px;align-content:start;padding:20px 26px 18px}
+.nx-rg section+section{border-left:2px dashed #101316}
+.nx-rg svg{grid-row:1/span 2;width:48px;height:48px;display:block}
+.nx-rg h3{margin:2px 0 0;font:800 25px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.nx-rg p{margin:0;font-size:14px;line-height:1.4;color:#454C50}
+.nx-rg ul{grid-column:1/-1;list-style:none;margin:14px 0 0;padding:0;border-top:2px solid #101316}
+.nx-rg li{position:relative;padding:8px 0 8px 30px;border-bottom:1px dashed #B9C0B8;font:600 14.5px/1.4 "Public Sans",system-ui,sans-serif}
+.nx-rg li:last-child{border-bottom:0}
+.nx-rg li::before{content:"";position:absolute;left:4px;top:12px;width:12px;height:12px;box-sizing:border-box}
+.nx-rg .rs li::before{background:#C42B1C;border:2px solid #101316}
+.nx-rg .rn li::before{left:3px;top:11px;width:14px;height:14px;border-radius:50%;border:2.5px solid #C42B1C;background:linear-gradient(45deg,transparent 43%,#C42B1C 43% 57%,transparent 57%)}
+.nx-also{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid #101316;background:#E7E8E0}
+.nx-also li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;padding:13px 18px;font:600 13.5px/1.4 "Public Sans",system-ui,sans-serif}
+.nx-also li+li{border-left:1px dashed #101316}
+.nx-also svg{width:30px;height:30px;display:block}
+@media (max-width:980px){.nx-bed{grid-template-columns:minmax(0,1fr)}.nx-moon{left:auto;right:30px}}
+@media (max-width:860px){.nx-rg,.nx-also{grid-template-columns:minmax(0,1fr)}.nx-rg section+section{border-left:0;border-top:2px dashed #101316}.nx-also li+li{border-left:0;border-top:1px dashed #101316}}
+@media (max-width:560px){.nx{padding:22px 14px 26px;gap:24px}.nx-parts{grid-template-columns:minmax(0,1fr)}.nx-goal{font-size:13px;padding:10px 12px 11px}.nx-goal i{margin-right:8px}.nx-bed h3{font-size:32px}.nx-rep{box-shadow:5px 5px 0 rgba(16,19,22,.5)}.nx-rep header{padding:16px 14px 12px}.nx-jobs li{padding-left:14px;padding-right:14px}
+ .nx-call{margin:16px 14px 0;padding:12px 12px 14px}.nx-next{padding:12px 14px 14px}.nx-rh{padding:13px 30px 10px}.nx-rh b{font-size:24px}.nx-rg section{padding:18px 16px 14px}.nx-also li{padding:12px 16px}}
 /* nothing is lost: one session hands the next four things */
 /* Nothing is lost: the site in cutaway, and the notice for the part you pick */
 .memmap{display:grid;grid-template-columns:minmax(0,1fr);border:3px solid var(--ink);background:var(--panel)}
-.memmap{--sky:#E6EDF0;--soil:#B9A58A;--grit:#9C8869;--ground:#5F6B4F;--tg:#101316;--wr:#8A5A00;--rd:#1F5FA8;--wl:#E3A300}
-:root[data-theme="dark"] .memmap{--sky:#1B2733;--soil:#4A3E31;--grit:#5C4E3E;--ground:#3D4A35;--tg:#E7EAE5;--wr:#FBB401;--rd:#7DB8F5;--wl:#FBB401}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .memmap{--sky:#1B2733;--soil:#4A3E31;--grit:#5C4E3E;--ground:#3D4A35;--tg:#E7EAE5;--wr:#FBB401;--rd:#7DB8F5;--wl:#FBB401}}
+.memmap{--sky:#E6EDF0;--soil:#B9A58A;--grit:#9C8869;--ground:#5F6B4F;--tg:#101316;--wr:#8A5A00;--rd:#1F5FA8;--wl:#E3A300;--wre:#432B00;--rde:#0B2F5E;--rl:#1F5FA8}
+:root[data-theme="dark"] .memmap{--sky:#1B2733;--soil:#4A3E31;--grit:#5C4E3E;--ground:#3D4A35;--tg:#E7EAE5;--wr:#FBB401;--rd:#7DB8F5;--wl:#FBB401;--wre:#FBB401;--rde:#7DB8F5;--rl:#5AA0F0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .memmap{--sky:#1B2733;--soil:#4A3E31;--grit:#5C4E3E;--ground:#3D4A35;--tg:#E7EAE5;--wr:#FBB401;--rd:#7DB8F5;--wl:#FBB401;--wre:#FBB401;--rde:#7DB8F5;--rl:#5AA0F0}}
 .cutw{border-bottom:3px solid var(--ink);display:flex;flex-direction:column;min-width:0;position:relative}
 .taphint{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;margin:0;padding:8px 12px;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 #101316;font:700 11px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;pointer-events:none;animation:taphint 2.4s ease-in-out infinite}
 .taphint svg{width:18px;height:18px;flex:none}
@@ -4032,7 +4508,7 @@ FRONT_CSS = r"""
 @media (max-width:640px){.taphint{position:static;transform:none;order:-1;justify-content:center;font-size:10.5px;padding:8px 10px;border-width:0 0 2px;box-shadow:none;animation:none}.taphint .thd{display:none}.taphint .thm{display:inline}}
 .cutsc{overflow-x:auto}
 .cut{display:block;width:100%;height:auto}
-@media (max-width:720px){.cut{min-width:660px}}
+@media (max-width:720px){.cut{min-width:740px}}
 .cut .c-sky{fill:var(--sky)}.cut .c-soil{fill:var(--soil)}.cut .c-grit{fill:var(--grit)}.cut .c-ground{fill:var(--ground)}
 .cut .c-band{stroke:var(--tg);stroke-width:1;stroke-dasharray:2 6;opacity:.35}
 .cut .b-ses,.memmap .b-ses{fill:#5AA0F0;background:#5AA0F0}.cut .b-job,.memmap .b-job{fill:#FBB401;background:#FBB401}.cut .b-perm,.memmap .b-perm{fill:#9AA29C;background:#9AA29C}
@@ -4052,8 +4528,10 @@ FRONT_CSS = r"""
 .cut .tg{font:700 11.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;fill:var(--tg)}
 .cut .tg-files{font-size:9.5px;letter-spacing:.06em}.cut .tg-now{fill:#FBB401}.cut .tg-next{fill:var(--tg);opacity:.75}.cut .tg-plate{fill:#101316;font-size:10px}.cut .tg-dk{fill:#101316;font-size:12px}.cut .tg-key{fill:#fff}
 .cut .lt{font:600 11px/1 "Martian Mono",ui-monospace,monospace;fill:var(--tg);opacity:.85}.cut .lt-w{fill:var(--wr);opacity:1}.cut .lt-r{fill:var(--rd);opacity:1}.cut .lt-s{font-size:10px}
+/* on the earth band the light theme needs darker ink than on the sky */
+.cut .lt-w.lt-e{fill:var(--wre)}.cut .lt-r.lt-e{fill:var(--rde)}
 .cut .lk{fill:none;stroke-width:2.4;transition:opacity .2s}
-.cut .lk.w{stroke:var(--wl);opacity:.85}.cut .lk.r{stroke:#5AA0F0;stroke-dasharray:6 5;opacity:.8}
+.cut .lk.w{stroke:var(--wl);opacity:.85}.cut .lk.r{stroke:var(--rl);stroke-dasharray:6 5;opacity:.8}.cut #mr path{stroke:var(--rl)}
 .cut.picked .lk[id]:not(.hot){opacity:.2}.cut .lk.hot{opacity:1;stroke-width:3.6}
 .cut .pin circle{fill:#F4F4EF;stroke:#101316;stroke-width:2}.cut .pin text{font:700 11px/1 "Martian Mono",ui-monospace,monospace;fill:#101316}
 .cut .nd{cursor:pointer;outline:none}.cut .nd .hit{fill:transparent;stroke:transparent;stroke-width:3;stroke-dasharray:6 4}
@@ -4061,12 +4539,15 @@ FRONT_CSS = r"""
 .cut:not(.picked) .nd .hit{stroke:var(--tg);animation:ndhint 2.6s ease-in-out infinite}
 @keyframes ndhint{0%,100%{stroke-opacity:.2}50%{stroke-opacity:.9}}
 @media (prefers-reduced-motion:reduce){.cut:not(.picked) .nd .hit{animation:none;stroke-opacity:.6}}.cut .nd.on .pin circle{fill:#101316;stroke:#F4F4EF}.cut .nd.on .pin text{fill:#F4F4EF}
+/* keyboard focus: a solid outline, so it stands apart from the dashed ones that pulse before anything is picked */
+.cut .nd:focus-visible .hit{stroke:var(--tg);stroke-opacity:1;stroke-dasharray:none;stroke-width:3.5;animation:none}.cut .nd.on:focus-visible .hit{stroke:#FBB401}
 .cut.touring .amb{display:none}
 .cutw .hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-top:1px solid var(--line);font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3)}
 .memmap button{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
 .memmap button:hover,.memmap button:focus-visible{background:var(--hivis);color:#101316;border-color:#101316}
 .memmap [data-tour]{background:#101316;color:#FBB401;border-color:#101316}
 .memmap [data-tour][aria-pressed="true"]{background:var(--hivis);color:#101316}
+.cutw .hint .h1,.memmap:has(.cut.picked:not(.touring)) .hint .h0{display:none}.memmap:has(.cut.picked:not(.touring)) .hint .h1{display:inline}
 .memmap:not(.js) .hint,.memmap:not(.js) .mnav{display:none}
 .mems{padding:20px 24px 22px;display:flex;flex-direction:column;gap:16px}
 .mem:not(.tour){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 32px}.mem:not(.tour)>.mh{grid-column:1/-1}.mem:not(.tour)>dl{grid-column:2;grid-row:2/span 3;align-self:start}
@@ -4098,6 +4579,8 @@ FRONT_CSS = r"""
  .memmap.js.shut .mems,.memmap.js.shut .marrow{opacity:0;pointer-events:none;visibility:hidden}
  .memmap.js .mshut{margin-left:auto}
  .memmap.js .mnav{gap:8px}
+ /* the tour's card takes its own height, so it hides as little of the drawing as it can */
+ .memmap.js .mstack:has(>.tour:not([hidden]))>.mem:not(.tour)[hidden]{display:none!important}
 }
 .memmap .mshut{display:none}@media (min-width:1200px){.memmap.js .mshut{display:inline-block}}
 .mem .mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}
@@ -4153,53 +4636,124 @@ FRONT_CSS = r"""
 .carry code{align-self:flex-start;font-size:11px}
 .carry p{margin:0;font-size:13.5px;color:var(--ink-2)}
 /* the route: the plan runs once per project, then every job runs as a loop, once per ticket */
-.rt-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:34px 0 0;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-.rt-h span{color:var(--ink-3);font-weight:500;letter-spacing:.06em;text-transform:none}
-.once{position:relative;margin-top:28px}
-.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-top:3px solid var(--ink);position:relative}
-.track li{display:flex;min-width:0}
-.phs{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0 12px 4px 0;min-width:0}
-.phs .mk{margin-top:-9px;width:15px;height:15px;background:var(--hivis);border:2px solid #101316}
-.phs.word .mk{transform:rotate(45deg);width:17px;height:17px;margin-top:-10px}
-.phs .vb{margin-top:6px;font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
-.phs .sico{width:30px;height:30px;padding:3px;background:#F4F4EF;border:2px solid #101316;flex:none}
-.phs .sih{display:flex;align-items:center;gap:8px;margin-top:10px}.phs .sn{font:700 11px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.06em;color:var(--ink-3)}
-#route{position:relative}#route>*{position:relative;z-index:1}#route>svg.conv{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
-.conv .cvl{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:miter}.conv .cvt{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;fill:var(--ink-3)}
-.phs[data-step]{cursor:pointer;outline:none;box-shadow:0 0 0 0 transparent}
-.phs[data-step]:hover .vb,.phs[data-step]:focus-visible .vb{color:var(--brand)}
-.phs[data-step].on .vb{color:var(--brand)}.phs[data-step].on .mk{background:#101316;border-color:#101316;box-shadow:inset 0 0 0 3px var(--hivis)}.phs[data-step].on .sico{border-color:var(--hivis);box-shadow:0 0 0 2px var(--hivis)}
+/* 02 the order, in short: plan once per head, then one job per ticket, then the topping out */
+#route>.lede a{color:var(--ink);text-decoration-color:var(--brand);text-underline-offset:3px}#route>.lede b{color:var(--ink)}
+.ord{margin-top:24px;border:3px solid var(--ink);background:var(--panel);container-type:inline-size}
+.ordz{padding:22px 24px 26px;border-top:3px solid var(--ink)}.ordz:first-child{border-top:0}
+.ordh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin:0 0 20px}
+.ordh b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:7px 9px;border:1px solid #101316}
+.ordh span{flex:1 1 20ch;font:800 clamp(20px,2.1vw,27px)/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+.ord a{color:inherit;text-decoration-color:var(--brand);text-underline-offset:3px}
+.ord h3 a,.ordlt b a{text-decoration:none}.ord h3 a:hover,.ordlt b a:hover,.ord h3 a:focus-visible,.ordlt b a:focus-visible{text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:3px}
+.ordi{width:34px;height:34px;padding:3px;background:#F4F4EF;border:2px solid #101316;flex:none}
+.ordno{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3)}
+.ordct{display:flex;align-items:center;gap:8px}
+.ordwho{display:flex;flex-wrap:wrap;gap:6px 12px}
+.ordw{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ordw svg{width:21px;height:14.5px;flex:none}.ordw svg+svg{margin-left:-11px}.ordw i{font-style:normal}
+.ordplan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.ordc{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--ground);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.ordc .ordct{padding:12px 12px 0}
+.ordsk{margin-left:auto;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.02em}
+.ordc h3{margin:14px 12px 0;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.ordc p{margin:8px 12px 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.ordc .ordwho{margin:auto 12px 0;padding:12px 0 14px}
+.ordo{display:flex;align-items:stretch;border-top:2px solid var(--ink);background:#FBB401;color:#101316}
+.ordo i{flex:none;display:flex;align-items:center;padding:0 8px;background:#101316;color:#FBB401;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase}
+.ordo span{padding:8px 10px 9px;min-width:0}
+.ordo b{display:block;font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.ordo small{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:#2A2410}
+.ordc:not(:last-child)::after{content:"";position:absolute;right:-27px;bottom:14px;width:19px;height:16px;background:var(--ink);clip-path:polygon(0 34%,52% 34%,52% 0,100% 50%,52% 100%,52% 66%,0 66%)}
+.ordb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 24px;border-top:3px solid var(--ink);background-color:var(--panel-2);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.ordbl{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);border:2px solid var(--ink);background:var(--ground);padding:6px 8px}
+.ordtk{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ordtk li{display:flex;align-items:center;gap:7px;padding:5px 9px 5px 8px;border:2px solid var(--ink);background:var(--ground);color:var(--ink)}
+.ordtk b{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.ordtk span{font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.ordtk .done span::before{content:"\2713\00a0";color:var(--run);font-weight:700}
+.ordtk .now{background:#FBB401;color:#101316;border-color:#101316;box-shadow:3px 3px 0 var(--ink)}.ordtk .now span{color:#101316}
+.ordtk .todo{border-style:dashed;background:none}
+.ordtk .head{background:var(--ink);color:var(--ground);border-color:var(--ink)}.ordtk .head span{color:var(--ground);opacity:.8}
+.ordbn{flex:1 1 26ch;font-size:13.5px;color:var(--ink-2)}
+.ordopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px}
+.ordopt{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}.ordopt p{grid-area:2/1;margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2);max-width:58ch}
+.ordopt code{font-size:12px;white-space:nowrap}
+.ordopt p>i{display:inline-block;width:9px;height:9px;margin:0 10px 1px 3px;transform:rotate(45deg);background:#FBB401;border:2px solid #101316}
+.ordopt p.ordlv>i{background:var(--ground);border-color:var(--brand)}
+.ordsw{display:flex;flex-wrap:wrap;align-items:center}
+.ordsw>span{margin-right:10px;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.ordsw button{position:relative;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px 9px;min-height:36px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);cursor:pointer}
+.ordsw button+button{margin-left:-2px}
+.ordsw button:hover{background:var(--panel-2)}
+.ordsw button[aria-pressed="true"]{background:#FBB401;color:#101316;border-color:#101316;z-index:1}
+.ordsw button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;z-index:2}
+#ord[data-crew="mb"] .ordfb,#ord:not([data-crew="mb"]) .ordmb,#ord[data-yes="lv"] .ordup,#ord:not([data-yes="lv"]) .ordlv{display:none}
+#ord[data-crew="mb"] .ordopt p.ordfb,#ord:not([data-crew="mb"]) .ordopt p.ordmb,#ord[data-yes="lv"] .ordopt p.ordup,#ord:not([data-yes="lv"]) .ordopt p.ordlv{display:block;visibility:hidden}
+#ord:not(.js) .ordsw button[aria-pressed="false"]{display:none}
+.ordloop{position:relative;margin-top:30px;padding:0 0 34px;background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);background-size:24px 24px}
+.ordloop::before{content:"";position:absolute;left:0;right:0;top:0;bottom:12px;border:3px solid var(--ink);border-top:0;pointer-events:none}
+.ordl{list-style:none;margin:0;padding:0 0 0 26px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:3px solid var(--ink)}
+.ordl li{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0 12px 0 0}
+.ordmk{margin-top:-9px;width:15px;height:15px;background:var(--hivis);border:2px solid #101316}
+.ordl .ordct{margin-top:12px}
+.ordlt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1;align-self:stretch}
+.ordlt b{margin-top:10px;font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.ordlt p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.ordlt .ordwho{margin-top:auto;padding-top:10px}
+.ordy{position:relative;align-self:stretch;display:flex;align-items:center;gap:8px;height:30px;margin:10px -12px 8px 0;padding-left:2px}
+.ordy::before{content:"";position:absolute;left:0;right:0;top:50%;margin-top:-1.5px;border-top:3px solid #FBB401}
+.ordl li:first-child .ordy::before{left:8px}.ordl li:last-child .ordy::before{right:auto;width:10px}
+.ordy>i{position:relative;flex:none;width:11px;height:11px;transform:rotate(45deg);background:#FBB401;border:2px solid #101316}
+.ordy em{position:relative;font:700 9px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--brand)}
+.ordy .ordyg{display:none}
+.ordy .ordgo{margin-left:2px;padding:5px 7px 4px;background:#FBB401;color:#101316;border:2px solid #101316;font-size:10.5px;text-transform:none;letter-spacing:0}
+#ord[data-yes="lv"] .ordy::before{display:none}
+#ord[data-yes="lv"] .ordy>i{background:var(--ground);border-color:var(--brand)}
+.ordcv{position:absolute;width:15px;height:15px;color:var(--ink);pointer-events:none;overflow:visible}
+.ordcv.cv-down{right:-6px;top:44%}.ordcv.cv-left{left:20%;bottom:6px}.ordcv.cv-up{left:-6px;top:44%}
+.ordret{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);background:var(--panel);padding:0 12px;white-space:nowrap;font:600 10.5px/1.6 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.ordtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 26px;align-items:center}
+.ordpt{display:block;padding:8px 12px 6px;background:#F4F4EF;border:2px solid #101316;box-shadow:4px 4px 0 var(--ink)}
+.ordpic{display:block;width:116px;height:auto}
+.ordtop p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2);max-width:60ch}
+.ordnx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-left:22px;border-left:2px dashed var(--line)}
+.ordnx>span{font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.ordnx ul{list-style:none;margin:0;padding:0;display:flex;gap:8px}
+.ordnx li{width:38px;height:34px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--ink);font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:var(--ink-2)}
+.ordnx li.pick{border-style:solid;border-color:#101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink)}
+.ordnx small{font-size:13px;color:var(--ink-2);max-width:26ch}.ordnx small::before{content:"\21BA\00a0";color:var(--ink)}
+.ordmore{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:20px 0 0;font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em}
+.ordmore a{color:var(--ink)}
+.ordmore .ordall{padding:10px 13px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);text-decoration:none}
+.ordmore .ordall:hover,.ordmore .ordall:focus-visible{background:#FBB401;color:#101316;border-color:#101316}
+@container (max-width:900px){
+ .ordplan{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+ .ordc:nth-child(2n)::after{display:none}
+ .ordsw>span{flex-basis:100%;margin:0 0 7px}
+ .ordloop{padding:0;margin-top:22px;background:none}.ordloop::before,.ordcv{display:none}
+ .ordl{grid-template-columns:minmax(0,1fr);padding:0;margin-left:8px;border-top:0;border-left:3px solid var(--ink)}
+ .ordl li{display:grid;grid-template-columns:auto minmax(0,1fr) 112px;align-items:center;gap:4px 14px;padding:11px 0 12px 22px}
+ .ordl li+li{border-top:1px solid var(--line)}
+ .ordmk{position:absolute;left:-9px;top:50%;margin:-8px 0 0}
+ .ordl .ordct{margin:0;flex-direction:column;align-items:center;gap:5px}
+ .ordlt{display:grid;grid-template-columns:minmax(0,1fr) 150px;column-gap:14px;align-items:center}
+ .ordlt b{grid-column:1;margin-top:0;font-size:22px}.ordlt p{grid-column:1;margin-top:4px;font-size:13.5px}.ordlt .ordwho{grid-column:2;grid-row:1/3;margin:0;padding:0}
+ .ordy{align-self:center;height:auto;margin:0;padding:0}.ordy .ordgo,.ordy::before{display:none}.ordy .ordyg{display:inline;color:var(--ink-2)}#ord[data-yes="lv"] .ordy .ordyg{display:none}
+ .ordret{position:static;transform:none;display:block;margin:12px 0 0 8px;padding:0;white-space:normal;background:none}
+ .ordret::before{content:"\21BA\00a0"}
+ .ordtop{grid-template-columns:auto minmax(0,1fr)}.ordnx{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0 0;border-left:0;border-top:2px dashed var(--line)}.ordnx small{max-width:none}
+}
+@container (max-width:700px){.ordopts{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:560px){
+ .ordz{padding:18px 16px 22px}.ordb{padding:14px 16px}
+ .ordplan{grid-template-columns:minmax(0,1fr);gap:26px}
+ .ordc:not(:last-child)::after,.ordc:nth-child(2n):not(:last-child)::after{display:block;right:auto;left:22px;bottom:-25px;transform:rotate(90deg)}
+ .ordl li{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:10px 0 12px 16px}.ordmk{top:20px;margin:0}
+ .ordlt{display:flex;align-items:flex-start}.ordlt .ordwho{padding-top:8px}.ordlt b{font-size:21px}
+ .ordy{position:absolute;right:0;bottom:11px}.ordy.none{display:none}
+ .ordtop{grid-template-columns:minmax(0,1fr)}.ordpt{justify-self:start}
+}
 #stepbar{margin:18px 0 0;border:2px solid var(--ink)}
-.strip{margin-top:16px;border:3px solid var(--ink);background:var(--panel);border-left:8px solid var(--hivis)}
-.strip.pinned{border-left-color:var(--ink)}
-.strip .stop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;border-bottom:1px solid var(--line)}
-.strip .smode{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:5px 8px}
-.strip.pinned .smode{background:var(--ink);color:var(--ground)}
-.strip .sctl{display:inline-flex;gap:4px}.strip .sctl button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:32px;padding:0 9px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
-.strip .sctl button svg{height:13px;width:auto;display:block}
-.strip [data-play] .ic-play,.strip.pinned [data-play] .ic-pause{display:none}.strip.pinned [data-play] .ic-play{display:block}
-.strip .sctl button:hover,.strip .sctl button:focus-visible{background:var(--hivis);color:#101316;border-color:#101316}
-.strip .sfollow{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
-.strip .sfollow:hover,.strip .sfollow:focus-visible{background:var(--hivis);color:#101316;border-color:#101316}
-.strip .sall{margin-left:auto;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;color:var(--ink)}
-.sitem{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px 14px;padding:12px 16px;align-items:center}
-.sitems{display:grid}.sitem{grid-area:1/1}.sitem.off{visibility:hidden}
-.sitem b{display:block;font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;margin:2px 0 6px}
-.sitem .snum{font:700 12px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);vertical-align:3px;margin-right:4px}
-.sitem p{margin:0;font-size:14px;line-height:1.5;color:var(--ink);max-width:90ch}
-/* the rule is a site sign: a hazard-striped edge, a black tab, the rule in stencil capitals on yellow */
-.sitem .sgate{margin:0;display:flex;align-items:stretch;max-width:340px;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 #101316}
-.sitem .sgate::before{content:"";flex:none;width:10px;background:repeating-linear-gradient(-45deg,#101316 0 5px,#FBB401 5px 10px);border-right:2px solid #101316}
-.sitem .sgate span{flex:none;display:flex;align-items:center;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:0 8px}
-.sitem .sgate b{display:block;margin:0;padding:8px 12px;font:800 17px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#101316}
-@media (max-width:720px){.sitem{grid-template-columns:36px minmax(0,1fr)}.sitem .sgate{grid-column:1/-1;max-width:none;margin-top:4px}
- #stepbox .sitem .mchips{grid-column:1/-1;gap:5px}#stepbox .sitem .mchip{font-size:9px;padding:4px 6px}}
-.sitem .mchips{grid-column:2/-1;margin-top:0;gap:6px}.sitem .mchip{font-size:9.5px;padding:5px 7px;border-width:1.5px}
-#route:not(.js) .strip{display:none}
-.catalog{margin:14px 0 0;font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em}.catalog a{color:var(--ink)}
-#route>.strip{position:sticky;bottom:0;z-index:5;box-shadow:0 -8px 18px rgba(0,0,0,.18)}
-@media (max-width:720px){#route>.strip{position:relative;box-shadow:none}}
-@media (max-width:720px){.strip .sall{margin-left:0}}
 .sbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3)}
 .sbh button{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border:2px solid #101316;background:#101316;color:#FBB401;cursor:pointer}
 .sbh button[aria-pressed="true"]{background:var(--hivis);color:#101316}
@@ -4224,23 +4778,6 @@ FRONT_CSS = r"""
 .r-foreman{color:var(--ink)}.r-builder{color:var(--run)}.r-inspectors{color:var(--inspect)}
 .who b.r-you{background:var(--hivis);color:#101316;border-color:#101316}
 .who em{flex-basis:100%;white-space:nowrap;font:600 9.5px/1.2 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
-.feed{display:flex;align-items:center;gap:10px;margin:26px 0 0;padding-left:18px;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-.feed b{font:700 16px/1 "Public Sans",sans-serif}
-.feed span{color:var(--ink-3);font-weight:500;letter-spacing:.06em;text-transform:none}
-@media (max-width:720px){.feed{flex-wrap:wrap}.feed span{flex-basis:100%}}
-.loop{position:relative;margin-top:30px;padding-bottom:44px}
-.loop .track{padding:0 0 0 30px}
-.loop .phs .vb{font-size:19px}
-.loop .ret code{background:none;padding:0;text-transform:none;letter-spacing:0;font:600 11.5px/1 "Martian Mono",ui-monospace,monospace}
-.loop::before{content:"";position:absolute;left:0;right:0;top:0;bottom:14px;border:3px solid var(--ink);border-top:0;pointer-events:none}
-.loop::after{content:"";display:none;position:absolute}
-/* which way round: open chevrons sitting on the frame (down the right, left along the bottom, up the left),
-   each 15px square on whole pixels so it centres on the 3px line */
-.loop .chev{position:absolute;width:15px;height:15px;color:var(--ink);pointer-events:none;overflow:visible}
-.loop .cv-down{right:-6px;top:40%}
-.loop .cv-left{left:22%;bottom:8px}
-.loop .cv-up{left:-6px;top:40%}
-.loop .ret{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:var(--ground);padding:0 12px;white-space:nowrap;font:600 10.5px/1.6 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 /* six skills to start with: six calm rows, one focal point each (the step), yellow only on hover */
 .klist{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .krow{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 28px;gap:24px;align-items:center;padding:18px 12px 18px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
@@ -4255,20 +4792,6 @@ FRONT_CSS = r"""
 .krow:hover .st b{text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:3px;text-underline-offset:4px}
 @media (max-width:720px){.krow{grid-template-columns:minmax(0,1fr) 24px;gap:8px 12px}.krow .st{grid-column:1/-1}.krow p{grid-column:1}}
 /* the skeptic's queries, as a site inspection report */
-/* the route's walker */
-.walker{position:absolute;left:0;top:0;width:36px;height:52px;z-index:3;pointer-events:none;will-change:transform}
-.walker .wk{display:block;width:36px;height:52px;overflow:visible}
-.walker .leg,.walker .arm{transform-box:fill-box;transform-origin:top center}
-.walker.walking .l1,.walker.walking .a2{animation:stride .42s infinite alternate ease-in-out}
-.walker.walking .l2,.walker.walking .a1{animation:stride .42s infinite alternate-reverse ease-in-out}
-@keyframes stride{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
-.walker .bub{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--ground);font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;opacity:0}
-.walker .bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
-.walker.talk .bub{opacity:1}
-.loop{background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);background-size:24px 24px}
-.loop .phs{padding-top:0}
-@media (min-width:1001px){.shiftbox .loop{margin-top:92px}}
-@media (max-width:1000px){.walker{display:none}}
 /* the skeptic's queries: stickers on the site office door, the answer pinned on the notice beside it */
 .office{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border:3px solid var(--ink)}
 .cabin{--steel:#C6D0D5;--steel-2:#D6DEE2;--door:#5D6B73;position:relative;min-height:520px;background:repeating-linear-gradient(90deg,var(--steel) 0 12px,var(--steel-2) 12px 24px);border-right:3px solid var(--ink);overflow:hidden}
@@ -4277,7 +4800,7 @@ FRONT_CSS = r"""
 .cabin .roof{position:absolute;left:0;right:0;top:0;height:16px;background:#101316}
 .cabin .skid{position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(-45deg,var(--hivis) 0 10px,#101316 10px 20px)}
 .plate-so{position:absolute;top:30px;left:50%;transform:translateX(-50%);background:#1F5FA8;color:#fff;border:2px solid #101316;font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px}
-.door{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:34%;height:76%;background:var(--door);border:3px solid #101316;border-bottom:0}
+.door{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:34%;height:76%;max-height:450px;background:var(--door);border:3px solid #101316;border-bottom:0}
 .door{box-shadow:0 0 0 7px #2A3238,0 0 0 9px #101316;background-image:linear-gradient(90deg,rgba(255,255,255,.06),transparent 30%,rgba(0,0,0,.12))}
 .door .win{position:absolute;left:22%;right:22%;top:9%;height:20%;background:linear-gradient(125deg,rgba(255,255,255,.45) 0 18%,transparent 18% 30%,rgba(255,255,255,.25) 30% 36%,transparent 36%),repeating-linear-gradient(180deg,#B9CCD6 0 7px,#8EA6B3 7px 9px);border:3px solid #101316}
 .door .hinge{position:absolute;left:-4px;width:7px;height:22px;background:#2A3238;border:2px solid #101316}.door .h1{top:12%}.door .h2{top:70%}
@@ -4310,55 +4833,63 @@ FRONT_CSS = r"""
 .st-oct.seen::after,.st-tape.seen::after,.st-note.seen::after,.st-red.seen::after{right:auto;left:50%;bottom:4px;transform:translateX(-50%) rotate(-8deg)}
 .st-red.seen::after{bottom:-10px}.st-oct.seen::after{bottom:13px;transform:translateX(-50%) rotate(-3deg);font-size:7.5px;padding:3px 4px}
 .st-tape,.st-note{padding-bottom:26px}
-@media (min-width:901px) and (max-width:1280px){.office{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.stk{max-width:106px;font-size:13px;padding:6px 8px 7px}.stk b{margin-bottom:3px}
+@media (min-width:1041px) and (max-width:1280px){.door .rule{left:5%;right:5%;gap:4px;padding:4px;font-size:7px}.door .rule svg{width:18px;height:18px}.office{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}.answers{padding:18px 18px}.ans h3{font-size:27px;margin:14px 0 10px}.ans .lead{font-size:17.5px;margin-bottom:14px}.ans p.pr{flex-direction:column}.ans p.pr span{padding:6px 10px}.ans p.pr b{font-size:14.5px}.stk{max-width:106px;font-size:13px;padding:6px 8px 7px}.stk b{margin-bottom:3px}
  .st-red{width:96px;height:96px;padding:10px}.st-oct{width:100px;height:100px;padding:4px 11px 22px}.st-oct.seen::after{bottom:11px}.st-tape,.st-note{padding-bottom:22px}.door{width:30%}}
 .stk:hover:not([aria-pressed="true"]){filter:brightness(1.06)}
 .ans:not([hidden]){animation:ans-in .28s ease-out}
 @keyframes ans-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ans:not([hidden]){animation:none}}
-.ans .lead{font-weight:700;font-size:18px;line-height:1.35;margin-bottom:16px;padding:2px 0 2px 14px;border-left:6px solid #FBB401}
-.ans p.pr{display:flex;align-items:stretch;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);max-width:none}
-.ans p.pr span{flex:none;display:flex;align-items:center;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#101316;color:#FBB401;padding:0 10px}
-.ans p.pr b{font-weight:400;font-size:14.5px;line-height:1.5;padding:9px 12px;background:var(--panel)}
+.ans .lead{font-weight:700;font-size:19.5px;line-height:1.35;margin-bottom:18px;padding:2px 0 2px 14px;border-left:6px solid #FBB401}
+.ans p.pr,.query p.pr{display:flex;align-items:stretch;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);max-width:none}
+.ans p.pr span,.query p.pr span{flex:none;display:flex;align-items:center;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#101316;color:#FBB401;padding:0 10px}
+.ans p.pr b,.query p.pr b{font-weight:400;font-size:15px;line-height:1.5;padding:10px 13px;background:var(--panel)}
 .answers{position:relative}
-.answers::after{content:"Answered";position:absolute;right:26px;bottom:74px;transform:rotate(-9deg);font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C8382A;border:4px double #C8382A;padding:6px 12px;opacity:.5;pointer-events:none}
-@media (max-width:1280px){.answers::after{display:none}}
-:root[data-theme="dark"] .answers::after{color:#F0604A;border-color:#F0604A;opacity:.7}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .answers::after{color:#F0604A;border-color:#F0604A;opacity:.7}}
-.anext{margin-top:auto;align-self:flex-start;display:flex;gap:14px;align-items:center;font:600 11.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.anext::after{content:"Answered";margin-left:auto;transform:rotate(-7deg);font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C8382A;border:4px double #C8382A;padding:4px 8px;opacity:.6;pointer-events:none}
+:root[data-theme="dark"] .anext::after{color:#F0604A;border-color:#F0604A;opacity:.75}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .anext::after{color:#F0604A;border-color:#F0604A;opacity:.75}}
+.anext{margin-top:auto;align-self:stretch;display:flex;gap:14px;align-items:center;font:600 11.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .anext{flex-wrap:wrap}.anext button{white-space:nowrap;font:inherit;letter-spacing:inherit;text-transform:inherit;color:#101316;background:#FBB401;border:2px solid #101316;padding:9px 12px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.25)}
 .anext button:hover,.anext button:focus-visible{background:#FFC93A}
-.office:not(.js) .anext{display:none}
+.anext button:focus-visible,.qall:focus-visible,.seeit:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .answers{background:var(--panel);padding:22px 24px;display:flex;flex-direction:column;gap:18px}
 .ans .ah span{white-space:nowrap}.ans .ah{display:flex;gap:12px;justify-content:space-between;background:#101316;color:#FBB401;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:8px 10px}
-.ans h3{margin:14px 0 10px;font:800 28px/1.02 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.ans h3{margin:18px 0 12px;font:800 34px/1.02 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .ans p{margin:0;color:var(--ink);font-size:15px;max-width:62ch}
-.ans p.ev{margin-top:12px;font:500 11.5px/1.5 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
-.office:not(.js) .cabin{display:none}.office:not(.js){grid-template-columns:1fr}
-@media (max-width:900px){.office{grid-template-columns:1fr}.cabin{border-right:0;border-bottom:3px solid var(--ink);min-height:0;padding:70px 14px 34px}
- .stks{position:relative;inset:auto;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;z-index:1}
- .stk{position:relative;inset:auto!important;top:auto;left:auto;right:auto;bottom:auto}
- .door{display:none}
- .stks{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}.stk{max-width:none;width:auto!important;height:auto!important;border-radius:0!important;transform:none!important;clip-path:none!important;filter:none!important;border:2px solid #101316!important;top:auto!important;left:auto!important;right:auto!important}
- .stk.seen::after{left:auto!important;right:-6px!important;bottom:-9px!important;transform:rotate(-8deg)!important}
- .st-oct{background:#F07A1A}.st-oct::before{display:none}.st-oct:not([aria-pressed="true"]){box-shadow:3px 3px 0 rgba(0,0,0,.28)}}
+.ans p.ev,.ans p.go,.query .resp p.ev,.query .resp p.go{margin-top:12px;font:500 11.5px/1.6 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
+.ans p.go,.query .resp p.go{margin-top:5px}
+.seeit{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:3px;white-space:nowrap}
+.seeit:hover{background:var(--hivis);color:#101316}
+/* without JS the door can't answer, and on a phone there is no room for it: the query log is the whole section, under a strip of cabin wall */
+.office:not(.js){grid-template-columns:1fr;border-bottom:0}.office:not(.js) .cabin{border-right:0;min-height:0;height:92px}
+.office:not(.js) .door,.office:not(.js) .stks,.office:not(.js) .answers,.office:not(.js) .step{display:none}.office:not(.js) .plate-so{top:34px}
+@media (max-width:1040px){.office{grid-template-columns:1fr;border-bottom:0}.cabin{border-right:0;min-height:0;height:92px}
+ .door,.stks,.answers,.cabin .step{display:none}.plate-so{top:34px}}
 .report{border:2px solid var(--ink);background:var(--panel)}
 .report .rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 16px;background:#101316;color:#FBB401;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.qlog{border:3px solid var(--ink);border-top:0;background:var(--panel)}
+.qh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:#101316;color:#FBB401;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px}
+.qh .qn{color:#C9CFC7;letter-spacing:.06em;text-transform:none;font-weight:500;font-size:11.5px}
+.qall{margin-left:auto;font:inherit;letter-spacing:inherit;text-transform:inherit;color:#101316;background:#FBB401;border:2px solid #FBB401;padding:5px 9px;cursor:pointer}
+.qall:hover{background:#FFC93A}
 .query{border-top:1px solid var(--line)}
-.query:first-of-type{border-top:0}
-.query summary{list-style:none;display:grid;grid-template-columns:96px minmax(0,1fr) 28px;gap:14px;align-items:center;padding:16px;cursor:pointer}
+.qh+.query{border-top:0}
+.query summary{list-style:none;display:grid;grid-template-columns:38px minmax(0,290px) minmax(0,1fr) 26px;gap:14px;align-items:center;padding:9px 16px;cursor:pointer}
 .query summary::-webkit-details-marker{display:none}
-.query summary b{font:600 10.5px/1.2 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.query summary b em{display:block;font:800 26px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;font-style:normal;color:var(--brand);letter-spacing:0;margin-top:2px}
-.query summary span{font:700 19px/1.3 "Public Sans",system-ui,sans-serif}
-.query summary i{font-style:normal;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font:700 16px/1 "Public Sans",sans-serif}
+.query summary:hover{background:var(--panel-2)}
+.query summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.query summary b{background:var(--c);color:var(--k);border:2px solid #101316;font:700 11.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-align:center;padding:6px 0;box-shadow:2px 2px 0 rgba(0,0,0,.28)}
+.query .qq{font:800 18px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.query .qa{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink)}
+.query summary i{font-style:normal;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font:700 15px/1 "Public Sans",sans-serif}
 .query summary i::before{content:"+"}
 .query[open] summary i{background:var(--hivis);border-color:#101316;color:#101316}
 .query[open] summary i::before{content:"\2212"}
-.query .resp{display:grid;grid-template-columns:96px minmax(0,1fr) 28px;gap:14px;padding:0 16px 18px}
-.query .resp>b{font:600 10.5px/1.6 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.query .resp p{margin:0;color:var(--ink);font-size:15px;max-width:72ch}
-.query .resp p.ev{margin-top:10px;font:500 11.5px/1.5 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
+.query[open]{background:var(--panel-2)}
+.query .resp{padding:4px 56px 18px calc(16px + 38px + 14px + 290px + 14px)}
+.query .resp p{margin:0;max-width:66ch}
+@media (max-width:1280px){.query summary{grid-template-columns:38px minmax(0,1fr) 26px;gap:3px 14px}.query summary b{grid-row:1/3;align-self:start;margin-top:2px}.query .qq{grid-column:2}.query .qa{grid-column:2;grid-row:2}
+ .query summary i{grid-column:3;grid-row:1/3}.query .resp{padding:4px 56px 18px 68px}}
+@media (max-width:560px){.query summary{padding:10px 12px;gap:3px 10px}.query .resp{padding:2px 12px 16px}.qh{padding:9px 12px}.query p.pr{flex-direction:column}.query p.pr span{padding:6px 10px}}
 .steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:20px;counter-reset:s}
 .steps>li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;counter-increment:s}
 .steps>li::before{content:counter(s,decimal-leading-zero);font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--brand)}
@@ -4370,27 +4901,51 @@ FRONT_CSS = r"""
 .req h3{margin:0 0 12px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .req h3 small{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;vertical-align:middle;margin-left:8px;padding:5px 7px;background:#3FAE6A;color:#101316}
 .req h4{margin:18px 0 8px;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.rmine{border:3px solid var(--ink);background:var(--panel);padding:18px 20px 20px}
-/* the plant register: every tool on a hanging inspection tag, notched at the top and punched for its tie; they swing in once */
-.ptags{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:18px 14px}
-.ptag{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:16px 10px 10px;
- background:var(--panel);border:2px solid var(--ink);border-radius:10px 10px 2px 2px;box-shadow:3px 3px 0 rgba(0,0,0,.22);
- transform-origin:50% 0;transform:rotate(-.8deg);transition:transform .25s}
-.ptag:nth-child(even){transform:rotate(.7deg)}.ptag:nth-child(3n){transform:rotate(-.3deg)}
-.ptag::before{content:"";position:absolute;left:50%;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ground);border:2px solid var(--ink)}
-.ptag::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:#3FAE6A;border-left:2px solid var(--ink);border-radius:0 8px 0 0}
-.ptag:hover{transform:rotate(0) translateY(-2px)!important}
-.ptag .lg{grid-row:1/span 2;width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);background:#fff}
-.ptag .lg svg{width:24px;height:24px}.ptag .lg.mono{background:var(--ink)}.ptag .lg.mono svg{fill:var(--ground)}
-.ptag .lg.img{overflow:hidden}.ptag .lg.img img{display:block;width:100%;height:100%}.ptag .lg .pi{fill:#111}
-.ptag b{align-self:end;font:800 17px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;padding-right:8px}
-.ptag>span:not(.lg){align-self:start;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-right:8px}
-.ptag.pb{background:#FBB401;color:#101316}.ptag.pb span{color:#3A3000}.ptag.pb::before{background:#FBB401}
-.rmine.js:not(.live) .ptag{opacity:0;transform:translateY(-14px) rotate(-7deg)}
-.rmine.js .ptag{transition:transform .5s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * 45ms),opacity .3s calc(var(--i) * 45ms)}
-@media (max-width:1100px){.ptags{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.ptags{gap:14px 10px}.ptag{grid-template-columns:34px minmax(0,1fr);column-gap:8px;padding:19px 8px 9px}.ptag .lg{width:34px;height:34px}.ptag .lg svg{width:20px;height:20px}.ptag b{font-size:15px}.ptag span{font-size:8.5px}}
-@media (prefers-reduced-motion:reduce){.ptag,.rmine.js .ptag{transition:none;transform:none}}
+/* my setup, as a schedule: five rows by role; each chip is keyed like the Try it rack (solid: needed, dashed: later, night blue: unattended) */
+.mys{border:3px solid var(--ink);background:var(--panel);margin-bottom:20px;container-type:inline-size}
+.mys-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 20px;border-bottom:3px solid var(--ink)}
+.mys-h h3{margin:0;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.mys-h h3 small{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;vertical-align:middle;margin-left:8px;padding:5px 7px;background:#3FAE6A;color:#101316}
+.mys-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.mys-key li{display:inline-flex;align-items:center;gap:7px}
+.mys-key li::before{content:"";flex:none;width:18px;height:12px;border:2px solid var(--ink);background:var(--ground)}
+.mys-key .need::before{box-shadow:2px 2px 0 var(--ink)}
+.mys-key .later::before{border-style:dashed}
+.mys-key .night::before{background:#14203A;border-color:#101316;box-shadow:2px 2px 0 #FBB401}
+.mys-key .mine::before{background:linear-gradient(90deg,#FBB401 0 6px,var(--ink) 6px 8px,var(--ground) 8px)}
+.mys-row{display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--ink)}
+.mys-h+.mys-row{border-top:0}
+.mys-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-content:start;padding:12px 14px;border-bottom:2px dashed var(--line);background:var(--panel-2)}
+.mys-l>span{width:26px;height:26px;display:grid;place-items:center;background:#FBB401;color:#101316;border:2px solid #101316;font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+.mys-l h4{margin:0;align-self:center;font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--ink)}
+.mys-l p{grid-column:2;margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}.mys-l p b{color:var(--ink)}
+.mys-chips{list-style:none;margin:0;padding:14px 14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center}
+.mys-c{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:10px;min-height:52px;padding:6px 10px 6px 6px;
+ background:var(--ground);border:2px solid var(--ink);color:var(--ink)}
+.mys-c .lg{grid-row:1/-1;align-self:center;width:36px;height:36px;display:grid;place-items:center;border:2px solid #101316;background:#fff}
+.mys-c .lg svg{width:22px;height:22px}.mys-c .lg.mono svg path{fill:#101316}
+.mys-c .lg.img{overflow:hidden}.mys-c .lg.img img{display:block;width:100%;height:100%}.mys-c .lg .pi{fill:#111}
+.mys-c b{grid-row:2;font:800 17px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.mys-c>span:not(.lg){grid-row:3;margin-top:3px;font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-3)}
+.mys-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mys-c.need{box-shadow:3px 3px 0 var(--ink)}
+.mys-c.later{border-style:dashed}
+.mys-c.night{background:#14203A;border-color:#101316;color:#F4F4EF;box-shadow:3px 3px 0 #FBB401}.mys-c.night>span:not(.lg){color:#B7C3DA}
+.mys-c.mine{padding-left:14px;background:linear-gradient(90deg,#FBB401 0 6px,var(--ink) 6px 8px,transparent 8px),var(--ground)}
+.mys.js:not(.live) .mys-c{opacity:0;transform:translateY(10px)}
+.mys.js .mys-c{transition:transform .4s cubic-bezier(.3,1.4,.5,1) calc(var(--i) * 30ms),opacity .25s calc(var(--i) * 30ms)}
+@container (max-width:359px){.mys-chips{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:640px){.mys-row{grid-template-columns:196px minmax(0,1fr)}.mys-l{padding:16px 14px 16px 20px;border-bottom:0;border-right:2px solid var(--ink)}.mys-l p{grid-column:1/-1}
+ .mys-chips{padding:16px 20px 18px 18px}}
+@container (min-width:940px){.mys-chips{grid-template-columns:repeat(4,minmax(0,1fr))}.mys-chips.picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mys-foot{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto;gap:18px 20px;margin-bottom:20px}
+.mys-foot h3{margin:0 0 10px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.mys-foot .rtest{grid-row:1/span 2;display:flex;flex-direction:column}.mys-foot .rtest .rcloud{margin-top:auto!important}.mys-foot .rtest p:not(.rcloud){margin-bottom:14px}
+.mys-foot .ryours{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px}.mys-foot .ryours>div{flex:1 1 200px}
+.mys-foot .ryours h3{margin-bottom:8px}.mys-foot .rfork{margin-top:0;flex:none}
+@media (max-width:760px){.mys-h{padding:14px}.mys-foot{grid-template-columns:minmax(0,1fr)}.mys-foot .rtest{grid-row:auto}}
+@media (max-width:560px){.mys-c b{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.mys.js .mys-c{transition:none;transform:none;opacity:1}}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .rlist li{display:grid;grid-template-columns:26px 130px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px dashed var(--line);font-size:14.5px}
 .rlist li:first-child{border-top:0}
@@ -4416,7 +4971,6 @@ FRONT_CSS = r"""
 .byhand{border:1px solid var(--line);background:var(--panel);padding:12px 16px;margin-top:4px}
 .byhand summary{cursor:pointer;font:600 12px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-2)}
 .byhand p{color:var(--ink-2);margin:12px 0 10px}
-.gaps{margin-top:28px}
 /* install, in full: what you need, and what the setup lays out */
 .inst{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;margin-bottom:16px;align-items:start}
 .isteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-left:3px solid var(--ink)}
@@ -4428,7 +4982,6 @@ FRONT_CSS = r"""
 .ineed{position:relative;border:2px solid var(--line);padding:18px 16px 16px}
 .ialt{margin:16px 0 0;font-size:13.5px;color:var(--ink-2)}
 @media (max-width:1000px){.inst{grid-template-columns:minmax(0,1fr)}}
-.notice.gaps{background:var(--panel);border:2px solid var(--ink);color:var(--ink)}.notice.gaps>b{background:var(--ink);color:var(--ground)}.notice.gaps>div{color:var(--ink);font-weight:500}
 .inst>div{border:1px solid var(--line);background:var(--panel);padding:18px 18px 16px;position:relative}
 .ineed h3{position:absolute;top:-9px;left:12px;margin:0;background:var(--ground);padding:0 6px;font:600 10.5px/18px "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .ineed ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -4440,25 +4993,47 @@ FRONT_CSS = r"""
 .treelink{display:inline-block;margin-top:12px;font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--ink)}
 .upd{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:14px;align-items:center;margin-bottom:16px}
 .upd p{margin:0;color:var(--ink-2);font-size:14.5px}
-/* see it: one card per sheet of the site */
-.see{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:inherit}
-.card:hover{border-color:var(--ink)}
-.card .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);font:600 10px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.card .sh b{font:800 20px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;letter-spacing:0;color:var(--brand)}
+/* see it: the drawing register. Three sets of three sheets, so no row is ever left with one card */
+.reg{border:3px solid var(--ink);background:var(--panel);container-type:inline-size}
+.reg-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:#101316;color:#FBB401;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px}
+.reg-h .rgn{color:#C9CFC7;letter-spacing:.06em;text-transform:none;font-weight:500;font-size:11.5px}
+.reg-set{display:grid;grid-template-columns:minmax(0,1fr);border-top:3px solid var(--ink)}
+.reg-h+.reg-set{border-top:0}
+.reg-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;padding:11px 16px;background:var(--panel-2);border-bottom:2px dashed var(--line)}
+.reg-l>span{width:26px;height:26px;display:grid;place-items:center;background:#FBB401;color:#101316;border:2px solid #101316;font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+.reg-l h3{margin:0;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.reg-l p{grid-column:2;margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.reg-l small{grid-column:2;margin-top:2px;white-space:nowrap;font:600 10px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.reg-c{list-style:none;margin:0;padding:16px 18px 18px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.reg-c>li{display:grid;min-width:0}
+/* a sheet from the set: the view through the hoarding, then its title block, then the way in */
+.card{display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-rows:1fr auto;min-width:0;background:var(--ground);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 /* each preview is a viewing window cut in the hoarding: a bolted frame; on hover the view pans slowly down the sheet */
-.card .shot{position:relative;display:block;aspect-ratio:16/11;overflow:hidden;container-type:size;background:var(--panel-2);border:7px solid #2A3238;border-width:7px 7px 9px;box-shadow:inset 0 0 0 2px #101316}
-.card .shot img{display:block;width:100%;height:auto;transform:translateY(0);transition:transform .9s cubic-bezier(.3,.7,.3,1)}
+.card .shot{grid-row:1/3;position:relative;display:block;min-height:118px;overflow:hidden;container-type:size;background:var(--panel-2);border:5px solid #2A3238;border-bottom-width:6px;box-shadow:inset 0 0 0 2px #101316;outline:2px solid var(--ink);outline-offset:0}
+.card .shot img{display:block;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:0 0;transform:translateY(0);transition:transform .9s cubic-bezier(.3,.7,.3,1)}
 .card:hover .shot img,.card:focus-visible .shot img{transform:translateY(calc(-100% + 100cqh));transition:transform 6s cubic-bezier(.45,.05,.4,1)}
-.card .shot .bolts{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 7px 7px,#9AA4A8 0 2.5px,#101316 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 7px) 7px,#9AA4A8 0 2.5px,#101316 3px,transparent 3.5px),radial-gradient(circle at 7px calc(100% - 7px),#9AA4A8 0 2.5px,#101316 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#9AA4A8 0 2.5px,#101316 3px,transparent 3.5px);box-shadow:inset 0 6px 12px rgba(0,0,0,.25)}
-.card .shot::after{content:"Look inside";position:absolute;left:8px;bottom:8px;font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#FBB401;color:#101316;padding:4px 6px;border:1.5px solid #101316;transition:opacity .3s}
-.card:hover .shot::after,.card:focus-visible .shot::after{opacity:0}
-@media (hover:none){.card .shot::after{display:none}}
-@media (prefers-reduced-motion:reduce){.card .shot img,.card:hover .shot img{transition:none;transform:none}}
+.card .shot .bolts{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 6px 6px,#9AA4A8 0 2px,#101316 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) 6px,#9AA4A8 0 2px,#101316 2.5px,transparent 3px),radial-gradient(circle at 6px calc(100% - 6px),#9AA4A8 0 2px,#101316 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#9AA4A8 0 2px,#101316 2.5px,transparent 3px);box-shadow:inset 0 6px 12px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){.card,.card:hover,.card:focus-visible{transition:none;transform:none}.card .shot img,.card:hover .shot img,.card:focus-visible .shot img{transition:none;transform:none}}
 .card .shot .pd{display:none}
 :root[data-theme="dark"] .card .shot .pl{display:none}:root[data-theme="dark"] .card .shot .pd{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card .shot .pl{display:none}:root:not([data-theme="light"]) .card .shot .pd{display:block}}
-.card .cb{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.card .tb{display:grid;grid-template-columns:auto minmax(0,1fr);min-width:0;margin-left:2px}
+.card .tn{display:grid;align-content:start;justify-items:center;gap:4px;padding:10px 9px;border-right:2px solid var(--ink);background:var(--panel-2);font:600 8.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.card .tn b{font:800 28px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;letter-spacing:0;color:var(--brand)}
+.card .tt{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px 12px}
+.card .tt>b{font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.card .tt>span{color:var(--ink-2);font-size:13.5px;line-height:1.45}
+.card em{align-self:flex-start;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--ink);border:2px dashed var(--ink);padding:4px 6px}
+.card .go{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-left:2px;padding:7px 10px 7px 12px;border-top:2px solid var(--ink);font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.card .go i{font:800 16px/1 "Public Sans",sans-serif;font-style:normal;transition:transform .15s}
+.card:hover .go,.card:focus-visible .go{background:#FBB401;color:#101316}
+.card:hover .go i,.card:focus-visible .go i{transform:translateX(3px)}
+@container (min-width:600px){.reg-c{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}.card .shot{grid-row:auto;min-height:0;aspect-ratio:4/3}.card .tb,.card .go{margin-left:0}.card .tb{border-top:2px solid var(--ink)}.card .shot{outline:0}}
+@container (min-width:600px) and (max-width:779px){.card .tb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.card .tn{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:6px 12px;border-right:0;border-bottom:2px solid var(--ink)}.card .tn b{font-size:22px}.card .tt>b{font-size:21px}}
+@container (min-width:780px){.reg-l{grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 12px}.reg-l p,.reg-l small{grid-column:auto;margin:0}.reg-l p{padding-left:14px;border-left:2px solid var(--line)}
+ .card .shot{aspect-ratio:16/10}.card .tt{padding:12px 14px 14px}.card .tt>span{font-size:14px}}
 .closer{margin-top:56px;border:3px solid var(--ink);background:var(--panel)}
 .closer>.haz{height:14px}
 .closer .cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;padding:28px 30px 30px;align-items:start}
@@ -4475,26 +5050,7 @@ FRONT_CSS = r"""
 .closer .gh:hover,.closer .gh:focus-visible{border-color:var(--hivis);box-shadow:inset 4px 0 0 var(--hivis)}
 .closer .clnext{display:inline-block;margin-top:14px;font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--ink)}
 @media (max-width:720px){.closer .cl{grid-template-columns:minmax(0,1fr);padding:20px 16px}.closer .cl>.mark{height:52px;width:auto}}
-.card .cb>b{font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.card .cb>span{color:var(--ink-2);font-size:14px}
-.card em{align-self:flex-start;font:600 9.5px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;background:var(--panel-2);border:1px solid var(--line);padding:4px 6px;color:var(--ink-2)}
-@media (max-width:1000px){
- .track{grid-template-columns:1fr;border-top:0;border-left:3px solid var(--ink);margin-left:8px}
-
- .once{margin-top:16px}
- .phs{position:relative;padding:12px 0 14px 22px}
- .phs .mk,.phs.word .mk{position:absolute;left:-9px;top:15px;margin:0}
- .phs.word .mk{left:-10px}
- .phs .vb{margin-top:0}
- .loop{margin-top:16px;padding:0}
- .loop .track{margin-left:40px;padding:0}
- .loop::before{right:auto;width:40px;top:20px;bottom:46px;border:3px solid var(--ink);border-right:0}
- .loop::after{display:none}
- .loop .cv-down,.loop .cv-left{display:none}
- .loop .cv-up{top:auto;bottom:40%}
- .loop .ret{position:static;transform:none;display:block;margin:10px 0 0 0;padding:0;white-space:normal;background:none}
-}
-@media (max-width:1100px){.pillars,.carry{grid-template-columns:repeat(2,minmax(0,1fr))}.clock{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.board .bb{grid-template-columns:1fr}.access{border-left:0;border-top:3px solid var(--ink)}.rack,.see{grid-template-columns:repeat(2,minmax(0,1fr))}.inst{grid-template-columns:1fr}}
+@media (max-width:1100px){.carry{grid-template-columns:repeat(2,minmax(0,1fr))}.clock{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.cs-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cs-g>li:first-child{grid-column:1/-1}.cs-c{grid-template-columns:auto minmax(0,1fr)}.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.inst{grid-template-columns:1fr}}
 @media (max-width:720px){
  .wrap{padding:0 16px}
  .board{margin-top:16px}
@@ -4504,28 +5060,23 @@ FRONT_CSS = r"""
  .jhc{margin:2px 0 14px}
  .board .bh .mark{display:none}
  .board .bh .mark{height:44px;width:auto}
- .roster>div{grid-template-columns:36px minmax(0,1fr);gap:2px 12px;padding:11px 16px}
- .roster .ri{width:36px;height:36px;grid-row:span 2}
+ .cstrip{padding:18px 16px 22px}
  .access{padding:18px 16px}
  .sec{padding-top:48px}
- .pillars,.carry{grid-template-columns:1fr}
- .pillars{padding:22px 16px 24px;gap:26px}
+ .carry{grid-template-columns:1fr}
  .clock{grid-template-columns:1fr;border-top:0;border-left:3px solid var(--ink);padding-left:18px}
  .ck::before{top:20px;left:-28px}
  .chain{grid-template-columns:1fr}
  .board .sub{font-size:16px}
- .rack,.see{grid-template-columns:1fr}
+ .rack{grid-template-columns:1fr}
  .upd{grid-template-columns:1fr}
- .query summary,.query .resp{grid-template-columns:1fr 28px}
- .query summary b{grid-column:1/-1}
- .query .resp>b{display:none}
  .steps>li{grid-template-columns:1fr;gap:4px}
  .cmdline code{white-space:normal;overflow-wrap:break-word;font-size:12px;line-height:1.5;padding:12px}
 }
 /* the proof, after "Watch one job": one real job's receipt as a work docket. Figures first as tiles, then the ledger, compact */
 .rcpt{border-bottom:3px solid var(--ink);background:var(--panel)}
 .rcpt .punch{height:14px;background:radial-gradient(circle at 12px 7px,var(--ground) 0 3.5px,transparent 4px) 0 0/24px 14px repeat-x;border-bottom:1px dashed var(--line)}
-.rcpt .al,.mrep .al{align-self:flex-start;display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
+.rcpt .al,.nx-rep .al{align-self:flex-start;display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
 .rcpt-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:20px 28px 4px}
 .rcpt-hd h2{margin:12px 0 6px;font:800 clamp(26px,2.6vw,34px)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .rcpt-hd p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
@@ -4552,30 +5103,54 @@ FRONT_CSS = r"""
 .rstub ul{grid-column:span 6;list-style:none;margin:0;padding:11px 12px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .rstamp{flex:none;font-style:normal;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
 /* the try-it strip */
-.access .pre{font-size:13.5px;line-height:1.5}
-.access .pre a{color:var(--ink)}
-.tsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.tsteps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:center}
-.tsteps .tn{grid-row:span 2;align-self:start;width:28px;height:28px;display:grid;place-items:center;background:var(--hivis);color:#101316;font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.tsteps .tw{font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.tsteps li>p,.tsteps li>.cmdline,.tsteps li>div{grid-column:2;margin:0;min-width:0}
+.access .bbh{margin-bottom:6px}
+.tsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:10px 34px}
+.tsteps li{display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:30px minmax(0,1fr);column-gap:12px;align-items:center;min-width:0}
+.tsteps .tn{width:30px;height:30px;display:grid;place-items:center;background:var(--hivis);color:#101316;border:2px solid #101316;font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
+.tsteps .tt{font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.tsteps li>.tplate,.tsteps li>.tcap{grid-column:1/-1;margin:0;min-width:0}
+.tsteps li>.tplate{align-self:stretch}
+.tsteps .tcap{align-self:start;display:flex;flex-direction:column;gap:8px}
 .tsteps p{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-/* the morning report under the night */
-.mrep{margin-top:18px;border:3px solid var(--ink);background:var(--panel);padding:18px 22px 20px}
-.mrep-hd h3{margin:12px 0 4px;font:800 clamp(24px,2.4vw,30px)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.mrep-hd small{display:block;font:500 11px/1.5 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
-.mprs{list-style:none;margin:14px 0 0;padding:0}
-.mprs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
-.mprs code{font:600 13px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere;background:none;padding:0}
-.mprs span{grid-column:1;font-size:12.5px;color:var(--ink-3)}
-.mprs .rstamp{grid-column:2;grid-row:1/span 2;font-size:15px}
-.ycall{margin-top:14px;background:#FBB401;color:#101316;border:3px solid #101316;padding:12px 14px 12px}
-.ycall .ylab{display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:7px 9px}
-.ycall b{display:block;margin-top:9px;font:800 19px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ycall p{margin:5px 0 8px;font-size:14px;line-height:1.45}
-.ycall ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.ycall li{font:600 12px/1 "Martian Mono",ui-monospace,monospace;border:2px solid #101316;padding:7px 9px}
-.ycall li:first-child{background:#101316;color:#FBB401}
+.tplate{display:flex;flex-direction:column;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#101316;margin-right:5px!important}
+.tplate.go{box-shadow:6px 6px 0 #FBB401}
+.tplate .tb{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:2px solid #2A3036;background:#1B2024}
+.tplate .tb i{flex:none;width:10px;height:10px;border-radius:50%;background:#3A4046}.tplate .tb i:first-child{background:#FBB401}
+.tplate .tb span{margin-left:8px;font:700 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#9AA3AB}
+.tplate q{display:block;quotes:none;padding:14px 16px 16px;font:600 13px/1.6 "Martian Mono",ui-monospace,monospace;color:#F4F4EF;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;cursor:text}
+.tplate.go q{font-size:15px}
+.tplate q::before{content:"> ";color:#FBB401}
+.tplate q i{font-style:normal;color:#FBB401}
+.tplate .talt{margin-top:auto;border-top:2px dashed #2A3036}
+.tplate .talt span{display:block;padding:10px 16px 0;font:700 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#9AA3AB}
+.tplate .talt q{padding:5px 16px 14px;font-size:12px;font-weight:500;color:#C9CFD4}
+.tfoot{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 34px;align-items:end}
+.krack{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.kbay{position:relative;border:2px solid var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink);padding:0 10px 10px}
+.kbay.full{border-style:dashed;box-shadow:none}
+.kbay.night{background:#14203A;border-color:#101316;box-shadow:3px 3px 0 #FBB401}
+.kbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 -10px 10px;padding:6px 10px;background:#101316;color:#FBB401}
+.kbay.full .kbh{background:transparent;color:var(--ink);border-bottom:2px dashed var(--ink)}
+.kbh b{font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.kbh small{flex-basis:100%;font:500 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;color:#9AA3AB}
+.kbay.full .kbh small{color:var(--ink-3)}
+.kbay ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.kbay li{display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 3px;border:1.5px solid var(--line);background:var(--panel-2);font:600 12.5px/1.2 "Public Sans",system-ui,sans-serif;color:var(--ink)}
+.kbay.night li{background:#0E1626;border-color:#2B3A55;color:#F4F4EF}
+.krack .lg,.tlinks .lg{flex:none;width:24px;height:24px;display:grid;place-items:center;border:1.5px solid #101316;background:#fff}
+.krack .lg svg,.tlinks .lg svg{width:15px;height:15px}.krack .lg.mono svg path,.tlinks .lg.mono svg path{fill:#101316}
+.krack .lg img{width:17px;height:17px;object-fit:contain}
+.access .tlinks .kneed{text-decoration:none;font:700 12px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink)}
+.access .tlinks .kneed:hover,.access .tlinks .kneed:focus-visible{background:var(--ink);color:var(--ground)}
+.access .tlinks .kgh{display:inline-flex;align-items:center;gap:8px}
+.access .tlinks{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:600 12px/1.3 "Martian Mono",ui-monospace,monospace}
+.tlinks a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:4px}
+.tlinks a:hover,.tlinks a:focus-visible{background:var(--hivis);color:#101316}
+.tlinks small{font:500 11px/1.3 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
+@media (max-width:1100px){.tsteps{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:24px}.tsteps li{grid-row:auto;grid-template-rows:none;row-gap:10px}
+ .tfoot{grid-template-columns:minmax(0,1fr)}.krack{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kbay.need{grid-column:1/-1}.access .tlinks{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:8px 22px}}
+@media (max-width:760px){.cs-g{grid-template-columns:minmax(0,1fr)}.cs-g>li,.cs-g>.you{box-shadow:4px 4px 0 var(--ink)}.tplate q,.tplate.go q{font-size:13px;padding:12px 12px 14px}.tplate .talt span{padding:10px 12px 0}.tplate .talt q{font-size:12px;padding:5px 12px 12px}}
+@media (max-width:520px){.cs-alt{grid-template-columns:minmax(0,1fr)}.cs-or{width:auto;height:30px}.cs-or::before{top:50%;bottom:auto;left:0;right:0;border-left:0;border-top:2px dashed var(--ink-3)}.bbh a{margin-left:0}.tneed{grid-template-columns:minmax(0,1fr);gap:2px}.tneed dd{margin-bottom:8px}}
 @media (max-width:1300px){.rstub b{grid-column:span 2}.rstub ul{grid-column:span 5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}.rtiles li:last-child{grid-column:span 2}.rrows{grid-template-columns:1fr}.rrows>div,.rrows>.r-build{grid-column:auto;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 12px}.rrows dd{margin:0}.rstub{grid-template-columns:76px minmax(0,1fr);gap:0 10px;padding:0 12px}.rstub b{grid-column:auto;padding:0}.rstub ul{grid-column:auto;padding:10px 0 11px}}
 @media (max-width:720px){
@@ -4589,7 +5164,6 @@ FRONT_CSS = r"""
  .rrows>div,.rrows>.r-build{padding:9px 10px}
  .rstub{grid-template-columns:1fr;padding:11px 10px 12px;gap:9px}
  .rstub ul{padding:0;gap:7px 10px}
- .mrep{padding:14px}
 }
 """
 
@@ -5143,7 +5717,12 @@ var R=new T.WebGLRenderer({antialias:true,alpha:true});
 R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.domElement.style.opacity="0";R.domElement.style.transition="opacity .7s";
 var sky=document.createElement("canvas"),sg=sky.getContext("2d");box.appendChild(sky);box.appendChild(R.domElement);
-var STARS=[];for(var si=0;si<46;si++)STARS.push([Math.random(),Math.random()*0.62,0.5+Math.random()*1.3,Math.random()*6]);
+var STARS=[];for(var si=0;si<40;si++)STARS.push([Math.random(),Math.random(),0.5+Math.random()*1.3,Math.random()*6]);
+/* the town beyond the hoarding: two rows of low roofs on the horizon, a few windows lit, drawn on the sky canvas (sizes in CSS pixels) */
+var sd=11;function rnd(){sd=(sd*16807)%2147483647;return sd/2147483647}
+var CITY=[[],[]];(function(){for(var L=0;L<2;L++){var x=-6;while(x<1300){var wd=(L?9:14)+rnd()*(L?15:22),ht=(L?6:5)+rnd()*rnd()*(L?24:13),B=[x,wd,ht,[]];
+ if(L)for(var wy=3;wy<ht-3;wy+=4)for(var wx=2.5;wx<wd-3;wx+=4)if(rnd()<0.22)B[3].push([wx,wy]);
+ CITY[L].push(B);x+=wd+(rnd()<(L?0.5:0.2)?3+rnd()*(L?30:10):0)}}})();
 var cap=document.getElementById("jcap"),CAPS=__CAPS__,capAt=-1;
 var S=new T.Scene(),C=new T.PerspectiveCamera(30,1,0.1,200);
 function isDark(){var t=root.getAttribute("data-theme");if(t==="dark"||t==="light")return t==="dark";return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
@@ -5157,6 +5736,9 @@ var winCv=document.createElement("canvas");winCv.width=winCv.height=128;var winT
 var winEm=canvasTex(128,128,function(g){g.fillStyle="#000";g.fillRect(0,0,128,128);g.fillStyle="#ffd28a";g.fillRect(30,34,68,58);g.fillStyle="#000";g.fillRect(62,34,4,58);g.fillRect(30,60,68,3)});
 var padCv=document.createElement("canvas");padCv.width=padCv.height=512;var padTex=new T.CanvasTexture(padCv);padTex.wrapS=padTex.wrapT=T.RepeatWrapping;padTex.repeat.set(1.5,1.2);padTex.anisotropy=8;
 var lineCv=document.createElement("canvas");lineCv.width=lineCv.height=64;var lineTex=new T.CanvasTexture(lineCv);
+/* the ground the site stands on: compacted earth that runs past the frame */
+var gndCv=document.createElement("canvas");gndCv.width=gndCv.height=512;var gndTex=new T.CanvasTexture(gndCv);gndTex.wrapS=gndTex.wrapT=T.RepeatWrapping;gndTex.repeat.set(9,9);gndTex.anisotropy=8;
+var GNDC=[58,54,48];
 /* the portacabin's ribbed steel walls */
 var ribCv=document.createElement("canvas");ribCv.width=256;ribCv.height=128;var ribTex=new T.CanvasTexture(ribCv);ribTex.wrapS=T.RepeatWrapping;ribTex.anisotropy=8;
 function ribs(d){var g=ribCv.getContext("2d");g.fillStyle=d?"#C9CEC8":"#E3E6E1";g.fillRect(0,0,256,128);
@@ -5182,6 +5764,13 @@ function drawTex(d){var c=d?{b:"#59616A",l:"#8B949B",k:"#30373C"}:{b:"#B9C0B7",l
   /* tyre tracks */
   g.strokeStyle=d?"rgba(0,0,0,.22)":"rgba(70,76,70,.14)";g.lineWidth=9;[150,178].forEach(function(o){g.beginPath();g.moveTo(-20,o+60);g.bezierCurveTo(140,o+20,300,o+120,540,o+40);g.stroke()});
  })(padCv.getContext("2d"));padTex.needsUpdate=true;
+ (function(g){var b=d?["#443F38","#575148","#2A2622"]:["#585247","#6C6558","#3E3A32"];GNDC=hex(b[0]);speckle(g,512,512,b[0],b[1],b[2]);
+  /* soft damp and dry patches, wrapped so the tile repeats without a seam */
+  for(var s=0;s<14;s++){var x=Math.random()*512,y=Math.random()*512,r=40+Math.random()*80,dk=Math.random()<0.55;
+   for(var ox=-512;ox<=512;ox+=512)for(var oy=-512;oy<=512;oy+=512){var gr=g.createRadialGradient(x+ox,y+oy,2,x+ox,y+oy,r);gr.addColorStop(0,dk?"rgba(0,0,0,.2)":"rgba(255,236,200,.07)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(x+ox-r,y+oy-r,2*r,2*r)}}
+  /* loose stones */
+  for(var q=0;q<150;q++){g.fillStyle=Math.random()<0.6?"rgba(255,244,220,.2)":"rgba(0,0,0,.3)";var z=1.5+Math.random()*2;g.fillRect(Math.random()*510,Math.random()*510,z,z*0.8)}
+ })(gndCv.getContext("2d"));gndTex.needsUpdate=true;
  (function(g){g.clearRect(0,0,64,64);g.fillStyle="#FBB401";g.fillRect(0,0,64,64);g.fillStyle="#101316";g.fillRect(0,0,64,6);g.fillRect(0,58,64,6)})(lineCv.getContext("2d"));lineTex.needsUpdate=true;
  ribs(d);mPortaWall.needsUpdate=true}
 var lattice=canvasTex(64,256,function(g,w,h){g.clearRect(0,0,w,h);g.strokeStyle="#fff";g.lineWidth=5;g.strokeRect(2,0,w-4,h);g.lineWidth=3;
@@ -5195,7 +5784,9 @@ var mCon=std({map:conTex,color:"#fff"}),mWall=std({map:winTex,color:"#fff",emiss
     mPad=std({map:padTex,color:"#fff"}),mYel=std({color:"#FBB401",roughness:0.55}),mInk=std({color:"#1B1F22",roughness:0.6}),
     mSteel=std({color:"#8A949A",roughness:0.45,metalness:0.4}),mLat=std({color:"#FBB401",map:lattice,alphaTest:0.5,side:T.DoubleSide,roughness:0.55}),
     mGlass=std({color:"#2C3439",emissive:"#ffd28a",emissiveIntensity:0.4}),mRed=std({color:"#ff3b30",emissive:"#ff2a1e",emissiveIntensity:1});
-var shadowM=new T.ShadowMaterial({opacity:0.22});
+/* the earth takes light and shadow like everything else, and thins to nothing with distance, so the far ground dissolves into the haze under the skyline */
+var mGnd=new T.MeshStandardMaterial({map:gndTex,roughness:0.96,metalness:0,transparent:true});
+mGnd.onBeforeCompile=function(sh){sh.fragmentShader=sh.fragmentShader.replace("#include <fog_fragment>","#include <fog_fragment>\n#ifdef USE_FOG\ngl_FragColor.a*=1.0-fogFactor;\n#endif")};
 
 /* ---------- lights: the day turns to night and back ---------- */
 var hemi=new T.HemisphereLight(0xffffff,0x3a3f42,0.8);S.add(hemi);
@@ -5203,14 +5794,41 @@ var key=new T.DirectionalLight(0xfff1dc,1.0);key.position.set(6,11,7);key.castSh
 (function(c){c.left=-7;c.right=7;c.top=8;c.bottom=-4;c.near=1;c.far=40})(key.shadow.camera);key.shadow.bias=-0.0006;S.add(key);
 var rim=new T.DirectionalLight(0xb9cfff,0.35);rim.position.set(-8,7,-6);S.add(rim);
 var work=new T.SpotLight(0xffe2a8,0,14,0.75,0.6,1.4);work.position.set(-0.4,2.75,-2.3);work.target.position.set(0.5,0,0.6);S.add(work);S.add(work.target);   /* site floodlight, on at night */
+/* distance haze: everything fades toward the colour of the sky at the horizon; GY is the level of the earth, just under the slab's top */
+var GY=-0.07,FOG0=21.5,FOG1=29.5,FOGH=FOG0+(FOG1-FOG0)*0.92;S.fog=new T.Fog(0x1B2B45,FOG0,FOG1);
 
 /* ---------- the site: pad, ground shadow, barrier, office, block pile, skip ---------- */
 var pad=new T.Mesh(new T.BoxGeometry(7.6,0.2,6.2),mPad);pad.position.set(-0.1,-0.1,0);pad.receiveShadow=true;S.add(pad);
-var ground=new T.Mesh(new T.PlaneGeometry(40,40),shadowM);ground.rotation.x=-Math.PI/2;ground.position.y=-0.2;ground.receiveShadow=true;S.add(ground);
+var ground=new T.Mesh(new T.PlaneGeometry(90,90),mGnd);ground.rotation.x=-Math.PI/2;ground.position.y=GY;ground.receiveShadow=true;ground.renderOrder=-4;S.add(ground);
 function add(geo,mat,x,y,z,parent){var m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||S).add(m);return m}
+/* contact shadows: a soft dark patch under each thing that stands on the ground, so nothing hovers */
+var blobTex=canvasTex(64,64,function(g){g.clearRect(0,0,64,64);g.shadowColor="#000";g.shadowBlur=11;g.fillStyle="#000";g.fillRect(17,17,30,30);g.fillRect(17,17,30,30)});
+var mBlob=new T.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,fog:false,opacity:0.46});
+function blob(x,z,w,d,ry,y,mat){var m=new T.Mesh(new T.PlaneGeometry(w*2.1,d*2.1),mat||mBlob);m.rotation.x=-Math.PI/2;m.rotation.z=ry||0;m.position.set(x,(y||0)+0.006,z);m.renderOrder=-2;S.add(m);return m}
+blob(-0.1,0,7.7,6.3,0,GY-0.003);                                   /* the slab on the earth */
+blob(-2.3,-1.7,1.05,1.05);blob(2.75,-1.85,1.7,1.0,-0.35);blob(-2.37,1.8,1.0,2.3,0.08);blob(2.6,1.55,1.05,0.68);
+blob(-3.2,-0.6,0.74,0.46,0.3);blob(-3.15,0.45,0.76,0.74,0.2);blob(-0.4,-2.4,0.5,0.5);blob(2.78,0.45,0.42,1.5);
+var mBlobT=mBlob.clone(),towerBlob=blob(0.4,-0.3,2.15,2.15,0,0,mBlobT);
+/* light that lands: the floodlight's pool on the slab, the cabin's window light on the ground, a glow at the lamp */
+var glowTex=canvasTex(64,64,function(g){var r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(0.35,"rgba(255,255,255,.42)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
+function glowM(c){return new T.MeshBasicMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:0})}
+var mPool=glowM(0xFFDFA0),mSpill=glowM(0xFFC878);
+var pool=blob(0.3,0.2,3.6,3.0,0,0.001,mPool),spill=blob(2.4,-0.95,1.0,0.6,-0.35,0.001,mSpill);
+var lampGlow=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xFFE8B0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:0}));lampGlow.scale.set(1.5,1.5,1);lampGlow.position.set(-0.4,2.64,-2.22);S.add(lampGlow);
+/* the access track: where the truck drove in, running out of frame */
+var trackTex=canvasTex(128,512,function(g,w,h){g.clearRect(0,0,w,h);var e=g.createLinearGradient(0,0,w,0);e.addColorStop(0,"rgba(24,21,17,0)");e.addColorStop(0.3,"rgba(24,21,17,.2)");e.addColorStop(0.7,"rgba(24,21,17,.2)");e.addColorStop(1,"rgba(24,21,17,0)");g.fillStyle=e;g.fillRect(0,0,w,h);
+ g.shadowColor="rgba(14,12,10,.55)";g.shadowBlur=9;g.strokeStyle="rgba(14,12,10,.42)";g.lineWidth=13;[40,88].forEach(function(x){g.beginPath();g.moveTo(x,-8);for(var y=0;y<=h+8;y+=24)g.lineTo(x+Math.sin(y*0.021+x)*2.5,y);g.stroke()})});
+var track=new T.Mesh(new T.PlaneGeometry(2.3,12),new T.MeshStandardMaterial({map:trackTex,transparent:true,depthWrite:false,roughness:1}));track.rotation.x=-Math.PI/2;track.rotation.z=0.08;track.position.set(-2.82,GY+0.004,9.0);track.receiveShadow=true;track.renderOrder=-3;S.add(track);
+/* the hoarding: the site's edge, along the two far sides */
+var hoardTex=canvasTex(256,128,function(g){g.fillStyle="#1E3152";g.fillRect(0,0,256,128);for(var x=0;x<256;x+=128){g.fillStyle="rgba(0,0,0,.4)";g.fillRect(x,0,3,128);g.fillStyle="rgba(255,255,255,.07)";g.fillRect(x+3,0,2,128)}
+ g.fillStyle="#FBB401";g.fillRect(0,0,256,14);g.fillStyle="rgba(0,0,0,.4)";g.fillRect(0,14,256,3);g.fillStyle="rgba(0,0,0,.28)";g.fillRect(0,110,256,18)});hoardTex.wrapS=T.RepeatWrapping;
+function hoard(x0,z0,x1,z1){var len=Math.hypot(x1-x0,z1-z0),tx=hoardTex.clone();tx.needsUpdate=true;tx.repeat.set(len/2.4,1);
+ var m=new T.Mesh(new T.BoxGeometry(len,0.95,0.06),std({map:tx,flatShading:false,roughness:0.7}));m.position.set((x0+x1)/2,GY+0.475,(z0+z1)/2);m.rotation.y=Math.atan2(-(z1-z0),x1-x0);m.receiveShadow=true;S.add(m);
+ for(var q=0;q<=len+0.01;q+=2.4){var p=new T.Mesh(new T.BoxGeometry(0.1,1.04,0.1),mInk);p.position.set(x0+(x1-x0)*q/len,GY+0.52,z0+(z1-z0)*q/len);S.add(p)}}
+hoard(-5.3,-4.3,9.1,-4.3);hoard(-5.3,-4.3,-5.3,12.5);
 var hazard=canvasTex(256,32,function(g,w,h){g.fillStyle="#FBB401";g.fillRect(0,0,w,h);g.fillStyle="#101316";for(var x=-h;x<w+h;x+=32){g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+16+h,0);g.lineTo(x+h,0);g.fill()}});
 var mRail=std({map:hazard,roughness:0.6,flatShading:false});
-[[-1.6,2.95,0],[1.0,2.95,0]].forEach(function(p){var g=new T.Group();g.position.set(p[0],0,p[1]);S.add(g);
+[[-0.45,2.95,0],[1.6,2.95,0]].forEach(function(p){var g=new T.Group();g.position.set(p[0],0,p[1]);S.add(g);
  [-0.8,0.8].forEach(function(x){add(new T.BoxGeometry(0.08,0.75,0.08),mInk,x,0.37,0,g)});
  add(new T.BoxGeometry(1.8,0.14,0.04),mRail,0,0.62,0,g);add(new T.BoxGeometry(1.8,0.14,0.04),mRail,0,0.34,0,g)});
 /* the site office: the foreman's cabin */
@@ -5338,18 +5956,36 @@ var DAY=3.4,EVE=2.6,PRE=DAY+EVE,JE=PRE+FLOORS*FLOOR_T,LOOP=JE+HOLD;
 var SKY=[[0,"#6FB2E4","#CFE7F4"],[DAY-0.3,"#6FB2E4","#CFE7F4"],[DAY+EVE*0.55,"#4B3F7A","#F2A15A"],[PRE+0.4,"#0A1424","#1B2B45"],[JE,"#0A1424","#1B2B45"],
  [JE+1.3,"#3E4677","#F6B26B"],[JE+2.6,"#7DB9E2","#F9DDA6"],[LOOP,"#6FB2E4","#CFE7F4"]];
 function hex(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}
-function mix(a,b,u){a=hex(a);b=hex(b);return "rgb("+[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*u)}).join(",")+")"}
-function skyAt(lt){for(var i=1;i<SKY.length;i++)if(lt<=SKY[i][0]){var u=ease((lt-SKY[i-1][0])/Math.max(0.001,SKY[i][0]-SKY[i-1][0]));return [mix(SKY[i-1][1],SKY[i][1],u),mix(SKY[i-1][2],SKY[i][2],u)]}return [SKY[0][1],SKY[0][2]]}
-var skyLT=0,skyNK=0;
-function drawSky(lt,nk){skyLT=lt;skyNK=nk;var w=sky.width,h=sky.height;if(!w||!h)return;var c=skyAt(lt),g=sg.createLinearGradient(0,0,0,h);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);sg.fillStyle=g;sg.fillRect(0,0,w,h);
- var px=w/Math.max(1,box.clientWidth);
- if(nk>0.02){sg.fillStyle="#fff";STARS.forEach(function(s){sg.globalAlpha=nk*(0.55+0.45*Math.sin(lt*1.7+s[3]));sg.beginPath();sg.arc(s[0]*w,s[1]*h,s[2]*px,0,7);sg.fill()});sg.globalAlpha=1;
-  var mu=Math.max(0,Math.min(1,(lt-PRE)/(JE-PRE))),mx=w*(0.18+0.64*mu),my=h*(0.24-0.1*Math.sin(Math.PI*mu)),mr=11*px;
-  sg.globalAlpha=nk;sg.fillStyle="#F4E9C8";sg.beginPath();sg.arc(mx,my,mr,0,7);sg.fill();sg.fillStyle=c[0];sg.beginPath();sg.arc(mx+mr*0.45,my-mr*0.3,mr*0.85,0,7);sg.fill();sg.globalAlpha=1}
- function sun(x,y,a){if(a<=0.01)return;var r=16*px,gl=sg.createRadialGradient(x,y,r*0.6,x,y,r*2.6);gl.addColorStop(0,"rgba(255,214,90,"+0.5*a+")");gl.addColorStop(1,"rgba(255,214,90,0)");sg.fillStyle=gl;sg.beginPath();sg.arc(x,y,r*2.6,0,7);sg.fill();
+function mixA(a,b,u){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
+function css(a,al){return "rgba("+Math.round(a[0])+","+Math.round(a[1])+","+Math.round(a[2])+","+(al==null?1:al)+")"}
+function skyAt(lt){for(var i=1;i<SKY.length;i++)if(lt<=SKY[i][0]){var u=ease((lt-SKY[i-1][0])/Math.max(0.001,SKY[i][0]-SKY[i-1][0]));return [mixA(hex(SKY[i-1][1]),hex(SKY[i][1]),u),mixA(hex(SKY[i-1][2]),hex(SKY[i][2]),u)]}return [hex(SKY[0][1]),hex(SKY[0][2])]}
+/* HZ: where the horizon sits in the box (0 top, 1 bottom); the camera sets it, so the skyline stands exactly where the ground thins out */
+var skyLT=0,skyNK=0,HZ=0.34,skyC=skyAt(0);
+function drawSky(lt,nk){skyLT=lt;skyNK=nk;var c=skyC=skyAt(lt),w=sky.width,h=sky.height;if(!w||!h)return;
+ var px=w/Math.max(1,box.clientWidth),yh=Math.round(HZ*h),g=sg.createLinearGradient(0,0,0,yh);g.addColorStop(0,css(c[0]));g.addColorStop(1,css(c[1]));sg.fillStyle=g;sg.fillRect(0,0,w,yh);
+ /* under the horizon: haze, deepening to the colour of the earth (the ground itself is drawn over this) */
+ g=sg.createLinearGradient(0,yh,0,h);g.addColorStop(0,css(c[1]));g.addColorStop(0.45,css(mixA(c[1],mixA(GNDC,[10,14,22],0.55*nk),0.8)));g.addColorStop(1,css(mixA(GNDC,[10,14,22],0.55*nk)));sg.fillStyle=g;sg.fillRect(0,yh,w,h-yh);
+ sg.save();sg.beginPath();sg.rect(0,0,w,yh);sg.clip();
+ if(nk>0.02){
+  /* the town's glow low in the night sky */
+  g=sg.createLinearGradient(0,yh-52*px,0,yh);g.addColorStop(0,"rgba(96,132,190,0)");g.addColorStop(1,"rgba(96,132,190,"+0.3*nk+")");sg.fillStyle=g;sg.fillRect(0,yh-52*px,w,52*px);
+  sg.fillStyle="#fff";STARS.forEach(function(s){var sy=Math.pow(s[1],1.25)*0.95;sg.globalAlpha=nk*(0.55+0.45*Math.sin(lt*1.7+s[3]))*(1-0.75*sy);sg.beginPath();sg.arc(s[0]*w,sy*yh,s[2]*px,0,7);sg.fill()});sg.globalAlpha=1;
+  var mu=Math.max(0,Math.min(1,(lt-PRE)/(JE-PRE))),mx=w*(0.16+0.66*mu),my=yh*(0.5-0.2*Math.sin(Math.PI*mu)),mr=10*px;
+  sg.globalAlpha=nk;sg.fillStyle="#F4E9C8";sg.beginPath();sg.arc(mx,my,mr,0,7);sg.fill();sg.fillStyle=css(mixA(c[0],c[1],Math.max(0,(my-mr*0.3)/yh)));sg.beginPath();sg.arc(mx+mr*0.45,my-mr*0.3,mr*0.85,0,7);sg.fill();sg.globalAlpha=1}
+ function sun(x,y,a){if(a<=0.01)return;var r=14*px,gl=sg.createRadialGradient(x,y,r*0.6,x,y,r*3.2);gl.addColorStop(0,"rgba(255,214,90,"+0.5*a+")");gl.addColorStop(1,"rgba(255,214,90,0)");sg.fillStyle=gl;sg.beginPath();sg.arc(x,y,r*3.2,0,7);sg.fill();
   sg.globalAlpha=a;sg.fillStyle="#FFD34D";sg.beginPath();sg.arc(x,y,r,0,7);sg.fill();sg.globalAlpha=1}
- if(lt<PRE){var su=ease(lt/PRE);sun(w*(0.2-0.06*su),h*(0.2+0.75*su),1-ease((lt-DAY-EVE*0.6)/(EVE*0.4)))}
- if(lt>JE){var ru=ease((lt-JE)/HOLD);sun(w*0.86,h*(1.0-0.62*ru),ease((lt-JE)/1.2))}}
+ /* the sun sets behind the town in the evening and comes up behind it at dawn */
+ if(lt<PRE){var su=ease(lt/PRE);sun(w*(0.2-0.06*su),yh*(0.42+0.78*su),1)}
+ if(lt>JE){var ru=ease((lt-JE)/HOLD);sun(w*0.84,yh*(1.14-0.72*ru),1)}
+ /* the town: a far row and a near row of roofs, bases lost in the haze */
+ var tint=mixA([104,134,160],[7,13,26],nk);
+ for(var L=0;L<2;L++){sg.fillStyle=css(mixA(c[1],tint,L?0.6:0.34));CITY[L].forEach(function(B){if(B[0]*px<w)sg.fillRect(Math.round(B[0]*px),yh-Math.round(B[2]*px),Math.ceil(B[1]*px),Math.round(B[2]*px))})}
+ /* a crane over the town: another site, another night */
+ var kx=Math.round(w*0.9),kh=Math.round(34*px);sg.fillRect(kx,yh-kh,Math.max(1,Math.round(1.6*px)),kh);sg.fillRect(kx-Math.round(24*px),yh-kh+Math.round(3*px),Math.round(34*px),Math.max(1,Math.round(1.4*px)));
+ if(nk>0.02){sg.fillStyle="rgba(255,90,70,"+0.9*nk+")";sg.fillRect(kx-px*0.4,yh-kh-2*px,2.4*px,2.4*px);
+  sg.fillStyle="rgba(255,214,138,"+0.9*nk+")";CITY[1].forEach(function(B){if(B[0]*px<w)B[3].forEach(function(q){sg.fillRect((B[0]+q[0])*px,yh-(B[2]-q[1])*px,1.7*px,1.9*px)})})}
+ g=sg.createLinearGradient(0,yh-9*px,0,yh);g.addColorStop(0,css(c[1],0));g.addColorStop(1,css(c[1],0.9));sg.fillStyle=g;sg.fillRect(0,yh-9*px,w,9*px);
+ sg.restore()}
 function clockAt(i,u){var c=CAPS[i],hr=(c[0]+(c[1]-c[0])*u)%24,hh=Math.floor(hr),mm=Math.floor((hr-hh)*60/10)*10;return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm}
 function caption(lt,cur,ft,inHold){if(!cap)return;var i,u;if(lt<DAY){i=0;u=lt/DAY}else if(lt<PRE){i=1;u=(lt-DAY)/EVE}else if(!inHold){i=2+cur;u=ft/FLOOR_T}else{i=5;u=(lt-JE)/HOLD}
  cap.querySelector(".clk").textContent=clockAt(i,Math.max(0,Math.min(1,u)));
@@ -5366,14 +6002,18 @@ function labelFor(i,d){return labelTex("JOB "+(11+i)+" · MERGED",d?"#8FCB7C":"#
 
 /* ---------- theme ---------- */
 var night=0,running=false;
-function paint(){var d=isDark();drawTex(d);mCable.color.set(d?'#4A5359':'#555E63');shadowM.opacity=d?0.4:0.22;
+function paint(){var d=isDark();drawTex(d);mCable.color.set(d?'#4A5359':'#555E63');
  floors.forEach(function(F,i){if(F.label.material.map)F.label.material.map.dispose();F.label.material.map=labelFor(i,d);F.label.material.needsUpdate=true});
  if(!running)draw()}
 
 /* ---------- one frame of the loop ---------- */
 function setState(t){var loopT=t%LOOP,d=isDark();
  night=loopT<DAY?0:loopT<PRE?ease((loopT-DAY)/EVE):loopT<JE?1:1-ease((loopT-JE)/1.6);var nk=d?night:night*0.8;drawSky(loopT,night);
- hemi.intensity=(d?0.6:0.85)-0.38*nk;key.intensity=1.0-0.6*nk;key.color.setHSL(0.09-0.02*nk,0.4+0.2*nk,0.92-0.18*nk);work.intensity=3.2*nk;mLamp.emissiveIntensity=0.2+1.6*nk;
+ /* dusk and dawn warm the whole site: the key light goes amber, and the haze takes the colour of the horizon */
+ var warm=Math.max(ease((loopT-DAY)/(EVE*0.5))*(1-ease((loopT-DAY-EVE*0.5)/(EVE*0.5))),ease((loopT-JE)/1.2)*(1-ease((loopT-JE-1.4)/2.4)));
+ S.fog.color.setRGB(skyC[1][0]/255,skyC[1][1]/255,skyC[1][2]/255);
+ hemi.intensity=(d?0.6:0.85)-0.38*nk;hemi.color.setRGB(1,1-0.1*warm,1-0.22*warm);key.intensity=1.0-0.6*nk;key.color.setHSL(0.09-0.02*nk-0.015*warm,Math.min(1,0.4+0.2*nk+0.5*warm),0.92-0.18*nk-0.14*warm);work.intensity=3.2*nk;mLamp.emissiveIntensity=0.2+1.6*nk;
+ mPool.opacity=0.13*night;mSpill.opacity=0.34*night;lampGlow.material.opacity=0.85*night;
  mGlass.emissiveIntensity=0.25+0.9*nk;light.material.emissiveIntensity=(Math.sin(t*4)>0.2?1.6:0.15);
  var jt=loopT-PRE,pre=jt<0,cur=pre?0:Math.min(FLOORS-1,Math.floor(jt/FLOOR_T)),ft=pre?-1:jt-cur*FLOOR_T,inHold=jt>=FLOORS*FLOOR_T;if(inHold){cur=FLOORS;ft=0}
  caption(loopT,cur,ft,inHold);
@@ -5407,6 +6047,7 @@ function setState(t){var loopT=t%LOOP,d=isDark();
    if(ft>=REPL||ft<PLAN)setHook(tmp.set(lerp(pileTop.x,TX,0.5),topY,lerp(pileTop.z,TZ,0.5)))}
  });
  if(inHold||pre)setHook(tmp.set(-0.2,pre?1.6:topY,1.0));
+ mBlobT.opacity=floors[0].slab.visible?0.46:0;
  /* windows of finished floors light up at night */
  mWall.emissiveIntensity=0.85*nk;
  /* the foreman's office window flashes blue as each plan goes out */
@@ -5430,7 +6071,12 @@ function measure(){var v=new T.Vector3(),pts=FIT_PTS.concat(FIT_TOP),x0=9,x1=-9,
  var z=Math.min(1.97/(x1-x0),1.95/(y1-y0))*1.04;frameFit={z:z,cx:(x0+x1)/2,cy:(y0+y1)/2}}
 function aim(t){var k=camZ/FLOORS,a=camA+0.1*Math.sin(t*0.09);if(!frameFit)measure();
  var W=Math.max(1,box.clientWidth),Hh=Math.max(1,box.clientHeight);place(a,k);
- C.zoom=frameFit.z;C.setViewOffset(W,Hh,frameFit.cx*frameFit.z*W/2,-frameFit.cy*frameFit.z*Hh/2,W,Hh);C.updateProjectionMatrix()}
+ C.zoom=frameFit.z;C.setViewOffset(W,Hh,frameFit.cx*frameFit.z*W/2,-frameFit.cy*frameFit.z*Hh/2,W,Hh);C.updateProjectionMatrix();
+ /* the horizon: the height in the box where ground straight ahead has thinned to nothing */
+ var dx=0.1-C.position.x,dz=0.45-C.position.z,dl=Math.hypot(dx,dz);dx/=dl;dz/=dl;
+ var d0=-hv.set(C.position.x+dx*10,GY,C.position.z+dz*10).applyMatrix4(C.matrixWorldInverse).z,d1=-hv.set(C.position.x+dx*40,GY,C.position.z+dz*40).applyMatrix4(C.matrixWorldInverse).z,D=10+30*(FOGH-d0)/(d1-d0);
+ hv.set(C.position.x+dx*D,GY,C.position.z+dz*D).project(C);HZ=Math.max(0.16,Math.min(0.5,(1-hv.y)/2))}
+var hv=new T.Vector3();
 function size(){var w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);var dp=Math.min(2,window.devicePixelRatio||1);sky.width=Math.round(w*dp);sky.height=Math.round(h*dp);drawSky(skyLT,skyNK);C.aspect=w/h;frameFit=null;C.updateProjectionMatrix()}
 var still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),visible=true,t0=performance.now(),cycle=0,shown=false,lastLoop=0;
 function draw(){R.render(S,C);if(!shown){shown=true;R.domElement.style.opacity="1"}}
@@ -5438,7 +6084,7 @@ function step(now){var t=(now-t0)/1000,lc=Math.floor(t/LOOP);if(lc!==lastLoop){l
 function play(){if(running||still||!visible||document.hidden)return;running=true;requestAnimationFrame(step)}
 function pause(){running=false}
 size();paint();
-if(still){R.domElement.style.transition="none";setState(JE+3.2);camZ=FLOORS;aim(0);draw();R.domElement.style.opacity="1"}else play();
+if(still){R.domElement.style.transition="none";setState(JE+3.2);camZ=FLOORS;aim(0);setState(JE+3.2);draw();R.domElement.style.opacity="1"}else play();
 if(document.fonts&&document.fonts.load)document.fonts.load('700 46px "Martian Mono"').then(function(){paint()});
 new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 if(window.matchMedia){var mq=matchMedia("(prefers-color-scheme: dark)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(paint)}
@@ -5527,7 +6173,7 @@ def memmap_html() -> str:
                     for i, (k, nm, path, what, wr, rd, last, sc) in enumerate(F["memory"], 1))
     tourcard = ('<article class="mem tour" hidden><div class="mh"><span class="chip b-job">Follow one lesson</span><span class="tn"></span></div><h3></h3><p></p>'
                 '<div class="mnav"><button type="button" data-next>Next &rarr;</button></div></article>')
-    return (f'<div class="memmap" id="memmap"><div class="cutw"><div class="cutsc">{CUTAWAY}</div><p class="taphint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="thd">Click any outlined part to see inside</span><span class="thm">Tap a part to see inside</span></p><div class="hint"><button type="button" data-tour aria-pressed="false">&#9654; Follow one lesson</button><span>or tap any outlined part to see what it keeps and who reads it</span></div></div>'
+    return (f'<div class="memmap" id="memmap"><div class="cutw"><div class="cutsc">{CUTAWAY}</div><p class="taphint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="thd">Click any outlined part to see inside</span><span class="thm">Tap any part &middot; swipe for more</span></p><div class="hint"><button type="button" data-tour aria-pressed="false">&#9654; Follow one lesson</button><span class="h0">in {len(MEMORY_TOUR)} steps, from the job that learns it to a firm rule</span><span class="h1">or tap any part of the drawing to see what it keeps and who reads it</span></div></div>'
             f'<div class="mems"><div class="mstack">{cards}{tourcard}</div><div class="mnav"><button type="button" data-go="-1">&larr; Previous</button><button type="button" data-go="1">Next &rarr;</button></div></div></div>')
 
 
@@ -5758,89 +6404,106 @@ class Site:
                          subs=[("#overview", "The whole picture"), ("#once", "Once per head"), ("#every", "For every ticket"), ("#words", "Words used")])
 
     def start(self) -> str:
-        """New here: the most beginner-friendly page on the site. What it is, whether it's for you, what you need,
-        the one prompt to paste (or the one to learn first), the first job, and three places to go next."""
-        def sec(n, title, inner, sid=""):
-            return (f'<section class="nhs"{f" id={sid}" if sid else ""}><span class="n" aria-hidden="true">{n:02d}</span>'
-                    f'<div><h2>{title}</h2>{inner}</div></section>')
+        """New here: the calmest sheet on the site, read top to bottom in two minutes, nothing moving. What it is (the flow
+        from an idea to topped out, with the home scene's four stations), whether it's for you, the kit rack, the one paste
+        (or the prompt to learn it first), the agent as guide, a first job in three steps, and where next. The plates, the
+        rack, the goal lines and the crew's wording are the home page's own, so the two can't disagree."""
+        def sec(n, sid, title, inner, kick=""):
+            return (f'<section class="nhs" id="{sid}" aria-labelledby="{sid}-h"><div class="nhh"><span class="n" aria-hidden="true">{n:02d}</span>'
+                    f'<h2 id="{sid}-h">{title}</h2>' + (f'<span class="k">{kick}</span>' if kick else "") + f'</div>{inner}</section>')
 
-        def logos(*ms):
-            return '<span class="lgs">' + "".join(brand_mark(m, c) for m, c in ms) + "</span>"
+        def band(label, title):
+            return f'<div class="fbh"><span class="al">{label}</span><h3>{title}</h3></div>'
+        ic = lambda k: f'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">{STEP_ICONS[k]}</svg>'
+        step = lambda k, t, text: f"<li>{ic(k)}<b>{t}</b><p>{text}</p></li>"
+        gate = lambda cls, hat, t, who, text: f'<li{f" class={cls}" if cls else ""}>{hat}<b>{t}<small>{who}</small></b><p>{text}</p></li>'
+        # the plates' and the rack's rules are the home page's: read from its sheet, so a change there shows here too
+        shared = "\n".join(ln for ln in FRONT_CSS.splitlines() if ln.startswith((".tplate", ".krack", ".kbay", ".kbh")))
+        if ".tplate.go" not in shared or ".kbay.night" not in shared:
+            raise SystemExit("build_site: FRONT_CSS no longer has the Try it plates' or the kit rack's rules on their own lines (start)")
+        # what a finished job leaves on file: README's record row, as the home page's receipt shows it
+        rec = re.search(r"^record\s{2,}(.+)$", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)
+        if not rec:
+            raise SystemExit("build_site: README's finished job has no record row (start)")
+        kept = "".join(f"<li>{esc(x.strip())}</li>" for x in rec.group(1).split(","))
         agents = [("claude", "#D97757"), ("openai", ""), ("gemini", "#4285F4")]
-        ic = lambda k: f'<svg viewBox="0 0 24 24" aria-hidden="true">{STEP_ICONS[k]}</svg>'
-        kit_must = [(agents, "Claude Code, codex or agy", "your coding agent: where you paste the prompt. Claude Code is the most tested"),
-                    ([("git", "#F03C2E")], "git", "every job and lesson is a file"),
-                    ([("nodedotjs", "#5FA04E"), ("python", "#3776AB")], "Node 18+ and Python 3.9+", "run the installer, the checks and the board"),
-                    ([("gnubash", "#4EAA25")], "Bash", "on Windows, Git Bash")]
-        kit_full = [([("openai", "")], "Codex (your ChatGPT plan)", "another company's model reviews every job"),
-                    ([("img:orca", "")], "Orca", "runs the agents side by side, and overnight"),
-                    ([("img:greptile", "")], "Greptile", "reviews every pull request (the change you approve)"),
-                    ([("img:openrouter", "")], "An OpenRouter key", "extra reviewers from other model families, paid per use within the cap you set")]
-
-        def kit(rows, cls=""):
-            return (f'<ul class="nhkit{cls}">' + "".join(f"<li>{logos(*ms)}<div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>" for ms, a, b in rows) + "</ul>")
         works = "".join(f"<b>{brand_mark(m, c)}{n}</b>" for (m, c), n in zip(agents, ("Claude Code", "codex", "agy")))
         body = ('<main id="newhere"><div class="wrap"><div class="nh">'
                 '<header class="nhhero">'
-                f'<span class="eyebrow">Sheet {sheet_no("start.html")} · New here</span>'
+                f'<div><span class="eyebrow">Sheet {sheet_no("start.html")} · New here</span>'
                 '<h1>New here? <em>Start here.</em></h1>'
-                '<p class="lede">Two minutes, top to bottom, nothing moving. Everything else on the site is detail you can come back to.</p>'
-                f'<div class="nhworks"><span>Works with</span>{works}</div></header>'
-                + sec(1, "What it is",
-                      '<p>Topping Out lets an AI coding agent work through your tickets one at a time, for hours or even days, without drifting.</p>'
-                      '<p>One model plans each job and one builds it test-first (or one strong model does both), and AI models from other companies check every job before you see it.</p>'
-                      f'<div class="nhflow" role="img" aria-label="Your idea becomes a plan checked by other AI models, then small jobs on a board. Each job is built tests first, checked by AI from other companies, and merged on your yes, given each time or once up front in a goal. When every job is done the project tops out and you pick what is next.">'
-                      '<ol class="row">'
-                      f'<li>{ic("idea")}<b>Your idea</b><small>in your own words</small></li>'
-                      f'<li>{ic("plan")}<b>A plan</b><small>checked by other AI models</small></li>'
-                      f'<li>{ic("cut")}<b>Small jobs</b><small>on a board you can watch</small></li></ol>'
-                      '<div class="down" aria-hidden="true"></div>'
-                      '<div class="loop"><span class="lab">&#8634; Each job, until every one is done</span><ol class="row">'
-                      f'<li>{ic("brick")}<b>Built</b><small>tests first, one small step at a time</small></li>'
-                      f'<li>{ic("lens")}<b>Checked</b><small>by AI from other companies</small></li>'
-                      f'<li class="you">{ic("merge")}<b>Your yes</b><small>once up front in a /goal line, or each time live</small></li></ol></div>'
-                      '<div class="down" aria-hidden="true"></div>'
-                      f'<ol class="row end"><li class="you">{ic("flag")}<b>Topped out</b><small>the goal is built: you pick what&rsquo;s next</small></li></ol></div>'
-                      '<p>Nothing merges without your yes: given once in a one-line <code>/goal</code> for a night shift or an autonomous run, or each time, live. Every job leaves a record of what was asked, built, tested and found.</p>')
-                + sec(2, "Is it for you?",
+                '<p class="lede">Topping Out lets an AI coding agent work through your tickets one job at a time, for hours or overnight, without drifting.</p></div>'
+                '<p class="nhstamp">Short<small>version &middot; nothing moves</small></p>'
+                f'<div class="nhworks"><span>Works with</span>{works}<a href="#try">Skip to the one paste &darr;</a></div></header>'
+                + sec(1, "what", "What it is",
+                      '<p class="lead">Every job is built tests first, then checked twice, once by a model from another company. '
+                      '<b>Nothing merges without your yes.</b></p>'
+                      '<div class="nhflow">'
+                      '<div class="fb">' + band("First, once", "Your idea becomes small jobs") + '<ol class="frow">'
+                      + step("idea", "Your idea", "Said in your own words. It asks a few questions.")
+                      + step("plan", "A plan", "Models from other companies read it cold, before any code.")
+                      + step("cut", "Small jobs", "Cut into tickets, on a board you can watch.") + '</ol></div>'
+                      '<div class="fb">' + band("Then, every job", "Built, checked twice, merged on your yes") + '<ol class="frow four">'
+                      + gate("", ROLE_ICONS["master"], "The job", "Your crew", "Planned and built test-first, by one AI or a foreman and a builder.")
+                      + gate("c1", ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "They read every change: up to nine kinds of check.")
+                      + gate("c2", RIVAL_HAT, "Check 2", "Another company&rsquo;s model", "Reads it cold. Nothing grades its own work.")
+                      + gate("you", ROLE_ICONS["you"], "Your yes", "The gate", "One <code>/goal</code> line up front, or &ldquo;merge&rdquo; said live, job by job.")
+                      + '</ol><p class="back">A finding sends the job back: fixed, then checked again.</p></div>'
+                      f'<div class="ftop">{ic("flag")}<b>Topped out</b><p>Every job on the board is done. It suggests what to build next. You pick.</p></div></div>'
+                      '<p class="soft">Every job starts in a fresh session, from files in your repo, and leaves a record of what was asked, built, tested and found.</p>',
+                      "From an idea to topped out")
+                + sec(2, "fit", "Is it for you?",
                       '<div class="nhfit"><div class="y"><h3>Yes, if</h3><ul><li>you already use a coding agent (Claude Code, codex or agy) on a real project</li>'
                       '<li>you want it to keep going for hours, even overnight</li><li>you want proof each job works, not just &ldquo;done&rdquo;</li></ul></div>'
                       '<div class="n"><h3>Not yet, if</h3><ul><li>you&rsquo;ve never used a coding agent: start there first</li>'
                       '<li>you need a one-off script: this is more than you need</li></ul></div></div>')
-                + sec(3, "What you need",
-                      '<p class="nhkg">To start</p>' + kit(kit_must)
-                      + '<p class="nhkg">For the full checks &middot; you can add these after setup</p>' + kit(kit_full, " full")
-                      + '<p class="soft" style="margin-top:14px">Setup still finishes without the second group, and tells you what&rsquo;s missing. '
-                        'They&rsquo;re what make the checks real: a different company&rsquo;s model reads every job, so nothing grades its own work.</p>')
-                + sec(4, "Try it",
-                      '<p class="soft">Not sure yet? Skip to 05 and learn it first.</p>'
-                      '<p class="nhwhere">Open your coding agent <b>inside your project&rsquo;s folder</b>. The folder must be a git repo (if unsure, ask your agent: &ldquo;is this a git repo?&rdquo;). '
-                      'If a tool is missing, setup stops and names it: install it and paste again.</p>'
-                      f'<div class="nhterm"><div class="tb"><i></i><i></i><i></i><span>Paste into your coding agent</span></div><q>{esc(NEW_HERE_SETUP)}</q></div>'
-                      '<p class="soft">Your agent will ask permission to download it and run commands. Say yes.</p>'
-                      '<p>It checks what you&rsquo;ve got, reads your repo, and asks only what it can&rsquo;t find out. It copies files in, never over yours, '
-                      'and ends with a list of files for you to commit. It never pushes.</p>', "try")
-                + sec(5, "Or learn it first",
-                      '<p>Not sure yet? Ask your agent to explain it before anything is installed:</p>'
-                      f'<div class="nhterm alt"><div class="tb"><i></i><i></i><i></i><span>Paste into your coding agent</span></div><q>{esc(NEW_HERE_LEARN)}</q></div>', "learn")
-                + sec(6, "Your agent is your guide",
-                      '<div class="nhguide"><p class="big">You don&rsquo;t have to learn it all. <em>Your agent does.</em></p>'
-                      '<p>Once it&rsquo;s set up, your coding agent knows Topping Out: the steps, the rules, what&rsquo;s done and what&rsquo;s next. '
-                      'Every job starts fresh from the records in your repo, so you never have to manage its memory or context. When in doubt, just ask:</p>'
-                      '<div class="nhterm"><div class="tb"><i></i><i></i><i></i><span>Ask your coding agent, any time</span></div><q>What should I do next?</q></div></div>'
-                      '<p class="nhkg" style="margin-top:22px">A first job looks like this</p>'
-                      '<ol class="nhtrack">'
-                      f'<li><div class="k">{ic("idea")}<b>Tell it your idea</b></div><p>Type <code>/f-survey</code>, then say what you want in your own words, for example &ldquo;customers can book and pay for an appointment online&rdquo;. '
-                      'It asks you a few questions, then writes it up: a small idea becomes one ticket, a bigger one a plan cut into several jobs on a board, each with what &ldquo;done&rdquo; looks like.</p></li>'
-                      f'<li class="you"><div class="k">{ic("hat")}<b>Give the goal</b></div><p>One <code>/goal</code> line runs the job to the merge, or a night shift runs several. Or say &ldquo;go&rdquo; and give each yes live. The first job asks who builds; your answer holds.</p></li>'
-                      f'<li><div class="k">{ic("merge")}<b>It builds and checks</b></div><p>It opens a pull request (the change) and merges it on your goal, or waits for your yes if you&rsquo;re running it live. You read the PR and the report (the morning report, after a night shift); the next job starts from what this one learned.</p></li></ol>')
-                + sec(7, "Where next",
-                      '<ul class="nhnext"><li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
+                + sec(3, "kit", "What you need",
+                      f'<div class="krack" aria-label="What you need">{kit_rack()}</div>'
+                      '<div class="nhkn"><p class="soft">Setup stops only if git, Node, Python or Bash is missing, and names it. Anything else gets a warning, and setup still finishes. '
+                      'The full checks put another company&rsquo;s model on every job.</p>'
+                      '<a class="more" href="requirements.html">The full list &rarr;</a></div>',
+                      "Setup checks each one")
+                + sec(4, "try", "Try it",
+                      '<div class="nhtry">'
+                      '<p class="where">Open your coding agent <b>inside your project&rsquo;s folder</b>, then paste this.'
+                      '<small>The folder must be a git repo. Not sure? Ask your agent: &ldquo;is this a git repo?&rdquo;</small></p>'
+                      + try_plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") +
+                      '<ul class="nhticks"><li><b>It asks first.</b>Your agent asks before it downloads or runs anything. Say yes.</li>'
+                      '<li><b>It finds out the rest.</b>It checks your tools, reads your repo, and asks only what it can&rsquo;t find.</li>'
+                      '<li><b>It never overwrites or commits.</b>It ends with a list of files for you to commit. It never pushes.</li></ul>'
+                      '<div class="nhlearn" id="learn">' + band("Not sure yet?", "Learn it first. Nothing is installed.")
+                      + try_plate("Paste into your coding agent", NEW_HERE_LEARN) + '</div></div>',
+                      "One paste")
+                + sec(5, "guide", "Then what?",
+                      '<div class="nhguide"><div><p class="big">You don&rsquo;t have to learn it all. <em>Your agent does.</em></p>'
+                      '<p>Once it&rsquo;s set up, your coding agent knows the steps, the rules, what&rsquo;s done and what&rsquo;s next. '
+                      'There is no memory or context for you to manage. When in doubt, ask.</p></div>'
+                      + try_plate("Ask your coding agent, any time", "What should I do next?", "go") + '</div>'
+                      '<div class="nhsub"><span class="al">A first job</span><h3>Three things you do</h3></div>'
+                      '<ol class="nhjob">'
+                      '<li><span class="sn" aria-hidden="true">1</span><div><h4>Tell it your idea</h4>'
+                      '<p>It asks a few questions, then writes the ticket: what to build, and what &ldquo;done&rdquo; looks like. A bigger idea becomes a plan, cut into jobs on a board.</p></div>'
+                      '<div class="art">' + try_plate("Type", "/f-survey")
+                      + '<p class="say"><span>Then say what you want, for example</span>&ldquo;Customers can book and pay for an appointment online.&rdquo;</p></div></li>'
+                      '<li><span class="sn" aria-hidden="true">2</span><div><h4>Give it a goal</h4>'
+                      '<p>That line is your yes for the job it names, from the start to the merge. The opener is the short file a job starts from. Running unattended needs Orca.</p>'
+                      '<p>Rather watch? Paste the opener instead, and give each yes yourself.</p></div>'
+                      '<div class="art">' + try_plate("Then type, in a fresh session", ONE_GOAL,
+                                                      alt=f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') + '</div></li>'
+                      '<li><span class="sn" aria-hidden="true">3</span><div><h4>Come back to the proof</h4>'
+                      '<p>A merged pull request (the change), with what was asked, built, tested and found. After a night shift, a morning report lists every job.</p>'
+                      '<p>What runs next is always your pick.</p></div>'
+                      '<div class="art"><div class="nhback"><span class="al">What a finished job leaves</span><em class="stamp">Merged</em>'
+                      f'<b>On file, in your repo</b><ul class="nhticks">{kept}</ul></div></div></li></ol>',
+                      "Your agent is your guide")
+                + sec(6, "next", "Where next",
+                      '<ul class="nhnext"><li><a href="index.html#oj"><b>Watch one night shift</b><span>one line before bed, merged by morning</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
                       '<li><a href="route.html"><b>Order of works</b><span>every step of a job, in order</span><i>Open &rarr;</i></a></li>'
                       '<li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li></ul>')
                 + '</div></div></main>' + self.foot())
         return self.page("New here · Topping Out", "New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.",
-                         START_CSS, "start.html", body)
+                         shared + START_CSS, "start.html", body)
 
     def about(self) -> str:
         """Who drew the plans: the owner, and the systems Topping Out grew from, as the floors of a building."""
@@ -6197,75 +6860,156 @@ class Site:
                          ROLES_CSS + REPO_DESK_CSS, "repo.html", body, subs=[("#folders", "Folders"), ("#follow", "Follow a job")])
 
     def requirements(self) -> str:
-        """The requirements as a site induction: the kit sits in four levels (the ground, the crew, the site, the paperwork),
-        you tap what you have, and your pass fills; a full pass is stamped cleared for site. The install lines are always on the pass.
-        Without JavaScript it is a plain list of the kit."""
+        """The requirements in the home page's own terms. First the kit check: the Try it rack's three bays (needed to start,
+        add after setup, for unattended runs) as a checklist, and a pass that counts what you have, names what is missing and
+        hands over the one paste. Then every tool on a schedule, rows A to F as in the home page's My setup, each tool keyed
+        the same four ways with what it does here. Without JavaScript the checklist still ticks and the page reads as a list."""
         F = FRONT
-        by = {r[2]: r for r in F["req_core"]}
-        levels = [("ground", "Tested on", "Windows 11, with Git Bash and PowerShell. macOS and desktop Linux are expected to work, not yet verified. Or on a Linux server of your own: see Cloud setup.",
-                   ["Windows 11", "Git Bash", "PowerShell", "Linux server"]),
-                  ("crew", "The team", "Who plans and who builds.", ["Claude Code"]),
-                  ("paper", "The paperwork", "Where the records live and what fetches them.", ["Git", "GitHub and gh", "Node", "Python 3"]),
-                  ("site", "The workshop", "Where the builder works, who reviews each job and each PR, and the key the outside readers use.", ["Pi", "Codex", "Orca", "Greptile", "OpenRouter"]),
-                  ("extra", "Optional", "Not needed to start. Each one adds something.", [r[2] for r in F["req_opt"]])]
-        by.update({r[2]: r for r in F["req_opt"]})
-        # what each workshop tool does (SETUP.md §9: all five required; Orca carries the work orders, Greptile reviews every PR)
-        opt_why = {"Pi": "Runs the plan check's OpenRouter readers and agent-council, and is the default builder harness. Claude Code or Antigravity (agy) can build instead, in the same pane.",
-                   "Codex": "The codex CLI, signed in with your ChatGPT subscription: the independent review (another model family reads each job cold) and the plan check's sol seat (GPT-6.2 Sol), at no per-call cost. Required.",
-                   "Orca": "Foreman and builder side by side. Autonomous runs, the night shift and the cloud setup run through it.",
-                   "Greptile": "Reviews every PR before you merge, up to three rounds, each finding checked and fixed.",
-                   "OpenRouter": "Readers from other model families for the plan check and the councils, and voice. Paid calls only within the cap you set."}
-        assert sorted(n for *_, ns in levels for n in ns) == sorted(by), "build_site: every requirement sits in one level"
-
+        by = {r[2]: r for r in F["req_core"] + F["req_opt"]}
         mark = brand_mark
+        kinds = {"need": "Needed to start", "later": "Add after setup", "night": "For unattended runs", "mine": "Mine, yours can differ"}
+        tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>'
 
-        def tile(row, key, lid=""):
-            m, colour, name, role, why = row
-            if lid in ("ground", "extra"):  # the tested machine and the optional kit: shown, not tapped
-                return (f'<li class="kit0"><div class="kb0">{mark(m, colour)}<b>{esc(name)}</b><span class="role">{esc(role)}</span><p>{inline(why)}</p></div></li>')
-            opt = False  # every level counts (SETUP.md §1)
-            return (f'<li class="kit{" opt" if opt else ""}" data-k="{esc(key)}"{" data-opt=1" if opt else ""}><button type="button" aria-pressed="false">{mark(m, colour)}<b>{esc(name)}</b>'
-                    f'<span class="role">{esc(role)}{" &middot; optional" if opt else ""}</span><p>{inline(opt_why[name] if lid == "site" else why)}</p><i class="got" aria-hidden="true">Got it</i></button></li>')
+        # the kit check: the home rack's bays and names (kit_rack), each one a checkbox; the key ties it to its row below
+        bays = [("need", "Needed to start", "/f-setup checks each",
+                 [("claude", "claude", "#D97757", "Claude Code"), ("git", "git", "#F03C2E", "git"), ("node", "nodedotjs", "#5FA04E", "Node 18+"),
+                  ("python", "python", "#3776AB", "Python 3.9+"), ("bash", "gnubash", "#4EAA25", "Bash")]),
+                ("later", "Add after setup", "the full checks",
+                 [("codex", "openai", "", "A second model family, e.g. Codex"), ("greptile", "img:greptile", "", "Greptile"),
+                  ("openrouter", "img:openrouter", "", "OpenRouter key, optional")]),
+                ("night", "For unattended runs", "and night shifts", [("orca", "img:orca", "", "Orca")])]
+        short = {"codex": "a second model family", "openrouter": "an OpenRouter key"}
+        bay_html = "".join(
+            f'<fieldset class="kc-bay {k}"><legend><b>{t}</b><small>{sub}</small></legend><ul>'
+            + "".join(f'<li><label class="kc-i"><input type="checkbox" value="{key}" data-bay="{k}" data-name="{esc(short.get(key, n))}">'
+                      f'<span class="bx" aria-hidden="true">{tick}</span>{mark(m, c)}<span>{esc(n)}</span><i class="ring" aria-hidden="true"></i></label></li>'
+                      for key, m, c, n in items)
+            + '</ul></fieldset>' for k, t, sub, items in bays)
+        n_need = len(bays[0][3])
+        meters = "".join(f'<li class="kc-m" data-bay="{k}">{t}<b>0 / {len(items)}</b></li>' for k, t, _s, items in bays[1:])
+        check = ('<section class="kc" id="check" aria-labelledby="kc-t"><div class="kc-h"><span class="al">Site induction</span><h2 id="kc-t">Kit check</h2>'
+                 '<p>Tick what you already have.</p></div>'
+                 f'<div class="kc-b"><div class="kc-bays">{bay_html}'
+                 '<p class="kc-note">The same three bays as the kit rack on the home page. <code>/f-setup</code> stops only if one of the first five is missing. '
+                 'It warns about Pi, Orca, Greptile and the OpenRouter key, and still finishes.</p></div>'
+                 '<div class="kc-res"><div class="kc-ph"><span>Your pass</span></div><div class="kc-pb">'
+                 f'<div class="kc-dyn"><div class="kc-k">Needed to start</div><div class="kc-count"><b class="kc-n">0</b><i> / {n_need}</i></div>'
+                 '<div class="kc-bar" aria-hidden="true"><i></i></div></div>'
+                 '<div class="kc-dyn" role="status"><p class="kc-msg">Tick what you already have. Five tools get a first job started.</p><ul class="kc-miss" hidden></ul></div>'
+                 f'<p class="kc-nojs">Five tools get a first job started: the first bay. The other two bays can wait until after setup.</p>'
+                 f'<ul class="kc-ms kc-dyn" aria-label="The other two bays">{meters}</ul>'
+                 f'<div class="kc-pf"><span>Sheet {sheet_no("requirements.html")} &middot; Topping Out</span><button type="button" class="kc-reset kc-dyn">Start again</button></div>'
+                 '<div class="kc-stamp" aria-hidden="true">Cleared<br>to start</div></div></div></div>'
+                 '<div class="kc-go"><div><h3 class="kc-goh"><b aria-hidden="true">&rarr;</b><span>Then, one paste</span></h3>'
+                 '<p class="kc-got">It installs what&rsquo;s missing, profiles your repo and asks only what it can&rsquo;t find. It never overwrites or commits.</p></div>'
+                 + try_plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") + '</div></section>')
 
-        blocks = []
-        for lid, title, sub, names in levels:
-            rows = "".join(tile(by[n], n, lid) for n in names)
-            extra = ""
-            if lid == "crew":
-                extra = ('<p class="alt">Or run the foreman or master builder in Antigravity (agy) on a Gemini model. Claude Code is still needed: '
-                         'it grades the site walk and inspects a Gemini model&rsquo;s work (codex when Claude is unavailable). Supported, its first full job still to run.</p>')
-                builders = "".join(tile(b, "builder") for b in F["req_builders"])
-                builders += tile((None, "", "Another builder", "your pick", "Any agent that reads files, runs a shell, writes a report."), "builder")
-                extra += ('<div class="bpick"><h4>And one builder <small>pick one</small></h4>'
-                         '<p>It only builds what the foreman settled, so pick the model for the job: frontier for the hard ones, fast or cheap for the rest. I use Claude Sonnet 5.5 and Claude Haiku 5.5 in Claude Code, Gemini Hydrogen in Antigravity (agy), GPT-6.2 Sol and GPT-6.2 Terra in Pi, and GLM 5.3.</p>'
-                         f'<ul class="kits">{builders}</ul></div>')
-            lvn = {"ground": "Record", "extra": "Extra"}.get(lid, f"Level {len(blocks):02d}")
-            blocks.append(f'<section class="lvl{" lvl0" if lid in ("ground", "extra") else ""}" id="{lid}"><div class="lvh"><span class="lvn">{lvn}</span><h2>{esc(title)}</h2><p>{esc(sub)}</p></div>'
-                          f'<ul class="kits">{rows}</ul>{extra}</section>')
-        total = sum(len(ns) for lid, _t, _s, ns in levels if lid in ("crew", "paper", "site")) + 1  # + the one builder
+        # the schedule. A tool: (name in FRONT, kind, the checklist key it answers to, its label, what it does here: HTML).
+        # Facts: SETUP.md sections 4, 8b, 8c and 9, skills/f-setup/SKILL.md ("Prerequisites", "Required tools"), README "What you need"
+        cloud = '<a href="cloud.html">Cloud setup</a>'
+        rows = [
+            ("ground", "Platform", "Where I run it, every day.", [
+                ("Windows 11", "mine", "", "", "<p>Built and run here, every day, with Claude Code as the foreman, on real repos since September 2026.</p>"),
+                ("Git Bash", "need", "bash", "", "<p>Work orders run in Bash, and most commands with them. On Windows that means Git Bash.</p>"),
+                ("PowerShell", "mine", "", "", '<p>For the calls Git Bash rewrites. See the <a href="#windows">Windows notes</a>.</p>'),
+                ("Linux server", "night", "", "", "<p>An Ubuntu 24.04 server of your own, driven through Orca: jobs and night shifts run while your computer sleeps. "
+                                                  f"About 4 cores, 8 GB of RAM and 50 GB of disk. See {cloud}.</p>")]),
+            ("crew", "Foreman", "Plans, inspects and signs off.", [
+                ("Claude Code", "need", "claude", "", "<p>The foreman or master builder: plans, inspects, signs off. Also a plan-check seat (Opus) when another family wrote the plan.</p>"
+                 '<p class="alt"><b>Or Antigravity (agy)</b> on a Gemini model, as foreman or master builder. Claude Code is still needed: it grades the site walk and '
+                 "inspects a Gemini model&rsquo;s work (codex when Claude is unavailable). Supported, its first full job still to run.</p>"),
+                ("Orca", "night", "orca", "", "<p>Foreman and builder side by side: the foreman sends each work order to the builder in the pane beside it. "
+                                              "Autonomous runs, the night shift and the cloud setup run through it.</p>"
+                                              "<p>Without Orca a job still runs with you there: you carry each one-line pointer to the builder by hand.</p>")]),
+            ("builders", "Builders", "My picks, not requirements. <b>Any model can build.</b>", None),
+            ("site", "Checks", "Someone else reviews every job.", [
+                ("Codex", "later", "codex", "", "<p>The second model family. The codex CLI, signed in with your ChatGPT subscription, runs the independent review "
+                                                "(another model family reads each job cold) and the plan check&rsquo;s sol seat (GPT-6.2 Sol), at no per-call cost.</p>"
+                                                "<p>The method asks for this review on every job. Any second family works, and carrying the brief into its session by hand works too.</p>"),
+                ("Greptile", "later", "greptile", "", "<p>The Greptile app, installed on your repo, reviews every PR before you merge: up to three rounds, each finding checked and fixed.</p>"),
+                ("OpenRouter", "later", "openrouter", "", "<p>Readers from other model families for the plan check and the councils, and voice. "
+                                                          "Paid calls only within the cap you set; tests always run with paid keys stripped.</p>"),
+                ("Pi", "later", "", "optional", "<p>Runs the plan check&rsquo;s OpenRouter readers and agent-council, and is the default builder harness. "
+                                                "Not needed to build: Claude Code or Antigravity (agy) can build instead, in the same pane.</p>"),
+                ("Antigravity", "later", "", "optional", "<p>The agy CLI, signed in with your Antigravity subscription. It adds:</p>"
+                 "<ul><li>a builder option (Gemini Hydrogen);</li><li>the foreman or master builder on a Gemini model;</li>"
+                 "<li>the plan check&rsquo;s Gemini seat (<code>gemini-hydrogen-agy</code>) at no per-call cost, on by default in unattended runs.</li></ul>"
+                 "<p>Without agy that seat runs on OpenRouter. With it, a Gemini seat picked on OpenRouter runs on agy when agy can serve it, so your subscription pays first.</p>")]),
+            ("paper", "Plumbing", "Records, merge, installer, board.", [
+                ("Git", "need", "git", "", "<p>Every job, plan and lesson is a file.</p>"),
+                ("GitHub and gh", "later", "", "", "<p>Work reaches <code>main</code> only by pull request.</p>"),
+                ("Node", "need", "node", "", "<p>Runs the installer and the checks. 18 or later; I run 22.</p>"),
+                ("Python 3", "need", "python", "", "<p>Draws the project board. 3.9 or later; I run 3.12. The Deep Agents add-on needs 3.11.</p>")]),
+            ("extra", "Optional", "Not needed to start. Each one adds something.", [
+                ("Tailscale", "night", "", "", f"<p>A free account. Your computer reaches the Linux server over it, and the server stays off the public internet. See {cloud}.</p>"),
+                ("Topping Out Gaffer", "later", "", "optional", "<p>In this repo only, not installed into yours: ask your live sessions how they&rsquo;re doing, hear stop alerts, reply by voice. "
+                                                               "A voice message is never your word for a gated act. Needs an OpenRouter key.</p>")])]
+        named = sorted(n for _i, _t, _n, tools in rows for n, *_ in (tools or []))
+        assert named == sorted(by), "build_site: every requirement sits on the schedule once"
+
+        def tool(name, kind, key, tag, why):
+            m, colour, _n, role, _w = by[name]
+            attr = f' id="k-{key}" data-k="{key}"' if key else ""
+            return (f'<li class="rt {kind}"{attr}><div class="chip">{mark(m, colour)}<b>{esc(name)}</b><span>{esc(role)}</span>'
+                    f'<i class="rt-have" aria-hidden="true">{tick}</i></div>'
+                    f'<div class="rt-d"><p class="rt-k">{kinds[kind]}{f"<em>&middot; {tag}</em>" if tag else ""}</p>{why}</div></li>')
+
+        def harness(who):  # as on the home page: "OpenAI, in Pi" -> "in Pi"; "Z.ai, on subscription" -> "Z.ai subscription"
+            vendor, how = who.split(", ", 1)
+            return how if how.startswith("in ") else f"{vendor} {how.split(' ', 1)[1]}"
+        picks = "".join(f'<li class="chip mine">{mark(m, c)}<b>{esc(n)}</b><span>{esc(harness(who))}</span><i class="sr">{kinds["mine"]}</i></li>'
+                        for m, c, n, who, _w in F["req_builders"])
+        picks += f'<li class="chip any">{mark(None, "")}<b>Another builder</b><span>your pick</span></li>'
+        hns = "".join(f'<li>{mark(by[n][0], by[n][1])}<b>{label}</b><small>{sub}</small><p>{text}</p></li>' for n, label, sub, text in (
+            ("Claude Code", "Claude Code", "any Claude model", "Uses your Claude plan, the same limit as the foreman."),
+            ("Pi", "Pi", "the default, optional", "Two of my builders run in it. Skip it and build in one of the other two."),
+            ("Antigravity", "Antigravity (agy)", "any model agy lists", "Uses the Google plan agy is signed in with.")))
+        builders = ('<div class="bld"><p><b>A builder is any coding agent that can read a file, run a shell and write a report.</b> '
+                    'It only builds what the foreman settled, so pick the model for the job: frontier for the hard ones, fast or cheap for the rest.</p>'
+                    f'<h4>Where it runs <small>Pick one</small></h4><ul class="hns">{hns}</ul>'
+                    f'<h4>What I build with <small class="q">mine, yours can differ</small></h4><ul class="picks">{picks}</ul></div>')
+        sched = []
+        for k, (rid, title, note, tools) in enumerate(rows):
+            cell = builders if tools is None else '<ul class="rts">' + "".join(tool(*t) for t in tools) + "</ul>"
+            cnt = "any model" if tools is None else f'{len(tools)} tools'
+            sched.append(f'<section class="sch-row" id="{rid}" aria-labelledby="sch-{rid}"><div class="sch-l"><span aria-hidden="true">{"ABCDEF"[k]}</span>'
+                         f'<h3 id="sch-{rid}">{title}</h3><p>{note}</p><div class="cnt">{cnt}</div></div><div class="sch-c">{cell}</div></section>')
+        key = "".join(f'<li class="{k}">{v}</li>' for k, v in kinds.items())
+        schedule = ('<div class="sch"><div class="sch-h"><h2>Every tool, in detail <small>Inspected, in use</small></h2>'
+                    f'<ul class="sch-key" aria-label="Key">{key}</ul></div>{"".join(sched)}</div>')
+
         repo = INSTALL["repo"]
-        install = cmd(INSTALL["steps"][0][2]) + '<p class="pthen">Then, in Claude Code, in your repo:</p>' + cmd(INSTALL["steps"][1][2])
-        pass_card = (f'<aside class="pass" id="pass" aria-live="polite"><div class="clip" aria-hidden="true"></div><div class="ph">Site induction <span>Topping Out</span></div>'
-                     f'<div class="pb"><div class="pname">Kit check</div><div class="pcount"><b class="pn">0</b> / {total}</div>'
-                     f'<div class="pbar" aria-hidden="true"><i></i></div><p class="pmsg">Tap each piece of kit you already have.</p>'
-                     '<div class="pstamp" aria-hidden="true">Cleared<br>for site</div>'
-                     f'<div class="pgo"><p>Two lines and you&rsquo;re on site:</p>{install}</div>'
-                     '<button type="button" class="preset">Start again</button></div></aside>')
+        foot = ('<div class="rfoot"><section class="runs" id="runs"><h2>Runs on</h2>'
+                f'<ul class="os"><li>{mark("windows", "#0078D4")}Windows 11</li><li>{mark("server", "#E95420")}Linux, Ubuntu 24.04</li></ul>'
+                '<p><b>Windows 11, with Claude Code as the foreman,</b> on real repos since September 2026: Git Bash for work orders, Node 22, Python 3.12.</p>'
+                '<p>And Linux: jobs and night shifts run on an Ubuntu 24.04 server through Orca. Nothing in the core method needs Windows.</p>'
+                '<p class="rcloud"><b>Cloud</b><a href="cloud.html">Run it on a server while you sleep &rarr;</a></p></section>'
+                '<section class="yours"><h2>Make it yours</h2><p>It&rsquo;s all plain text. Fork it, swap any part, and it&rsquo;s your setup.</p>'
+                f'<a href="https://github.com/{esc(repo)}/fork">Fork it on GitHub &#8599;</a></section></div>')
+
+        notes = [("Line endings", "A system-wide <code>core.autocrlf=true</code> checks files out as CRLF. Byte-level tests then pass in the worktree and fail after a fresh checkout.",
+                  "Pin LF in the repo: <code>* text=auto eol=lf</code> in <code>.gitattributes</code>, and <code>git config core.autocrlf false</code> there."),
+                 ("Git Bash rewrites paths", "Anything that looks like a path, even <code>HEAD:src/app.py</code>.",
+                  "Prefix the command with <code>MSYS_NO_PATHCONV=1</code>, or run that one git call from PowerShell."),
+                 ("Headless Chrome screenshots", "A relative output path is silently written elsewhere, or not at all.",
+                  "Give it an absolute output path."),
+                 ("The stop watcher can be reaped", "The coding tool may kill background shells under memory pressure, and then the foreman can&rsquo;t see the builder stop.",
+                  "The foreman reads the stop log itself at the start of its next turn. One job reported that <code>CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1</code> stops the reaping: a reported workaround, not a documented setting.")]
+        windows = (f'<section class="wn" id="windows" aria-labelledby="wn-t"><div class="wn-h">{mark("windows", "#0078D4")}<h2 id="wn-t">Windows notes</h2><small>Windows only</small>'
+                   '<p>Each of these cost a turn the first time it bit.</p></div><ol>'
+                   + "".join(f'<li><span aria-hidden="true">{i}</span><b>{t}</b><p>{what}</p><p class="fix"><i>Fix</i>{fix}</p></li>' for i, (t, what, fix) in enumerate(notes, 1))
+                   + '</ol></section>')
+
+        shared = "\n".join(ln for ln in FRONT_CSS.splitlines() if ln.startswith(".tplate"))  # the home page's paste plate, as New here reads it
         body = (f'<main id="req" class="rq"><div class="wrap"><header class="rhead2"><span class="eyebrow">Sheet {sheet_no("requirements.html")} · Requirements</span>'
                 f'<h1>Requirements</h1><p class="lede">{inline(F["install_lede"])}</p></header>'
-                '<p class="intro"><b>Site induction.</b> Tap the kit you already have.</p>'
-                f'<div class="ind"><div class="levels">{"".join(blocks)}</div>{pass_card}</div>'
-                '<div class="two"><div class="ryours"><h3>Make it yours</h3><p>It&rsquo;s all plain text. Fork it, swap any part, and it&rsquo;s your setup.</p>'
-                f'<a class="rfork" href="https://github.com/{esc(repo)}/fork">Fork it on GitHub &#8599;</a></div></div>'
+                f'{check}{schedule}{foot}'
                 f'<section id="addon">{addon_html(parts=True)}</section>'
-                '<div class="wn" id="windows"><h3>Windows notes</h3><ul>'
-                '<li><b>Line endings.</b> Pin LF in the repo (<code>* text=auto eol=lf</code> in <code>.gitattributes</code>) and set <code>core.autocrlf false</code> there.</li>'
-                '<li><b>Git Bash rewrites paths,</b> even <code>HEAD:src/app.py</code>. Prefix with <code>MSYS_NO_PATHCONV=1</code>, or run that call from PowerShell.</li>'
-                '<li><b>Headless Chrome screenshots</b> need an absolute output path.</li></ul></div>'
-                '</div></main>' + REQ_JS + self.foot())
-        return self.page("Requirements · Topping Out", "The setup Topping Out is built and run on, as a site induction: tick off the kit you have, and the pass hands you the install lines.",
-                         ROLES_CSS + REQ_CSS, "requirements.html", body,
-                         subs=[("#ground", "Tested on"), ("#crew", "The team"), ("#paper", "The paperwork"), ("#site", "The workshop"), ("#extra", "Optional"), ("#addon", "The add-on"), ("#windows", "Windows notes")])
+                f'{windows}</div></main>' + REQ_JS + self.foot())
+        return self.page("Requirements · Topping Out", "What Topping Out needs: a kit check for the five tools that start a first job, then every tool in my setup, what it does and when you need it.",
+                         ROLES_CSS + shared + REQ_CSS, "requirements.html", body,
+                         subs=[("#check", "Kit check"), ("#ground", "Platform"), ("#crew", "Foreman"), ("#builders", "Builders"), ("#site", "Checks"), ("#paper", "Plumbing"),
+                               ("#extra", "Optional"), ("#runs", "Runs on"), ("#addon", "The add-on"), ("#windows", "Windows notes")])
 
     def logbook(self) -> str:
         """The Logbook on one screen, like the other sheets: the three card types (sections read from their templates), a card's
@@ -6446,8 +7190,19 @@ class Site:
         out = ['<main><div class="wrap">']
 
         # the site board: who runs this site, and the way in
-        roster = "".join(f'<div class="{"you" if k == "you" else ""}">{ROLE_ICONS[k]}<dt>{esc(r)}</dt><dd>{inline(line)}</dd></div>' for k, r, line in F["roles"])
-        first, then = INSTALL["steps"][0][2], INSTALL["steps"][1][2]
+        role = {k: (r, line) for k, r, line in F["roles"]}
+
+        def seat(k: str, icons: str) -> str:
+            return f'<div class="cs-c">{icons}<b>{esc(role[k][0])}</b><p>{esc(role[k][1])}</p></div>'
+
+        crew = ('<div class="cstrip"><div class="bbh"><span class="al">The crew</span><b>Three seats on every job</b><a href="playbooks.html">Who does what &rarr;</a></div><ul class="cs-g">'
+                '<li><span class="cs-l">Builds it <i>one crew or the other, your pick per job</i></span><div class="cs-alt">'
+                + seat("master", ROLE_ICONS["master"]) + '<span class="cs-or"><span>or</span></span>'
+                + seat("foreman", f'<span class="hats">{ROLE_ICONS["foreman"]}{ROLE_ICONS["builder"]}</span>') + '</div></li>'
+                '<li><span class="cs-l">Checks it</span>' + seat("inspectors", ROLE_ICONS["inspectors"]) + '</li>'
+                '<li class="you"><span class="cs-l">Gives the word</span>' + seat("you", ROLE_ICONS["you"]) + '</li></ul></div>')
+
+        plate, one_goal = try_plate, ONE_GOAL
         repo = INSTALL["repo"]
         out.append(f'<section class="board" id="access" aria-labelledby="h"><div class="haz" role="presentation"></div>'
                    f'<div class="bh">{self.mark}<div><div class="kick">{esc(F["board_kicker"])}</div>'
@@ -6458,15 +7213,18 @@ class Site:
                    '<span class="pips"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>'
                    '</div></div>'
                    f'{one_job_html()}{receipt_html()}'
-                   f'<div class="bb"><dl class="roster">{roster}</dl>'
-                   f'<div class="access" id="install"><span class="al">Try it</span>'
-                   '<p class="pre"><b>To start:</b> git, Node 18+, Python 3.9+, Bash and Claude Code. <code>/f-setup</code> checks the rest: Pi, Codex (ChatGPT), Orca, Greptile and an OpenRouter key (<a href="#needs">what you need</a>).</p>'
-                   f'<ol class="tsteps"><li><span class="tn">1</span><span class="tw">Anywhere</span>{cmd(first)}</li>'
-                   f'<li><span class="tn">2</span><span class="tw">In Claude Code, in your repo</span>{cmd(then)}</li>'
-                   '<li><span class="tn">3</span><span class="tw">Your first job</span><p><code>/f-survey</code> turns an idea into a ticket, <code>/f-schedule</code> cuts a big plan into tickets, or paste the first-job opener for a ticket you have. Then start it with one <code>/goal</code> line, one job or a night shift, or say go and give each word yourself.</p></li></ol>'
-                   '<p class="then2"><code>/f-setup</code> installs what&rsquo;s missing, profiles your repo and asks only what it can&rsquo;t find. It never overwrites or commits.</p>'
-                   f'<a class="gh" href="https://github.com/{esc(repo)}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="{GH_MARK}"/></svg>'
-                   f'<span><b>{esc(repo).replace("/", "/<wbr>")}</b><small>Open source on GitHub · MIT</small></span><i aria-hidden="true">&#8599;</i></a></div></div>'
+                   f'<div class="bb">{crew}'
+                   '<div class="access" id="install"><div class="bbh"><span class="al">Try it</span><b>One paste, then one line</b></div>'
+                   '<ol class="tsteps"><li><span class="tn">1</span><span class="tt">Set it up</span>'
+                   + plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") +
+                   '<div class="tcap"><p>It installs what&rsquo;s missing, profiles your repo and asks only what it can&rsquo;t find. It never overwrites or commits.</p></div></li>'
+                   '<li><span class="tn">2</span><span class="tt">Give it a goal</span>'
+                   + plate("Then type, in a fresh session", one_goal, alt=f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') +
+                   '<div class="tcap"><p>That line is your yes for the one job it names, from the start to the merge. The opener is the short file a job starts from. '
+                   'No ticket yet? <code>/f-survey</code> turns an idea into one.</p></div></li></ol>'
+                   f'<div class="tfoot"><div class="krack" aria-label="What you need">{kit_rack()}</div>'
+                   '<p class="tlinks"><a class="kneed" href="requirements.html">What you need &rarr;</a>'
+                   f'<a class="kgh" href="https://github.com/{esc(repo)}" rel="noopener" target="_blank">{brand_mark("github", "")}<span>github.com/{esc(repo)}&nbsp;&#8599;</span></a><small>Open source, MIT</small></p></div></div></div>'
                    f'</section>')
 
         def sec(n: int, sid: str, title: str, lede: str = "") -> str:
@@ -6475,69 +7233,126 @@ class Site:
 
         # 01 why Topping Out: four pillars
         out.append(sec(1, "pillars", "Why Topping Out", "Named for the day a building's last beam goes on. Here, it's the day every job on a board is done: the project tops out, and the next one starts from it.") + '<div class="hoard" id="hoard"><div class="haz" role="presentation"></div><div class="pillars">' + "".join(
-            f'<article class="pil s-{kind}"><div class="sgn"><svg class="pic" viewBox="0 0 200 130" role="img" aria-label="{esc(sign)}">{svg}</svg>'
-            '<div class="cap" aria-hidden="true"></div></div>'
-            f'<div class="pt"><h3>{esc(ti)}</h3><p class="pw">{inline(w)}</p></div></article>'
-            for (ti, w), (kind, sign, svg) in zip(F["pillars"], SIGNS)) + "</div></div>"
+            f'<article class="pil s-{kind}"><p class="pb">{esc(band)}</p><div class="sgn"><svg class="pic" viewBox="0 0 160 160" role="img" aria-label="{esc(sign)}">{svg}</svg></div>'
+            f'<div class="pt"><h3>{esc(ti)}</h3><p class="pw">{inline(w)}</p><ul class="pf">'
+            + "".join(f'<li class="cmd">{esc(c)}</li>' if c.startswith("/") else f'<li class="lab">{esc(c[:-1])}</li>' if c.endswith(":") else f"<li>{esc(c)}</li>" for c in chips) + "</ul></div></article>"
+            for (ti, w, chips), (kind, band, sign, svg) in zip(F["pillars"], SIGNS)) + "</div></div>"
             + '<script>(function(){var h=document.getElementById("hoard");if(!h)return;if(!window.IntersectionObserver){h.classList.add("live");return}'
               'new IntersectionObserver(function(es){h.classList.toggle("live",es[0].isIntersecting)}).observe(h)})()</script></section>')
 
-        # 02 the route in plain words: four steps once per head, then seven per ticket, each with who does it
-        out.append(sec(2, "route", "Order of works"))
+        # 02 the order, in short: the planning that happens once per head (nothing else on this page explains it),
+        # then one job per ticket (compressed: the scene above plays one), then the topping out. The crew and the
+        # owner's yes are two switches on the per-ticket loop. Every step links to its place on the Order of works sheet.
+        out.append(sec(2, "route", "Order of works")
+                   + '<p class="lede">A <b>head</b> is one outcome you name. It is planned once and cut into tickets on a board. '
+                     'Every ticket is then one job, like the ones in <a href="#oj">Watch one night shift</a>. '
+                     'When every job is done, the board tops out.</p>')
         placed = [s for part in ("route_once", "route_loop") for *_, ids in F[part] for s in ids]
         if sorted(placed) != sorted(steps):
             raise SystemExit(f"build_site: the front page route and the Atlas route disagree: {sorted(set(steps) ^ set(placed))}")
-        role_name = {"foreman": "Foreman", "builder": "Builder", "inspectors": "Inspectors", "you": "You"}
 
-        def phases(items, first=1):
-            li = []
-            for n, (step, who, word, _ids) in enumerate(items, first):
-                # only icon, number, name and who: the skills, notes and "your word" lines live on the Order of works sheet;
-                # the diamond on the track and the key above say where it waits for your word
-                slug = re.sub(r"[^a-z]+", "-", step.lower()).strip("-")
-                ico = f'<svg class="sico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{STEP_ICONS[STEP_NOTES[step][0]]}</svg>'
-                li.append(f'<li><div class="phs{" word" if word else ""}" data-step="{slug}" tabindex="0" role="button" aria-controls="sn-{slug}" aria-pressed="false">'
-                          f'<span class="mk" aria-hidden="true"></span><span class="sih">{ico}<i class="sn">{n:02d}</i></span><b class="vb">{esc(step)}</b>'
-                          f'<span class="who"><b class="r-{who}">{role_name[who]}</b></span></div></li>')
-            return f'<ol class="track" style="--n:{len(li)}">{"".join(li)}</ol>'
+        def ohat(*fills):
+            return "".join('<svg viewBox="3 8 42 29" aria-hidden="true" focusable="false">'
+                           f'<path d="M9 30C9 18 16 11 24 11S39 18 39 30Z" fill="{f}" stroke="#101316" stroke-width="2.6" stroke-linejoin="round"/>'
+                           f'<rect x="5" y="29.5" width="38" height="5.5" fill="{f}" stroke="#101316" stroke-width="2.6" stroke-linejoin="round"/></svg>' for f in fills)
+        OHAT = {"you": ("#E0442F",), "foreman": ("#F4F4EF",), "builder": ("#FBB401",), "master": ("#F07D1A",), "inspectors": ("#3FAE6A", "#B98AE0"), "others": ("#B98AE0",)}
 
-        out.append('<p class="rtkey"><span class="rtl">The same work as <a href="#oj">Watch one night shift</a>, step by step, with the planning before it.</span>'
-                   '<span class="rtk"><i aria-hidden="true"></i>Waits for your /goal, or your word</span></p>'
-                   f'<div class="rt-h">Once per head: plan it, check it, cut it into tickets</div><div class="once">{phases(F["route_once"])}</div>'
-                   f'<div class="shiftbox">'
-                   f'<div class="feed">Then, for every ticket: one job, one branch, one PR</div>'
-                   f'<div class="loop">{phases(F["route_loop"], len(F["route_once"]) + 1)}<span class="ret">&larr; Next job: a fresh session starts here</span><svg class="chev cv-down" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 5.5L7.5 10.5L12.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-left" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M9.5 2.5L4.5 7.5L9.5 12.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg><svg class="chev cv-up" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="M2.5 9.5L7.5 4.5L12.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>'
-                   + WALKER.replace("__WHO__", json.dumps([who for _, who, _, _ in F["route_loop"]])).replace("__SAYS__", json.dumps(WALK_SAYS)) + '</div></div>')
-        mname = {k: nm for k, nm, *_ in F["memory"]}
-        role_of = {s: w for s, w, *_ in F["route_once"] + F["route_loop"]}
+        def owho(kind, label):
+            return f'<span class="ordw">{ohat(*OHAT[kind])}<i>{label}</i></span>'
 
-        # one slim caption under the drawing: it follows the walker, or the step you tap
-        items = []
-        for n, (step, *_rest) in enumerate(F["route_once"] + F["route_loop"], 1):
-            ic, _what, rd, wr, _gate, mem = STEP_NOTES[step]
-            what, gate = STEP_SHORT[step]
-            slug = re.sub(r"[^a-z]+", "-", step.lower()).strip("-")
-            chips = "".join(f'<button type="button" class="mchip m-{d}" data-mem="{k}">{"reads" if d == "reads" else "writes"} {"&larr;" if d == "reads" else "&rarr;"} {esc(mname[k])}</button>' for d, k in mem)
-            items.append(f'<div class="sitem off" data-step="{slug}"><svg class="snico" viewBox="0 0 24 24" aria-hidden="true">{STEP_ICONS[ic]}</svg>'
-                         f'<div class="stx"><b><span class="snum">{n:02d}</span> {esc(step)}</b><p>{inline(what)}</p>'
-                         + f'</div><p class="sgate"><span>Rule</span><b>{inline(gate)}</b></p>' + (f'<div class="mchips">{chips}</div>' if chips else "") + '</div>')
-        out.append('<div class="strip" id="stepbox" aria-live="polite"><div class="stop"><span class="smode">Now</span>'
-                   '<span class="sctl"><button type="button" data-sgo="-1" aria-label="Previous step"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M9 1L2 7l7 6Z M18 1l-7 6 7 6Z" fill="currentColor"/></svg></button>'
-                   '<button type="button" data-play aria-label="Pause"><svg class="ic-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9 6-9 6Z" fill="currentColor"/></svg></button>'
-                   '<button type="button" data-sgo="1" aria-label="Next step"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M2 1l7 6-7 6Z M11 1l7 6-7 6Z" fill="currentColor"/></svg></button></span>'
-                   '<a class="sall" href="route.html">Every detail: the Order of works page &rarr;</a></div>'
-                   + '<div class="sitems">' + "".join(items) + '</div></div>' + ORDER_JS + CONVEYOR
-                   + f'<p class="catalog"><a href="skills.html">{n_skill} skills, {n_agent} agents: every one has its own page &rarr;</a></p></section>')
+        def oico(step):
+            return f'<svg class="ordi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{STEP_ICONS[STEP_NOTES[step][0]]}</svg>'
 
-        # 03 the night shift: a clock from your plan by day to the summary in the morning
-        clock = "".join(f'<li class="ck {kind}"><span class="ckw">{esc(when)}</span><b>{esc(title)}</b><p>{inline(text)}</p>' + (cmd(c) if c else "") + "</li>"
-                        for when, title, text, c, kind in F["shift"])
-        assert len(RULE_ICONS) == len(F["shift_rules"]), "build_site: one pictogram per shift rule"
-        rules = "".join(f'<li>{icon}<span>{inline(r)}</span></li>' for icon, r in zip(RULE_ICONS, F["shift_rules"]))
-        out.append(sec(3, "shift", "The night shift") + f'<p class="lede">{inline(F["shift_lede"])} <a href="cloud.html">On a server of your own</a>, your computer can sleep too.</p>'
-                   + NIGHT_STRIP + morning_html()
-                   + '<div class="rboard"><div class="rbh"><b>Night shift rules</b><span>All workers · every night</span></div>'
-                   + f'<ul>{rules}</ul></div></section>')
+        def oslug(step):
+            return re.sub(r"[^a-z]+", "-", step.lower()).strip("-")
+
+        # once per head: (what happens, who, the skill, what comes out, the rule on it). METHOD.md §11b and each skill's page.
+        ORD_PLAN = {
+            "Shape the idea": ("It asks you a few questions at a time, only the ones that change the plan, and settles the rest from your code.",
+                               owho("you", "You") + owho("foreman", "Foreman"), "f-survey", "A brief", "No question left open."),
+            "Write the plan": ("The whole plan: the goal, the decisions, what must be true at the end, and the tasks. No code yet.",
+                               owho("foreman", "Foreman"), "f-blueprint", "The blueprint", "Every decision made first."),
+            "Check the plan": ("Models from other companies read it cold, with the same checklist. Their findings are combined, not voted on.",
+                               owho("others", "Other model families"), "f-plancheck", "A checked plan", "It passes before it is cut."),
+            "Cut into tickets": ("The plan becomes jobs, in order, one ticket each. Research, or a decision of yours, is a job of its own.",
+                                 owho("foreman", "Foreman"), "f-schedule", "The board", "Written only on your go."),
+        }
+        if list(ORD_PLAN) != [s for s, *_ in F["route_once"]]:
+            raise SystemExit("build_site: the home page's planning cards and FRONT['route_once'] disagree")
+        cards = "".join(
+            f'<li class="ordc"><div class="ordct">{oico(step)}<span class="ordno">{n:02d}</span>'
+            f'<a class="ordsk" href="skills/{sk}.html">/{sk}</a></div>'
+            f'<h3><a href="route.html#{oslug(step)}">{esc(step)}</a></h3><p>{what}</p><div class="ordwho">{who}</div>'
+            f'<div class="ordo"><i>Out</i><span><b>{out_}</b><small>{rule}</small></span></div></li>'
+            for n, (step, (what, who, sk, out_, rule)) in enumerate(ORD_PLAN.items(), 1))
+
+        # for every ticket: seven steps, each with who does it under either crew, and whether it runs on the owner's yes
+        fb_name = {"foreman": "Foreman", "builder": "Builder", "inspectors": "Inspectors"}
+        loop = []
+        for n, (step, who, word, _ids) in enumerate(F["route_loop"], len(F["route_once"]) + 1):
+            line = MB_STEP.get(step, {}).get("lead") or STEP_SHORT[step][0]
+            fb = owho(who, fb_name[who])
+            mb = fb if who == "inspectors" else owho("master", "Master builder")
+            crew_ = fb if fb == mb else f'<span class="ordfb">{fb}</span><span class="ordmb">{mb}</span>'
+            yes = ('<span class="ordy"><i aria-hidden="true"></i>' + ('<em class="ordgo ordup" aria-hidden="true">/goal</em>' if not any("ordgo" in x for x in loop) else "")
+                   + '<em class="ordup ordyg">Yes given</em><em class="ordlv">Waits for you</em></span>'
+                   if word else '<span class="ordy none" aria-hidden="true"></span>')
+            loop.append(f'<li><span class="ordmk" aria-hidden="true"></span><div class="ordct">{oico(step)}<span class="ordno">{n:02d}</span></div>'
+                        f'<div class="ordlt"><b><a href="route.html#{oslug(step)}">{esc(step)}</a></b><p>{esc(line)}</p><div class="ordwho">{crew_}</div></div>{yes}</li>')
+        chev = '<svg class="ordcv {c}" viewBox="0 0 15 15" aria-hidden="true" focusable="false"><path d="{d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>'
+        chevs = (chev.format(c="cv-down", d="M2.5 5.5L7.5 10.5L12.5 5.5") + chev.format(c="cv-left", d="M9.5 2.5L4.5 7.5L9.5 12.5")
+                 + chev.format(c="cv-up", d="M2.5 9.5L7.5 4.5L12.5 9.5"))
+
+        def osw(label, key, opts):
+            return (f'<div class="ordsw" role="group" aria-label="{label}"><span>{label}</span>'
+                    + "".join(f'<button type="button" data-set="{key}" data-v="{v}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>'
+                              for i, (v, t) in enumerate(opts)) + '</div>')
+
+        topout = ('<svg class="ordpic" viewBox="0 0 120 84" aria-hidden="true" focusable="false">'
+                  '<path d="M60 0v8M60 8L16 44M60 8l44 36" fill="none" stroke="#101316" stroke-width="2"/>'
+                  '<path d="M60 44V36" stroke="#101316" stroke-width="2.4"/><path d="M60 14l-8 11h5l-7 10h20l-7-10h5Z" fill="#3FAE6A" stroke="#101316" stroke-width="2" stroke-linejoin="round"/>'
+                  '<rect x="8" y="44" width="104" height="7" fill="#FBB401" stroke="#101316" stroke-width="2"/>'
+                  '<rect x="16" y="51" width="88" height="14" fill="#E3A300" stroke="#101316" stroke-width="2"/>'
+                  '<path d="M30 54v8M46 54v8M74 54v8M90 54v8" stroke="#101316" stroke-width="1.4" opacity=".45"/>'
+                  '<rect x="8" y="65" width="104" height="7" fill="#FBB401" stroke="#101316" stroke-width="2"/></svg>')
+        out.append(
+            '<div class="ord" id="ord" data-crew="fb" data-yes="up">'
+            # A: once per head
+            '<div class="ordz orda"><div class="ordh"><b>Once per head</b><span>Plan it, check it, cut it into tickets. No code yet.</span></div>'
+            f'<ol class="ordplan">{cards}</ol></div>'
+            # the board the plan was cut into: the tickets, one at a time
+            '<div class="ordb"><b class="ordbl">The board</b>'
+            '<ol class="ordtk" aria-label="An example board: job 11 merged, job 12 being built now, jobs 13 and 14 to come, then the head">'
+            '<li class="done"><b>J11</b><span>Merged</span></li><li class="now"><b>J12</b><span>Now</span></li>'
+            '<li class="todo"><b>J13</b><span>Next</span></li><li class="todo"><b>J14</b><span>To come</span></li>'
+            '<li class="head"><b>Head</b><span>your outcome</span></li></ol>'
+            '<span class="ordbn">One ticket at a time, each built on the last. <a href="board.html">See an example board &rarr;</a></span></div>'
+            # B: for every ticket
+            '<div class="ordz ordj"><div class="ordh"><b>For every ticket</b><span>One job, one branch, one pull request.</span></div>'
+            '<div class="ordopts"><div class="ordopt">' + osw("Crew", "crew", [("fb", "Foreman + builder"), ("mb", "Master builder")])
+            + '<p class="ordfb">The foreman plans, writes each work order and checks every change. It never writes product code. The builder builds.</p>'
+            '<p class="ordmb">One session plans the job and builds it. Every review is still done by someone else.</p></div>'
+            '<div class="ordopt">' + osw("Your yes", "yes", [("up", "Up front"), ("lv", "Live")])
+            + '<p class="ordup"><i aria-hidden="true"></i>One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, is your yes at every mark, for the jobs it names. Any stop ends the run and waits for you.</p>'
+            '<p class="ordlv"><i aria-hidden="true"></i>You stay. At every mark it stops and waits for your word: go, open the PR, merge.</p></div></div>'
+            f'<div class="ordloop"><ol class="ordl">{"".join(loop)}</ol>{chevs}'
+            '<span class="ordret">Next ticket: a fresh session, started from files</span></div></div>'
+            # C: topping out
+            '<div class="ordz ordt"><div class="ordh"><b>When every job is done</b><span>The board tops out. You pick what&rsquo;s next.</span></div>'
+            f'<div class="ordtop"><span class="ordpt">{topout}</span>'
+            '<p>The board is frozen as the project&rsquo;s record, with what was built and what is carried over. '
+            'It offers three to five candidate next heads. You pick one, whenever you&rsquo;re ready. It is never picked for you.</p>'
+            '<div class="ordnx"><span>Candidate next heads</span><ul aria-hidden="true"><li>A</li><li class="pick">B</li><li>C</li></ul>'
+            '<small>Your pick starts a new board.</small></div></div></div>'
+            '</div>'
+            '<script>(function(){var o=document.getElementById("ord");if(!o)return;o.classList.add("js");'
+            '[].forEach.call(o.querySelectorAll("[data-set]"),function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-set");'
+            'o.setAttribute("data-"+k,b.getAttribute("data-v"));[].forEach.call(o.querySelectorAll(\'[data-set="\'+k+\'"]\'),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})})})})()</script>'
+            f'<p class="ordmore"><a class="ordall" href="route.html">Every step in full: the Order of works page &rarr;</a>'
+            f'<a href="skills.html">{n_skill} skills, {n_agent} agents: every one has its own page &rarr;</a></p></section>')
+
+        # 03 the night shift: the morning after. The scene up top tells the night; this is the report that waits, and the rules that end a shift
+        out.append(sec(3, "shift", "The night shift", F["shift_lede"]) + shift_html() + "</section>")
 
         # 04 nothing is lost: what one session hands the next
         out.append(sec(4, "lost", "Nothing is lost", F["lost_lede"]) + memmap_html()
@@ -6545,13 +7360,20 @@ class Site:
                    + MEMORY_JS.replace("__TOUR__", json.dumps(MEMORY_TOUR)) + CALLOUT_JS + '</section>')
 
 
-        # 03 the skeptic, as a site inspection report
+        # 05 the skeptic: the questions as signs on the site office door with one answer on the notice beside it (wide, with JS),
+        # and the query log under it: every question with its answer in one line, the proof and source one click in (all widths, no JS needed)
         assert len(STICKERS) == len(F["skeptic"]), "build_site: one sticker per skeptic query"
+        nq = len(F["skeptic"])
+        def see(lk):
+            return f'<a class="seeit" href="{lk[1]}">{esc(lk[0])} {"&uarr;" if lk[1].startswith("#") else "&rarr;"}</a>'
         stickers = "".join(f'<button type="button" class="stk {style}" data-q="{i}" aria-pressed="{"true" if i == 1 else "false"}" aria-controls="ans-{i}"><b>{i:02d}</b>{esc(short)}</button>'
-                           for i, (short, style) in enumerate(STICKERS, 1))
-        answers = "".join(f'<article class="ans" id="ans-{i}" data-a="{i}"><div class="ah"><span>Site office</span><span>Query {i:02d} of {len(F["skeptic"]):02d}</span></div>'
-                          f'<h3>{esc(q)}</h3><p class="lead">{inline(a)}</p><p class="pr"><span>Proof</span><b>{inline(pr)}</b></p><p class="ev">Source: {inline(ev)}</p></article>'
-                          for i, (q, a, pr, ev) in enumerate(F["skeptic"], 1))
+                           for i, (short, style, _bg, _fg) in enumerate(STICKERS, 1))
+        answers = "".join(f'<article class="ans" id="ans-{i}" data-a="{i}"><div class="ah"><span>Site office</span><span>Query {i:02d} of {nq:02d}</span></div>'
+                          f'<h3>{esc(q)}</h3><p class="lead">{inline(a)}</p><p class="pr"><span>Proof</span><b>{inline(pr)}</b></p><p class="ev">Source: {inline(ev)}</p><p class="go">On this site: {see(lk)}</p></article>'
+                          for i, (q, a, pr, ev, lk) in enumerate(F["skeptic"], 1))
+        log = "".join(f'<details class="query" data-q="{i}"><summary><b style="--c:{bg};--k:{fg}">{i:02d}</b><span class="qq">{esc(q)}</span><span class="qa">{inline(a)}</span><i aria-hidden="true"></i></summary>'
+                      f'<div class="resp"><p class="pr"><span>Proof</span><b>{inline(pr)}</b></p><p class="ev">Source: {inline(ev)}</p><p class="go">On this site: {see(lk)}</p></div></details>'
+                      for i, ((q, a, pr, ev, lk), (_s, _st, bg, fg)) in enumerate(zip(F["skeptic"], STICKERS), 1))
         out.append(sec(5, "why", "But why not just&hellip;?")
                    + '<div class="office" id="office"><div class="cabin"><div class="roof" aria-hidden="true"></div>'
                    '<div class="plate-so" aria-hidden="true">Site office</div>'
@@ -6560,10 +7382,17 @@ class Site:
                    f'<div class="stks" role="group" aria-label="Questions a skeptic stuck on the door">{stickers}</div>'
                    '<div class="skid" aria-hidden="true"></div></div>'
                    f'<div class="answers">{answers}<div class="anext"><button type="button">Next question &rarr;</button><span class="tally" aria-live="polite"></span></div></div></div>'
-                   '<script>(function(){var o=document.getElementById("office");if(!o)return;o.classList.add("js");'
-                   'var b=[].slice.call(o.querySelectorAll(".stk")),a=[].slice.call(o.querySelectorAll(".ans")),tl=o.querySelector(".tally"),cur=1;o.querySelector(".anext button").addEventListener("click",function(){show(String(cur%b.length+1))});'
-                   'function show(n){b.forEach(function(x){var on=x.dataset.q===n;x.setAttribute("aria-pressed",on?"true":"false");if(on)x.classList.add("seen")});cur=+n;var k=o.querySelectorAll(".stk.seen").length;tl.textContent=k===b.length?"All "+k+" answered":k+" of "+b.length+" answered";a.forEach(function(x){x.hidden=x.dataset.a!==n})}'
-                   'b.forEach(function(x){x.addEventListener("click",function(){show(x.dataset.q)})});show("1")})()</script></section>')
+                   f'<div class="qlog" id="qlog"><div class="qh"><span>Query log</span><span class="qn">{nq} queries. Open a line for its proof and source.</span>'
+                   f'<button type="button" class="qall" aria-expanded="false" hidden>Open all</button></div>{log}</div>'
+                   '<script>(function(){var o=document.getElementById("office"),g=document.getElementById("qlog");if(!o||!g)return;o.classList.add("js");'
+                   'var b=[].slice.call(o.querySelectorAll(".stk")),a=[].slice.call(o.querySelectorAll(".ans")),d=[].slice.call(g.querySelectorAll("details")),tl=o.querySelector(".tally"),all=g.querySelector(".qall"),cur=1;'
+                   'function seen(n){b[n-1].classList.add("seen");var k=o.querySelectorAll(".stk.seen").length;tl.textContent=k===b.length?"All "+k+" answered":k+" of "+b.length+" answered"}'
+                   'function show(n){b.forEach(function(x){x.setAttribute("aria-pressed",x.dataset.q===n?"true":"false")});cur=+n;seen(cur);a.forEach(function(x){x.hidden=x.dataset.a!==n})}'
+                   'function sync(){var k=d.filter(function(x){return x.open}).length,on=k===d.length;all.textContent=on?"Close all":"Open all";all.setAttribute("aria-expanded",on?"true":"false")}'
+                   'o.querySelector(".anext button").addEventListener("click",function(){show(String(cur%b.length+1))});'
+                   'b.forEach(function(x){x.addEventListener("click",function(){show(x.dataset.q)})});'
+                   'd.forEach(function(x){x.addEventListener("toggle",function(){if(x.open)seen(+x.dataset.q);sync()})});'
+                   'all.hidden=false;all.addEventListener("click",function(){var on=all.getAttribute("aria-expanded")!=="true";d.forEach(function(x){x.open=on});sync()});show("1")})()</script></section>')
 
         # 04 install, in full: what the board's two commands need and lay out, then updating, then by hand
         plan = repo_plan()
@@ -6572,45 +7401,85 @@ class Site:
         upd = INSTALL["steps"][2]
         first, then = INSTALL["steps"][0][2], INSTALL["steps"][1][2]
         by_req = {r[2]: r for r in F["req_core"] + F["req_opt"]}
-        tag_order = ["Windows 11", "Git Bash", "PowerShell", "Linux server", "Claude Code", "Codex", "Antigravity", "Pi", "Orca", "Greptile", "OpenRouter", "Git", "GitHub and gh", "Node", "Python 3"]
-        assert set(r[2] for r in F["req_core"]) <= set(tag_order) <= set(by_req), "build_site: every requirement has a tag on the front page"
-        # the builders I use sit together, one amber row after the workspace
-        bnames = [b[2] for b in F["req_builders"]]
-        tag_rows = [by_req[n][:4] for n in tag_order]
-        at = tag_order.index("Orca") + 1
-        for k, (bm, _bc, bname, bwho, _bwhy) in enumerate(F["req_builders"]):
-            tag_rows.insert(at + k, (bm, "", bname, "the builder, " + bwho.split(", ", 1)[1]))
-        req = "".join(f'<li class="ptag{" pb" if nm in bnames else ""}" style="--i:{k}">{brand_mark(m, c)}<b>{esc(nm)}</b><span>{esc(role)}</span></li>'
-                      for k, (m, c, nm, role) in enumerate(tag_rows))
+        # my setup, as a schedule: five rows by role, each chip keyed the way the Try it rack is (needed to start, add after setup,
+        # for unattended runs) plus "mine" for what is only my pick. Pi shows only as the harness two of my builders run in (optional).
+        bench = [("Platform", "Where I run it, every day.",
+                  [("Windows 11", "mine", ""), ("Git Bash", "need", ""), ("PowerShell", "mine", ""), ("Linux server", "night", "")]),
+                 ("Foreman", "Plans, inspects and signs off.",
+                  [("Claude Code", "need", "the foreman"), ("Orca", "night", "")]),
+                 ("Builders", "My picks, not requirements. <b>Any model can build.</b>", None),
+                 ("Checks", "Someone else reviews every job.",
+                  [("Codex", "later", "the second family"), ("Greptile", "later", "PR review rounds"), ("OpenRouter", "later", "the key, optional"),
+                   ("Antigravity", "later", "extra Gemini seat")]),
+                 ("Plumbing", "Records, merge, installer, board.",
+                  [("Git", "need", ""), ("GitHub and gh", "later", ""), ("Node", "need", "22 here, min 18"), ("Python 3", "need", "3.12 here, min 3.9")])]
+        bench_key = {"need": "Needed to start", "later": "Add after setup", "night": "For unattended runs", "mine": "Mine, yours can differ"}
+        shown = {n for _t, _n, chips in bench for n, _k, _r in (chips or [])}
+        assert set(r[2] for r in F["req_core"]) - {"Pi"} <= shown <= set(by_req), "build_site: every requirement but Pi has a chip on the front page"
+        chip_i = 0
+
+        def chip(m, c, nm, role, kind):
+            nonlocal chip_i
+            chip_i += 1
+            return (f'<li class="mys-c {kind}" style="--i:{chip_i}">{brand_mark(m, c)}<b>{esc(nm)}</b><span>{esc(role)}</span>'
+                    f'<i class="mys-sr">{bench_key[kind]}</i></li>')
+
+        def harness(who):  # "OpenAI, in Pi" -> "in Pi"; "Z.ai, on subscription" -> "Z.ai subscription"
+            vendor, how = who.split(", ", 1)
+            return how if how.startswith("in ") else f"{vendor} {how.split(' ', 1)[1]}"
+        rows = []
+        for k, (title, note, chips) in enumerate(bench):
+            if chips is None:
+                cells = "".join(chip(bm, bc, bname, harness(bwho), "mine") for bm, bc, bname, bwho, _why in F["req_builders"])
+            else:
+                cells = "".join(chip(by_req[n][0], by_req[n][1], n, role or by_req[n][3], kind) for n, kind, role in chips)
+            rows.append(f'<div class="mys-row"><div class="mys-l"><span aria-hidden="true">{"ABCDE"[k]}</span><h4>{title}</h4><p>{note}</p></div>'
+                        f'<ul class="mys-chips{"" if chips else " picks"}">{cells}</ul></div>')
+        req = "".join(rows)
+        key = "".join(f'<li class="{k}">{v}</li>' for k, v in bench_key.items())
         repo = INSTALL["repo"]
         out.append(sec(6, "needs", "Requirements", F["install_lede"])
-                   + '<div class="req"><div class="rmine" id="ptags"><h3>My setup <small>Inspected, in use</small></h3>'
-                   f'<ul class="ptags">{req}</ul></div>'
-                   '<div class="rside"><div class="rno rtest"><h3>Tested on</h3><p><b>Windows 11, with Claude Code as the foreman.</b> macOS and desktop Linux are expected to work, not yet verified.</p><p class="rcloud"><b>Cloud</b><a href="cloud.html">Run it on a server while you sleep &rarr;</a></p></div>'
-                   '<div class="ryours"><h3>Make it yours</h3><p>It&rsquo;s all plain text. Fork it, swap any part, and it&rsquo;s your setup.</p>'
+                   + '<div class="mys" id="mys"><div class="mys-h"><h3>My setup <small>Inspected, in use</small></h3>'
+                   f'<ul class="mys-key" aria-label="Key">{key}</ul></div>{req}</div>'
+                   '<div class="mys-foot"><div class="rno rtest"><h3>Runs on</h3><p><b>Windows 11, with Claude Code as the foreman,</b> on real repos since September 2026.</p><p>And Linux: jobs and night shifts run on an Ubuntu 24.04 server through Orca.</p><p class="rcloud"><b>Cloud</b><a href="cloud.html">Run it on a server while you sleep &rarr;</a></p></div>'
+                   '<div class="ryours"><div><h3>Make it yours</h3><p>It&rsquo;s all plain text. Fork it, swap any part, and it&rsquo;s your setup.</p></div>'
                    f'<a class="rfork" href="https://github.com/{esc(repo)}/fork">Fork it on GitHub &#8599;</a></div>'
-                   '<a class="rmore" href="requirements.html"><b>Every tool, in detail</b><span>What each one does here, and the builders I&rsquo;ve used</span><i aria-hidden="true">&rarr;</i></a></div></div>'
+                   '<a class="rmore" href="requirements.html"><b>Every tool, in detail</b><span>What each one does here, and the builders I&rsquo;ve used</span><i aria-hidden="true">&rarr;</i></a></div>'
                    + f'<div class="upd">{cmd(upd[2])}<p>{inline(upd[0])}: {inline(upd[1][:1].lower() + upd[1][1:])}</p></div>'
                    + '<details class="byhand"><summary>Prefer to copy the files by hand?</summary>'
                    '<p>This is the installer from <code>SETUP.md</code> section 1, the same on Windows, macOS and Linux. Fill in the two paths, run the dry run, then the install. It copies only what is missing and writes an install receipt.</p>'
                    f'{cmd(script)}<p>Then write the repo profile (<code>templates/REPO-PROFILE.md</code>) and the test adapter, and check the install:</p>{cmd(check)}'
                    '<p><a class="treelink" href="repo.html">Every folder it adds, and where a job&#39;s files go &rarr;</a></p></details>'
                    + addon_html() + enforced_html()
-                   + '<div class="notice gaps"><b>Known gaps</b><div><ul>' + "".join(f"<li>{inline(g)}</li>" for g in F["gaps"]) + "</ul></div></div>"
-                   '<script>(function(){var t=document.getElementById("ptags");if(!t)return;t.classList.add("js");'
+                   + snag_html(F["gaps"]) +
+                   '<script>(function(){var t=document.getElementById("mys");if(!t)return;t.classList.add("js");'
                    'if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches){t.classList.add("live");return}'
-                   'var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){t.classList.add("live");io.disconnect()}},{threshold:.25});io.observe(t)})()</script></section>')
+                   'var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){t.classList.add("live");io.disconnect()}},{threshold:.15});io.observe(t)})()</script></section>')
 
-        # 05 see it: one card per sheet of the site
-        out.append(sec(7, "see", "See it") + '<div class="see">')
+        # 05 see it: the drawing register, the other sheets in three sets of three (FRONT["see_sets"])
         sheet_no = {h: i for i, (h, _) in enumerate(SHEETS, 1)}
-        for h, name, what, flag, prev, _src in F["see"]:
-            no = sheet_no.get(h.split("#")[0], 0)
-            shot = (f'<span class="shot"><img class="pl" src="assets/see/{prev}-light.webp" alt="" loading="lazy" width="840" height="{1110 if prev == "atlas" else 1350}">'
-                    f'<img class="pd" src="assets/see/{prev}-dark.webp" alt="" loading="lazy" width="840" height="{1110 if prev == "atlas" else 1350}"><i class="bolts" aria-hidden="true"></i></span>')
-            out.append(f'<a class="card" href="{h}"><div class="sh"><span>Sheet</span><b>{no:02d}</b></div>{shot}<div class="cb"><b>{esc(name)}</b><span>{esc(what)}</span>'
-                       + (f"<em>{esc(flag)}</em>" if flag else "") + "</div></a>")
-        out.append('</div></section>' + CLOSER.replace("__CMD__", f'<span class="clstep"><b>1</b>Anywhere</span>{cmd(INSTALL["steps"][0][2])}<span class="clstep"><b>2</b>In Claude Code, in your repo</span>{cmd(INSTALL["steps"][1][2])}').replace("__REPOB__", esc(INSTALL["repo"]).replace("/", "/<wbr>")).replace("__REPO__", esc(INSTALL["repo"])).replace("__MARK__", self.mark).replace("__GH__", GH_MARK).replace("</div></div></section>", TOPOUT_NOTE + "</div>" + topout_svg(FRONT_FLOORS) + "</div></section>") + '</div></main>' + self.foot() + THREE_JS + TOWER_JS.replace("__CAPS__", json.dumps(F["night_caps"])))
+        see = {row[0]: row for row in F["see"]}
+        placed = [h for _t, _n, hs in F["see_sets"] for h in hs]
+        if sorted(placed) != sorted(see) or len({len(hs) for _t, _n, hs in F["see_sets"]}) != 1:
+            raise SystemExit('build_site: FRONT["see_sets"] must hold every sheet in FRONT["see"] once, the same number in each set')
+        n_skill, n_agent = self.counts()
+        nos = sorted(sheet_no[h] for h in see)
+        reg = [f'<div class="reg"><div class="reg-h"><span>Drawing register</span><span class="rgn">{len(see)} more sheets, {nos[0]:02d} to {nos[-1]:02d}, in {len(F["see_sets"])} sets.</span></div>']
+        for k, (set_title, set_note, hs) in enumerate(F["see_sets"]):
+            hs = sorted(hs, key=sheet_no.get)
+            reg.append(f'<section class="reg-set" aria-labelledby="reg-{k}"><div class="reg-l"><span aria-hidden="true">{"ABCDE"[k]}</span><h3 id="reg-{k}">{esc(set_title)}</h3>'
+                       f'<p>{esc(set_note)}</p><small>Sheets {" &middot; ".join(f"{sheet_no[h]:02d}" for h in hs)}</small></div><ul class="reg-c">')
+            for h in hs:
+                _h, name, what, flag, prev, _src = see[h]
+                ih = 1110 if prev == "atlas" else 1350
+                shot = (f'<span class="shot"><img class="pl" src="assets/see/{prev}-light.webp" alt="" loading="lazy" width="840" height="{ih}">'
+                        f'<img class="pd" src="assets/see/{prev}-dark.webp" alt="" loading="lazy" width="840" height="{ih}"><i class="bolts" aria-hidden="true"></i></span>')
+                reg.append(f'<li><a class="card" href="{h}">{shot}<span class="tb"><span class="tn">Sheet<b>{sheet_no[h]:02d}</b></span>'
+                           f'<span class="tt"><b>{esc(name)}</b><span>{esc(what.format(skills=n_skill, agents=n_agent))}</span>'
+                           + (f"<em>{esc(flag)}</em>" if flag else "") + '</span></span><span class="go">Open sheet<i aria-hidden="true">&rarr;</i></span></a></li>')
+            reg.append("</ul></section>")
+        out.append(sec(7, "see", "See it") + "".join(reg) + "</div>")
+        out.append('</section>' + CLOSER.replace("__CMD__", f'<span class="clstep"><b>1</b>Anywhere</span>{cmd(INSTALL["steps"][0][2])}<span class="clstep"><b>2</b>In Claude Code, in your repo</span>{cmd(INSTALL["steps"][1][2])}').replace("__REPOB__", esc(INSTALL["repo"]).replace("/", "/<wbr>")).replace("__REPO__", esc(INSTALL["repo"])).replace("__MARK__", self.mark).replace("__GH__", GH_MARK).replace("</div></div></section>", TOPOUT_NOTE + "</div>" + topout_svg(FRONT_FLOORS) + "</div></section>") + '</div></main>' + self.foot() + THREE_JS + TOWER_JS.replace("__CAPS__", json.dumps(F["night_caps"])))
         out.append(BUILD_JS)
         return self.page(F["title"], F["description"], FRONT_CSS + BUILD_CSS, "index.html", "".join(out), subs=FRONT_SUBS)
 

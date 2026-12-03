@@ -258,9 +258,9 @@ tailscale serve --bg --https=4111 http://127.0.0.1:4111
 
 ## 9 · Tested setup
 
-**Tested:** Windows 11, Claude Code as the foreman, Git Bash for work orders, Node 22, Python 3.12, on real repos since September 2026. That is the only configuration every step has run on. **Also run:** jobs and night shifts on an Ubuntu 24.04 server through Orca (§8b).
+**Tested:** Windows 11, Claude Code as the foreman, Git Bash for work orders, Node 22, Python 3.12, on real repos since September 2026. **Also run:** jobs and night shifts on an Ubuntu 24.04 server through Orca (§8b).
 
-**Expected to work, not yet verified:** macOS, and Linux as a desktop. The installer and the checks are Node and Python, the work orders are Bash, and nothing in the core method needs Windows (the voice add-on's playback does); the Windows-specific parts are workarounds (§8). If something breaks on another system, it is most likely a path or shell difference an agent can fix in place.
+**macOS and desktop Linux:** nothing in the core method needs Windows. The installer and the checks are Node and Python, the work orders are Bash, and the Windows-specific parts are workarounds (§8); only the voice add-on's playback needs Windows. If something breaks on another system, it is most likely a path or shell difference an agent can fix in place.
 
 | Part | Needed | Notes |
 |---|---|---|

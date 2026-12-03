@@ -160,57 +160,166 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 .rcloud{display:flex;align-items:center;gap:10px;margin-top:12px!important;padding-top:12px;border-top:2px dashed var(--line);font-weight:600}
 .rcloud b{flex:none;padding:5px 8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316}
 .access .then2{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
-/* the Deep Agents add-on */
-.addon{margin-top:22px;border:3px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
-.addon .adh{padding:16px 18px 12px;border-bottom:2px solid var(--ink)}
-.addon .adt{display:inline-block;margin-bottom:8px;padding:4px 7px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--ground)}
-.addon h3{margin:0 0 6px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.addon .adh p{margin:0;font-size:14.5px;line-height:1.5;max-width:68ch}
-.addon .adparts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.addon .adparts li{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.addon .adparts code{align-self:flex-start;font:700 12.5px/1.2 "Martian Mono",ui-monospace,monospace;padding:4px 7px;background:#FBB401;color:#101316;border:2px solid #101316}
-.addon .adparts span{font-size:13.5px;line-height:1.45;color:var(--ink-2)}
-.addon .adneed{margin:0;padding:9px 18px;font:400 12px/1.5 "Public Sans",system-ui,sans-serif;color:var(--ink-3)}
-/* enforced, or only instructed: each promise, what keeps it, and what it doesn't stop */
-.enf{margin-top:26px}
-.enf h3{margin:0 0 6px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.enf h3 small{margin-left:8px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:none;color:var(--ink-3)}
-.enf>p{margin:0 0 12px;color:var(--ink-2);font-size:14.5px}
-.enf ul{list-style:none;margin:0;padding:0;border:2px solid var(--ink)}
-.enf li{border-bottom:1px solid var(--line);background:var(--panel)}
-.enf summary{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:6px 14px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none}
-.enf summary::-webkit-details-marker{display:none}
-.enf summary:hover{background:var(--panel-2)}
-.enf summary i{font:700 16px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;color:var(--ink-3);text-align:center}
-.enf summary i::before{content:"+"}.enf details[open] summary i::before{content:"\2212"}
-.enf .elb{display:block;margin-bottom:2px;font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.enf details>p{margin:0 14px 10px}
-.enf li:last-child{border-bottom:0}
-.enf summary>b{font-weight:600;font-size:14.5px;line-height:1.4}
-.enf .eby{justify-self:end;padding:5px 8px;font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;border:2px solid #101316;text-align:right}
-.enf li.chk .eby{background:#1E7B4A;color:#F4F4EF}
-.enf li.ins .eby{background:repeating-linear-gradient(-45deg,#FBB401 0 6px,#F4D47A 6px 12px);color:#101316}
-.enf details p{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-.enf details p.egap{padding-left:10px;border-left:3px solid #C42B1C}
-@media (max-width:560px){.enf summary{grid-template-columns:minmax(0,1fr) 16px}.enf .eby{grid-row:2;justify-self:start;text-align:left}}
-
-/* the add-on's kit: needs, installed for you, optional; LangChain's logos, light or dark file by theme, with clear space */
-.addon .adkit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1fr);border-bottom:2px solid var(--ink)}
-.addon .adc{padding:14px 16px 16px;border-right:1px solid var(--line)}.addon .adc:last-child{border-right:0}
-.addon .adc h4{margin:0 0 10px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.addon .adc h4 small{margin-left:6px;padding:3px 5px;font-size:9px;letter-spacing:.08em;background:#FBB401;color:#101316}
-.addon .adc ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.addon .adc li{display:grid;gap:4px}.addon .adc li>span,.addon .adpy span{font-size:13px;line-height:1.45;color:var(--ink-2)}
-.addon .lcrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.addon .lcrow .lcl{padding:4px 0}
-.addon .adin li>span b{font:700 13px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--ink)}
-.addon .lcl{display:block;padding:12px 0 8px}.addon .lcl img{display:block;height:22px;width:auto;max-width:100%}
+/* the Deep Agents add-on: who it fits and its spec plate, the one question setup asks, the four parts a yes puts in */
+.addon{margin-top:26px;border:3px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);container:addon/inline-size}
+.addon p,.addon h3,.addon h4,.addon dl,.addon dd,.addon ol,.addon ul{margin:0;padding:0}.addon ol,.addon ul{list-style:none}
+.addon code{font-family:"Martian Mono",ui-monospace,monospace;background:none;padding:0;border:0}
+.addon .adh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:20px 36px;align-items:center;padding:22px 24px 24px}
+.addon .adtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.addon .adt{padding:5px 8px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--ink);background:var(--ink);color:var(--ground)}
+.addon .adt.off{background:none;color:var(--ink-2);border-style:dashed}
+.addon h3{font:800 46px/.92 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
+.addon .adhd>p{margin-top:12px;font-size:15.5px;line-height:1.5;color:var(--ink-2);max-width:60ch}.addon .adhd>.adtags{margin-top:0}
+.addon .adhd>.adnone{margin-top:10px;padding-left:10px;border-left:4px solid #FBB401;font-weight:700;color:var(--ink)}
+.addon .adplate{position:relative;border:2px solid var(--ink);background:var(--ground);box-shadow:4px 4px 0 #FBB401;margin-right:4px}
+.addon .adplate>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line)}
+.addon .adplate dt{font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adplate dd{font:600 12.5px/1.35 "Public Sans",system-ui,sans-serif;color:var(--ink)}
+.addon .adplate .adpv{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 12px 11px;border-top:0;background:#FBB401}
+.addon .adplate .adpv dt{color:#101316}
+.addon .adplate .adpv dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;color:#101316}
+.addon .adplate .adpv code{font-size:13px;font-weight:700}
+.addon .adplate .adpv b{font:800 34px/.8 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em}
+.addon .adplate .adpv i{margin-left:auto;align-self:center;padding:4px 6px;font:700 9px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401}
+.addon .adpy{display:flex;align-items:center;gap:8px}
+.addon .adpy .lg{flex:none;width:22px;height:22px;display:grid;place-items:center;border:1.5px solid #101316;background:#fff}.addon .adpy .lg svg{width:14px;height:14px}
+/* the gate: setup's question on a dark plate in both themes, and what each answer does */
+.addon .adgate{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);background:#101316;color:#F4F4EF;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.addon .adq{padding:0 24px 20px;border-right:2px dashed #3A4046}
+.addon .adk{display:flex;align-items:center;gap:7px;margin:0 -24px 16px;padding:9px 24px;background:#1B2024;border-bottom:2px solid #2A3036;font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9AA3AB}
+.addon .adk i{flex:none;width:10px;height:10px;border-radius:50%;background:#3A4046}.addon .adk i:first-child{background:#FBB401}
+.addon .adk span{margin-left:6px}.addon .adk code{color:#FBB401;font-weight:700;text-transform:none;letter-spacing:.04em;font-size:11px}
+.addon .adq q{display:block;quotes:none;font:600 17px/1.55 "Martian Mono",ui-monospace,monospace;color:#F4F4EF;padding-left:1.3em;text-indent:-1.3em}
+.addon .adq q::before{content:"? ";color:#FBB401;font-weight:700}
+.addon .lcrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:16px;padding-left:22px}
+.addon .lcl{display:block}.addon .lcl img{display:block;height:20px;width:auto;max-width:100%}
 .addon .lcl .dk{display:none}
 :root[data-theme="dark"] .addon .lcl .lt{display:none}:root[data-theme="dark"] .addon .lcl .dk{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .addon .lcl .lt{display:none}:root:not([data-theme="light"]) .addon .lcl .dk{display:block}}
-.addon .adpy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center}
-.addon .adpy .lg{grid-row:1/span 2;width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);background:#fff}.addon .adpy .lg svg{width:24px;height:24px}
-.addon .adpy b{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-@media (max-width:820px){.addon .adkit{grid-template-columns:1fr}.addon .adc{border-right:0;border-bottom:1px solid var(--line)}.addon .adc:last-child{border-bottom:0}}
+.addon .adgate .lcl .lt{display:none!important}.addon .adgate .lcl .dk{display:block!important}
+.addon .adans{display:grid;align-content:center;gap:0;padding:8px 24px}
+.addon .adans li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;padding:11px 0;border-top:1px solid #2A3036}
+.addon .adans li:first-child{border-top:0}
+.addon .adans span span{white-space:nowrap;font:inherit;color:inherit}.addon .adans span i{margin-left:4px;font:700 16px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;color:#FBB401}
+.addon .adans b,.addon .adph b{padding:7px 4px;text-align:center;white-space:nowrap;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border:2px solid #F4F4EF;color:#F4F4EF}
+.addon .adans .y b,.addon .adph b{background:#FBB401;border-color:#FBB401;color:#101316}
+.addon .adans .u b{border-style:dashed;border-color:#8A938D;color:#C9CFC7}
+.addon .adans span{font-size:13.5px;line-height:1.45;color:#B4BBB6}.addon .adans .y span{font-size:15px;font-weight:700;color:#F4F4EF}
+.addon .adans code{font-size:11.5px;color:#E7EAE5}
+/* the four parts */
+.addon .adph{display:flex;align-items:center;gap:10px;padding:12px 24px;border-bottom:2px solid var(--ink);background:var(--panel-2);font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.addon .adph b{padding:6px 12px;border-color:#101316}.addon .adph small{margin-left:auto;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;color:var(--ink-3);text-align:right}
+.addon .adparts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.addon .adparts li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;gap:12px 12px;align-content:start;padding:18px 18px 20px;border-right:2px solid var(--ink)}
+.addon .adparts.more li{grid-row:span 4}
+.addon .adparts li:last-child{border-right:0}
+.addon .adi{width:46px;height:46px;display:grid;place-items:center;background:#FBB401;border:2px solid #101316;box-shadow:3px 3px 0 var(--ink)}
+.addon .adi svg{width:28px;height:28px;fill:none;stroke:#101316;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.addon .adpn{align-self:center;min-width:0}
+.addon .adpn small{display:block;margin-bottom:5px;font:600 9px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adparts h4{font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--ink)}
+.addon .adparts li>code{grid-column:1/-1;justify-self:start;max-width:100%;overflow-wrap:anywhere;padding:5px 8px;font-size:11.5px;font-weight:600;line-height:1.2;border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink)}
+.addon .adparts li>p{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.addon .adparts .admore{padding-top:10px;border-top:2px dashed var(--line);font-size:13px;color:var(--ink-3)}.addon .admore code{font-size:11.5px;color:var(--ink-2)}
+/* optional, later; then the way on */
+.addon .adfoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;padding:16px 24px;border-top:2px solid var(--ink)}
+.addon .adopt{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:10px 14px;border:2px dashed var(--ink-3)}
+.addon .adopt small{font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adopt .lcl img{height:19px}
+.addon .adopt>span:last-child{font-size:13px;line-height:1.45;color:var(--ink-2)}
+.addon .adby{display:grid;gap:5px;justify-items:start;font-size:12.5px;color:var(--ink-3)}
+.addon .adby b{font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.addon .adby>code{max-width:100%;padding:7px 10px;font-size:11.5px;font-weight:600;line-height:1.4;background:#101316;color:#F4F4EF;border:2px solid var(--ink);overflow-wrap:anywhere}.addon .adby span code{font-size:11.5px;color:var(--ink-2)}
+.addon a.adgo{display:inline-flex;align-items:center;gap:10px;padding:11px 14px;text-decoration:none;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink)}
+.addon a.adgo b{color:#101316;font-size:11px}.addon a.adgo i{font:700 14px/1 "Martian Mono",ui-monospace,monospace;font-style:normal}
+.addon a.adgo:hover,.addon a.adgo:focus-visible{background:var(--ink);color:var(--ground)}.addon a.adgo:hover b,.addon a.adgo:focus-visible b{color:var(--ground)}
+.addon .adneed{padding:0 24px 14px;font:400 11px/1.5 "Public Sans",system-ui,sans-serif;color:var(--ink-3)}
+@container addon (max-width:940px){.addon .adfoot{grid-template-columns:minmax(0,1fr)}.addon .adby{justify-self:start}.addon .adparts{grid-template-columns:repeat(2,minmax(0,1fr))}.addon .adparts li:nth-child(2n){border-right:0}.addon .adparts li:nth-child(n+3){border-top:2px solid var(--ink)}}
+@container addon (max-width:760px){.addon .adh{grid-template-columns:minmax(0,1fr)}.addon .adplate{max-width:430px}.addon .adgate{grid-template-columns:minmax(0,1fr)}.addon .adq{border-right:0;border-bottom:2px dashed #3A4046}
+ .addon .adfoot{grid-template-columns:minmax(0,1fr)}.addon .adopt{grid-template-columns:auto minmax(0,1fr)}.addon .adopt>span:last-child{grid-column:1/-1}}
+@container addon (max-width:520px){.addon .adh{padding:18px 16px 20px}.addon h3{font-size:40px}.addon .adq{padding:0 16px 18px}.addon .adk{margin:0 -16px 14px;padding:9px 16px}.addon .adq q{font-size:14.5px}
+ .addon .adans{padding:6px 16px}.addon .adans li{grid-template-columns:82px minmax(0,1fr);gap:12px}.addon .adans b{letter-spacing:.06em}.addon .adph{flex-wrap:wrap}.addon .adph small{margin-left:0;flex-basis:100%;text-align:left}.addon .adph{padding:11px 16px}
+ .addon .adparts{grid-template-columns:minmax(0,1fr)}.addon .adparts li{border-right:0;padding:16px}.addon .adparts li+li{border-top:2px solid var(--ink)}
+ .addon .adfoot{padding:14px 16px}.addon .adneed{padding:0 16px 14px}}
+/* enforced, or only instructed: each promise, what keeps it, and what it doesn't stop */
+/* enforced, or only instructed: a register in the README's own two sets. Green plate = a script, blue sign = a rule the agents follow */
+.enf{margin-top:26px;border:3px solid var(--ink);background:var(--panel);container-type:inline-size;--ok:#1E7B4A;--sr:#1F5FA8;--bad:#C42B1C}
+:root[data-theme="dark"] .enf,:root[data-theme="dark"] .snag{--ok:#5FC98A;--sr:#7DB8F5;--bad:#FF7A6E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .enf,:root:not([data-theme="light"]) .snag{--ok:#5FC98A;--sr:#7DB8F5;--bad:#FF7A6E}}
+.enf-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;padding:16px 20px;border-bottom:3px solid var(--ink)}
+.enf-h h3{margin:0 0 7px;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.enf-h h3 small{display:inline-block;vertical-align:middle;margin-left:8px;padding:5px 7px;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;background:var(--ink);color:var(--ground)}
+.enf-h p{margin:0;color:var(--ink-2);font-size:14.5px;max-width:60ch}
+.enf-t{display:grid;gap:8px}
+.enf-p{display:flex;gap:5px}
+.enf-p i{flex:none;width:26px;height:16px;border:2px solid #101316;box-shadow:2px 2px 0 rgba(0,0,0,.28)}
+.enf-p i.full{background:#1E7B4A}
+.enf-p i.part{background:transparent;border-color:var(--ok);border-style:dashed;box-shadow:none}
+.enf-p i.rule{background:#1F5FA8;border-radius:3px;margin-left:5px}
+.enf-p i.part+i.rule,.enf-p i.full+i.rule{margin-left:12px}
+.enf-n{font:600 10px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.enf-n b{font-weight:700;color:var(--ink)}.enf-n b+b,.enf-n b:not(:first-child){margin-left:12px}
+.enf-g+.enf-g{border-top:3px solid var(--ink)}
+.enf-gh{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 14px;align-items:center;padding:12px 20px;background:var(--panel-2);border-bottom:2px solid var(--ink)}
+.enf-gh .eg{display:block;width:46px;height:46px}.enf-gh .eg .pst{fill:var(--ink)}
+.enf-gh>b{font:800 50px/.86 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ok)}
+.enf-g.sr .enf-gh>b{color:var(--sr)}
+.enf-gh h4{margin:0 0 3px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.enf-gh h4 small{margin-left:6px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;color:var(--ink-3);vertical-align:middle}
+.enf-gh p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.enf ul{list-style:none;margin:0;padding:0}
+.enf li+li{border-top:1px solid var(--line)}
+.enf summary{display:grid;grid-template-columns:132px minmax(0,1fr) auto 26px;gap:6px 16px;align-items:center;padding:10px 20px;cursor:pointer;list-style:none}
+.enf summary::-webkit-details-marker{display:none}
+.enf summary:hover{background:var(--panel-2)}
+.enf summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.enf .em{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 7px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;border:2px solid #101316;box-shadow:2px 2px 0 rgba(0,0,0,.28)}
+.enf .em svg{flex:none;width:12px;height:12px}
+.enf li.full .em{background:#1E7B4A;color:#F4F4EF}
+.enf li.part .em{background:transparent;color:var(--ok);border:2px dashed var(--ok);box-shadow:none}
+.enf li.rule .em{background:#1F5FA8;color:#fff;border-radius:3px}
+.enf summary>b{font-weight:600;font-size:15.5px;line-height:1.4}
+.enf summary>b small{display:block;margin-top:2px;font:500 11px/1.45 "Martian Mono",ui-monospace,monospace;letter-spacing:.02em;color:var(--ink-3)}
+.enf .eh{display:inline-flex;align-items:center;gap:8px;min-width:0;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.enf .eh code{font:600 11.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--ground);border:1px solid var(--line);padding:4px 7px;overflow-wrap:anywhere}
+.enf summary i{font-style:normal;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font:700 15px/1 "Public Sans",sans-serif}
+.enf summary i::before{content:"+"}
+.enf details[open] summary i{background:var(--hivis);border-color:#101316;color:#101316}
+.enf details[open] summary i::before{content:"\2212"}
+.enf details[open]{background:var(--panel-2)}
+.enf .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;padding:4px 62px 18px 168px}
+.enf .ed p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.enf .ed p.egap{padding-left:12px;border-left:3px solid var(--bad)}
+.enf .elb{display:block;margin-bottom:3px;font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.enf .egap .elb{color:var(--bad)}
+.enf-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 20px;background:#101316;color:#C9CFC7;font:500 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em}
+.enf-f span{margin-right:auto}
+.enf-f a{color:#FBB401;font-weight:600}
+.enf-all{font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#101316;background:#FBB401;border:2px solid #FBB401;padding:5px 9px;cursor:pointer}
+.enf-all:hover{background:#FFC93A}
+@container (max-width:860px){.enf summary{grid-template-columns:132px minmax(0,1fr) 26px;gap:5px 16px}.enf .em{grid-row:1/3;align-self:start;margin-top:1px}.enf summary>b{grid-column:2}.enf .eh{grid-column:2;grid-row:2;justify-self:start}
+ .enf summary i{grid-column:3;grid-row:1/3}.enf .ed{grid-template-columns:minmax(0,1fr);padding-right:20px}}
+@container (max-width:520px){.enf-h,.enf-gh,.enf summary,.enf-f{padding-left:14px;padding-right:14px}
+ .enf summary{grid-template-columns:minmax(0,1fr) 26px;gap:7px 12px}.enf .em{grid-row:1;grid-column:1;margin:0}.enf summary i{grid-column:2;grid-row:1}.enf summary>b{grid-column:1/-1;grid-row:2}.enf .eh{grid-column:1/-1;grid-row:3}
+ .enf .ed{padding:2px 14px 16px}.enf-gh{gap:0 10px}.enf-gh .eg{width:38px;height:38px}.enf-gh>b{font-size:42px}.enf-gh h4{font-size:21px}.enf-gh h4 small{display:block;margin:4px 0 0}}
+/* known gaps: a snag list ticket, torn from the same pad */
+.snag{position:relative;margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);--bad:#C42B1C}
+.snag-s{position:relative;display:grid;align-content:center;gap:4px;padding:12px 22px 12px 16px;background:#101316;color:#F4F4EF;border-right:2px dashed var(--ink)}
+.snag-s::before,.snag-s::after{content:"";position:absolute;right:-9px;width:14px;height:14px;border-radius:50%;background:var(--ground);border:2px solid var(--ink)}
+.snag-s::before{top:-9px}.snag-s::after{bottom:-9px}
+.snag-s span{font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#FBB401}
+.snag-s h3{margin:0;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;white-space:nowrap}
+.snag-s small{font:500 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#B4BBB6}
+.snag ol{list-style:none;margin:0;padding:6px 16px 6px 22px;display:grid;align-content:center}
+.snag li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0}
+.snag li+li{border-top:1px dashed var(--line)}
+.snag li b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3)}
+.snag li span{font-weight:600;font-size:14.5px;line-height:1.45}
+.snag li i{display:inline-flex;align-items:center;gap:7px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--bad);white-space:nowrap}
+.snag li i::before{content:"";width:13px;height:13px;border:2px solid var(--bad)}
+@media (max-width:640px){.snag{grid-template-columns:minmax(0,1fr)}.snag-s{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 14px;border-right:0;border-bottom:2px dashed var(--ink)}
+ .snag-s::before,.snag-s::after{top:auto;bottom:-9px}.snag-s::before{left:-9px;right:auto}.snag-s::after{right:-9px}.snag-s span{grid-column:1/-1}.snag-s small{justify-self:end}
+ .snag ol{padding:6px 14px}.snag li{grid-template-columns:auto minmax(0,1fr)}.snag li i{grid-column:2}}
 
 /* the hero's buttons */
 .board .tobtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.board .tobtns .toinst{margin-top:0}
@@ -223,7 +332,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
    reviewers, another company's model, that yes), is craned onto the building as a floor, and by morning the building tops out
    and asks what's next. At rest (no JS, reduced motion) every gate is open and the building is topped out. Wide: the rail and
    the travelling slab. Narrow (the scene under 820px): the cards stack, each gate's door sits in its card, floors drop in. */
-.oj{padding:20px 28px 22px;border-bottom:3px solid var(--ink);container-type:inline-size;--ok:#1E7B4A;--bad:#C2372B;--oink:var(--ink);counter-reset:ofj var(--k,2)}
+.oj{padding:20px 28px 22px;border-bottom:3px solid var(--ink);container-type:inline-size;--ok:#1E7B4A;--bad:#C2372B;--oink:var(--ink);counter-reset:ofj var(--j,11)}
 :root[data-theme="dark"] .oj{--ok:#5FC98A;--bad:#FF7A6E}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .oj{--ok:#5FC98A;--bad:#FF7A6E}}
 .ojk{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:14px}
 .ojk b{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:7px 9px}
@@ -294,7 +403,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 .oj.play[data-cap="0"] .ofcap>.c0,.oj.play[data-cap="1"] .ofcap>.c1,.oj.play[data-cap="2"] .ofcap>.c2,.oj.play[data-cap="3"] .ofcap>.c3,.oj.play[data-cap="4"] .ofcap>.c4,.oj.play[data-cap="5"] .ofcap>.c5,.oj.play[data-cap="6"] .ofcap>.c6,.oj.play[data-cap="7"] .ofcap>.c7,.oj.play[data-cap="8"] .ofcap>.c8,.oj.play[data-cap="9"] .ofcap>.c9,.oj.play[data-cap="10"] .ofcap>.c10,.oj.play[data-cap="11"] .ofcap>.c11{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;animation:ofcapin .3s ease-out}
 .ofcap b{flex:none;font:700 13px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;background:#101316;color:#FBB401;padding:7px 8px 6px;font-variant-numeric:tabular-nums}
 .oj.play:not(.ty) .ofgo code{clip-path:inset(0 100% 0 0)}
-.oj.play.t0 .ofgo code{animation:oftype 1.5s steps(53,end) .4s both}
+.oj.play.t0 .ofgo code{animation:oftype 1.5s steps(56,end) .4s both}
 .oj.play.pm .ofgo{animation:ofglow .7s}
 @keyframes ofcapin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes oftype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -355,7 +464,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 /* no rail here, so the job shows as a tag on the card it has reached */
 .oj.play:not(.hid) .ofx::before{position:absolute;top:13px;right:54px;padding:5px 7px 4px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:2px 2px 0 var(--ink);animation:ofhop .3s ease-out}
 .oj.play:not(.hid) .o0::before{right:12px}
-.oj.play.a0:not(.hid) .o0::before,.oj.play.a1:not(.hid) .o1::before,.oj.play.a2:not(.hid) .o2::before,.oj.play.a3:not(.hid) .o3::before{content:"Job 0" counter(ofj)}
+.oj.play.a0:not(.hid) .o0::before,.oj.play.a1:not(.hid) .o1::before,.oj.play.a2:not(.hid) .o2::before,.oj.play.a3:not(.hid) .o3::before{content:"Job " counter(ofj)}
 .oj.play.red:not(.hid) .ofx::before{background:#E0442F;color:#fff}
 }
 @container (min-width:540px) and (max-width:819px){.ofl{grid-template-columns:repeat(2,minmax(0,1fr))}}
