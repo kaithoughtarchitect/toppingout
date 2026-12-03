@@ -1,6 +1,6 @@
 # f-dream
 
-Look back over past jobs: merge repeated lessons and spot mistakes that keep happening.
+Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening.
 
 Command: `/f-dream`
 

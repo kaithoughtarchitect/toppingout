@@ -1,6 +1,6 @@
 # f-archive
 
-Move old Logbook cards to the archive when there are too many, keeping a summary set.
+Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card.
 
 Command: `/f-archive`
 

@@ -1668,11 +1668,19 @@ def fishbone(board, by_id):
     n = len(jobs)
     slot = 0 if (nxt or board.get("topped_out")) else 1   # a dashed "next: not chosen" slot when nothing is next (never on a topped-out board)
     end_x = X0 + (n - 1 + slot) * GAP + GAP / 2 + 60
-    W, H = int(end_x + 40), 600
+    HW, HH = 112, 84   # the head closes the drawing: the spine's arrow runs into it
+    W, H = int(end_x + 22 + HW + 24), 600
+    done = sum(1 for b in jobs if shown_state(b, by_id) in DONE)
     p = [f'<svg class="fish" id="fish" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" '
          f'aria-label="Fishbone: {n} jobs toward the head">',
          f'<line class="spine" x1="40" y1="{SPINE}" x2="{end_x:.0f}" y2="{SPINE}"/>',
-         f'<path class="spinehead" d="M{end_x - 2:.0f},{SPINE - 9} L{end_x + 11:.0f},{SPINE} L{end_x - 2:.0f},{SPINE + 9} Z"/>']
+         f'<path class="spinehead" d="M{end_x - 2:.0f},{SPINE - 11} L{end_x + 14:.0f},{SPINE} L{end_x - 2:.0f},{SPINE + 11} Z"/>',
+         f'<g class="head"><title>The head: {esc(board["project"]["head"]["outcome"])}</title>'
+         f'<rect class="headbox" x="{end_x + 14:.0f}" y="{SPINE - HH / 2:.0f}" width="{HW}" height="{HH}"/>'
+         f'<path class="headhaz" d="M{end_x + 15:.0f},{SPINE - HH / 2 + 5:.0f} H{end_x + 13 + HW:.0f}"/>'
+         f'<text class="headt{" sm" if board.get("topped_out") else ""}" x="{end_x + 14 + HW / 2:.0f}" y="{SPINE + 10}" text-anchor="middle">'
+         f'{"TOPPED OUT" if board.get("topped_out") else "THE HEAD"}</text>'
+         f'<text class="headn" x="{end_x + 14 + HW / 2:.0f}" y="{SPINE + 29}" text-anchor="middle">{done} of {n} done</text></g>']
     for i, b in enumerate(jobs):
         up = i % 2 == 0
         d = -1 if up else 1
@@ -1680,24 +1688,29 @@ def fishbone(board, by_id):
         tx, ty = bx - RUN, SPINE + d * RISE
         st = shown_state(b, by_id)
         cls = st + (" next" if b["id"] in nset else "")
-        p.append(f'<g class="rib {cls}" data-i="{i}" aria-label="{esc(b["id"])} {esc(b["title"])}, {esc(LABEL[st])}">'
+        isnext = b["id"] in nset
+        p.append(f'<g class="rib {cls}" data-i="{i}" aria-label="{esc(b["id"])} {esc(b["title"])}, {"next, " if isnext else ""}{esc(LABEL[st])}">'
                  f'<title>{esc(b["id"])} · {esc(b["title"])}</title>')
         p.append(f'<line class="tick" x1="{bx:.0f}" y1="{SPINE - 7}" x2="{bx:.0f}" y2="{SPINE + 7}"/>')
+        if isnext:
+            p.append(f'<path class="ribcase" d="M{bx:.0f},{SPINE} L{tx:.0f},{ty}"/>')
         p.append(f'<path class="ribl" d="M{bx:.0f},{SPINE} L{tx:.0f},{ty}"/>')
         for k, _ in enumerate(b.get("twigs", [])[:3]):
             f = (k + 1) / 4
             px, py = bx - RUN * f, SPINE + d * RISE * f
             p.append(f'<line class="twl" x1="{px:.0f}" y1="{py:.0f}" x2="{px + 14:.0f}" y2="{py:.0f}"/>')
-        cy = ty - 20 if up else ty + 2
-        cw = max(36, 9 * len(b["id"]) + 14)
-        p.append(f'<rect class="chip" x="{tx - cw / 2:.0f}" y="{cy}" width="{cw}" height="18"/>')
-        p.append(f'<text class="chipt" x="{tx:.0f}" y="{cy + 13}" text-anchor="middle">{esc(b["id"])}</text>')
+        cy = ty - 22 if up else ty + 2
+        # the number plate: a done job carries a tick, the job in hand says so
+        plate = b["id"] + (" · now" if st == "in-progress" else " · decide" if st == "decision" else " · next" if isnext else " ✓" if st in DONE else "")
+        cw = max(36, 9 * len(plate) + 14)
+        p.append(f'<rect class="chip" x="{tx - cw / 2:.0f}" y="{cy}" width="{cw}" height="22"/>')
+        p.append(f'<text class="chipt" x="{tx:.0f}" y="{cy + 15.5}" text-anchor="middle">{esc(plate)}</text>')
         if st not in DONE and rib_icons(b):
-            p.append(f'<text class="ribtags" x="{tx + cw / 2 + 4:.0f}" y="{cy + 14}">{esc(rib_icons(b))}</text>')
+            p.append(f'<text class="ribtags" x="{tx + cw / 2 + 7:.0f}" y="{cy + 16}">{esc(rib_icons(b))}</text>')
         names = wrap(b["title"], width=24, lines=2)
         cx = max(tx, 90)
         for k, ln in enumerate(names):
-            y = cy - 7 - 15 * (len(names) - 1 - k) if up else cy + 33 + 15 * k
+            y = cy - 8 - 16 * (len(names) - 1 - k) if up else cy + 40 + 16 * k
             p.append(f'<text class="ribname" x="{cx:.0f}" y="{y:.0f}" text-anchor="middle">{esc(ln)}</text>')
         p.append("</g>")
     if slot:
@@ -1774,7 +1787,7 @@ def job_detail(i, b, by_id, nxt):
     ticket = f'<p class="jk">Ticket: {esc(b["ticket"])}</p>' if b.get("ticket") else ""
     ticket += f'<p class="jk">Dev report: {esc(b["report"])}</p>' if b.get("report") else ""
     side = "".join(flags) or '<p class="flag none">Nothing recorded against this job.</p>'
-    return (f'<article class="jobp" id="job-{esc(b["id"])}" data-i="{i}" data-state="{st}"><div class="jobmain">'
+    return (f'<article class="jobp{"" if flags else " solo"}" id="job-{esc(b["id"])}" data-i="{i}" data-state="{st}"><div class="jobmain">'
             f'<div class="jobhead"><span class="jn">{esc(b["id"])}</span><h3 class="jt">{esc(b["title"])}</h3>'
             f'<span class="pill {st}">{"next · " if b["id"] in nxt else ""}{(" Lane " + esc(b["lane"]) + " · ") if b.get("lane") else ""}{esc(LABEL[st])}</span></div>'
             f'<dl class="spec">{spec}</dl>'
@@ -1784,179 +1797,228 @@ def job_detail(i, b, by_id, nxt):
 
 
 def job_rows(jobs, by_id, nxt):
-    """Every job in board order: number, name, state, and what stands in its way."""
+    """Every job in board order, as a schedule on one grid: number, name, state plate, what stands in its way
+    (or what it shipped), what it needs to run, and its difficulty."""
     nxt = nxt if isinstance(nxt, (set, frozenset)) else ({nxt} if nxt else set())
+
+    def chip(x, why):
+        # a job another job waits on: its number, coloured by its own state. Its name is in the label, and on this job's card
+        s = shown_state(by_id[x], by_id)
+        return (f'<a class="wj {s}" href="#job-{esc(x)}" data-go="{esc(x)}" title="{esc(x)} · {esc(by_id[x]["title"])}, {esc(LABEL[s])}" '
+                f'aria-label="{why} {esc(x)} · {esc(by_id[x]["title"])}, {esc(LABEL[s])}">{esc(x)}{" ✓" if s in DONE else ""}</a>')
+
+    def mono(parts):
+        return f'<span class="rec">{" · ".join(x for x in parts if x)}</span>'
+
     out = []
     for b in jobs:
         st = shown_state(b, by_id)
+        isn = b["id"] in nxt
         if st == "blocked" and kind(b) == "placeholder":
             detail = "Placeholder: detailed and promoted at a re-cut"
         elif st == "blocked":
             waits = [x for x in b.get("needs") or [] if x in by_id and shown_state(by_id[x], by_id) not in DONE]
             held = [g for g in open_gates(b, by_id) if gate_blocks(g, by_id) and g not in waits]
-            parts = (["Waits on " + "; ".join(f'{esc(x)} · {esc(by_id[x]["title"])}' for x in waits)] if waits else [])
-            parts += [f'Held by gate {esc(g)} · {esc(by_id[g]["title"])}' for g in held]
-            detail = "; ".join(parts)
+            detail = ((f'<span class="wl">Waits on</span>{"".join(chip(x, "Waits on") for x in waits)}' if waits else "")
+                      + (f'<span class="wl">Held by gate</span>{"".join(chip(g, "Held by gate") for g in held)}' if held else ""))
         elif st == "decision":
             detail = f'<b>To decide:</b> {esc(b.get("decision") or "")}'
         elif st in DONE:
-            detail = " · ".join(x for x in (b.get("pr") and f'PR {esc(b["pr"])}', b.get("merge") and f'merge {esc(b["merge"])}',
-                                            b.get("builders") and esc(builder_text(b)),
-                                            b.get("resolution") and esc(b["resolution"])) if x)
+            detail = mono((b.get("pr") and f'PR {esc(b["pr"])}', b.get("merge") and f'merge {esc(b["merge"])}',
+                           b.get("builders") and esc(builder_text(b))))
+            if b.get("resolution"):
+                detail = (detail if b.get("pr") or b.get("merge") or b.get("builders") else "") + f'<span class="res">{esc(b["resolution"])}</span>'
         elif st == "in-progress":
-            detail = " · ".join(x for x in (b.get("lane") and f'Lane {esc(b["lane"])}', b.get("run") and esc(b["run"]),
-                                            b.get("builders") and esc(builder_text(b)), b.get("pr") and f'PR {esc(b["pr"])}') if x)
+            detail = mono((b.get("lane") and f'Lane {esc(b["lane"])}', b.get("run") and esc(b["run"]),
+                           b.get("builders") and esc(builder_text(b)), b.get("pr") and f'PR {esc(b["pr"])}'))
         else:
-            detail = "Needs met: " + ", ".join(esc(x) for x in b.get("needs") or []) if b.get("needs") else "Needs nothing first"
-        if st not in DONE and b.get("requires"):
-            detail += f' <span class="tags">{tag_html(b["requires"])}</span>'
+            met = [x for x in b.get("needs") or [] if x in by_id]
+            detail = (f'<span class="wl">Needs met</span>{"".join(chip(x, "Needs met:") for x in met)}' if met else "Needs nothing first")
+        run = f'<span class="tags">{tag_html(b["requires"])}</span>' if st not in DONE and b.get("requires") else ""
         rating = b.get("difficulty") or b.get("difficulty_planned")
+        dif = ""
         if st not in DONE and rating:
-            detail += (f' <span class="tag dif" title="{esc(difficulty_text(b))}">'
-                       f'difficulty {rating} · {band(rating)}</span>')
-        isn = b["id"] in nxt
+            pips = "".join('<i class="f"></i>' if k < int(rating) else "<i></i>" for k in range(5))
+            dif = (f'<span class="dif" title="{esc(difficulty_text(b))}"><span class="pips" aria-hidden="true">{pips}</span>'
+                   f'<b aria-hidden="true">{rating} · {band(rating)}</b><span class="vh">difficulty {rating} · {band(rating)}</span></span>')
+        # the state plate speaks the rib plates' language; the full state is spoken for a screen reader
+        word = {"merged": "✓ merged", "resolved": "✓ decided", "in-progress": "now", "ready": "next" if isn else "ready",
+                "blocked": "blocked", "decision": "decide"}[st]
         out.append(f'<li class="cr {st}{" isnext" if isn else ""}" data-job="{esc(b["id"])}"><span class="ck">{esc(b["id"])}</span>'
-                   f'<span class="cn">{esc(b["title"])}</span><span class="cb">{detail}</span>'
-                   f'<span class="pill {st}">{"next · " if isn else ""}{esc(LABEL[st])}</span></li>')
-    return f'<ol class="cl">{"".join(out)}</ol>'
+                   f'<span class="cn">{esc(b["title"])}</span>'
+                   f'<span class="cs"><span class="pill {st}" title="{"next, " if isn else ""}{esc(LABEL[st])}">{word}'
+                   f'<span class="vh">: {"next, " if isn else ""}{esc(LABEL[st])}</span></span></span>'
+                   f'<span class="cb">{detail}</span><span class="cq">{run}</span><span class="cd">{dif}</span></li>')
+    head = ('<div class="clh" aria-hidden="true"><span>No.</span><span>Job</span><span>State</span>'
+            '<span>What stands in its way, or what it shipped</span><span>Needs to run</span><span>Difficulty</span></div>')
+    return f'{head}<ol class="cl">{"".join(out)}</ol>'
 
 
 CSS = r"""
 :root{color-scheme:light;
  --ground:#ECEEEA;--panel:#F8F9F6;--panel-2:#E2E6E0;--line:#C9CFC7;--line-2:#DADFD8;
- --ink:#15181A;--ink-2:#454C50;--ink-3:#727A7E;--hivis:#FBB401;--hivis-ink:#101316;
- --merged:#2F6B3A;--run:#1D4E89;--ready:#454C50;--blocked:#8A8F8C;--decision:#A5650F;--rib:#454C50;--focus:#1D4E89}
+ --ink:#15181A;--ink-2:#454C50;--ink-3:#666E72;--hivis:#FBB401;--hivis-ink:#101316;
+ --merged:#2F6B3A;--run:#1D4E89;--ready:#454C50;--blocked:#7F8582;--decision:#A5650F;--rib:#454C50;--focus:#1D4E89}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
  --ground:#101315;--panel:#171B1E;--panel-2:#1F2427;--line:#2C3337;--line-2:#23292C;
- --ink:#E7EAE5;--ink-2:#B4BBB6;--ink-3:#808983;
+ --ink:#E7EAE5;--ink-2:#B4BBB6;--ink-3:#8A938D;
  --merged:#8FCB7C;--run:#80AFE9;--ready:#C9D0CB;--blocked:#7A837E;--decision:#F0B04A;--rib:#9AA29D;--focus:#80AFE9}}
 :root[data-theme="dark"]{color-scheme:dark;
  --ground:#101315;--panel:#171B1E;--panel-2:#1F2427;--line:#2C3337;--line-2:#23292C;
- --ink:#E7EAE5;--ink-2:#B4BBB6;--ink-3:#808983;
+ --ink:#E7EAE5;--ink-2:#B4BBB6;--ink-3:#8A938D;
  --merged:#8FCB7C;--run:#80AFE9;--ready:#C9D0CB;--blocked:#7A837E;--decision:#F0B04A;--rib:#9AA29D;--focus:#80AFE9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:16px}
-:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-block:12px 40px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:16px;overflow-x:hidden}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-block:12px 40px}
 .wrap>*{min-width:0}
 .lbl{margin:0;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.box{background:var(--panel);border:1px solid var(--line);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+/* a block: a 2px ink frame with its name on a plate in the corner */
+.box{background:var(--panel);border:2px solid var(--ink);padding:0 18px 16px;display:flex;flex-direction:column;gap:10px}
+.box>.lbl,.plate{align-self:flex-start;margin:0 0 2px -18px;padding:6px 10px 5px;background:var(--ink);color:var(--ground);letter-spacing:.14em}
+.plate{margin:0;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;text-transform:uppercase}
+.plate b,.box>.lbl b{font-weight:600;opacity:.62}
 /* header */
-.bar{display:flex;flex-direction:column;gap:4px}
-.kick{font:500 11px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:9px}
-.theme-toggle{margin-left:auto;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);cursor:pointer}
-.theme-toggle:hover{border-color:var(--ink)}
+.bar{display:flex;flex-direction:column;gap:8px}
+.kick{font:500 11px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.kick>span:first-of-type{flex:1 1 auto;min-width:0}
+@media (max-width:1000px){.kick .eyb{order:3}.kick>span:first-of-type{flex-basis:0}}
+.eyb{flex:none;max-width:100%;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--ink);border:2px dashed var(--decision);padding:4px 8px;overflow-wrap:anywhere}
+.theme-toggle{flex:none;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:8px 11px;border:2px solid var(--ink);border-radius:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.theme-toggle:hover{background:var(--hivis);color:var(--hivis-ink);border-color:var(--hivis-ink)}
 .mark{width:30px;height:30px;flex:none;display:inline-block;vertical-align:middle;filter:drop-shadow(1.5px 0 0 #ECEEEA) drop-shadow(-1.5px 0 0 #ECEEEA) drop-shadow(0 1.5px 0 #ECEEEA) drop-shadow(0 -1.5px 0 #ECEEEA)}
-.barrow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;justify-content:space-between}
-h1{margin:0;font:800 clamp(30px,3.6vw,46px)/.95 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;text-wrap:balance}
-.hright{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 18px}
-.gauge{display:flex;flex-direction:column;gap:6px;width:260px;max-width:100%}
+.barrow{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:800 clamp(30px,3.6vw,48px)/.95 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;text-wrap:balance}
+.hright{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:end;min-width:min(100%,300px);max-width:100%}
+.gauge{display:contents}
+.gbar{grid-column:1 / -1;grid-row:2}
+.status{justify-content:flex-end}
 .gnum{display:flex;align-items:baseline;gap:6px}
-.gnum b{font:800 44px/.8 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
-.gnum span{font:600 11px "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.gbar{display:flex;gap:2px;height:9px}
+.gnum b{font:800 46px/.8 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.gnum span{font:600 11px "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.gbar{display:flex;gap:2px;height:16px;padding:2px;border:2px solid var(--ink);background:var(--panel)}
 .gbar i{flex:1;background:var(--c,var(--line))}
 .gbar .merged,.gbar .resolved{--c:var(--merged)}.gbar .in-progress{--c:var(--run)}.gbar .decision{--c:var(--decision)}.gbar .blocked{background:repeating-linear-gradient(-45deg,var(--ink-3) 0 2px,transparent 2px 4px)}.gbar .isnext{--c:var(--hivis)}
-.status{display:flex;flex-wrap:wrap;align-items:center;row-gap:6px}
-.status span{font:500 12.5px "Public Sans",system-ui,sans-serif;color:var(--ink-2);padding:3px 12px;border-left:1px solid var(--line)}
-.status span:first-child{border-left:0;padding-left:0}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.status span{font:500 12.5px "Public Sans",system-ui,sans-serif;color:var(--ink-2);padding:4px 9px;border:2px solid var(--line);background:var(--panel);white-space:nowrap}
 .status b{font:700 13px "Martian Mono",ui-monospace,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.status .s-in-progress{border-color:var(--run)}.status .s-decision{border-color:var(--hivis-ink);background:var(--hivis);color:var(--hivis-ink)}.status .s-decision b{color:var(--hivis-ink)}
 /* 1 · the head: a site sign, never cut */
-.headsign{position:relative;background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink);padding:22px 20px 16px;display:flex;flex-direction:column;gap:8px}
-.headsign::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,var(--hivis-ink) 0 8px,var(--hivis) 8px 16px)}
-.headsign .lbl{color:var(--hivis-ink);opacity:.75}
-.ht{margin:0;font:800 clamp(24px,2.6vw,34px)/1.08 "Big Shoulders Display","Arial Narrow",sans-serif;text-wrap:balance;max-width:60ch}
-.hj,.hr{margin:0;font-size:14.5px;max-width:90ch}
-.hj b,.hr b{font:700 11px "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
-/* 2 · needs you */
+.headsign{position:relative;background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink);padding:24px 20px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:8px 36px;align-items:start}
+.headsign>.lbl,.headsign>.ht{grid-column:1 / -1}
+.headsign::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(-45deg,var(--hivis-ink) 0 8px,var(--hivis) 8px 16px);border-bottom:2px solid var(--hivis-ink)}
+.headsign .lbl{color:var(--hivis-ink)}
+.ht{margin:0 0 4px;font:800 clamp(24px,2.9vw,40px)/1.04 "Big Shoulders Display","Arial Narrow",sans-serif;text-wrap:balance}
+.hj,.hr{margin:0;font-size:14.5px;max-width:80ch}
+.hj b,.hr b{font:700 10.5px "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin-right:8px;padding:2px 6px;background:var(--hivis-ink);color:var(--hivis)}
+/* 2 · needs you: what is loud is yours to act on; what is owed is a quiet ledger under it */
 .needs{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.need{display:flex;gap:12px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);background:var(--ground);font-size:14px;color:var(--ink-2)}
+.need{display:flex;gap:12px;align-items:baseline;padding:8px 12px;border:2px solid var(--line);background:var(--ground);font-size:14px;color:var(--ink-2)}
 .need>b{flex:none;font:700 10.5px/1.6 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;background:var(--ink);color:var(--ground)}
-.need.alert,.need.dec{background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink)}
+.need.alert,.need.dec{background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink);font-size:15px}
 .need.alert>b,.need.dec>b{background:var(--hivis-ink);color:var(--hivis)}
-.need.dec{cursor:pointer}.need.dec:hover{box-shadow:inset 0 0 0 1px var(--hivis-ink)}
+.need.dec,.need.setup{cursor:pointer}
+.need.dec:hover{box-shadow:4px 4px 0 var(--ink)}.need.dec{transition:transform .12s,box-shadow .12s}.need.dec:hover{transform:translate(-2px,-2px)}
 .need .nt{font-weight:700;color:inherit}
-.need.setup{border-left:4px solid var(--decision)}
+.need.setup{border-color:var(--ink);border-left:8px solid var(--decision);color:var(--ink)}
+.need.setup:hover{background:var(--panel-2)}
+.need.owed{padding:5px 12px;font-size:13.5px;border-width:0 0 0 2px;background:none;margin-top:0}
+.need.owed>b{background:none;color:var(--ink-3);padding:0;min-width:3.6em}
+.need.owed+.need.owed{margin-top:-2px}
 .tag{display:inline-block;font:600 11px/1.6 "Martian Mono",ui-monospace,monospace;padding:0 6px;margin:1px 4px 1px 0;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
 .tag.att{border-color:var(--decision);color:var(--ink)}
 .tags{display:inline}
 .tag.dif{margin-left:4px}
 .ribtags{font-size:12px}
 .calm{margin:0;color:var(--ink-3);font-size:14px}
-/* 3 · now */
-.nowrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
-.nowrow .ck{font:800 22px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;background:var(--ink);color:var(--ground);padding:3px 8px 1px}
-.nowrow .nt{font-weight:700;font-size:16px}
-.nowrow .nm{font:500 12px "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
+/* 3 · now: the one job in hand, as loud as the head */
+.nowrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px 10px 12px;border:2px solid var(--ink);border-left:10px solid var(--run);background:var(--ground);box-shadow:4px 4px 0 var(--ink);margin:2px 4px 6px 0}
+.nowrow[role="button"]{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.nowrow[role="button"]:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.nowrow .ck{font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;background:var(--ink);color:var(--ground);padding:4px 10px 1px}
+.nowrow .nt{font:800 26px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;overflow-wrap:anywhere;min-width:0}
+.nowrow .nm{font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--run);border:2px solid var(--run);padding:4px 8px;margin-left:auto;overflow-wrap:anywhere;min-width:0}
+.nowrow.next{border-left-color:var(--hivis)}
 .nowrow.next .ck{background:var(--hivis);color:var(--hivis-ink)}
-.stand{margin:0;color:var(--ink-2);font-size:14px;max-width:90ch}
-/* 4 · the spine */
-.fishwrap{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
-.fishbar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:7px 14px;border-bottom:1px solid var(--line-2)}
-.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 11.5px "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
-.leg i{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--c,var(--rib));vertical-align:middle;margin-right:6px}
-.leg .l-run i{--c:var(--run)}.leg .l-ready i{border-top-style:dashed}.leg .l-blocked i{--c:var(--blocked);border-top-style:dotted}.leg .l-decision i{--c:var(--decision);border-top-style:dashed}.leg .l-next i{--c:var(--hivis);border-top-width:4px}
-.fsel{font:600 12px "Martian Mono",ui-monospace,monospace;background:var(--ink);color:var(--ground);padding:4px 9px;overflow-wrap:anywhere}
-.scroll{height:360px;overflow-x:auto;overflow-y:hidden;background-image:radial-gradient(var(--line) 1px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px}
+.nowrow.next .nm{color:var(--ink);border-color:var(--ink)}
+.stand{margin:0;color:var(--ink-2);font-size:14px;max-width:100ch}
+/* 4 · the fishbone */
+.fishwrap{background:var(--panel);border:2px solid var(--ink);display:flex;flex-direction:column}
+.fishbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:2px solid var(--ink);padding-right:12px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font:500 11.5px "Martian Mono",ui-monospace,monospace;color:var(--ink-2);padding:6px 0 6px 12px;flex:1 1 auto}
+.leg span{white-space:nowrap}
+.leg b{font-weight:600;color:var(--ink);margin-left:5px}
+.leg i{display:inline-block;width:22px;height:0;border-top:3px solid var(--c,var(--rib));vertical-align:middle;margin-right:6px}
+.leg .l-done i{--c:var(--merged)}.leg .l-run i{--c:var(--run);border-top-width:4px}.leg .l-ready i{border-top-style:dashed}.leg .l-blocked i{--c:var(--blocked);border-top-style:dotted}.leg .l-decision i{--c:var(--decision);border-top-style:dashed}.leg .l-next i{--c:var(--hivis);border-top-width:5px}
+.fsel{font:600 12px "Martian Mono",ui-monospace,monospace;color:var(--ink);padding:4px 0 4px 12px;overflow-wrap:anywhere;min-width:0}
+.fsel::before{content:"Open: ";color:var(--ink-3)}
+.slide{display:none;margin:0;padding:5px 12px;border-bottom:1px solid var(--line);font:500 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3)}
+.scroll{height:430px;overflow-x:auto;overflow-y:hidden;background-image:radial-gradient(var(--line) 1px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px}
 svg.fish{display:block;width:100%;height:100%}
-.spine{stroke:var(--line);stroke-width:5;stroke-linecap:round}
-.spine.built{stroke:var(--ink);stroke-width:6}
+.spine{stroke:var(--line);stroke-width:7;stroke-linecap:butt}
+.spine.built{stroke:var(--ink);stroke-width:7}
 .builtdot{fill:var(--ground);stroke:var(--ink);stroke-width:3}
 .spinehead{fill:var(--ink)}
+.headbox{fill:var(--hivis);stroke:var(--hivis-ink);stroke-width:2}
+.headhaz{stroke:var(--hivis-ink);stroke-width:7;stroke-dasharray:7 7;fill:none}
+.headt.sm{font-size:19px}
+.headt{font:800 24px "Big Shoulders Display","Arial Narrow",Impact,sans-serif;fill:var(--hivis-ink);letter-spacing:.04em}
+.headn{font:600 11px "Martian Mono",ui-monospace,monospace;fill:var(--hivis-ink);letter-spacing:.04em}
 .tick{stroke:var(--ink);stroke-width:2}
-.ribl{stroke:var(--rib);stroke-width:2.2;fill:none;transition:stroke .15s}
-.rib.in-progress .ribl{stroke:var(--run);stroke-width:3.2}
-.rib.ready .ribl{stroke-dasharray:7 5}
-.rib.blocked .ribl{stroke:var(--blocked);stroke-dasharray:2 5}
-.rib.decision .ribl{stroke:var(--decision);stroke-dasharray:9 5}
-.rib.next .ribl{stroke:var(--hivis);stroke-width:4}
-.twl{stroke:var(--line);stroke-width:1.4}
-.chip{fill:var(--panel);stroke:var(--rib);stroke-width:1.2}.chipt{font:600 11px "Martian Mono",ui-monospace,monospace;fill:var(--ink-2);letter-spacing:.04em}
+.ribl{stroke:var(--rib);stroke-width:2.4;fill:none;transition:stroke-width .15s}
+.ribcase{stroke:var(--hivis-ink);stroke-width:8;fill:none;stroke-linecap:butt}
+.rib.merged .ribl,.rib.resolved .ribl{stroke:var(--merged);stroke-width:3}
+.rib.in-progress .ribl{stroke:var(--run);stroke-width:5}
+.rib.ready .ribl{stroke-dasharray:8 5;stroke-width:2.6}
+.rib.blocked .ribl{stroke:var(--blocked);stroke-dasharray:2 6;stroke-width:2.6}
+.rib.decision .ribl{stroke:var(--decision);stroke-dasharray:10 5;stroke-width:3}
+.rib.next .ribl{stroke:var(--hivis);stroke-width:5;stroke-dasharray:none}
+.twl{stroke:var(--ink-3);stroke-width:1.6}
+.chipsh{fill:var(--ink);opacity:0}
+.chip{fill:var(--panel);stroke:var(--rib);stroke-width:1.6}.chipt{font:600 11.5px "Martian Mono",ui-monospace,monospace;fill:var(--ink);letter-spacing:.03em}
+.rib.merged .chip,.rib.resolved .chip{stroke:var(--merged);stroke-width:2}.rib.merged .chipt,.rib.resolved .chipt{fill:var(--merged)}
 .rib.in-progress .chip{fill:var(--run);stroke:var(--run)}.rib.in-progress .chipt{fill:var(--ground)}
 .rib.decision .chip{fill:var(--decision);stroke:var(--decision)}.rib.decision .chipt{fill:var(--ground)}
-.rib.blocked .chip{stroke-dasharray:2 2}
-.rib.next .chip{fill:var(--hivis);stroke:var(--hivis)}.rib.next .chipt{fill:var(--hivis-ink)}
-.ribname{font:600 12.5px "Public Sans",system-ui,sans-serif;fill:var(--ink-2);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.rib.blocked .chip{stroke:var(--blocked);stroke-dasharray:3 2}.rib.blocked .chipt{fill:var(--ink-2)}
+.rib.next .chip{fill:var(--hivis);stroke:var(--hivis-ink);stroke-width:2}.rib.next .chipt{fill:var(--hivis-ink)}
+.ribname{font:600 13px "Public Sans",system-ui,sans-serif;fill:var(--ink-2);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.rib.blocked .ribname{fill:var(--ink-3)}
 .rib.next .ribname,.rib.in-progress .ribname,.rib.decision .ribname{fill:var(--ink);font-weight:700}
 .rib{cursor:pointer}.rib:focus{outline:none}
-.rib:hover .chip{stroke:var(--ink)}
-.rib:hover .ribl,.rib.on .ribl{stroke-width:3.4}
-.rib.on .ribl{stroke:var(--ink)}.rib.on.next .ribl{stroke:var(--hivis)}
-.rib.on .chip{fill:var(--ink);stroke:var(--ink)}.rib.on .chipt{fill:var(--ground)}.rib.on .ribname{fill:var(--ink)}
-.rib:focus-visible .chip{stroke:var(--focus);stroke-width:3}
-.nextl{stroke:var(--hivis);stroke-width:2.6;stroke-dasharray:8 6;fill:none}
+.rib:hover .ribl{stroke-width:5}
+.rib.on .chipsh{opacity:1}
+.rib.on .ribname{fill:var(--ink);font-weight:700}
+.rib:focus-visible .chip{stroke:var(--focus);stroke-width:4}
+.nextl{stroke:var(--hivis);stroke-width:3;stroke-dasharray:8 6;fill:none}
 .nextt{font:700 13px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,1fr));max-width:calc(var(--n,24) * 72px + 28px);gap:2px;padding:8px 14px 10px;border-top:1px solid var(--line-2)}
-.jc{font:600 11px/1 "Martian Mono",ui-monospace,monospace;padding:7px 0 6px;border:0;border-bottom:4px solid var(--c,var(--line));background:var(--panel-2);color:var(--ink-2);cursor:pointer;text-align:center}
-.jc:hover{color:var(--ink);background:var(--line-2)}
-.jc.in-progress{--c:var(--run)}.jc.decision{--c:var(--decision)}.jc.blocked{--c:var(--blocked)}.jc.merged,.jc.resolved{--c:var(--merged)}.jc.isnext{--c:var(--hivis)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(30px,1fr));gap:3px;padding:8px 12px 10px;border-top:2px solid var(--ink)}
+.jc{font:600 11.5px/1 "Martian Mono",ui-monospace,monospace;padding:9px 0 7px;border:0;border-bottom:5px solid var(--c,var(--line));background:var(--panel-2);color:var(--ink-2);cursor:pointer;text-align:center;min-width:0}
+.jc:hover{color:var(--ink);background:var(--line)}
+.jc.in-progress{--c:var(--run)}.jc.decision{--c:var(--decision)}.jc.blocked{--c:var(--blocked);border-bottom-style:dotted}.jc.ready{--c:var(--ink-2);border-bottom-style:dashed}.jc.merged,.jc.resolved{--c:var(--merged)}.jc.isnext{--c:var(--hivis)}
 .jc[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
-.dim{grid-row:1;position:relative;height:16px;margin-bottom:3px;border-inline:1.5px solid var(--ink-3);display:flex;align-items:center;justify-content:center}
-.dim::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink-3)}
-.dim span{position:relative;background:var(--panel);padding:0 8px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
-.dim.short{justify-content:flex-start}
-.dim.short span{position:absolute;left:100%;margin-left:6px;padding-left:0}
-.chips.has-dim .jc{grid-row:2}
 /* 5 · the job card: a work docket */
-.cards{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
-.jnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 18px;border-bottom:1px solid var(--line-2)}
-.jnav button{font:600 12px "Martian Mono",ui-monospace,monospace;padding:7px 10px;border:1px solid var(--line);background:var(--ground);color:var(--ink);cursor:pointer}
+.cards{background:var(--panel);border:2px solid var(--ink);display:flex;flex-direction:column}
+.jnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 0 0;border-bottom:2px solid var(--ink)}
+.jnav .jbtns{display:flex;align-items:center;gap:8px;padding:6px 0}
+.jnav button{font:600 12px "Martian Mono",ui-monospace,monospace;padding:8px 11px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);cursor:pointer}
+.jnav button:hover:not(:disabled){background:var(--hivis);color:var(--hivis-ink);border-color:var(--hivis-ink)}
 .jnav button:disabled{opacity:.35;cursor:default}
-.jpos{font:600 12px "Martian Mono",ui-monospace,monospace;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.jobp{--sc:var(--line);position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);padding:24px 18px 18px}
-.jobp+.jobp{border-top:1px solid var(--line)}
+.jpos{font:600 12px "Martian Mono",ui-monospace,monospace;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:5.5em;text-align:center}
+.jobp{--sc:var(--line);position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);padding:26px 18px 18px}
+.jobp+.jobp{border-top:2px solid var(--ink)}
 .jobp[data-state="merged"],.jobp[data-state="resolved"]{--sc:var(--merged)}.jobp[data-state="in-progress"]{--sc:var(--run)}
 .jobp[data-state="decision"]{--sc:var(--decision)}.jobp[data-state="blocked"]{--sc:var(--blocked)}.jobp[data-state="ready"]{--sc:var(--ink-3)}
-.jobp::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--sc)}
-.jobp::after{content:"";position:absolute;left:0;right:0;top:9px;height:7px;background:radial-gradient(circle,var(--ground) 2.4px,var(--line) 2.9px,transparent 3.4px) 4px 0/18px 7px repeat-x}
+.jobp::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--sc)}
+.jobp::after{content:"";position:absolute;left:0;right:0;top:11px;height:7px;background:radial-gradient(circle,var(--ground) 2.4px,var(--line) 2.9px,transparent 3.4px) 4px 0/18px 7px repeat-x}
 .jobmain{padding:4px 24px 4px 0;display:flex;flex-direction:column;gap:10px;border-right:2px dashed var(--line)}
 .jobmain::before{content:"Work docket";font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
 .jobhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .jn{font:800 32px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;background:var(--ink);color:var(--ground);padding:4px 10px 1px}
 .jt{margin:0;font:800 32px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance}
 .jk{margin:0;font:500 12px "Martian Mono",ui-monospace,monospace;color:var(--ink-3);overflow-wrap:anywhere}
-.spec{margin:0;display:flex;flex-wrap:wrap;border:1px solid var(--line-2);background:var(--line-2);gap:1px}
+.spec{margin:0;display:flex;flex-wrap:wrap;border:1px solid var(--line);background:var(--line);gap:1px}
 .spec:empty{display:none}
 .spec>div{background:var(--panel);padding:6px 12px 7px;display:flex;flex-direction:column;gap:2px;flex:1 1 auto}
 .spec dt{font:600 9.5px "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
@@ -1965,41 +2027,91 @@ svg.fish{display:block;width:100%;height:100%}
 .jbody{margin:0;font-size:15.5px;color:var(--ink-2);max-width:72ch;overflow-wrap:anywhere}
 .parts{margin:0;padding-left:20px;color:var(--ink-2);font-size:14px;display:flex;flex-direction:column;gap:4px}
 .jside{padding:4px 0 4px 22px;display:flex;flex-direction:column;gap:10px}
+.jobp.solo{grid-template-columns:minmax(0,1fr)}
+.jobp.solo .jobmain{border-right:0;padding-right:0}
+.jobp.solo .jside{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 0 0;margin-top:14px;border-top:2px dashed var(--line)}
+.jobp.solo .flag{padding:0;border:0}
 .flags{display:flex;flex-direction:column;gap:14px}
 .flag{margin:0;font-size:13.5px;color:var(--ink-2);padding:2px 0 2px 14px;border-left:3px solid var(--line);overflow-wrap:anywhere}
 .flag.ok{border-left-color:var(--merged)}.flag.none{color:var(--ink-3)}
-.flag.dec{background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink);padding:10px 12px}
+.flag.dec{background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink);padding:10px 12px;font-size:14.5px}
 .flag.dec b,.flag.ok b{font:700 11px "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
-.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line-2);border:1px solid var(--line-2)}
-.fig{background:var(--ground);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.figs{display:flex;flex-wrap:wrap;gap:8px}
+.fig{background:var(--ground);border:2px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:4px;flex:0 1 190px;min-width:130px}
 .fig b{font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
 .fig.good b{color:var(--merged)}.fig.warn b{color:var(--decision)}
 .fig span{font-size:12.5px;color:var(--ink-2);line-height:1.35}
-.jlesson{margin:0;padding:10px 12px;background:var(--ink);color:var(--ground);font-size:14px;border-left:4px solid var(--hivis)}
+.jlesson{margin:0;padding:10px 12px;background:var(--ink);color:var(--ground);font-size:14px;border-left:6px solid var(--hivis)}
 .jlesson b{font:600 10.5px "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--hivis);margin-right:6px}
-.pill{justify-self:end;align-self:center;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--ink-2));border:1.5px solid var(--c,var(--ink-2));padding:5px 7px;white-space:nowrap}
-.pill.merged,.pill.resolved{--c:var(--merged)}.pill.in-progress{--c:var(--run)}.pill.blocked{--c:var(--blocked)}.pill.decision{--c:var(--decision)}
+.pill{justify-self:end;align-self:center;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--ink-2));border:2px solid var(--c,var(--ink-2));padding:5px 7px;white-space:nowrap}
+.pill.merged,.pill.resolved{--c:var(--merged)}.pill.in-progress{--c:var(--run)}.pill.blocked{--c:var(--blocked);border-style:dashed}.pill.decision{--c:var(--decision)}
 .jobhead .pill{font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.14em;border:3px double var(--c,var(--ink-2));padding:5px 9px 3px;transform:rotate(-4deg);opacity:.92}
-/* 6 · the job list */
-.cl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px;background:var(--line-2);border:1px solid var(--line-2)}
-.cr{background:var(--panel);display:grid;grid-template-columns:56px minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:4px 16px;align-items:baseline;padding:10px 14px;border-left:4px solid var(--c,var(--line))}
-.cr[role="button"]{cursor:pointer}.cr[role="button"]:hover,.cr.on{background:var(--ground)}
-.cr.merged,.cr.resolved{--c:var(--merged)}.cr.in-progress{--c:var(--run)}.cr.blocked{--c:var(--blocked)}.cr.decision{--c:var(--decision)}.cr.isnext{--c:var(--hivis);background:color-mix(in srgb,var(--hivis) 10%,var(--panel))}
-.ck{font:600 13px "Martian Mono",ui-monospace,monospace}
-.cn{font-size:14px;font-weight:600;overflow-wrap:anywhere}
-.cb{font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere}
-.cr .pill.decision{background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink)}
+/* 6 · the job list: a schedule on one grid, so every column reads straight down */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.list{--cols:44px minmax(0,1.15fr) 112px minmax(0,1.5fr) minmax(0,1.35fr) 112px;display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--ink)}
+.list>.plate{align-self:flex-start}
+.clh,.cr{display:grid;grid-template-columns:var(--cols);column-gap:16px;padding:0 14px 0 8px;border-left:6px solid var(--c,transparent)}
+.clh{align-items:end;padding-block:8px 6px;border-top:2px solid var(--ink);font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.cl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px;background:var(--line);border-top:2px solid var(--ink)}
+.cr{background:var(--panel);align-items:start;row-gap:6px;padding-block:9px}
+.cr>span{min-width:0;padding-top:2px}
+.cr[role="button"]{cursor:pointer}.cr[role="button"]:hover{background:var(--ground)}
+.cr.on{background:var(--ground);box-shadow:inset 0 0 0 2px var(--ink)}
+.cr.merged,.cr.resolved{--c:var(--merged)}.cr.in-progress{--c:var(--run)}.cr.blocked{--c:var(--blocked)}.cr.decision{--c:var(--decision)}.cr.ready{--c:var(--ink-2)}
+.cr.isnext{--c:var(--hivis);background:color-mix(in srgb,var(--hivis) 12%,var(--panel))}
+.cr .ck{font:600 12.5px/1.5 "Martian Mono",ui-monospace,monospace;justify-self:start;padding:1px 6px;border:1.5px solid var(--ink-3);background:var(--panel);color:var(--ink)}
+.cn{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+.cr.blocked .cn{color:var(--ink-2)}
+.cr .cs{padding-top:0}
+.cr .pill{display:block;text-align:center;justify-self:stretch;padding:6px 6px 5px;background:var(--panel)}
+.cr .pill.merged,.cr .pill.resolved{background:color-mix(in srgb,var(--merged) 12%,var(--panel))}
+.cr .pill.in-progress{background:var(--run);color:var(--ground);border-color:var(--run)}
+.cr .pill.decision,.cr.isnext .pill{background:var(--hivis);color:var(--hivis-ink);border:2px solid var(--hivis-ink)}
+.cr .pill.ready{border-style:dashed}
+.cb{font-size:13.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.cb>b{color:var(--ink)}
+.cr.decision .cb,.cr.resolved .cb{display:block}
+.rec{font:500 12px/1.6 "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
+.res{display:block}
+.wl{font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:2px}
+.wj+.wl{margin-left:8px}
+.wj{font:600 11.5px/1.5 "Martian Mono",ui-monospace,monospace;padding:0 6px;border:2px solid var(--c2,var(--ink-3));color:var(--ink);background:var(--panel);text-decoration:none;white-space:nowrap}
+.wj.in-progress{--c2:var(--run)}.wj.decision{--c2:var(--decision)}.wj.blocked{--c2:var(--blocked);border-style:dashed}.wj.ready{border-style:dashed}.wj.merged,.wj.resolved{--c2:var(--merged)}
+.wj:hover{background:var(--ink);color:var(--ground);border-color:var(--ink);border-style:solid}
+.cq{display:flex;flex-wrap:wrap;gap:4px}
+.cq .tags{display:contents}
+.cr .tag,.cr .tag.att{margin:0;border:1px solid var(--ink-3);background:var(--ground);color:var(--ink);font-size:11px;line-height:1.7}
+.cr.isnext .tag{background:var(--panel)}
+.dif{display:inline-flex;align-items:center;gap:7px;font:500 11.5px/1.7 "Martian Mono",ui-monospace,monospace;color:var(--ink-2);white-space:nowrap}
+.dif b{font-weight:500}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:6px;height:12px;border:1.5px solid var(--ink-3)}
+.pips i.f{background:var(--ink-2);border-color:var(--ink-2)}
+@media (min-width:901px){.cr .cb{grid-column:4}.cr .cq{grid-column:5}.cr .cd{grid-column:6}.cr .cq:empty{display:none}.cr .cb:has(+ .cq:empty){grid-column:4 / 6}}
 /* footer */
-.foot{font:500 11px/1.7 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);border-top:1px solid var(--line);padding-top:12px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
+.foot{font:500 11px/1.7 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);border-top:2px solid var(--ink);padding-top:12px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
 .foot p,.foot ul{margin:0}.foot ul{padding-left:18px}
 @media (max-width:900px){
- .scroll{height:330px}
- .jobp{grid-template-columns:1fr}.jobmain{border-right:0;border-bottom:2px dashed var(--line);padding:0 0 16px}.jside{padding:16px 0 0}
- .cr{grid-template-columns:auto minmax(0,1fr) auto}.cr .cb{grid-column:1 / -1}
- .dim{display:none}.chips.has-dim .jc{grid-row:auto}
- .need{flex-direction:column;gap:6px}
+ .scroll{height:380px}
+ .jobp{grid-template-columns:minmax(0,1fr)}.jobmain{border-right:0;border-bottom:2px dashed var(--line);padding:0 0 16px}.jside{padding:16px 0 0}
+ .jobp.solo .jobmain{border-bottom:0;padding-bottom:0}
+ .clh{display:none}
+ .cr{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;padding-block:11px 12px}.cr .cs{grid-column:3;grid-row:1}.cr .pill{padding-inline:9px}
+ .cr .cb,.cr .cq,.cr .cd{grid-column:1 / -1}.cr .cq:empty,.cr .cd:empty,.cr .cb:empty{display:none}
+ .cr .cq::before,.cr .cd::before{font:600 9.5px/1.9 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
+ .cr .cd::before{margin-right:8px}.cr .cq::before{content:"To run"}.cr .cd::before{content:"Difficulty"}
+ .need{flex-direction:column;gap:4px}.need.owed{flex-direction:row;gap:10px}
+ .nowrow .nm{margin-left:0}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:759px){.slide{display:block}}
+@media (max-width:560px){
+ .box{padding:0 12px 14px}.box>.lbl{margin-left:-12px}
+ .jobp{padding:26px 12px 16px}.jt,.jn{font-size:26px}.nowrow .nt{font-size:22px}.nowrow .ck{font-size:26px}
+ .headsign{padding:22px 14px 14px}
+ .hright{width:100%}
+ .fsel{flex-basis:100%;padding:0 0 6px 12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.need.dec:hover,.nowrow[role="button"]:hover{transform:none}}
 """
 
 JS = r"""
@@ -2017,54 +2129,81 @@ function twoLines(t, w){ const out = []; let c = "";
   if (c) out.push(c);
   if (out.length > 2) { out.length = 2; out[1] = out[1].slice(0, w - 1).trimEnd() + "…"; }
   return out.map(l => l.length > w ? l.slice(0, w - 1) + "…" : l); }
+// what a rib's number plate says: done jobs carry a tick, the job in hand says so
+const NX = D.nexts || (D.next ? [D.next] : []);
+function plate(j){ const done = j.state === "merged" || j.state === "resolved";
+  return j.id + (j.state === "in-progress" ? " · now" : j.state === "decision" ? " · decide" : NX.indexOf(j.id) >= 0 ? " · next" : done ? " ✓" : ""); }
 let ribs = [], cur = D.start;
 const hash = decodeURIComponent((location.hash || "").slice(1)), hi = jobs.findIndex(j => j.id === hash);
 if (hi >= 0) cur = hi;
 function draw(){
   const slot = (D.next || D.topped) ? 0 : 1, total = n + slot, half = Math.ceil(total / 2) + 0.5;
   // a narrow screen keeps a drawing wide enough for the names and scrolls it sideways inside its own box
-  const narrow = box.clientWidth < 760, W = narrow ? Math.max(900, Math.round(half * 175 + 80)) : box.clientWidth, H = Math.max(260, box.clientHeight);
+  const narrow = box.clientWidth < 760, W = narrow ? Math.max(900, Math.round(half * 175 + 190)) : box.clientWidth, H = Math.max(260, box.clientHeight);
+  const refocus = ribs.indexOf(document.activeElement);
   svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.style.width = narrow ? W + "px" : "";
   svg.textContent = "";
-  const SP = H / 2, left = 36, right = W - 40, step = (right - left) / half;
-  const rise = SP - 62, run = Math.min(step * 0.55, rise * 0.6), cpl = Math.max(10, Math.floor((step - 18) / 6.8));
+  // the head closes the drawing: the spine's arrow runs into it
+  const HW = 112, HH = 84, SP = H / 2, left = 36, right = W - HW - 44, step = (right - left) / half;
+  const rise = SP - 66, run = Math.min(step * 0.55, rise * 0.6), cpl = Math.max(10, Math.floor((step - 18) / 7.1));
   svg.appendChild(el("line", {class:"spine", x1:left - 10, y1:SP, x2:right + 4, y2:SP}));
   let built = -1; jobs.forEach((j, i) => { if (j.state === "merged" || j.state === "resolved") built = i; });
   const pos = i => { const up = i % 2 === 0, bx = left + run + Math.floor(i / 2) * step + (up ? 0 : step / 2); return {up, bx, tx: bx - run, ty: SP + (up ? -1 : 1) * rise}; };
   if (built >= 0) { const bxb = pos(built).bx;
     svg.appendChild(el("line", {class:"spine built", x1:left - 10, y1:SP, x2:bxb, y2:SP}));
     svg.appendChild(el("circle", {class:"builtdot", cx:bxb, cy:SP, r:6})); }
-  svg.appendChild(el("path", {class:"spinehead", d:"M" + (right + 2) + "," + (SP - 9) + " L" + (right + 15) + "," + SP + " L" + (right + 2) + "," + (SP + 9) + " Z"}));
+  svg.appendChild(el("path", {class:"spinehead", d:"M" + (right + 2) + "," + (SP - 11) + " L" + (right + 18) + "," + SP + " L" + (right + 2) + "," + (SP + 11) + " Z"}));
+  const hx = right + 18, hy = SP - HH / 2, hg = el("g", {class:"head"});
+  hg.appendChild(el("title", {}, "The head: " + D.head));
+  hg.appendChild(el("rect", {class:"headbox", x:hx, y:hy, width:HW, height:HH}));
+  hg.appendChild(el("path", {class:"headhaz", d:"M" + (hx + 1) + "," + (hy + 5) + " H" + (hx + HW - 1)}));
+  hg.appendChild(el("text", {class:"headt" + (D.topped ? " sm" : ""), x:hx + HW / 2, y:SP + 10, "text-anchor":"middle"}, D.topped ? "TOPPED OUT" : "THE HEAD"));
+  hg.appendChild(el("text", {class:"headn", x:hx + HW / 2, y:SP + 29, "text-anchor":"middle"}, D.done + " of " + n + " done"));
+  svg.appendChild(hg);
   ribs = [];
   jobs.forEach((j, i) => {
-    const {up, bx, tx, ty} = pos(i), d = up ? -1 : 1;
-    const g = el("g", {class:"rib " + j.state + (j.id === D.next ? " next" : ""), tabindex:"0", role:"button", "aria-label": j.id + " " + j.title + ", " + LABEL[j.state]});
+    const {up, bx, tx, ty} = pos(i), d = up ? -1 : 1, isnext = NX.indexOf(j.id) >= 0;
+    const g = el("g", {class:"rib " + j.state + (isnext ? " next" : ""), tabindex:"0", role:"button", "aria-label": j.id + " " + j.title + ", " + (isnext ? "next, " : "") + LABEL[j.state]});
     g.appendChild(el("title", {}, j.id + " · " + j.title));
-    g.appendChild(el("line", {class:"tick", x1:bx, y1:SP - 6, x2:bx, y2:SP + 6}));
-    g.appendChild(el("path", {class:"ribl", d:"M" + bx + "," + SP + " L" + tx + "," + ty}));
+    g.appendChild(el("line", {class:"tick", x1:bx, y1:SP - 7, x2:bx, y2:SP + 7}));
+    const dp = "M" + bx + "," + SP + " L" + tx + "," + ty;
+    if (isnext) g.appendChild(el("path", {class:"ribcase", d:dp}));
+    g.appendChild(el("path", {class:"ribl", d:dp}));
     (j.twigs || []).forEach((t, k) => { const f = (k + 1) / 4, px = bx - run * f, py = SP + d * rise * f;
-      g.appendChild(el("line", {class:"twl", x1:px, y1:py, x2:px + 12, y2:py})); });
-    const cw = Math.max(26, 8 * j.id.length + 10), cy = up ? ty - 20 : ty + 2;
-    g.appendChild(el("rect", {class:"chip", x:tx - cw / 2, y:cy, width:cw, height:18}));
-    g.appendChild(el("text", {class:"chipt", x:tx, y:cy + 13, "text-anchor":"middle"}, j.id));
-    if (j.tags) g.appendChild(el("text", {class:"ribtags", x:tx + cw / 2 + 4, y:cy + 14}, j.tags));
-    const lines = twoLines(j.title, cpl), wide = Math.max(...lines.map(l => l.length)) * 6.8 / 2;
+      g.appendChild(el("line", {class:"twl", x1:px, y1:py, x2:px + 14, y2:py})); });
+    const label = plate(j), cw = Math.max(30, 7.4 * label.length + 14), cy = up ? ty - 22 : ty + 2;
+    const px = Math.min(Math.max(tx, 6 + cw / 2), W - 6 - cw / 2);
+    g.appendChild(el("rect", {class:"chipsh", x:px - cw / 2 + 4, y:cy + 4, width:cw, height:22}));
+    g.appendChild(el("rect", {class:"chip", x:px - cw / 2, y:cy, width:cw, height:22}));
+    g.appendChild(el("text", {class:"chipt", x:px, y:cy + 15.5, "text-anchor":"middle"}, label));
+    if (j.tags) g.appendChild(el("text", {class:"ribtags", x:px + cw / 2 + 7, y:cy + 16}, j.tags));
+    const lines = twoLines(j.title, cpl), wide = Math.max(...lines.map(l => l.length)) * 7.1 / 2;
     const cx = Math.min(Math.max(tx, 4 + wide), W - 4 - wide);
     lines.forEach((ln, k) => g.appendChild(el("text", {class:"ribname", x:cx, "text-anchor":"middle",
-      y: up ? cy - 7 - 15 * (lines.length - 1 - k) : cy + 33 + 15 * k}, ln)));
+      y: up ? cy - 8 - 16 * (lines.length - 1 - k) : cy + 40 + 16 * k}, ln)));
     g.addEventListener("click", () => pick(i, true));
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(i, true); } });
+    g.addEventListener("keydown", e => keys(e, i));
     g.dataset.x = tx; svg.appendChild(g); ribs.push(g);
   });
   if (slot) { const {up, bx, tx, ty} = pos(n);
     svg.appendChild(el("path", {class:"nextl", d:"M" + bx + "," + SP + " L" + tx + "," + ty}));
     svg.appendChild(el("text", {class:"nextt", x:tx, y:up ? ty - 6 : ty + 16, "text-anchor":"middle"}, "next: not chosen")); }
   if (ribs[cur]) { ribs[cur].classList.add("on"); svg.appendChild(ribs[cur]); }
+  if (refocus >= 0 && ribs[refocus]) ribs[refocus].focus({preventScroll:true});
+}
+// Enter or Space opens a job; on a rib or the number tape, the arrow keys, Home and End step through the jobs
+function keys(e, i, tape){
+  if (e.key === "Enter" || e.key === " ") { if (!tape) { e.preventDefault(); pick(i, true); } return; }
+  const to = e.key === "ArrowRight" ? Math.min(n - 1, i + 1) : e.key === "ArrowLeft" ? Math.max(0, i - 1) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+  if (to < 0) return;
+  e.preventDefault(); pick(to, false);
+  const t = tape ? chips[to] : ribs[to]; if (t) t.focus({preventScroll:true});
 }
 function pick(i, go){
   cur = i; const j = jobs[i];
   ribs.forEach((g, k) => g.classList.toggle("on", k === i));
-  if (ribs[i]) { svg.appendChild(ribs[i]); if (box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, +ribs[i].dataset.x - box.clientWidth / 2); }
+  if (ribs[i]) { const f = document.activeElement === ribs[i]; svg.appendChild(ribs[i]); if (f) ribs[i].focus({preventScroll:true});
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, +ribs[i].dataset.x - box.clientWidth / 2); }
   chips.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
   cards.forEach((c, k) => { c.hidden = k !== i; });
   document.querySelectorAll(".cr[data-job]").forEach(r => r.classList.toggle("on", r.dataset.job === j.id));
@@ -2078,13 +2217,18 @@ function pick(i, go){
 function hook(e, i){ e.setAttribute("role", "button"); e.tabIndex = 0;
   e.addEventListener("click", () => pick(i, true));
   e.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(i, true); } }); }
-chips.forEach((b, i) => b.addEventListener("click", () => pick(i, true)));
+chips.forEach((b, i) => { b.addEventListener("click", () => pick(i, true)); b.addEventListener("keydown", e => keys(e, i, true)); });
+// a "waits on" plate opens the job it names, not the row it sits in
+document.querySelectorAll("a.wj").forEach(a => { const i = jobs.findIndex(j => j.id === a.dataset.go);
+  a.addEventListener("click", e => { e.stopPropagation(); if (i >= 0) { e.preventDefault(); pick(i, true); } });
+  a.addEventListener("keydown", e => e.stopPropagation()); });
 document.querySelectorAll("[data-job]").forEach(r => { const i = jobs.findIndex(j => j.id === r.dataset.job); if (i >= 0) hook(r, i); });
 $("jnav").hidden = false;
 $("prev").addEventListener("click", () => cur > 0 && pick(cur - 1, false));
 $("nextb").addEventListener("click", () => cur < n - 1 && pick(cur + 1, false));
 draw(); pick(cur, false);
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { draw(); pick(cur, false); }, 120); });
+// redrawn when the box changes width (a resize, or fonts and a frame settling), never on a height-only change
+let rt, lw = box.clientWidth; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (box.clientWidth === lw) return; lw = box.clientWidth; draw(); pick(cur, false); }, 120); });
 })();
 """
 
@@ -2139,7 +2283,7 @@ def render(board, standalone=False):
     segs = "".join(f'<i class="{shown_state(b, by_id)}{" isnext" if b["id"] in nset else ""}" title="{esc(b["id"])} · {esc(LABEL[shown_state(b, by_id)])}"></i>' for b in jobs)
     gauge = (f'<div class="gauge"><div class="gnum"><b>{done}</b><span>/ {len(jobs)} done</span></div>'
              f'<div class="gbar" aria-hidden="true">{segs}</div></div>')
-    status = "".join(f'<span><b>{count[st]}</b> {word}</span>' for st, word in
+    status = "".join(f'<span class="s-{st}"><b>{count[st]}</b> {word}</span>' for st, word in
                      (("in-progress", "in progress"), ("ready", "ready"), ("blocked", "blocked"), ("decision", "to decide")) if count[st])
 
     # 1 · the head
@@ -2157,14 +2301,16 @@ def render(board, standalone=False):
     asks = [b for b in jobs if shown_state(b, by_id) == "decision"]
     items = ([f'<li class="need alert"><b>Alert</b><span>{esc(a)}</span></li>' for a in alerts]
              + [f'<li class="need dec" data-job="{esc(b["id"])}"><b>Decide · {esc(b["id"])}</b><span><span class="nt">{esc(b["title"])}.</span> {esc(b.get("decision") or "")}</span></li>' for b in asks]
-             + [f'<li class="need"><b>Owed</b><span>{esc(o)}</span></li>' for o in owed])
+             )
+    owed_items = [f'<li class="need owed"><b>Owed</b><span>{esc(o)}</span></li>' for o in owed]
     # a job about to run (in progress, ready, or next) that needs the owner, a screen, a browser or a login set up first
     setup = [b for b in jobs if shown_state(b, by_id) not in DONE and (shown_state(b, by_id) in ("in-progress", "ready") or b["id"] in nset)
              and any(attention(r) for r in b.get("requires", []))]
     items += [f'<li class="need setup" data-job="{esc(b["id"])}"><b>Set up · {esc(b["id"])}</b><span><span class="nt">{esc(b["title"])}.</span> '
               f'Before it runs: {tag_html([r for r in b["requires"] if attention(r)])}</span></li>' for b in setup]
+    items += owed_items
     n_need = len(asks) + len(owed) + len(setup)
-    needs_html = (f'<section class="box" aria-label="Needs you"><div class="lbl">Needs you · {n_need or "nothing"}</div>'
+    needs_html = (f'<section class="box" aria-label="Needs you"><div class="lbl">Needs you <b>· {n_need or "nothing"}</b></div>'
                   + (f'<ul class="needs">{"".join(items)}</ul>' if items else '<p class="calm">Nothing waits on you.</p>') + '</section>')
 
     # 3 · what's happening now
@@ -2202,26 +2348,26 @@ def render(board, standalone=False):
     now_html = f'<section class="box" aria-label="Now"><div class="lbl">Now</div>{now}</section>'
 
     # 4 · the spine
-    built_to = max((i for i, b in enumerate(jobs) if shown_state(b, by_id) in DONE), default=-1)
-    dim = (f'<div class="dim{" short" if built_to + 1 < 3 else ""}" style="grid-column:1 / span {built_to + 1}" aria-hidden="true"><span>{done} of {len(jobs)} built</span></div>'
-           if built_to >= 0 else "")
     chips = "".join(f'<button type="button" class="jc {shown_state(b, by_id)}{" isnext" if b["id"] in nset else ""}" id="jc-{esc(b["id"])}" '
-                    f'aria-pressed="{str(i == start).lower()}" aria-label="{esc(b["id"])} {esc(b["title"])}">{esc(b["id"])}</button>' for i, b in enumerate(jobs))
+                    f'aria-pressed="{str(i == start).lower()}" aria-label="{esc(b["id"])} {esc(b["title"])}, {"next, " if b["id"] in nset else ""}{esc(LABEL[shown_state(b, by_id)])}">{esc(b["id"])}</button>' for i, b in enumerate(jobs))
     spine_html = (f'<section class="fishwrap" aria-label="The spine">'
-                  f'<div class="fishbar"><div class="leg"><span><i></i>merged / decided</span><span class="l-run"><i></i>in progress</span><span class="l-ready"><i></i>ready</span>'
-                  f'<span class="l-blocked"><i></i>blocked</span><span class="l-decision"><i></i>to decide</span><span class="l-next"><i></i>next</span></div>'
+                  f'<div class="fishbar"><div class="plate">Fishbone <b>· {len(jobs)} job{"s" if len(jobs) != 1 else ""} to the head</b></div>'
+                  f'<div class="leg"><span class="l-done"><i></i>merged / decided<b>{done}</b></span><span class="l-run"><i></i>in progress<b>{count["in-progress"]}</b></span>'
+                  f'<span class="l-ready"><i></i>ready<b>{count["ready"]}</b></span><span class="l-blocked"><i></i>blocked<b>{count["blocked"]}</b></span>'
+                  f'<span class="l-decision"><i></i>to decide<b>{count["decision"]}</b></span><span class="l-next"><i></i>next</span></div>'
                   f'<span class="fsel" id="fsel" aria-live="polite">{esc(jobs[start]["id"])} · {esc(jobs[start]["title"])}</span></div>'
-                  f'<div class="scroll">{fishbone(board, by_id)}</div>'
-                  f'<div class="chips{" has-dim" if dim else ""}" style="--n:{len(jobs)}">{dim}{chips}</div></section>')
+                  f'<p class="slide" aria-hidden="true">Slide the drawing sideways: the head is at its right end.</p>'
+                  f'<div class="scroll" tabindex="-1">{fishbone(board, by_id)}</div>'
+                  f'<div class="chips" style="--n:{len(jobs)}" role="group" aria-label="Jobs in board order">{chips}</div></section>')
 
     # 5 · the job cards: all in the page; the script shows the selected one
     cards_html = (f'<section class="cards" id="cards" aria-label="Job card" aria-live="polite">'
-                  f'<div class="jnav" id="jnav" hidden><button type="button" id="prev">← earlier</button>'
-                  f'<span class="jpos" id="jpos">{start + 1} of {len(jobs)}</span><button type="button" id="nextb">later →</button></div>'
+                  f'<div class="jnav" id="jnav" hidden><div class="plate">Job card</div><div class="jbtns"><button type="button" id="prev">← earlier</button>'
+                  f'<span class="jpos" id="jpos">{start + 1} of {len(jobs)}</span><button type="button" id="nextb">later →</button></div></div>'
                   f'{"".join(job_detail(i, b, by_id, nset) for i, b in enumerate(jobs))}</section>')
 
     # 6 · every job
-    list_html = f'<section aria-label="All jobs" class="list"><div class="lbl" style="margin-bottom:8px">All jobs · {len(jobs)}</div>{job_rows(jobs, by_id, nset)}</section>'
+    list_html = f'<section aria-label="All jobs" class="list"><div class="plate">All jobs <b>· {len(jobs)}</b></div>{job_rows(jobs, by_id, nset)}</section>'
 
     # footer
     foot = [f'<p>{"Iteration board" if project.get("mode") == "iteration" else "Project board"} v{esc(board["version"])}'
@@ -2238,7 +2384,8 @@ def render(board, standalone=False):
     foot.append(f'<p>Generated from BOARD.json v{esc(board["version"])} by render_board.py. Edit the data, not this page.</p>')
     foot_html = f'<footer class="foot">{"".join(foot)}</footer>'
 
-    data = {"start": start, "label": LABEL, "next": nxt, "topped": bool(board.get("topped_out")),
+    data = {"start": start, "label": LABEL, "next": nxt, "nexts": sorted(nset), "topped": bool(board.get("topped_out")),
+            "done": done, "head": head["outcome"],
             "jobs": [dict({"id": b["id"], "title": b["title"], "state": shown_state(b, by_id), "twigs": b.get("twigs", [])[:3]},
                           **({"tags": rib_icons(b)} if shown_state(b, by_id) not in DONE and rib_icons(b) else {})) for b in jobs]}
     blob = json.dumps(data, ensure_ascii=False).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
@@ -2247,13 +2394,14 @@ def render(board, standalone=False):
     mark = f'<img class="mark" src="{logo}" alt="">' if logo else ""
     kick = (f'Topping Out · {"iteration board" if project.get("mode") == "iteration" else "project board"}'
             f'{(" · topped out " + esc(board["topped_out"]["date"])) if board.get("topped_out") else ""} · {esc(board["updated"])}')
+    eyebrow = f'<span class="eyb">{esc(project["eyebrow"])}</span>' if project.get("eyebrow") else ""
     body = f"""<title>{esc(project["title"])}</title>{icon}<script>try{{var t=localStorage.getItem("foreman-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Martian+Mono:wght@400;500;600&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>{CSS}</style>
 <div class="wrap">
 <header class="bar">
-<div class="kick">{mark}<span>{kick}</span><button type="button" class="theme-toggle" data-theme-toggle>Light</button></div>
+<div class="kick">{mark}<span>{kick}</span>{eyebrow}<button type="button" class="theme-toggle" data-theme-toggle>Light</button></div>
 <div class="barrow"><h1>{esc(project["title"])}</h1><div class="hright">{gauge}<div class="status">{status}</div></div></div>
 </header>
 {head_html}
@@ -2266,13 +2414,15 @@ def render(board, standalone=False):
 </div>
 <script type="application/json" id="board-data">{blob}</script>
 <script>{JS}</script>
+<script>if(location.protocol==="file:"){{try{{var k="board-y:"+location.pathname,y=sessionStorage.getItem(k);if(y)scrollTo(0,+y)}}catch(e){{}}setTimeout(function(){{try{{sessionStorage.setItem(k,scrollY)}}catch(e){{}}location.reload()}},60000)}}</script>
 <script>(function(){{var r=document.documentElement;function cur(){{var t=r.getAttribute("data-theme");if(t==="light"||t==="dark")return t;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}}document.querySelectorAll("[data-theme-toggle]").forEach(function(b){{function lab(){{var to=cur()==="dark"?"light":"dark";b.textContent=to==="dark"?"Dark":"Light";b.setAttribute("aria-label","Switch to "+to+" mode");b.title="Switch to "+to+" mode";}}lab();b.addEventListener("click",function(){{var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{{localStorage.setItem("foreman-theme",n);}}catch(e){{}}document.querySelectorAll("[data-theme-toggle]").forEach(function(x){{x.dispatchEvent(new Event("relabel"));}});}});b.addEventListener("relabel",lab);}});}})();</script>
 """
     if standalone:
         return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
                 + body.replace("</style>", "</style>\n</head><body>", 1) + "</body></html>\n")
-    return body
+    # the fragment says its own encoding, so a server that names none can't garble it
+    return '<meta charset="utf-8">' + body
 
 
 # ---------------------------------------------------------------- io

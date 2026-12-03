@@ -13,7 +13,7 @@ updated: 2026-09-25
 
 Slash: `/f-context`. Folder: `skills/f-context/SKILL.md`.
 
-Get a quick, complete picture of a repo before working in it.
+Get a full picture of a repo you arrive at cold, before working in it.
 
 **On site:** The Logbook: when you're new to a repo, or before rethinking a plan. At a job's start, [[f-shift]] already does this for the job.
 

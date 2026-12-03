@@ -8,10 +8,10 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 
 - [Topping Out](https://toppingout.dev/): Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket and the builder you choose codes it, or one master builder does both; another model family reviews it.
 - [New here](https://toppingout.dev/start.html): New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.
-- [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the two crews, the foreman's, the builder's, the master builder's and your job, and the playbook each role follows.
-- [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, each opening into exactly what happens, for either crew.
-- [Your repo](https://toppingout.dev/repo.html): A site plan of every folder Topping Out adds to your repo, and where one job's files appear.
-- [Logbook](https://toppingout.dev/logbook.html): The Logbook: the cards Topping Out keeps, how a lesson becomes a card and then a rule, its skills and its files.
+- [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the two crews, what the foreman, the builder, the master builder, the inspectors and you each do and never do, and the playbook each role follows.
+- [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, who does each one with either crew, and where you say OK.
+- [Your repo](https://toppingout.dev/repo.html): Every folder and file Topping Out adds to your repo, who writes each one and at which step of a job, and what stays out: your product code.
+- [Logbook](https://toppingout.dev/logbook.html): The Logbook: the three kinds of card, their life from a job's close to a firm rule, the skills that read and write them, and its files.
 - [Skills and agents](https://toppingout.dev/skills.html): Every Topping Out skill and agent: 30 skills and 14 agents.
 - [Skill Atlas](https://toppingout.dev/atlas.html): Every Topping Out skill and agent as a map, with the links between them.
 - [Example board](https://toppingout.dev/board.html): What a Topping Out project board looks like, and how to read it: a made-up project with synthetic data.
@@ -38,17 +38,17 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 - [spec-validator-fixer](https://toppingout.dev/agents/spec-validator-fixer.md): Correct statements in a plan that are provably wrong.
 - [adjudicate](https://toppingout.dev/skills/adjudicate.md): Go through a review point by point: accept, reject, partly accept, or can't verify.
 - [agent-council](https://toppingout.dev/skills/agent-council.md): Ask AI agents that can read the code to help settle a design choice.
-- [converse](https://toppingout.dev/skills/converse.md): Read every reply out loud until you turn it off.
+- [converse](https://toppingout.dev/skills/converse.md): Speak a short summary of every reply until you turn it off.
 - [f-archive-search](https://toppingout.dev/skills/f-archive-search.md): Search the archived Logbook cards.
-- [f-archive](https://toppingout.dev/skills/f-archive.md): Move old Logbook cards to the archive when there are too many, keeping a summary set.
+- [f-archive](https://toppingout.dev/skills/f-archive.md): Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card.
 - [f-blueprint](https://toppingout.dev/skills/f-blueprint.md): Write the full plan once every decision is made.
 - [f-board](https://toppingout.dev/skills/f-board.md): Update the project board when a job starts, merges, gets stuck or is added.
 - [f-card](https://toppingout.dev/skills/f-card.md): Save one lesson worth keeping as a Logbook card.
 - [f-catchup](https://toppingout.dev/skills/f-catchup.md): Write Logbook cards for past jobs that never got any.
 - [f-comply](https://toppingout.dev/skills/f-comply.md): Check whether the agent really follows a rule when it's tempted to break it.
-- [f-context](https://toppingout.dev/skills/f-context.md): Get a quick, complete picture of a repo before working in it.
+- [f-context](https://toppingout.dev/skills/f-context.md): Get a full picture of a repo you arrive at cold, before working in it.
 - [f-distill](https://toppingout.dev/skills/f-distill.md): Turn the most important lessons into firm rules, with your approval.
-- [f-dream](https://toppingout.dev/skills/f-dream.md): Look back over past jobs: merge repeated lessons and spot mistakes that keep happening.
+- [f-dream](https://toppingout.dev/skills/f-dream.md): Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening.
 - [f-greploop](https://toppingout.dev/skills/f-greploop.md): Run an open pull request through Greptile's review, up to three rounds.
 - [f-inspect](https://toppingout.dev/skills/f-inspect.md): Have specialist reviewers check the finished job's changes and report only problems.
 - [f-night-shift](https://toppingout.dev/skills/f-night-shift.md): Run several jobs one after another without you: a shift boss opens a fresh foreman for each.

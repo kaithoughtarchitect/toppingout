@@ -59,4 +59,4 @@ More than 250 live cards means it runs `/f-archive` first.
 
 ## Connections
 
-- Uses: f-archive, f-board, f-search, f-plancheck
+- Uses: f-archive, f-board, f-search

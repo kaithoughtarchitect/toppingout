@@ -103,12 +103,12 @@ The method itself: `../README.md` → `../METHOD.md`. The whole flow as a pictur
 
 - [[f-card]]: Save one lesson worth keeping as a Logbook card
 - [[f-search]]: Find Logbook cards about a topic
-- [[f-archive]]: Move old Logbook cards to the archive when there are too many, keeping a summary set
+- [[f-archive]]: Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card
 - [[f-archive-search]]: Search the archived Logbook cards
 - [[f-catchup]]: Write Logbook cards for past jobs that never got any
-- [[f-context]]: Get a quick, complete picture of a repo before working in it
+- [[f-context]]: Get a full picture of a repo you arrive at cold, before working in it
 - [[f-distill]]: Turn the most important lessons into firm rules, with your approval
-- [[f-dream]]: Look back over past jobs: merge repeated lessons and spot mistakes that keep happening
+- [[f-dream]]: Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening
 
 ## Catch-up
 
@@ -121,7 +121,7 @@ The method itself: `../README.md` → `../METHOD.md`. The whole flow as a pictur
 ## Voice
 
 - [[speak]]: Read one reply out loud as a short spoken summary
-- [[converse]]: Read every reply out loud until you turn it off
+- [[converse]]: Speak a short summary of every reply until you turn it off
 
 **Do the agents still matter?** Yes, but fewer. The foreman plays the planning roles and the builder assembles, so the planning and assembly agents aren't used. The ones below are how the plan and the build get checked.
 

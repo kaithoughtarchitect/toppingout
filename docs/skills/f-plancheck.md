@@ -57,4 +57,3 @@ Yes: `/plan-read` still works, and `/cv` is an alias. Older plans may carry `gat
 - Comes after: f-blueprint
 - Leads to: f-schedule
 - Uses: plan-validator
-- Used by: f-shift

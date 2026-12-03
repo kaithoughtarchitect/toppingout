@@ -1,6 +1,6 @@
 # converse
 
-Read every reply out loud until you turn it off.
+Speak a short summary of every reply until you turn it off.
 
 Command: `/converse`
 

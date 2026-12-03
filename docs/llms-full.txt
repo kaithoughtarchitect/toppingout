@@ -312,7 +312,7 @@ Used as a reviewer inside f-inspect when skills, prompts or templates change; al
 
 ## When to use it
 
-When skills, prompts, agents or templates changed. It also runs on demand, outside any job, whenever you decide: ask the session "run lens-instructions over <files or folder>" (/f-setup installs it in .claude/agents/). Same agent as the one some repos call instruction-reviewer.
+When skills, prompts, agents or templates changed. It also runs on demand, outside any job, whenever you decide: ask the session "run lens-instructions over <files or folder>" (/f-setup installs it in .claude/agents/).
 
 ## It's working if
 
@@ -771,7 +771,7 @@ Used at close: f-signoff hands it the job file to correct anything the record sa
 
 ## When to use it
 
-At close, when the job record says something the code doesn't.
+In /f-blueprint's accuracy pass, and at close when the job file needs more than a line or two corrected.
 
 ## It's working if
 
@@ -864,7 +864,6 @@ The builder. When adjudicating and fixing are separate jobs, "apply" means handi
 ## Connections
 
 - Comes after: xreview
-- Used by: f-greploop
 
 
 ---
@@ -935,7 +934,7 @@ Source: https://toppingout.dev/skills/converse.md
 
 # converse
 
-Read every reply out loud until you turn it off.
+Speak a short summary of every reply until you turn it off.
 
 Command: `/converse`
 
@@ -1066,7 +1065,7 @@ Source: https://toppingout.dev/skills/f-archive.md
 
 # f-archive
 
-Move old Logbook cards to the archive when there are too many, keeping a summary set.
+Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card.
 
 Command: `/f-archive`
 
@@ -1432,7 +1431,7 @@ Before trusting a new builder, or before making a rule automatic: it checks that
 
 ## When to use it
 
-Before you trust a new builder with real work, or before turning a rule into an automatic check.
+Before you trust a Claude builder or foreman with real work, or before turning a rule into an automatic check.
 
 ## Not for
 
@@ -1488,7 +1487,7 @@ Source: https://toppingout.dev/skills/f-context.md
 
 # f-context
 
-Get a quick, complete picture of a repo before working in it.
+Get a full picture of a repo you arrive at cold, before working in it.
 
 Command: `/f-context`
 
@@ -1622,7 +1621,7 @@ Source: https://toppingout.dev/skills/f-dream.md
 
 # f-dream
 
-Look back over past jobs: merge repeated lessons and spot mistakes that keep happening.
+Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening.
 
 Command: `/f-dream`
 
@@ -1753,7 +1752,6 @@ No. It ends with "5/5, ready for your merge" or "stopped after round N: your cal
 ## Connections
 
 - Comes after: f-inspect
-- Uses: adjudicate
 
 
 ---
@@ -1981,7 +1979,6 @@ Yes: `/plan-read` still works, and `/cv` is an alias. Older plans may carry `gat
 - Comes after: f-blueprint
 - Leads to: f-schedule
 - Uses: plan-validator
-- Used by: f-shift
 
 
 ---
@@ -2253,7 +2250,7 @@ More than 250 live cards means it runs `/f-archive` first.
 
 ## Connections
 
-- Uses: f-archive, f-board, f-search, f-plancheck
+- Uses: f-archive, f-board, f-search
 
 
 ---

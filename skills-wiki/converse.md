@@ -13,7 +13,7 @@ updated: 2026-09-25
 
 Slash: `/converse`. Folder: `skills/converse/SKILL.md`.
 
-Read every reply out loud until you turn it off.
+Speak a short summary of every reply until you turn it off.
 
 **On site:** Any time: like [[speak]], but it keeps going for every reply until you stop it.
 

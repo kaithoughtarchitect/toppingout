@@ -1,6 +1,6 @@
 # f-context
 
-Get a quick, complete picture of a repo before working in it.
+Get a full picture of a repo you arrive at cold, before working in it.
 
 Command: `/f-context`
 

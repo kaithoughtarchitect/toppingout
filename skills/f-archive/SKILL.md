@@ -4,8 +4,8 @@ description: >
   Rotate the Logbook when it exceeds 250 cards, archiving the rest and keeping
   50 index cards for continuity. Use for /f-archive, "the logbook is too big",
   "rotate the logbook", "archive old cards", or when the card count has grown
-  past the threshold. Also fires automatically from /f-card, /f-signoff, /f-shift
-  and /f-context when the live count is over 250, and then runs through itself. Rotates by count and judges
+  past the threshold. Also fires automatically from /f-card, /f-signoff and /f-shift
+  when the live count is over 250, and then runs through itself (/f-context runs it as a dry run only). Rotates by count and judges
   nothing: to reconcile duplicates and contradictions, use f-dream. Not
   archived-card search (f-archive-search).
 ---

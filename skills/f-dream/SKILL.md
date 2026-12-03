@@ -44,4 +44,4 @@ Stop on ambiguous identity, missing provenance, copy-verify failure, or relation
 
 ## Output
 
-Proposal ID, corpus size, merges, supersessions, new patterns, skipped/flagged, files changed if apply, validation evidence, follow-up. Follow-up distill writes the constitution (the repo profile names it: `AGENTS.md`, or `CLAUDE.md` where that is the constitution) only, on the owner's word. Never stage, commit, or push.
+Proposal ID, corpus size, merges, supersessions, new patterns, skipped/flagged, files changed if apply, validation evidence, follow-up. Follow-up distill writes product lessons to the constitution (the repo profile names it: `AGENTS.md`, or `CLAUDE.md` where that is the constitution) and proposes method lessons as a diff to the package's `RULES.md` or playbooks, both only on the owner's word (`/f-distill`). Never stage, commit, or push.

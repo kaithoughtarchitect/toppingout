@@ -19,7 +19,7 @@ Before trusting a new builder, or before making a rule automatic: it checks that
 
 ## When to use it
 
-Before you trust a new builder with real work, or before turning a rule into an automatic check.
+Before you trust a Claude builder or foreman with real work, or before turning a rule into an automatic check.
 
 ## Not for
 

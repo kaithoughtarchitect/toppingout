@@ -13,8 +13,8 @@ description: >
   Use when the user runs /f-plancheck or /cv,
   wants a plan checked before building, or asks for cross-validation. This is
   the cold-seat protocol, not the validator itself, it dispatches
-  plan-validator; reach for that directly only when cross-family
-  independence does not matter.
+  plan-validator, which is only its checklist: never call that directly
+  (METHOD.md §12).
   Also answers to its old name, /plan-read.
 ---
 

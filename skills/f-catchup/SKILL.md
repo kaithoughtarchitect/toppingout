@@ -19,7 +19,7 @@ No y/n: the close itself is the go. Only completed jobs that **no card names in 
 ## Halt
 
 - Preview the gap. **Wait for y/n** before writing any card.
-- Do not invent learnings. Do not auto-run `/f-distill`. Distill, if offered later, writes the constitution (the repo profile names it: `AGENTS.md`, or `CLAUDE.md` where that is the constitution) only, on the owner's word.
+- Do not invent learnings. Do not auto-run `/f-distill`. Distill, if offered later, writes product lessons to the constitution (the repo profile names it: `AGENTS.md`, or `CLAUDE.md` where that is the constitution) and proposes method lessons as a diff to the package's `RULES.md` or playbooks, both only on the owner's word (`/f-distill`).
 - Do not modify completed jobs. Never stage, commit, or push.
 
 ## Scope

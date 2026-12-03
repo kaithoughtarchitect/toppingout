@@ -11,7 +11,7 @@ Used at close: f-signoff hands it the job file to correct anything the record sa
 
 ## When to use it
 
-At close, when the job record says something the code doesn't.
+In /f-blueprint's accuracy pass, and at close when the job file needs more than a line or two corrected.
 
 ## It's working if
 

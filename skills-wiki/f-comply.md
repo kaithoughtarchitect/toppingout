@@ -18,7 +18,7 @@ Check whether the agent really follows a rule when it's tempted to break it.
 
 It grades what the session actually did, not what it said. A result that isn't clear counts as a fail.
 
-**When to use it:** Before you trust a new builder with real work, or before turning a rule into an automatic check.
+**When to use it:** Before you trust a Claude builder or foreman with real work, or before turning a rule into an automatic check.
 
 ## See also
 

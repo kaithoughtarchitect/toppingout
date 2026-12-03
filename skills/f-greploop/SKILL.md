@@ -21,7 +21,7 @@ The third review of a job, and the only one on the **open PR**. It runs after th
 
 ## The owner's grant
 
-This skill runs on **every PR, right after it opens**: the owner's word that opened the PR (or an **autonomous run** the owner started, directly or through a night shift, `RULES.md` "The one exception"; the goal's words are in the job file) also authorises, **for this PR only, for at most three rounds** (`RULES.md` act 10):
+This skill runs on **every PR, right after it opens** (unless the repo profile's PR review bot is `none`, with your recorded reason): the owner's word that opened the PR (or an **autonomous run** the owner started, directly or through a night shift, `RULES.md` "The one exception"; the goal's words are in the job file) also authorises, **for this PR only, for at most three rounds** (`RULES.md` act 10):
 
 - posting `@greptileai review` on the PR, once per round;
 - pushing reviewed repair commits to the PR's branch (normal push, **never force**).

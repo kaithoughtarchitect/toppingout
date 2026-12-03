@@ -23,11 +23,11 @@ description: >
 
 - **Header:** `project.title`, the date, a gauge (the done count over one segment per job, coloured by state) and counts for in progress, ready, blocked and to decide. The kicker reads "project board", or "iteration board" for one started with `--iteration`, and adds "topped out <date>" once it has.
 - **The head:** a hi-vis sign with the full `project.head.outcome`, "Judged by" (`project.head.test`) and the project's rule (`project.lesson`) if there is one.
-- **Needs you:** every `project.alerts` item, each job waiting on a decision with its question (a row opens its card), and each `project.owed` item. "Nothing waits on you" when empty.
+- **Needs you:** in this order: every `project.alerts` item, each job waiting on a decision with its question (a row opens its card), each job about to run whose `requires` need something set up first (you, a screen, a browser or a login), then the `project.owed` items as a quiet ledger. "Nothing waits on you" when empty.
 - **Now:** the job in progress (number, name, run, PR); with none, "No job running" and the next job (or "next: not chosen", or the topping out). `project.standfirst` under it.
-- **Fishbone:** the spine runs left to right into an arrow, solid up to the last merged job and faint after it. One rib per job, alternating above and below, each with its number and its name always shown, styled by state: merged or decided solid, in progress blue, ready dashed, blocked dotted, to decide amber, **next** hi-vis. With no `next`, a dashed "next: not chosen" slot. A job's `twigs` show as small ticks on its rib (their text is on the card). On a narrow screen the drawing keeps a readable size and scrolls sideways inside its own box. Under it, a tape of job numbers, a state colour along the bottom of each.
+- **Fishbone:** the spine runs left to right into a head box ("The head", with the done count), solid up to the last merged job and faint after it. A legend above it gives each state's count. One rib per job, alternating above and below, each with its number and its name always shown, and a plate on its number (✓ merged, now, next, decide), styled by state: merged or decided solid, in progress blue, ready dashed, blocked dotted, to decide amber, **next** hi-vis. With no `next`, a dashed "next: not chosen" slot. A job's `twigs` show as small ticks on its rib (their text is on the card). On a narrow screen the drawing keeps a readable size and scrolls sideways inside its own box. Under it, a tape of job numbers, a state colour along the bottom of each.
 - **Job card:** the selected job as a work docket: a state stripe, Key / Run / Needs (each by number and name) / Builder / Difficulty (the rating and its check) / Estimate (and the work orders it took) / Dates (start to close, in days) / Footprint check / PR / Merge, the dev report's path, the summary, its parts (`twigs`), figures, lesson, the ticket path, and notes with its decision. Earlier / later step through the jobs. The page opens on the job in progress, else the next job, else the latest one done; `#<job id>` in the link opens that job.
-- **All jobs:** every job in board order: number, name, state, and what stands in its way (a blocked job names the jobs it waits on, by name; a decision job its question; a merged job its PR, merge commit and builder; a job in progress its run and builder). A row opens its card.
+- **All jobs:** every job in board order, as a schedule on one grid: number, name, a state plate in the rib plates' words (✓ merged, ✓ decided, now, next, ready, blocked, decide), what stands in its way or what it shipped (a blocked job shows the number of each job it waits on, or the gate that holds it, as a plate coloured by that job's state, which opens that job's card; the names are in the plate's label and on the job's own card under Needs; a decision job its question; a merged job its PR, merge commit and builder; a job in progress its run and builder), what it needs to run (the `requires` tags, on jobs not yet done) and its difficulty (five pips, the rating and its band, on jobs not yet done). A row opens its card. On a narrow screen each row stacks as a small card.
 - **Footer:** the board version, `project.eyebrow`, `project.project_file`, superseded (split) jobs, the builder tally (jobs per builder, swaps, and how the difficulty checks came out), `project.facts` as standing facts.
 
 Every card is in the page, so without JavaScript the page reads in full (the cards as a list); the script draws the spine to fit and shows one card at a time. On a phone the blocks stack and nothing scrolls sideways but the spine's own box. Light and dark themes both follow the viewer's setting.
@@ -121,9 +121,11 @@ Also: a build gate doesn't hold a start in lane mode (the other lane can build i
 3. **Run the one command.** If it refuses, read the message: it's telling you the data or the event is wrong.
 4. **Update the ticket file's Record section** (`tickets/TICKET-<nn>-*.md`: job, PR, merge). State lives only in `BOARD.json`.
 5. **Republish** (publish mode `artifact` in the repo profile; mode `local` stops at the rendered file).
+   - **Every mode, every host:** `board.html` is the board. Opened from disk it re-reads itself every minute, so the owner keeps one tab on it. In Orca, open it once per session if no tab shows it: `orca tab create --url file:///<absolute path>/board.html`.
+   - **Only a host with an artifact tool publishes** (Claude Code has one; agy and codex don't). Without one, don't publish by any other route (no driving a browser through a chat page): report `publish owed: v<N>` and carry on. The next session that has the tool catches up at its first board event, since the live page's version is behind `BOARD.json`.
    - `publish.url` set and `publish.granted` true: read the live page by its URL first (the artifact tool's `read`), then publish `board.html` to that URL.
    - `publish.url` empty: **don't publish.** Render locally and ask the owner for the first publish (it uploads ticket and implementation details, even as a private page). On their word, publish a new private page (icon `diagram`), set `publish.url` and `publish.granted: true` (their standing permission to republish to that one link), and render once more.
-6. **Report:** the event, the new version, the next job (or the topping-out status), the link.
+6. **Report:** the event, the new version, the next job (or the topping-out status), the link, or `publish owed: v<N>` when this host couldn't publish.
 
 ## Where it sits in a job
 
@@ -145,7 +147,7 @@ render_board.py foreman/projects/<slug>/BOARD.json add <id> --title "<title>" --
 
 ## Rules
 
-- **Only the foreman updates the board.** The builder never touches it.
+- **Only the foreman (or a master builder, which takes its place) updates the board.** The builder never touches it.
 - **Never close without the merge check** (`METHOD.md` §10 step 3). Never choose a `next` the tool calls ineligible: wanting a blocked job is a re-plan (`/f-schedule --split`, or change `needs` and record why).
 - **Decision jobs stay visible** until decided; don't reword them to look buildable.
 - **Never name the builder** on the board.

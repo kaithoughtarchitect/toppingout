@@ -12,7 +12,7 @@ updated: 2026-09-25
 
 Slash: `/f-dream`. Folder: `skills/f-dream/SKILL.md`.
 
-Look back over past jobs: merge repeated lessons and spot mistakes that keep happening.
+Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening.
 
 **On site:** The Logbook: automatically every 10th close, applying only merges and supersessions its guards allow and leaving the rest for you; or by hand any time, dry run first.
 

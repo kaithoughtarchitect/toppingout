@@ -39,7 +39,7 @@ Per check, from 100, floor 0: critical −40, moderate −20, minor −8. Adviso
 
 **Veto (independent of score):** `unresolved_criticals` = critical `failed_items` in this report. Score ≥90 with ≥1 unresolved critical → **Revise**, never Proceed.
 
-One cold pass. Recommendation is triage, not a loop. Revise does not request another validation. QUICK jobs may skip this.
+One cold pass. Recommendation is triage, not a loop. Revise does not request another validation.
 
 ## Report
 

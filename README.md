@@ -114,7 +114,7 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
 |---|---|
 | Work order | a file of exact tasks, each with its tests and its own commit; the builder gets a one-line pointer to it |
 | Site walk | the foreman's check that the handover still matches the repo and the live ticket |
-| Plan check | a cold read of the plan by every model family but its author's (three readers), before any code (`/f-plancheck`) |
+| Plan check | a cold read of the plan by 1 to 5 readers from model families other than its author's, before any code (`/f-plancheck`) |
 | Lens inspection | nine review agents, one per angle: tests, errors, types, code, comments, simplify, loose ends, migrations, instructions (`agents/lens-*.md`) |
 | Independent inspection | a fresh session from another model family |
 | Acceptance ledger | every requirement with its evidence; every row PASS before the merge |

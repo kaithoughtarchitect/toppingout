@@ -5,7 +5,6 @@ type: skill
 status: confirmed
 relates:
   - index
-  - adjudicate
   - f-inspect
 updated: 2026-09-25
 ---
@@ -24,7 +23,6 @@ Each finding is checked, the builder makes the fixes, the tests run again every 
 
 ## Links
 
-- uses [[adjudicate]]
 - used after [[f-inspect]]
 
 ## See also

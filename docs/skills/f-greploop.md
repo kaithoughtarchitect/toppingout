@@ -63,4 +63,3 @@ No. It ends with "5/5, ready for your merge" or "stopped after round N: your cal
 ## Connections
 
 - Comes after: f-inspect
-- Uses: adjudicate

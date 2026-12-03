@@ -5,7 +5,6 @@ type: skill
 status: confirmed
 relates:
   - index
-  - f-plancheck
   - f-board
 updated: 2026-09-25
 ---
@@ -24,7 +23,6 @@ It reads the method, the rules, the playbook and the builder's notes, checks the
 
 ## Links
 
-- uses [[f-plancheck]]
 - uses [[f-board]]
 
 ## See also
