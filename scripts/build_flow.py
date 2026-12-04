@@ -82,7 +82,7 @@ PHASES = [
    ("or", "Shift handover and opener", "A session brief becomes the shift handover and its answer key, plus the next session's opener as a file beside them, ready to paste.", [("agent", "handoff-builder"), ("file", "foreman/handovers/")], None),
    ("or", "Top out (when the head is reached)", "The other ending, when every job is done: close the last job, top the board out (frozen as the project's record), write the topping out report, then three to five candidate next heads instead of a handover and opener. You pick a head when you're ready and the cycle starts again.", [("file", "TOPPING-OUT-REPORT.md"), ("file", "NEXT-HEADS.md"), ("tool", "render_board.py topout")], None),
    ("or", "Push the records", "The end-game lock clears. Merge main into the records branch (never a rebase), check only records differ, push.", [], None),
-   ("op", "How the next job runs", "The end game's last message is a card: 🚧 YOUR CALL · how does job <N> run? With you, an autonomous run or a night shift, ★ on the recommended one, each with its line to paste. Nothing starts until you paste one. Skipped under a goal, and after a topping out.", [("skill", "f-signoff")], None),
+   ("op", "How the next job runs", "The end game's last message is a card: 🚧 YOUR CALL · how does job <N> run? With you, an autonomous run or a night shift, ★ on the recommended one, each with its line to paste. Nothing starts until you paste one. An autonomous run prints it too, so you come back to the next start on screen; a night shift prints it once, at its end. Not after a topping out.", [("skill", "f-signoff")], None),
  ]),
 ]
 

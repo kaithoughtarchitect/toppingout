@@ -17,6 +17,7 @@ Rules:
 - `owed` never drops an item until it's done or the owner says drop it.
 - `state` is measured (git, files), not remembered.
 - Keep it to the heading plus five lines.
+- At the end of a job, with the next opener written, `next:` is the line that starts the next job, ready to paste (the next-job card's recommended line, `skills/f-signoff`), never only "start J<N> from <path>" (when A is recommended: "paste the opener printed above into a fresh session"). With a Topping Out update available, it starts `/f-setup ->` before that line.
 
 The pointer line the owner pastes into the builder:
 
