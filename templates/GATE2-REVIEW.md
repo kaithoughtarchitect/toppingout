@@ -1,5 +1,11 @@
 # J<N>: gate 2 review (the whole build) by the foreman
 
+**File:** `<day folder>/JOB-<N>-GATE2-REVIEW.md`, this name exactly (`skills/f-board/progress.mjs` finds it by name).
+
+**result:** <pass | fail> · **head:** `<the full head sha this review read>`
+
+(That line is filled last, on one line. `pass`: every commit is reviewed, the base-vs-head check on disk holds with red-at-head-only 0 or every red test characterised, and no repair is unreviewed. `fail`: anything else, with the reason under "Next". Left unfilled, gate 2 counts as not done.)
+
 **Branch:** `<branch>`, <n> commits above `<base>`, not pushed; worktree `<status>`.
 
 | Commit | Content | Reviewed |

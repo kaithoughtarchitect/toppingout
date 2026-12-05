@@ -14,7 +14,8 @@
 // --pkg defaults to the package this script sits in (skills/f-setup/install.mjs); an installed copy needs --pkg.
 // Install: every package file the repo doesn't have yet is copied (mapping in dest()); an existing file may carry
 //   the repo's adaptations, so it is never replaced. The Logbook's cards, index and links are never touched.
-//   Writes foreman/INSTALL-RECEIPT.txt and adds scratch/ to .gitignore if git doesn't ignore it yet.
+//   Writes foreman/INSTALL-RECEIPT.txt and adds scratch/ and foreman/projects/*/progress.js (the board's progress bar
+//   file, skills/f-board/progress.mjs) to .gitignore if git doesn't ignore them yet. An upgrade adds the second too.
 // Upgrade: needs the package as a git checkout and the receipt's revision. Per file: missing -> add; unchanged since
 //   the receipt -> replace; differs from both the old and the new package (adapted) -> kept, listed for a hand merge;
 //   removed from the package -> deleted if unadapted, else listed. Refuses while a job is open (foreman/jobs/JOB_*.md
@@ -40,6 +41,7 @@ const LOGBOOK_DATA = /^foreman\/logbook\/(logbook_index\.md|logbook_links\.md|en
 const DIRS = ["foreman/jobs", "foreman/completed-jobs", "foreman/ideas", "foreman/projects", "foreman/handovers", "foreman/blueprints/ready", "foreman/blueprints/deferred"];
 
 export const ADDONS = new Set(["deep-agents"]);
+const PROGRESS_IGNORE = "foreman/projects/*/progress.js";
 const STARTER_IGNORES = [".venv/", ".env", "data/", "*.db", ".langgraph_api/", "__pycache__/", "*.pyc", ".pytest_cache/"];
 
 // package path -> repo path, or null when the file is not installed (html pages, the wiki, the site, generators).
@@ -202,6 +204,7 @@ export function install(pkg, repo, { dryRun = false, log = console.log, addons =
     if (skeleton.size) appendFileSync(receipt, `starter: deep-agents skeleton copied ${new Date().toISOString().slice(0, 10)} (product code from here on: upgrades never touch it)\n`);
   }
   ignoreScratch(repo, log);
+  ignoreProgress(repo, log);
   if (starter) ignoreLines(repo, STARTER_IGNORES, "the agent skeleton's local files", log);
   log(`f-setup: ${added.length} file(s) installed`);
   return added;
@@ -230,6 +233,17 @@ function ignoreScratch(repo, log) {
   const cur = existsSync(gi) ? readFileSync(gi, "utf8") : "";
   appendFileSync(gi, `${cur && !cur.endsWith("\n") ? "\n" : ""}\n# Topping Out working files (plan checks, councils, the names files)\nscratch/\n`);
   log("added scratch/ to .gitignore");
+}
+
+// progress.js sits beside board.html and is rewritten many times a job (skills/f-board/progress.mjs): never a record.
+// True when the line was added.
+function ignoreProgress(repo, log) {
+  try { git(repo, "check-ignore", "-q", "foreman/projects/x/progress.js"); return false; } catch {}
+  const gi = join(repo, ".gitignore");
+  const cur = existsSync(gi) ? readFileSync(gi, "utf8") : "";
+  appendFileSync(gi, `${cur && !cur.endsWith("\n") ? "\n" : ""}\n# Topping Out: the running job's progress bar for board.html (rewritten many times a job)\n${PROGRESS_IGNORE}\n`);
+  log(`added ${PROGRESS_IGNORE} to .gitignore`);
+  return true;
 }
 
 export function openJob(repo) {
@@ -293,7 +307,8 @@ export function upgrade(pkg, repo, { apply = false, log = console.log } = {}) {
   for (const d of DIRS) mkdirSync(join(repo, d), { recursive: true });
   const receipt = join(repo, "foreman/INSTALL-RECEIPT.txt");
   writeFileSync(receipt, readFileSync(receipt, "utf8").replace(/^revision: .*$/m, `revision: ${rev}`) + plan.add.map(([d]) => `installed ${d}\n`).join("") + `upgraded ${new Date().toISOString().slice(0, 10)}: ${old.slice(0, 7)} -> ${rev.slice(0, 7)}, ${plan.add.length} added, ${plan.replace.length} replaced, ${plan.remove.length} removed, ${plan.adapted.length + plan.removeAdapted.length} left for a hand merge\n`);
-  const commit = ["foreman/INSTALL-RECEIPT.txt", ...[...plan.add, ...plan.replace].map(([d]) => d), ...plan.remove].sort();
+  const ignored = ignoreProgress(repo, log);
+  const commit = ["foreman/INSTALL-RECEIPT.txt", ...(ignored ? [".gitignore"] : []), ...[...plan.add, ...plan.replace].map(([d]) => d), ...plan.remove].sort();
   log(`== to commit: ${commit.length} path(s), new files and removals included (stage exactly these: git add -A -- <path>)`);
   for (const d of commit) log(`   ${d}`);
   log(`f-setup: upgraded to ${rev.slice(0, 7)}`);
@@ -331,6 +346,9 @@ function selfTest() {
     check("install skips the package's own repo pages", ["AGENTS.md", "CONTRIBUTING.md", "ROADMAP.md", "CHANGELOG.md"].every((n) => !first.includes(n) && !first.includes("foreman/method/" + n)));
     check("install never overwrites", readFileSync(join(repo, ".claude/skills/f-b/SKILL.md"), "utf8") === "b adapted\n");
     check("install writes the receipt and ignores scratch", readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8").includes(`revision: ${v1}`) && readFileSync(join(repo, ".gitignore"), "utf8").includes("scratch/"));
+    const progressLines = () => readFileSync(join(repo, ".gitignore"), "utf8").split(/\r?\n/).filter((l) => l === PROGRESS_IGNORE).length;
+    check("install ignores the board's progress.js", progressLines() === 1);
+    check("a second install adds no second progress.js line", install(pkg, repo, { log: quiet }).length === 0 && progressLines() === 1);
     check("a second install adds nothing", install(pkg, repo, { log: quiet }).length === 0 && readFileSync(join(repo, ".gitignore"), "utf8").match(/scratch\//g).length === 1);
     check("add-ons aren't installed unless asked", !first.some((d) => /deep|\.mcp\.json|agent\.py|addon/.test(d)));
     const withAddon = install(pkg, repo, { log: quiet, addons: ["deep-agents"] });
@@ -382,6 +400,8 @@ function selfTest() {
     unlinkSync(join(repo, "foreman/ENDGAME-PENDING-B.md"));
     check("what's new: the whole changelog when the old revision had none", whatsNew(pkg, v1).join("|") === "## v2|- two");
     const out = [];
+    // an install from before the progress bar has no ignore line for it: the upgrade adds it and lists .gitignore
+    writeFileSync(join(repo, ".gitignore"), readFileSync(join(repo, ".gitignore"), "utf8").split(/\r?\n/).filter((l) => l !== PROGRESS_IGNORE).join("\n"));
     const applied = upgrade(pkg, repo, { apply: true, log: (l) => out.push(l) });
     const toCommit = out.slice(out.findIndex((l) => l.startsWith("== to commit"))).map((l) => l.trim());
     check("the plan shows what's new", out.includes("== what's new") && out.includes("   - two"));
@@ -389,6 +409,7 @@ function selfTest() {
     const read = (p) => readFileSync(join(repo, p), "utf8").replace(/\r\n/g, "\n"); // a checkout may write CRLF
     check("upgrade applies", applied === 0 && read("foreman/method/METHOD.md") === "method v2\n" && existsSync(join(repo, ".claude/skills/f-c/SKILL.md")) && !existsSync(join(repo, ".claude/agents/x.md")));
     check("upgrade keeps adaptations and the Logbook index", read("foreman/method/RULES.md") === "rules adapted\n" && read("foreman/logbook/logbook_index.md") === "repo index\n");
+    check("upgrade adds the progress.js ignore line an older install lacks, and lists .gitignore to commit", toCommit.includes(".gitignore") && progressLines() === 1);
     check("upgrade rewrites the receipt", read("foreman/INSTALL-RECEIPT.txt").includes(`revision: ${revision(pkg)}`));
 
     // --check and --pull against a clone that tracks the package

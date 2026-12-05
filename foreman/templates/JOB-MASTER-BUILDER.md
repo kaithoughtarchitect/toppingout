@@ -27,9 +27,9 @@ _Score = Impact × Probability. 15-25 critical, 10-14 high, 5-9 medium, 1-4 low.
 | Phase | Topping Out artifact | Status | Done |
 | --- | --- | --- | --- |
 | 0: Setup and t0 | the master builder's setup note | ⬜ | |
-| 1: Requirements | `SCOPING.md` | ⬜ | |
-| 2: Design | settled decisions `D-…` in `SCOPING.md` | ⬜ | |
-| 3: Plan and gate 1 | `PLAN.md` (tests first, the file list) + its `gate: plancheck` line | ⬜ | |
+| 1: Requirements | `JOB-<NN>-SCOPING.md` | ⬜ | |
+| 2: Design | settled decisions `D-…` in `JOB-<NN>-SCOPING.md` | ⬜ | |
+| 3: Plan and gate 1 | `JOB-<NN>-PLAN.md` (tests first, the file list) + its `gate: plancheck` line | ⬜ | |
 | 4: Tasks | the plan in force (below) | ⬜ | |
 | 5: Build | one commit per task, tests first | ⬜ | |
 | 6: Gate 2 and inspections | base-vs-head, the lens inspection, the independent inspection, fix reviews | ⬜ | |
@@ -65,7 +65,7 @@ _One paragraph the master builder rewrites at every phase boundary: what's decid
 
 ## Phase 3: Plan and gate 1
 
-**Plan:** <day folder>/PLAN.md (the master builder's) · **Gate 1:** <the `**gate: plancheck**` line f-plancheck wrote>
+**Plan:** <day folder>/JOB-<NN>-PLAN.md (the master builder's) · **Gate 1:** <the `**gate: plancheck**` line f-plancheck wrote>
 
 | Finding | Fate (applied / rejected with reason) |
 | --- | --- |
@@ -91,7 +91,7 @@ _Helper agents used (mechanical work only, inside the file list):_ <none, or wha
 
 | Round | File | Findings | Accepted | Fixed in (commit) |
 | --- | --- | --- | --- | --- |
-| Base-vs-head | | red-at-head-only <n> | | |
+| Base-vs-head | | red-at-head-only <n> at `<sha>` | | |
 | Lens inspection (`/f-inspect`, fresh lens agents) | | | | |
 | Independent inspection (`/xreview`, another family, seated by the dispatcher) | | | | |
 | Fix review (fixes no reviewer specified, through the dispatcher, another family) | | | | |

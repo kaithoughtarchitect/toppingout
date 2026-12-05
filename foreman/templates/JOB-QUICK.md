@@ -28,12 +28,12 @@ _Score = Impact × Probability. 15-25 critical, 10-14 high, 5-9 medium, 1-4 low.
 | Phase | Topping Out artifact | Status | Done |
 | --- | --- | --- | --- |
 | 0: Setup and t0 | work order 1 report | ⬜ | |
-| 1: Requirements | `SCOPING.md` | ⬜ | |
-| 2: Design | settled decisions `D-…` in `SCOPING.md` | ⬜ | |
-| 3: Plan and gate 1 | `PLAN.md` + its `gate: plancheck` line | ⬜ | |
+| 1: Requirements | `JOB-<NN>-SCOPING.md` | ⬜ | |
+| 2: Design | settled decisions `D-…` in `JOB-<NN>-SCOPING.md` | ⬜ | |
+| 3: Plan and gate 1 | `JOB-<NN>-PLAN.md` + its `gate: plancheck` line | ⬜ | |
 | 4: Tasks | the plan in force (below) | ⬜ | |
 | 5: Build | one or several tasks per work order, each work order reviewed | ⬜ | |
-| 6: Gate 2 and inspection | `GATE2-REVIEW.md`, independent inspection (lens inspection: SKIP (QUICK)) | ⬜ | |
+| 6: Gate 2 and inspection | `JOB-<NN>-GATE2-REVIEW.md`, independent inspection (lens inspection: SKIP (QUICK)) | ⬜ | |
 | 7: Verification | final re-run + acceptance ledger | ⬜ | |
 
 ## State Summary
@@ -66,7 +66,7 @@ _One paragraph the foreman rewrites at every phase boundary: what's decided and 
 
 ## Phase 3: Plan and gate 1
 
-**Plan:** <day folder>/PLAN.md (the foreman's) · **Gate 1:** <the `**gate: plancheck**` line f-plancheck wrote>
+**Plan:** <day folder>/JOB-<NN>-PLAN.md (the foreman's) · **Gate 1:** <the `**gate: plancheck**` line f-plancheck wrote>
 
 | Finding | Fate (applied / rejected with reason) |
 | --- | --- |
@@ -104,6 +104,17 @@ _Each work order's review is linked in the task row above. Repairs are counted a
 | Status | Path |
 | --- | --- |
 | | |
+
+### Step times (each as noted at the time, or `not recorded`)
+
+| Step | Started | Took |
+| --- | --- | --- |
+| Plan and gate 1 | | |
+| Build (work order 2 to the last task) | | |
+| Gate 2 | | |
+| Lens inspection | SKIP (QUICK) | none |
+| Independent inspection | | |
+| PR, Greptile and CI | | |
 
 ### Verification points
 

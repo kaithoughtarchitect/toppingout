@@ -47,6 +47,8 @@ jobs:
         run: node skills/f-inspect/loose-ends/loose-ends.test.mjs
       - name: Board renderer tests
         run: python skills/f-board/test_render_board.py
+      - name: Job progress self-test
+        run: node skills/f-board/progress.mjs --self-test
       - name: Board coordination branch tests (lanes)
         run: bash snippets/test_board_push.sh
       - name: Landing the tested commit (lanes)

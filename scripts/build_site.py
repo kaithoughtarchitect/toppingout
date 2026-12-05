@@ -803,6 +803,7 @@ REPO_JOB = {
         ("JOB-<N>-SITE-WALK-ANSWERS.md", "JOB-<N>-SCOPING.md, JOB-<N>-PLAN.md", "The design choices settled, then the tasks and the tests each one must fail first. Written while work order 1 runs.", ["foreman"], ["master"]),
         ("JOB-<N>-WORK-ORDER-<m>.txt", "JOB-<N>-WORK-ORDER-<m>.txt, -REPORT.md, -REVIEW.md", "Each work order, the builder's report on it, and the foreman's review.", ["foreman", "builder"], None)]),
     "Inspect": ("", [
+        ("JOB-<N>-GATE2-REVIEW.md", "JOB-<N>-GATE2-REVIEW.md", "Gate 2: the foreman's review of the whole build, ending in one pass or fail line.", ["foreman"], None),
         ("captures", "captures", "Base versus head: the same tests run on the old code and on the new.", ["builder"], ["master"]),
         ("JOB-<N>-LENS-INSPECTION.md", "JOB-<N>-LENS-INSPECTION.md", "Findings from up to nine fresh review agents, one angle each.", ["inspectors", "foreman"], ["inspectors", "master"]),
         ("JOB-<N>-LENS-INSPECTION.md", "blind-pack/", "The brief for a reviewer from another model family, with nothing in it that names a model or vendor.", ["foreman", "others"], ["master", "others"]),
@@ -829,6 +830,7 @@ REPO_HOLDS = {
     "JOB-<N>-SITE-WALK-ANSWERS.md": "The session's own answers about the job before it starts, then the design choices settled and the plan of tasks.",
     "JOB-<N>-BUILDER-PREFLIGHT.txt": "A first work order that proves the builder can read, run and commit here, and the builder's report.",
     "JOB-<N>-WORK-ORDER-<m>.txt": "Each work order, the builder's report on it, and the foreman's review.",
+    "JOB-<N>-GATE2-REVIEW.md": "The foreman's review of the whole build, ending in one pass or fail line.",
     "JOB-<N>-LENS-INSPECTION.md": "The findings of the fresh review agents, and the brief for a reviewer from another model family.",
     "JOB-<N>-ACCEPTANCE-LEDGER.md": "Every requirement with its evidence at the final head, and the pull request's text.",
     "the dev report": "What the job did, the next ticket recommended, and what the next session starts from.",

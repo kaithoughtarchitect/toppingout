@@ -1,5 +1,11 @@
 # J<N>: <the lens inspection (f-inspect) | the independent inspection (xreview) | Greptile round <n> (f-greploop, on the open PR)>: adjudication
 
+**File:** `<day folder>/JOB-<N>-LENS-ADJUDICATION.md` (the lens inspection), `JOB-<N>-XREVIEW-ADJUDICATION.md` (the independent inspection) or `JOB-<N>-GREPTILE-<n>-ADJUDICATION.md` (Greptile round n); a fix review is `JOB-<N>-FIX-REVIEW-<k>.md` with the same result line. These names exactly (`skills/f-board/progress.mjs` finds them by name).
+
+**result:** <pass | fail> · **head:** `<the full head sha once this round's accepted fixes are in and reviewed>`
+
+(That line is filled when the round closes, on one line. `pass`: every claim has its verdict, and every accepted fix is made, proved and reviewed; for a Greptile round, this is the loop's exit: 5/5, or only routed findings left open, or the owner's word after round 3, quoted under it. `fail`: the round can't close, for example a finding needs a locked decision changed, with the reason. While repairs are still out, leave it unfilled: the round counts as open. A round with no findings is still this file: the heading, the round line and the result line.)
+
 **Round:** <who reviewed what: the range `base..head`, the reviewer's independence (a separate session with no prior contact / fresh lens agents in the foreman's session)>. **Status:** <the lens inspection: not independent of the foreman | Greptile: an outside reader of the PR, reads code only, runs nothing | the independent inspection: independent, reviewer's Independence section says <...>>. For the independent inspection, `/adjudicate` produces this.
 **Adjudicated by:** the foreman, claim by claim. **Every claim reproduced before judgement.** For a "missing test" or "unpinned guard" claim, first name the input that **only this line** refuses: if the same reset or check repeats elsewhere unconditionally, no test can pin this one alone, so the claim is rejected with that evidence (a probe would stay GREEN and cost a stop).
 

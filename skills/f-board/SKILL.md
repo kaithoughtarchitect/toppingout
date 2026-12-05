@@ -24,7 +24,7 @@ description: >
 - **Header:** `project.title`, the date, a gauge (the done count over one segment per job, coloured by state) and counts for in progress, ready, blocked and to decide. The kicker reads "project board", or "iteration board" for one started with `--iteration`, and adds "topped out <date>" once it has.
 - **The head:** a hi-vis sign with the full `project.head.outcome`, "Judged by" (`project.head.test`) and the project's rule (`project.lesson`) if there is one.
 - **Needs you:** in this order: every `project.alerts` item, each job waiting on a decision with its question (a row opens its card), each job about to run whose `requires` need something set up first (you, a screen, a browser or a login), then the `project.owed` items as a quiet ledger. "Nothing waits on you" when empty.
-- **Now:** the job in progress (number, name, run, PR); with none, "No job running" and the next job (or "next: not chosen", or the topping out). `project.standfirst` under it.
+- **Now:** the job in progress (number, name, run, PR); with none, "No job running" and the next job (or "next: not chosen", or the topping out). `project.standfirst` under it. Opened from disk, with a `progress.js` beside it for that job, the row also shows the job's progress bar ("The job's progress bar", below).
 - **Fishbone:** the spine runs left to right into a head box ("The head", with the done count), solid up to the last merged job and faint after it. A legend above it gives each state's count. One rib per job, alternating above and below, each with its number and its name always shown, and a plate on its number (✓ merged, now, next, decide), styled by state: merged or decided solid, in progress blue, ready dashed, blocked dotted, to decide amber, **next** hi-vis. With no `next`, a dashed "next: not chosen" slot. A job's `twigs` show as small ticks on its rib (their text is on the card). On a narrow screen the drawing keeps a readable size and scrolls sideways inside its own box. Under it, a tape of job numbers, a state colour along the bottom of each.
 - **Job card:** the selected job as a work docket: a state stripe, Key / Run / Needs (each by number and name) / Builder / Difficulty (the rating and its check) / Estimate (and the work orders it took) / Dates (start to close, in days) / Footprint check / PR / Merge, the dev report's path, the summary, its parts (`twigs`), figures, lesson, the ticket path, and notes with its decision. Earlier / later step through the jobs. The page opens on the job in progress, else the next job, else the latest one done; `#<job id>` in the link opens that job.
 - **All jobs:** every job in board order, as a schedule on one grid: number, name, a state plate in the rib plates' words (✓ merged, ✓ decided, now, next, ready, blocked, decide), what stands in its way or what it shipped (a blocked job shows the number of each job it waits on, or the gate that holds it, as a plate coloured by that job's state, which opens that job's card; the names are in the plate's label and on the job's own card under Needs; a decision job its question; a merged job its PR, merge commit and builder; a job in progress its run and builder), what it needs to run (the `requires` tags, on jobs not yet done) and its difficulty (five pips, the rating and its band, on jobs not yet done). A row opens its card. On a narrow screen each row stacks as a small card.
@@ -64,6 +64,7 @@ Hand-editing these text fields in `BOARD.json` is allowed; the next render picks
 - **Gates** hold a job's landing: `close` (and `check --land`) refuse while a gate is not merged or resolved, and `decided` refuses a decision job whose gate is open. With one lane a gate also holds the start when it is an unbuilt build job, or a decision that can't be decided yet (its own needs unfinished): the job shows as blocked everywhere (`next`, `close --next`, `set-next`, `start`, the page).
 - **A v2 board** (`project.schedule: 2`, cut by `/f-schedule` v2) also requires `uses` for every need, and `ticket`, `footprint` and `est_work_orders` on every open or in-progress build job; merged, decision and placeholder jobs are exempt. Older boards keep working unchanged; `check` warns once about needs with no `uses`.
 - **Tests:** `test_render_board.py` next to the tool; run it after installing.
+- **The progress script:** `progress.mjs` next to the tool (Node 18+, no dependencies); `node progress.mjs --self-test` checks it.
 
 ## The events (one command each, one version each)
 
@@ -95,6 +96,48 @@ Hand-editing these text fields in `BOARD.json` is allowed; the next render picks
 Exit codes: 0 ok · 1 invalid data, including a BOARD.json that isn't valid JSON (fix the data, never force) · 2 wrong usage or an impossible event (e.g. starting a blocked job) · 3 crash · **4 RENDER PENDING**.
 
 **Write order.** `BOARD.json` is authoritative and is written first; `board.html` is derived and written second. On exits 1–3 `BOARD.json` is unchanged. On **exit 4** the event **was recorded** (the new version is in `BOARD.json`) but the page wasn't written: fix the cause (a locked or missing path), then run `render_board.py BOARD.json` to bring the page up to date. **Never replay the event**: that would record it twice.
+
+## The job's progress bar (`progress.mjs`)
+
+While a build job runs, the owner sees how far along it is as **the share of its steps that are done**, in the status block's `where:` line and on the board's Now row. A script works it out from evidence on disk. **The session never estimates the number, and never edits it.**
+
+```bash
+node <skills>/f-board/progress.mjs J<N> --root <records repo> --write foreman/projects/<slug>
+```
+
+It prints the line to quote: `where: J122, board 17 · build: task 5 of 8 (+1 repair) · 47% as of 14:02 (verified 4, recorded 2)`. With `--write <dir>` it also writes `<dir>/progress.js` beside `board.html` (the head sha, the time, every step and its state). `--json` prints the whole result; `--target <repo>` names the product repo when the job file's worktree and target repo paths aren't on this machine.
+
+**Run it when a step lands, not on every reply:**
+
+- a work order's review is written (a master builder: a task's commit is in the job file);
+- gate 1 (the plan's `result:` line);
+- gate 2 (the `result:` line of `JOB-<N>-GATE2-REVIEW.md`; a master builder: base-vs-head recorded in the job file);
+- an inspection is adjudicated (its `result:` line);
+- the PR opens;
+- a Greptile round ends;
+- CI finishes at the head;
+- the merge is verified;
+- each end-game tick, and the lock's clear.
+
+Between events the last line stands, with its "as of" time. Where the host has hooks (Claude Code), a hook may run the same command at those events; a codex or agy foreman runs it by hand at the same points.
+
+**What it reads, and how it counts:**
+
+- **The job** is found by its J-number, in `foreman/jobs/` and then `foreman/completed-jobs/`. Its records are every `JOB-<N>-*` file under `work-sessions/`, across day folders. Older unprefixed names (`PLAN.md`, `GATE2-REVIEW.md`) are still read when their heading names the job.
+- **The steps are this job's own.** QUICK has no lens inspection step; a repo whose profile says "PR review bot: none" has no Greptile step; a master builder has no gate 2 review and has base-vs-head instead. A step that doesn't apply is not in the sum. A decision job has no bar.
+- **Five bands:** setup 10, plan 15, build 45, checks 20, close 10, each shared equally between its steps. Done steps are summed; nothing is guessed from where the job seems to be.
+- **Build counts the plan's tasks**, as they stood when gate 1 was first seen done (kept in `scratch/progress/J<N>.json`). A task counts when its row in the job file names a commit that is real, is no other task's and not the base, sits on the branch's own line inside `<base>..<branch>`, changes something, and, with a foreman and builder, its work order's review file exists. A row added later is shown as added and not counted; a commit no task claims shows as `+1 repair`. After the merge the same checks run against the merge commit's second parent, so a deleted branch doesn't matter (after a squash merge, against the branch or the job file's final head while git still has it; with neither, the tasks show as `unchecked`).
+- **Two grades, both shown.** `verified`: what the session can't write (git ancestry, the PR and CI as `gh` reports them, a dispatcher's receipt in `scratch/`). `recorded`: files the session writes (reviews, adjudications, the ledger, the job file).
+- **Stale and failed are never progress.** The ledger, base-vs-head, Greptile and CI are bound to the head they checked: a new commit makes them `stale` until they are taken again. Gate 2 and the two inspections go `stale` when the head has moved and no later review record (a work order review, a fix review, a later adjudication) reads the new head. A merge that only brings main into the branch (`METHOD.md` §10 step 1) is not the job's own commit: those checks stand, and only CI must be at the new head. A `result: fail`, a red CI, a FAIL ledger row or a PR closed without merging is `failed`; a `halt` on the board shows as `stopped`, with its reason.
+- **`gh` is optional.** Without it, or offline, the PR and CI steps are `unchecked`: never counted, and never an error. `TOPPING_PROGRESS_NO_GH=1` turns it off.
+- **100 means closed:** the job file archived, no end-game lock open for the job, and the board showing the job closed (signoff archives the job file before the end game opens, so archived alone is not the close).
+- **Never:** a time left, a chance of success, a bar on a decision job.
+
+**On the page:** `board.html` opened from disk loads `progress.js` by a script tag (a page on disk can't fetch a JSON file) and draws the bar on the Now row of the job whose run label matches, with each stale step in amber and each failed step marked and named under it. The page already re-reads itself every minute, so the bar follows the file. No file, or a file for another job: nothing is shown and nothing fails. **The published page never asks for the file**, so it shows no bar. In lane mode only this machine's lane gets a bar, labelled "this machine's lane only": `progress.js` is local to the machine that wrote it.
+
+**`progress.js` is git-ignored** (`foreman/projects/*/progress.js`; `/f-setup` adds the line): it changes many times a job and is never a record. The `scratch/progress/` task lists are under `scratch/`, already ignored.
+
+Exit codes: 0 ok · 1 no job file with that J-number · 2 bad usage · 3 error.
 
 ## Lane mode (two jobs at once, on two machines)
 

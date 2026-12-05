@@ -1858,15 +1858,15 @@ CSS = r"""
 :root{color-scheme:light;
  --ground:#ECEEEA;--panel:#F8F9F6;--panel-2:#E2E6E0;--line:#C9CFC7;--line-2:#DADFD8;
  --ink:#15181A;--ink-2:#454C50;--ink-3:#666E72;--hivis:#FBB401;--hivis-ink:#101316;
- --merged:#2F6B3A;--run:#1D4E89;--ready:#454C50;--blocked:#7F8582;--decision:#A5650F;--rib:#454C50;--focus:#1D4E89}
+ --merged:#2F6B3A;--run:#1D4E89;--ready:#454C50;--blocked:#7F8582;--decision:#A5650F;--fail:#B3261E;--rib:#454C50;--focus:#1D4E89}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
  --ground:#101315;--panel:#171B1E;--panel-2:#1F2427;--line:#2C3337;--line-2:#23292C;
  --ink:#E7EAE5;--ink-2:#B4BBB6;--ink-3:#8A938D;
- --merged:#8FCB7C;--run:#80AFE9;--ready:#C9D0CB;--blocked:#7A837E;--decision:#F0B04A;--rib:#9AA29D;--focus:#80AFE9}}
+ --merged:#8FCB7C;--run:#80AFE9;--ready:#C9D0CB;--blocked:#7A837E;--decision:#F0B04A;--fail:#F2877D;--rib:#9AA29D;--focus:#80AFE9}}
 :root[data-theme="dark"]{color-scheme:dark;
  --ground:#101315;--panel:#171B1E;--panel-2:#1F2427;--line:#2C3337;--line-2:#23292C;
  --ink:#E7EAE5;--ink-2:#B4BBB6;--ink-3:#8A938D;
- --merged:#8FCB7C;--run:#80AFE9;--ready:#C9D0CB;--blocked:#7A837E;--decision:#F0B04A;--rib:#9AA29D;--focus:#80AFE9}
+ --merged:#8FCB7C;--run:#80AFE9;--ready:#C9D0CB;--blocked:#7A837E;--decision:#F0B04A;--fail:#F2877D;--rib:#9AA29D;--focus:#80AFE9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -1940,6 +1940,19 @@ h1{margin:0;font:800 clamp(30px,3.6vw,48px)/.95 "Big Shoulders Display","Arial N
 .nowrow .ck{font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;background:var(--ink);color:var(--ground);padding:4px 10px 1px}
 .nowrow .nt{font:800 26px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;overflow-wrap:anywhere;min-width:0}
 .nowrow .nm{font:600 11.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--run);border:2px solid var(--run);padding:4px 8px;margin-left:auto;overflow-wrap:anywhere;min-width:0}
+/* the job's progress bar: drawn by the page from progress.js beside it (a page opened from disk only); hidden until it loads */
+.prog{flex:1 1 100%;min-width:0;margin-top:4px;padding-top:8px;border-top:2px solid var(--line)}
+.prog[hidden]{display:none}
+.pghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.pghead b{font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.pghead span{font:600 11px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pgbar{display:flex;gap:2px;height:14px;padding:2px;margin:6px 0;border:2px solid var(--ink);background:var(--panel)}
+.pgbar i{min-width:2px;background:var(--line)}
+.pgbar .pg-done{background:var(--merged)}.pgbar .pg-stale{background:var(--decision)}.pgbar .pg-failed{background:var(--fail)}
+.pgbar .pg-unchecked{background:repeating-linear-gradient(-45deg,var(--ink-3) 0 2px,transparent 2px 4px)}
+.pgnote{margin:0;font:500 12px/1.5 "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
+.pgflag{margin:4px 0 0;padding:3px 8px;font-size:13px;border-left:6px solid var(--decision);background:var(--panel-2);color:var(--ink);overflow-wrap:anywhere}
+.pgflag.pg-failed{border-left-color:var(--fail)}
 .nowrow.next{border-left-color:var(--hivis)}
 .nowrow.next .ck{background:var(--hivis);color:var(--hivis-ink)}
 .nowrow.next .nm{color:var(--ink);border-color:var(--ink)}
@@ -2232,6 +2245,44 @@ let rt, lw = box.clientWidth; addEventListener("resize", () => { clearTimeout(rt
 })();
 """
 
+# The job's progress bar. skills/f-board/progress.mjs writes progress.js beside board.html (`window.TOPPING_PROGRESS`);
+# the page loads it by a script tag, because a file:// page can't fetch JSON. Only a page opened from disk asks for
+# it, so the published page requests nothing. No file, or a file for another job: the placeholder stays hidden.
+PROGRESS_JS = r"""
+(function(){
+if (location.protocol !== "file:") return;
+function mk(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function two(n){ return ("0" + n).slice(-2); }
+function draw(p){
+  if (!p || p.bar === false || typeof p.percent !== "number" || !Array.isArray(p.steps)) return;
+  document.querySelectorAll(".prog").forEach(function(el){
+    if (el.getAttribute("data-run") !== p.job) return;
+    var w = {}; (p.bands || []).forEach(function(b){ w[b.name] = b.of ? b.weight / b.of : 0; });
+    var d = new Date(p.time), when = p.as_of || "";
+    if (!isNaN(d) && d.toDateString() !== new Date().toDateString()) when = d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + when;
+    var head = mk("div", "pghead");
+    head.appendChild(mk("b", "", p.percent + "%"));
+    head.appendChild(mk("span", "", (p.label || "share of steps done") + " · as of " + when + (el.getAttribute("data-lane") ? " · this machine's lane only" : "")));
+    var bar = mk("div", "pgbar"); bar.setAttribute("aria-hidden", "true");
+    p.steps.forEach(function(s){ var i = mk("i", "pg-" + s.state); i.style.flex = String(w[s.band] || 1); bar.appendChild(i); });
+    el.appendChild(head); el.appendChild(bar);
+    var c = p.counts || {}, t = p.tasks || {}, bits = [];
+    if (t.total) bits.push("task " + t.done + " of " + t.total + (p.repairs ? " (+" + p.repairs + (p.repairs === 1 ? " repair)" : " repairs)") : ""));
+    bits.push("verified " + (c.verified || 0)); bits.push("recorded " + (c.recorded || 0));
+    if (c.unchecked) bits.push("unchecked " + c.unchecked);
+    el.appendChild(mk("p", "pgnote", bits.join(" · ")));
+    if (p.stopped) el.appendChild(mk("p", "pgflag pg-failed", "stopped · " + p.stopped));
+    p.steps.forEach(function(s){ if (s.state === "stale" || s.state === "failed") el.appendChild(mk("p", "pgflag pg-" + s.state, s.state + " · " + s.label + (s.why ? ": " + s.why : ""))); });
+    el.hidden = false;
+  });
+}
+var s = document.createElement("script"); s.src = "progress.js";
+s.onload = function(){ try { draw(window.TOPPING_PROGRESS); } catch (e) {} };
+s.onerror = function(){};
+document.head.appendChild(s);
+})();
+"""
+
 
 def logo_uri(path):
     """The hard hat as a data: URI (pages stay single-file); '' when the file is missing."""
@@ -2315,6 +2366,13 @@ def render(board, standalone=False):
 
     # 3 · what's happening now
     run = next((b for b in jobs if shown_state(b, by_id) == "in-progress"), None)
+
+    def prog(b, lane=None):
+        # where the page draws the job's progress bar from progress.js; hidden, and it stays so without that file
+        if not b.get("run"):
+            return ""
+        lane_attr = f' data-lane="{esc(lane)}"' if lane else ""
+        return f'<div class="prog" data-run="{esc(b["run"])}"{lane_attr} hidden></div>'
     if lanes_on(board) and not board.get("topped_out"):
         rows = []
         for lane in LANE_NAMES:
@@ -2323,7 +2381,7 @@ def render(board, standalone=False):
             if cur:
                 meta = " · ".join(x for x in (cur.get("run"), cur.get("pr") and f'PR {cur["pr"]}') if x)
                 rows.append(f'<div class="nowrow" data-job="{esc(cur["id"])}"><span class="ck">{esc(cur["id"])}</span><span class="nt">Lane {lane}: {esc(cur["title"])}</span>'
-                            f'<span class="nm">in progress{(" · " + esc(meta)) if meta else ""}</span></div>')
+                            f'<span class="nm">in progress{(" · " + esc(meta)) if meta else ""}</span>{prog(cur, lane)}</div>')
             if res:
                 rows.append(f'<div class="nowrow next" data-job="{esc(res["id"])}"><span class="ck">{esc(res["id"])}</span><span class="nt">Lane {lane}: {esc(res["title"])}</span>'
                             f'<span class="nm">reserved · {esc(res["reserved"]["run"])}</span></div>')
@@ -2334,7 +2392,7 @@ def render(board, standalone=False):
     elif run:
         meta = " · ".join(x for x in (run.get("run"), run.get("pr") and f'PR {run["pr"]}') if x)
         now = (f'<div class="nowrow" data-job="{esc(run["id"])}"><span class="ck">{esc(run["id"])}</span><span class="nt">{esc(run["title"])}</span>'
-               f'<span class="nm">in progress{(" · " + esc(meta)) if meta else ""}</span></div>')
+               f'<span class="nm">in progress{(" · " + esc(meta)) if meta else ""}</span>{prog(run)}</div>')
     elif board.get("topped_out"):
         t = board["topped_out"]
         now = f'<p class="stand">Topped out {esc(t["date"])} · {len(t.get("carried", []))} carried over.</p>'
@@ -2415,6 +2473,7 @@ def render(board, standalone=False):
 <script type="application/json" id="board-data">{blob}</script>
 <script>{JS}</script>
 <script>if(location.protocol==="file:"){{try{{var k="board-y:"+location.pathname,y=sessionStorage.getItem(k);if(y)scrollTo(0,+y)}}catch(e){{}}setTimeout(function(){{try{{sessionStorage.setItem(k,scrollY)}}catch(e){{}}location.reload()}},60000)}}</script>
+<script>{PROGRESS_JS}</script>
 <script>(function(){{var r=document.documentElement;function cur(){{var t=r.getAttribute("data-theme");if(t==="light"||t==="dark")return t;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}}document.querySelectorAll("[data-theme-toggle]").forEach(function(b){{function lab(){{var to=cur()==="dark"?"light":"dark";b.textContent=to==="dark"?"Dark":"Light";b.setAttribute("aria-label","Switch to "+to+" mode");b.title="Switch to "+to+" mode";}}lab();b.addEventListener("click",function(){{var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{{localStorage.setItem("foreman-theme",n);}}catch(e){{}}document.querySelectorAll("[data-theme-toggle]").forEach(function(x){{x.dispatchEvent(new Event("relabel"));}});}});b.addEventListener("relabel",lab);}});}})();</script>
 """
     if standalone:

@@ -95,7 +95,8 @@ your-repo/
 │   │   ├── PROJECT.md             the plan cut into jobs
 │   │   ├── tickets/               TICKET-<nn>-<slug>.md, one per job
 │   │   ├── BOARD.json             the board's data (the only place job state lives)   /f-board
-│   │   └── board.html             the board page, generated from BOARD.json    /f-board
+│   │   ├── board.html             the board page, generated from BOARD.json    /f-board
+│   │   └── progress.js            the running job's progress bar for board.html, git-ignored   progress.mjs
 │   ├── jobs/                      JOB_<date>_<slug>.md: the job in progress    work order 1
 │   ├── completed-jobs/<YYYY-MM>/  closed jobs, filed by month                  /f-signoff
 │   ├── handovers/                 AGENT-HANDOFF-<date>-job-<N>-<slug>.md, its site-walk answer key, and OPENER-JOB-<N>.txt (the next session's opener)   end of each job with a next job
@@ -122,7 +123,9 @@ your-repo/
 │   ├── JOB-<N>-BUILDER-PREFLIGHT.txt and its -REPORT.md                       before work order 1
 │   ├── JOB-<N>-WORK-ORDER-<m>.txt, -REPORT.md, -REVIEW.md                     each work order
 │   ├── captures                    test and gate outputs, from the first run and each work order
+│   ├── JOB-<N>-GATE2-REVIEW.md                                                gate 2
 │   ├── JOB-<N>-LENS-INSPECTION.md, blind-pack/ (the outside review's brief)  the two reviews
+│   ├── JOB-<N>-LENS-ADJUDICATION.md, JOB-<N>-XREVIEW-ADJUDICATION.md          their adjudications (a Greptile round: JOB-<N>-GREPTILE-<n>-ADJUDICATION.md)
 │   ├── JOB-<N>-ACCEPTANCE-LEDGER.md, the PR body                              before the pull request
 │   └── the dev report, JOB-<next>-NEXT-TICKET-DECISION.md, the next session's brief (a topping out: TOPPING-OUT-REPORT.md, NEXT-HEADS.md)   after the merge
 ├── .claude/skills/deep/, deepagents-ref/, .mcp.json   the Deep Agents add-on (only on yes); its agent skeleton (src/agent/, tests/ …) only for a new project   /f-setup
@@ -137,7 +140,8 @@ your-repo/
 | Before work order 1 | the site-walk answers, the builder pre-flight and its report | the day folder (`JOB-<N>-SITE-WALK-ANSWERS.md`, `JOB-<N>-BUILDER-PREFLIGHT.txt`) |
 | Work order 1 | the job file, plus the first test and gate captures; meanwhile the foreman writes the scoping and the plan (`METHOD.md` §6) | `foreman/jobs/JOB_<date>_<slug>.md`; the day folder (`JOB-<N>-SCOPING.md`, `JOB-<N>-PLAN.md`) |
 | Each work order | the work order, the builder's report, the foreman's review | the day folder (`JOB-<N>-WORK-ORDER-<m>.txt`, `…-REPORT.md`, `…-REVIEW.md`) |
-| The two reviews | the lens inspection, then the brief for the outside reviewer and the adjudication | the day folder (`JOB-<N>-LENS-INSPECTION.md`, `blind-pack/`) |
+| Gate 2 | the foreman's review of the whole build, with its `result:` line | the day folder (`JOB-<N>-GATE2-REVIEW.md`) |
+| The two reviews | the lens inspection, then the brief for the outside reviewer, and each one's adjudication with its `result:` line | the day folder (`JOB-<N>-LENS-INSPECTION.md`, `JOB-<N>-LENS-ADJUDICATION.md`, `blind-pack/`, `JOB-<N>-XREVIEW-ADJUDICATION.md`) |
 | Before the pull request | the acceptance ledger and the PR body | the day folder |
 | After the merge (`/f-signoff`) | the job file moves; the lessons become Logbook cards; the end-game lock opens | `foreman/completed-jobs/<YYYY-MM>/`, `foreman/logbook/`, `foreman/ENDGAME-PENDING.md` |
 | Then, in order | the dev report, the next-ticket decision, your confirmation, the board close, the handover and the next session's opener; the lock clears; the records are pushed (at the board's head: the close, the topout, the topping out report and the next heads instead, `METHOD.md` §11b) | the day folder; `BOARD.json`; `foreman/handovers/` (`OPENER-JOB-<N>.txt` beside the handover) |

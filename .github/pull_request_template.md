@@ -10,6 +10,7 @@
 - [ ] `node skills/f-signoff/endgame.mjs --self-test`
 - [ ] `node skills/f-comply/comply.test.mjs`
 - [ ] `python skills/f-board/test_render_board.py`
+- [ ] `node skills/f-board/progress.mjs --self-test`
 - [ ] Not needed: docs or wording only
 
 ## Before you open it

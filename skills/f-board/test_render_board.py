@@ -1030,5 +1030,122 @@ class BoardTagsLanes(unittest.TestCase):
         self.ok("check")
 
 
+# A page reduced to what the progress script touches, so node can run that script as a browser would:
+# the placeholders the page carries, and a script tag that "loads" progress.js (or fails to).
+FAKE_PAGE = r"""
+const [,, htmlPath, protocol, progressJson] = process.argv;
+const html = require("fs").readFileSync(htmlPath, "utf8");
+const src = /<script>\s*(\(function\(\)\{\s*if \(location\.protocol !== "file:"\) return;[\s\S]*?)<\/script>/.exec(html)[1];
+function el(tag){ return { tag, className: "", textContent: "", hidden: false, style: {}, kids: [], attrs: {},
+  appendChild(k){ this.kids.push(k); return k; }, setAttribute(k, v){ this.attrs[k] = v; }, getAttribute(k){ return k in this.attrs ? this.attrs[k] : null; } }; }
+const holders = [...html.matchAll(/<div class="prog" data-run="([^"]*)"( data-lane="([^"]*)")? hidden><\/div>/g)].map((m) => {
+  const e = el("div"); e.hidden = true; e.attrs["data-run"] = m[1]; if (m[3]) e.attrs["data-lane"] = m[3]; return e; });
+const asked = [], window = {};
+const document = { createElement: el, querySelectorAll: (q) => (q === ".prog" ? holders : []),
+  head: { appendChild(s){ asked.push(s.src); if (progressJson) { Object.assign(window, { TOPPING_PROGRESS: JSON.parse(progressJson) }); s.onload(); } else s.onerror(); } } };
+new Function("location", "document", "window", src)({ protocol }, document, window);
+const flat = (e) => [e, ...e.kids.flatMap(flat)];
+console.log(JSON.stringify({ asked, holders: holders.map((h) => ({ run: h.attrs["data-run"], hidden: h.hidden,
+  text: flat(h).map((x) => x.textContent).filter(Boolean), classes: flat(h).map((x) => x.className).filter(Boolean),
+  flex: flat(h).filter((x) => x.tag === "i").map((x) => x.style.flex) })) }));
+"""
+
+PROGRESS = {"job": "J2", "bar": True, "label": "share of steps done", "percent": 47, "time": "2026-12-05T14:02:00.000Z", "as_of": "14:02",
+            "tasks": {"done": 5, "total": 8}, "repairs": 1, "counts": {"verified": 4, "recorded": 2, "stale": 1, "failed": 1, "unchecked": 0},
+            "bands": [{"name": "build", "weight": 45, "done": 1, "of": 2}, {"name": "checks", "weight": 20, "done": 0, "of": 2}],
+            "steps": [{"id": "task-T1", "band": "build", "label": "task T1", "state": "done", "why": ""},
+                      {"id": "task-T2", "band": "build", "label": "task T2", "state": "todo", "why": "no commit in its task row"},
+                      {"id": "ledger", "band": "checks", "label": "acceptance ledger", "state": "stale", "why": "checked at abc1234, the head is now def5678"},
+                      {"id": "ci", "band": "checks", "label": "CI green at the head", "state": "failed", "why": "CI red: unit"}]}
+
+
+class BoardProgress(unittest.TestCase):
+    """The job's progress bar on the Now row, drawn by the page from progress.js beside board.html (progress.mjs writes it)."""
+    setUp, tearDown, run_tool, data, digest, edit, ok, refused = (
+        Board.setUp, Board.tearDown, Board.run_tool, Board.data, Board.digest, Board.edit, Board.ok, Board.refused)
+
+    def page(self):
+        return (self.dir / "board.html").read_text(encoding="utf-8")
+
+    def browse(self, protocol, progress=None):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not on PATH")
+        js = self.dir / "fake_page.js"
+        js.write_text(FAKE_PAGE, encoding="utf-8")
+        r = subprocess.run([node, str(js), str(self.dir / "board.html"), protocol] + ([json.dumps(progress)] if progress else []),
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_the_now_row_carries_a_hidden_holder_for_the_job_in_progress(self):
+        self.ok("render")
+        self.assertNotIn('<div class="prog"', self.page())   # no job in progress: no holder
+        self.ok("start", "01", "--run", "J2")
+        self.assertEqual(self.page().count('<div class="prog" data-run="J2" hidden></div>'), 1)
+        self.assertIn(".prog[hidden]{display:none}", self.page())
+
+    def test_no_progress_file_shows_nothing_and_raises_nothing(self):
+        self.ok("start", "01", "--run", "J2")
+        seen = self.browse("file:")
+        self.assertEqual(seen["asked"], ["progress.js"])
+        self.assertEqual(seen["holders"], [{"run": "J2", "hidden": True, "text": [], "classes": [], "flex": []}])
+
+    def test_the_published_page_never_asks_for_the_file(self):
+        self.ok("start", "01", "--run", "J2")
+        for standalone in ((), ("--standalone",)):
+            self.ok("render", *standalone)
+            seen = self.browse("https:", PROGRESS)
+            self.assertEqual(seen["asked"], [])
+            self.assertTrue(seen["holders"][0]["hidden"])
+        # the script tag is added by the page's own script, so the saved page names no file a host would have to serve
+        self.assertNotIn('src="progress.js"', self.page())
+
+    def test_the_bar_is_drawn_from_progress_js_with_stale_and_failed_marked(self):
+        self.ok("start", "01", "--run", "J2")
+        h = self.browse("file:", PROGRESS)["holders"][0]
+        self.assertFalse(h["hidden"])
+        self.assertEqual(h["text"][0], "47%")
+        self.assertIn("share of steps done · as of ", h["text"][1])
+        self.assertIn("14:02", h["text"][1])
+        self.assertNotIn("lane", h["text"][1])
+        self.assertIn("task 5 of 8 (+1 repair) · verified 4 · recorded 2", h["text"])
+        self.assertIn("stale · acceptance ledger: checked at abc1234, the head is now def5678", h["text"])
+        self.assertIn("failed · CI green at the head: CI red: unit", h["text"])
+        for cls in ("pg-done", "pg-todo", "pg-stale", "pg-failed", "pgflag pg-stale", "pgflag pg-failed"):
+            self.assertIn(cls, h["classes"])
+        self.assertEqual(h["flex"], ["22.5", "22.5", "10", "10"])   # each step's share of its band's weight
+        css = self.page()
+        self.assertIn(".pgbar .pg-stale{background:var(--decision)}", css)   # amber
+        self.assertIn(".pgbar .pg-failed{background:var(--fail)}", css)
+
+    def test_a_file_for_another_job_or_a_decision_job_draws_nothing(self):
+        self.ok("start", "01", "--run", "J2")
+        self.assertTrue(self.browse("file:", dict(PROGRESS, job="J9"))["holders"][0]["hidden"])
+        self.assertTrue(self.browse("file:", {"job": "J2", "bar": False, "percent": None, "steps": []})["holders"][0]["hidden"])
+
+    def test_a_halt_shows_as_stopped(self):
+        self.ok("start", "01", "--run", "J2")
+        h = self.browse("file:", dict(PROGRESS, stopped="repair budget spent"))["holders"][0]
+        self.assertIn("stopped · repair budget spent", h["text"])
+
+
+class BoardProgressLanes(unittest.TestCase):
+    setUp, tearDown, run_tool, data, digest, edit, ok, refused = (BoardLanes.setUp, Board.tearDown, Board.run_tool, Board.data,
+                                                                  Board.digest, Board.edit, Board.ok, Board.refused)
+    browse = BoardProgress.browse
+
+    def test_only_this_machines_lane_gets_the_bar_and_says_so(self):
+        self.ok("start", "01", "--run", "J1", "--lane", "A")
+        self.ok("start", "06", "--run", "J2", "--lane", "B")
+        page = (self.dir / "board.html").read_text(encoding="utf-8")
+        self.assertIn('<div class="prog" data-run="J1" data-lane="A" hidden></div>', page)
+        self.assertIn('<div class="prog" data-run="J2" data-lane="B" hidden></div>', page)
+        a, b = self.browse("file:", PROGRESS)["holders"]
+        self.assertTrue(a["hidden"])                                  # the other lane: no bar from this machine's file
+        self.assertFalse(b["hidden"])
+        self.assertTrue(b["text"][1].endswith(" · this machine's lane only"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

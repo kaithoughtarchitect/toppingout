@@ -408,3 +408,9 @@ Writing it is the one exception to "never edit the plan". In a master builder jo
 cross-vendor to claude Player · N unique findings (raw a + b): x agreed (y concept) ·
 z partial · w disagreed · {scratch}/
 ```
+
+**The gate line carries no verdict:** this skill reports findings, never a pass or a fail. A job's plan has
+its own `result: pass | fail` line under its findings table, written by the plan's author once every finding
+has its fate (`templates/PLAN.md`). The job's progress bar (`skills/f-board/progress.mjs`) reads both: this
+line shows the plan was read, that one that gate 1 is done. Keep the scratch folder as this line's last item:
+the bar grades gate 1 as verified when that folder still holds the dispatcher's `dispatch.json`.

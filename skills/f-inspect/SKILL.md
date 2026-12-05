@@ -74,7 +74,7 @@ Write them to `templates/LENS-INSPECTION.md`'s findings table (`<day folder>/JOB
 
 ## 5 · Then
 
-The findings go to adjudication (`templates/ADJUDICATION.md`): each one reproduced against the code, then accepted, rejected or partly accepted. Accepted findings become the builder's test-first repair work orders (in a MASTER BUILDER job, the master builder's own test-first fixes, read by the independent inspection that follows). This skill fixes nothing itself.
+The findings go to adjudication (`templates/ADJUDICATION.md`, written to `<day folder>/JOB-<N>-LENS-ADJUDICATION.md`): each one reproduced against the code, then accepted, rejected or partly accepted. Accepted findings become the builder's test-first repair work orders (in a MASTER BUILDER job, the master builder's own test-first fixes, read by the independent inspection that follows). This skill fixes nothing itself.
 
 ## Output
 

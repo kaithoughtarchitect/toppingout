@@ -1,5 +1,7 @@
 # J<N> plan: <KEY>, <goal>
 
+**File:** `<day folder>/JOB-<N>-PLAN.md`, this name exactly (the scoping beside it is `JOB-<N>-SCOPING.md`).
+
 **By:** the foreman, <date> (the foreman always plans: `METHOD.md` §5). **Built on:** `<scoping file>` (forks F1–F<n> settled). **Cold-read by:** `/f-plancheck` on <date> (`gate: plancheck` line below; seats <families>), findings applied or answered: <list or "none">.
 The builder receives this as **the plan in force** in work order 2 and copies it into the job file's Phases 1–4.
 
@@ -37,6 +39,10 @@ Unit tests per task; the database proof (which disposable DB, and that it can fa
 | # | Finding (with its evidence) | Fate | Why |
 |---|---|---|---|
 | F1 | <claim, file:line or scenario> | applied / rejected / answered | <what changed, or why not: e.g. reopens D-3, no evidence, style only> |
+
+**result:** <pass | fail>
+
+(That line is the plan author's, the foreman or in a master builder job the master builder, never f-plancheck's, which gives findings and no verdict. Filled on one line once every finding has its fate. `pass`: gate 1 is done and work order 2 can go. `fail`: a finding forces a real design change, so a second read is owed, on the owner's word (`METHOD.md` §13 rule 1). The progress bar counts the job's tasks as they stand at this point, from the job file's Phase 4 or, until the plan is copied there, from §3: `skills/f-board/progress.mjs`.)
 
 ## 6 · Risks and outward decisions
 Anything that needs the owner's word, stated as NOT done unless given.

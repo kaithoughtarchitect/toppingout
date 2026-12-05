@@ -18,7 +18,7 @@ Invoke `/f-inspect <base sha>..<final head sha> <worktree>`. The skill pins the 
 
 ## 3 · Adjudicate
 
-Every finding is **reproduced against the code first**, then ACCEPT / REJECT / PARTIAL / CANNOT VERIFY, in `templates/ADJUDICATION.md` (`Round: the lens inspection`). "Ship with follow-ups" becomes fixed now, or rejected with a reason.
+Every finding is **reproduced against the code first**, then ACCEPT / REJECT / PARTIAL / CANNOT VERIFY, in `templates/ADJUDICATION.md` (`Round: the lens inspection`), written to `<day folder>/JOB-<N>-LENS-ADJUDICATION.md`. "Ship with follow-ups" becomes fixed now, or rejected with a reason.
 
 The lenses ran in the foreman's session, so this round is **not independent of the foreman**: it never replaces the independent inspection, and an issue the foreman rejects here can still be raised there.
 

@@ -33,4 +33,4 @@ Run `/pack-review` with these inputs and write its one fenced brief, verbatim, t
       `grep -n -i -E "<builder and vendor names>|co-authored|generated with" "$PACK/REVIEW-BRIEF.md"` prints nothing.
 - [ ] Anything left out (e.g. a huge diff trimmed to its riskiest hunks) is noted in the job file with the reason.
 
-**Next:** `templates/INDEPENDENT-INSPECTION.txt`: a fresh session of another model family runs `/xreview` on the brief; the foreman runs `/adjudicate`.
+**Next:** `templates/INDEPENDENT-INSPECTION.txt`: a fresh session of another model family runs `/xreview` on the brief; the foreman runs `/adjudicate` and records it as `<day folder>/JOB-<N>-XREVIEW-ADJUDICATION.md` (`templates/ADJUDICATION.md`).
