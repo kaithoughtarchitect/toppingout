@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topping Out, on one page</title><meta name="description" content="Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof."><link rel="canonical" href="https://toppingout.dev/plain.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Topping Out"><meta property="og:url" content="https://toppingout.dev/plain.html"><meta property="og:title" content="Topping Out, on one page"><meta property="og:description" content="Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof."><meta property="og:image" content="https://toppingout.dev/assets/brand/og-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Topping Out: Stop babysitting agents. Get the proof."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Topping Out, on one page"><meta name="twitter:description" content="Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof."><meta name="twitter:image" content="https://toppingout.dev/assets/brand/og-card.png">
+<link rel="icon" type="image/png" href="assets/brand/topping-out-icon-128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f0;--paper:#fff;--ink:#16181b;--mute:#555a61;--rule:#d9d5cc;--code:#efebe3;--hv:#FBB401;--hvtext:#7a5200;--drop:#16181b;--focus:#16181b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101316;--paper:#171b1f;--ink:#eceae4;--mute:#a3a9b0;--rule:#2f353b;--code:#20262b;--hvtext:#FBB401;--drop:#FBB401;--focus:#FBB401}}
+:root[data-theme="dark"]{--bg:#101316;--paper:#171b1f;--ink:#eceae4;--mute:#a3a9b0;--rule:#2f353b;--code:#20262b;--hvtext:#FBB401;--drop:#FBB401;--focus:#FBB401}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--bg);font:17px/1.6 "Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:712px;margin:0 auto;padding:24px 16px 64px}
+a{color:inherit;text-decoration-color:var(--hv);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+code,pre,.mono{font-family:"Martian Mono",ui-monospace,Consolas,monospace}
+p code,dd code,li code{font-size:.8em;background:var(--code);padding:2px 5px;overflow-wrap:anywhere}
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none}
+.brand img{width:30px;height:30px}
+.top .back{font-size:14px;white-space:nowrap}
+/* hero */
+.hero{padding:48px 0 0}
+.kick{margin:0;font-size:12px;letter-spacing:.06em;color:var(--hvtext)}
+h1{font-size:clamp(34px,7.4vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:12px 0 18px;text-wrap:balance}
+h1 span{box-shadow:inset 0 -.26em 0 var(--hv)}
+:root:not([data-theme="light"]) h1 span{color:inherit}
+.lede{font-size:20px;line-height:1.5;margin:0 0 32px;max-width:34em}
+/* the two goal lines */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mode{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--drop);padding:18px 18px 16px;min-width:0}
+.mode h2{margin:0 0 2px;font-size:21px;line-height:1.2;letter-spacing:0}
+.mode .for{margin:0 0 12px;font-size:15px;color:var(--mute)}
+.cmd{display:block;font-size:13px;line-height:1.6;background:var(--code);border-left:3px solid var(--hv);padding:10px 12px;overflow-wrap:anywhere;user-select:all}
+.mode p.say{margin:12px 0 0;font-size:16px}
+/* sections */
+section{margin-top:60px}
+h2{font-size:27px;line-height:1.15;font-weight:800;margin:0 0 14px;letter-spacing:-.015em}
+h3{font-size:17px;margin:28px 0 8px}
+p{margin:0 0 14px}
+.quiet{color:var(--mute);font-size:16px}
+/* one row pattern for every list on the page: a name on the left, the fact on the right */
+dl.rows{margin:18px 0 0;border-top:2px solid var(--ink)}
+dl.rows>div{display:grid;grid-template-columns:168px 1fr;gap:4px 20px;padding:13px 0;border-bottom:1px solid var(--rule)}
+dl.rows dt{font-weight:700}
+dl.rows dd{margin:0}
+ol.steps{list-style:none;padding:0;margin:18px 0 0;border-top:2px solid var(--ink);counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:40px 1fr;padding:13px 0;border-bottom:1px solid var(--rule);counter-increment:s}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font:600 13px/1.6 "Martian Mono",ui-monospace,monospace;color:var(--hvtext);padding-top:4px}
+pre{margin:0 0 14px;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--drop);padding:15px 16px;white-space:pre-wrap;overflow-wrap:break-word;user-select:all}
+pre code{font-size:13px;line-height:1.7}
+.more{list-style:none;padding:0;margin:18px 0 0;border-top:2px solid var(--ink)}
+.more li{padding:11px 0;border-bottom:1px solid var(--rule)}
+.more span{color:var(--mute)}
+.more a{font-weight:700;margin-right:6px}
+footer{margin-top:56px;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+footer a{overflow-wrap:anywhere}
+@media (max-width:620px){
+ .hero{padding-top:36px}.lede{font-size:18px}
+ .modes{grid-template-columns:1fr}
+ section{margin-top:48px}h2{font-size:24px}
+ dl.rows>div{grid-template-columns:1fr}
+}
+@media print{.mode,pre{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="index.html"><img src="assets/brand/topping-out-icon-128.png" alt="" width="30" height="30">Topping Out</a>
+  <a class="back" href="index.html">The full site</a>
+</header>
+
+<main>
+<div class="hero">
+  <p class="kick mono">The plain version. One page, nothing moves.</p>
+  <h1>Give it a goal and <span>walk away.</span></h1>
+  <p class="lede">Topping Out runs AI coding agents one ticket at a time, for hours, without drifting. You come back to merged pull requests, each with its proof. For Claude Code, codex and agy.</p>
+
+  <div class="modes">
+    <div class="mode">
+      <h2>Autonomous run</h2>
+      <p class="for">One job, without you</p>
+      <code class="cmd">/goal autonomous run: &lt;opener path&gt;, until done or stopped</code>
+      <p class="say">One ticket, from the first check to the merge. It repairs what goes red. You come back to a merged PR.</p>
+    </div>
+    <div class="mode">
+      <h2>Night shift</h2>
+      <p class="for">Several jobs, while you sleep</p>
+      <code class="cmd">/goal night shift: jobs 11, 12, 13, until done or stopped</code>
+      <p class="say">Autonomous runs in a row, each in a fresh session. You read the morning report.</p>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>What that one line is</h2>
+  <p>You type it in a fresh session. It is your yes for the jobs it names and for nothing else. Both ways run through Orca.</p>
+  <dl class="rows">
+    <div><dt>It covers</dt><dd>The go, pushing the job's branch, opening the pull request, up to three review rounds, the merge, and pushing the job's records.</dd></div>
+    <div><dt>It never covers</dt><dd>Messages to anyone, ticket-tracker changes, a force push, or starting the next job. Migrations and files outside the ticket need a standing grant you write yourself.</dd></div>
+    <div><dt>It stops and waits</dt><dd>With one line saying why: the same failure still red after two repair rounds, a security finding, a question the evidence can't settle, or the spend cap reached. Any stop ends a night shift.</dd></div>
+    <div><dt>Money</dt><dd>It makes no extra paid calls unless the line names a cap, such as <code>spend up to 3 USD</code>. The cap is never passed.</dd></div>
+    <div><dt>The opener</dt><dd>The short file a job starts from. The end of every job writes the next one's, so the path is ready to paste.</dd></div>
+    <div><dt>Rather watch?</dt><dd>Paste the opener itself into a fresh session and give each word yourself: go, open the PR, merge.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2>A building site, not a chat</h2>
+  <p>One agent that plans, builds and marks its own homework drifts on a long job. So the work is split, and nobody inspects their own.</p>
+  <dl class="rows">
+    <div><dt>Foreman</dt><dd>Plans each job and checks every step. Never writes product code.</dd></div>
+    <div><dt>Builder</dt><dd>Does the coding, on whatever model you pick.</dd></div>
+    <div><dt>Inspectors</dt><dd>Review the finished change. One is from another model family.</dd></div>
+    <div><dt>You, the owner</dt><dd>Merges and pushes wait for your word, or for your goal line.</dd></div>
+    <div><dt>Or a master builder</dt><dd>One strong model plans and builds the job in one session. Every review is still done by someone else.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2>How a job runs</h2>
+  <ol class="steps">
+    <li><span>A fresh session reads the handover the last job left, the board and the lessons that apply, then checks them against the repo.</span></li>
+    <li><span>Your goal line is the go. If you're watching, you say it.</span></li>
+    <li><span>The job gets its own branch, and a test baseline is recorded before any code changes.</span></li>
+    <li><span>The foreman writes the plan. Readers from other model families check it before any code.</span></li>
+    <li><span>The builder works through it task by task, test first, one commit per task. The foreman checks each step on disk.</span></li>
+    <li><span>Inspectors review the whole change. A finding is reproduced before it is accepted, then fixed test first.</span></li>
+    <li><span>A pull request opens with the evidence. Greptile reviews it and CI runs. Then it merges, on your goal line or on your word.</span></li>
+    <li><span>The job writes its report, its lessons and the next job's opener. What runs next is your pick.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2>What you get</h2>
+  <p>A finished job leaves a merged pull request and a record of what was asked, built, tested and found. Every claim in it points at a command, a commit or a test.</p>
+  <p>Every job starts from files in your repo, not from what a chat remembers. There is no context for you to manage.</p>
+  <p class="quiet">It is not a guarantee. Independent reviewers reduce failure modes; they don't promise correct code. And waiting for your word is a rule the agents follow, backed by your coding tool's own permission prompts, not a lock.</p>
+</section>
+
+<section>
+  <h2>Install: one paste</h2>
+  <p>Open your coding agent inside your project's folder (a git repo) and paste this.</p>
+  <pre><code>Install Topping Out into this project: clone https://github.com/<wbr>kaithoughtarchitect/<wbr>toppingout into scratch/<wbr>topping-out-package, then read its AGENTS.md and follow it.</code></pre>
+  <p>It checks your tools, reads your repo and asks only what it can't find out. It never commits or pushes: it ends with a list of files for you to commit.</p>
+  <dl class="rows">
+    <div><dt>To set up</dt><dd>Claude Code, git, Node 18+, Python 3.9+ and Bash. Setup stops only if one of the last four is missing.</dd></div>
+    <div><dt>For the full checks</dt><dd>A second model family (the Codex CLI, say) for the independent inspection, and the Greptile app on your repo. An OpenRouter key is optional.</dd></div>
+    <div><dt>To run without you</dt><dd>Orca. Without it a job still runs with you.</dd></div>
+    <div><dt>Runs on</dt><dd>Windows 11 and Linux.</dd></div>
+  </dl>
+
+  <h3>Then, your first job</h3>
+  <p>Type <code>/f-survey</code> and say what you want built. It asks a few questions and writes the ticket. A bigger idea becomes a plan, cut into jobs on a board. Then give it a goal line, or paste the opener and watch.</p>
+  <p class="quiet">Not sure what comes next? Ask your agent. Once set up, it knows the steps.</p>
+</section>
+
+<section>
+  <h2>Go deeper</h2>
+  <ul class="more">
+    <li><a href="https://github.com/kaithoughtarchitect/toppingout#readme">README</a><span>the overview, on GitHub</span></li>
+    <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/RULES.md">RULES.md</a><span>exactly what a goal line covers, under "The one exception"</span></li>
+    <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/METHOD.md">METHOD.md</a><span>the process, step by step</span></li>
+    <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/SETUP.md">SETUP.md</a><span>installing, and running on a Linux server</span></li>
+    <li><a href="index.html">The full site</a><span>every sheet, the board, the Skill Atlas</span></li>
+  </ul>
+</section>
+</main>
+
+<footer><span>Topping Out. Open source, MIT.</span><a href="https://github.com/kaithoughtarchitect/toppingout">github.com/kaithoughtarchitect/toppingout</a></footer>
+</div>
+</body>
+</html>

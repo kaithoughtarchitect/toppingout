@@ -18,6 +18,7 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 - [Requirements](https://toppingout.dev/requirements.html): What Topping Out needs: a kit check for the five tools that start a first job, then every tool in my setup, what it does and when you need it.
 - [Cloud setup](https://toppingout.dev/cloud.html): Set up your own cloud software factory: Topping Out on a small Linux server, driven through Orca, while your computer sleeps.
 - [About](https://toppingout.dev/about.html): Kai Thought Architect, who drew Topping Out, and the systems it grew from.
+- [Topping Out, on one page](https://toppingout.dev/plain.html): Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof.
 
 ## Skills and agents (Markdown)
 

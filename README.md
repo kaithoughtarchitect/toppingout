@@ -19,6 +19,8 @@
 
 Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep.
 
+Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.html).
+
 | | |
 |---|---|
 | 🧱 **The problem** | One agent plans, builds and marks its own homework. On a long job it drifts, every new session starts from nothing, and your best model spends your usage on typing. |

@@ -5534,7 +5534,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
  .snag ol{padding:6px 14px}.snag li{grid-template-columns:auto minmax(0,1fr)}.snag li i{grid-column:2}}
 
 /* the hero's buttons */
-.board .tobtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.board .tobtns .toinst{margin-top:0}
+.board .tobtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.board .toplain{display:inline-block;margin-top:12px;font:600 14px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink);text-decoration:underline;text-decoration-color:#FBB401;text-decoration-thickness:2px;text-underline-offset:3px}.board .toplain:hover{text-decoration-color:currentColor}.board .tobtns .toinst{margin-top:0}
 .tobtns .toinst.tonew,.tobtns .toinst.tonew:visited{background:#FBB401;color:#101316;border-color:#101316}.tobtns .toinst.tonew:hover{background:var(--ink);color:var(--ground)}
 .board .toinst.togh{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--ground)}.board .toinst.togh:hover{background:#FBB401;color:#101316}.board .togh svg{width:13px;height:13px}
 .board .toinst{display:inline-block;margin-top:14px;padding:7px 10px;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:2px solid var(--ink);text-decoration:none}
@@ -7643,6 +7643,27 @@ def site_json_ld() -> str:
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
+PLAIN_PAGE = ("Topping Out, on one page", "Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof.")
+
+
+def plain_page() -> str:
+    """plain.html: the whole method on one calm page, for readers the full site loses. Its text lives in
+    scripts/plain_page.html; the goal lines and the install line come from the same constants as the front page."""
+    t = (ROOT / "scripts" / "plain_page.html").read_text(encoding="utf-8")
+    slots = {"{{TITLE_DESC}}": f'<title>{esc(PLAIN_PAGE[0])}</title><meta name="description" content="{esc(PLAIN_PAGE[1])}">' + SHARE_MARK,
+             "{{ICON}}": '<link rel="icon" type="image/png" href="assets/brand/topping-out-icon-128.png">',
+             "{{ONE_GOAL}}": esc(ONE_GOAL), "{{OJ_GOAL}}": esc(OJ_GOAL),
+             "{{INSTALL}}": esc(NEW_HERE_SETUP).replace("/", "/<wbr>").replace("https:/<wbr>/<wbr>", "https://")}
+    for k, v in slots.items():
+        if t.count(k) != 1:
+            raise SystemExit(f"build_site: scripts/plain_page.html must hold {k} exactly once")
+        t = t.replace(k, v)
+    for f in ("assets/brand/topping-out-icon-128.png",):
+        if not (OUT / f).exists():
+            raise SystemExit(f"build_site: plain.html needs docs/{f}")
+    return t
+
+
 def find_files(pages: dict) -> dict:
     """llms.txt, llms-full.txt, sitemap.xml and robots.txt from the pages written. `pages` maps each html path to (title, description)."""
     def name(rel: str) -> str:
@@ -7651,7 +7672,7 @@ def find_files(pages: dict) -> dict:
     def url(rel: str) -> str:
         return SITE_URL + ("" if rel == "index.html" else rel)
 
-    main_pages = [rel for rel, _ in SHEETS] + ["about.html"]
+    main_pages = [rel for rel, _ in SHEETS] + ["about.html", "plain.html"]
     twins = sorted(rel for rel in pages if rel.startswith(("skills/", "agents/")))
     llms = ["# Topping Out", "", "> " + readme_lead(), "",
             f"Topping Out is open source (MIT): https://github.com/{INSTALL['repo']}. Every skill and agent page has a Markdown twin, linked below.", "",
@@ -10018,7 +10039,7 @@ class Site:
         out.append(f'<section class="board" id="access" aria-labelledby="h"><div class="haz" role="presentation"></div>'
                    f'<div class="bh">{self.mark}<div><div class="kick">{esc(F["board_kicker"])}</div>'
                    f'<h1 id="h">{"".join(f"<span>{esc(x)}</span>" for x in F["headline"])}</h1><p class="sub">{esc(F["subline"])}</p><div class="tobtns"><a class="toinst tonew" href="start.html">New here? Start here &rarr;</a><a class="toinst" href="#install">Install &darr;</a>'
-                   f'<a class="toinst togh" href="https://github.com/{INSTALL["repo"]}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{BRAND_MARKS["github"]}" fill="currentColor"/></svg>View on GitHub &#8599;</a></div></div>'
+                   f'<a class="toinst togh" href="https://github.com/{INSTALL["repo"]}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{BRAND_MARKS["github"]}" fill="currentColor"/></svg>View on GitHub &#8599;</a></div><a class="toplain" href="plain.html">Rather read it plain? The whole method on one page &rarr;</a></div>'
                    '<div class="jhw"><div class="jh" id="jh" role="img" aria-label="One night on site: by day you plan the floors; in the evening one line starts the shift; through the night a crane builds one floor per job, an inspection rejects a bad block and it is replaced, and each floor is merged; at dawn the tower is topped out with a flag"></div>'
                    '<div class="jcap" id="jcap" aria-hidden="true"><b class="clk">09:00</b><span class="cap"><b>You plan</b> get each ticket ready by day</span>'
                    '<span class="pips"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>'
@@ -10987,6 +11008,7 @@ def main() -> int:
         (OUT / raw).write_text(text, encoding="utf-8", newline="\n")
         written.append(OUT / raw)
     write("index.html", site.front())
+    write("plain.html", plain_page())
     listing, listing_md = site.listing()
     write("skills.html", listing)
     write("skills.md", listing_md)
