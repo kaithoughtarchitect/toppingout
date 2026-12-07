@@ -10,7 +10,10 @@ summaries), then run `render`.
   render_board.py BOARD.json init --title "..." --head "<outcome>" [--test "..."] --job <id> --job-title "..." [--iteration]
                                                         start a board for a project not cut by /f-schedule
                                                         (--iteration: a board of small jobs added as they are found)
-  render_board.py BOARD.json [render] [--standalone]   validate + write board.html
+  render_board.py BOARD.json [render] [--standalone]   validate + write board.html (--standalone rewrites a tracked page: to open it, use show)
+  render_board.py BOARD.json show                       open the board in the browser and write nothing in the repo
+                                                        (a fragment opens from a standalone copy in the temp folder,
+                                                        a snapshot; FOREMAN_BOARD_NO_OPEN=1 prints the path instead)
   The board opens in the browser on its first page and at a topping out (FOREMAN_BOARD_NO_OPEN=1: never).
   render_board.py BOARD.json check                      validate only
   render_board.py BOARD.json next [--after-close <job>] eligible jobs (now, or after closing <job>)
@@ -2486,7 +2489,7 @@ def render(board, standalone=False):
 
 # ---------------------------------------------------------------- io
 
-def show(out, board):
+def show(out, board, asked=False):
     """Open the board in the browser: on its first page and at a topping out, never on routine updates.
     A page that isn't standalone (the artifact fragment) is opened from a standalone copy in the temp folder.
     FOREMAN_BOARD_NO_OPEN=1 turns it off (headless machines); =dry prints what it would open (the tests).
@@ -2496,6 +2499,8 @@ def show(out, board):
         print(f"would open {out} in the browser")
         return
     if mode:
+        if asked:  # the show command: say so, never a silent exit that reads as "opened"
+            print(f"not opened (FOREMAN_BOARD_NO_OPEN is set): {out}")
         return
     try:
         target = out
@@ -2631,7 +2636,7 @@ def main(argv):
     cmd = args.pop(0) if args and not args[0].startswith("--") else "render"
     if cmd == "init":
         return init(path, args)
-    if cmd not in ("render", "check", "next", "report", "width", "accuracy", "preflight") and cmd not in EVENTS:
+    if cmd not in ("render", "show", "check", "next", "report", "width", "accuracy", "preflight") and cmd not in EVENTS:
         raise Usage(f"unknown command {cmd!r}; see --help")
     try:
         board = json.loads(path.read_text(encoding="utf-8"))
@@ -2726,6 +2731,12 @@ def main(argv):
             print("no eligible job (nothing ready with all needs merged or decided)")
         for b in el:
             print(b["id"], "-", b["title"])
+        return 0
+    if cmd == "show":
+        parse(args, ())
+        if not out.exists():
+            raise Usage(f"{out.name} doesn't exist yet: run render first")
+        show(out, board, asked=True)  # never writes board.html, so a tracked page stays clean (a night shift's end)
         return 0
     if cmd == "render":
         _, _, flags = parse(args, (), ("--standalone",))

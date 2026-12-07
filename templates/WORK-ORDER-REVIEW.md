@@ -6,7 +6,7 @@
 
 **Earlier findings re-probed:** `<probe script>` at `<head>`: <R1..Rn each now refuses, with the result>.
 
-**Test-first claim verified independently:** `<repair commit>`'s test module run against `<previous commit>`'s code (the profile's old-code method: e.g. a scratch overlay first on `PYTHONPATH`, or a worktree at the previous commit) -> **<n> failed, <n> passed**; at head all pass. <Any disclosure the builder made, and whether the independent run agrees.>
+**Test-first claim verified independently:** `<repair commit>`'s test module run against `<previous commit>`'s code (the profile's old-code method: e.g. a scratch overlay first on `PYTHONPATH`, or a worktree at the previous commit) -> **<n> failed, <n> passed**, first error naming the missing behaviour (not a file head's code also needs); control (head's code, same layout) all pass; at head all pass. <Any disclosure the builder made, and whether the independent run agrees.>
 
 **Security-relevant code (extra care):** <one paragraph per path: credentials, identity, user context. What is checked, in what order, what is raised after its except block, and anything not frozen or not checked, with why it is or isn't exploitable and which later work order handles it.>
 

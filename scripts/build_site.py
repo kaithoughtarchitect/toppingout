@@ -3221,7 +3221,7 @@ PLAIN = {
     "f-reviewing-a-work-order": [
         ("p", "Check the work in this order, every time."),
         ("r", "Look at what changed on disk before reading the report", ""),
-        ("r", "Prove the new tests fail on the old code and pass on the new", "a test that can't fail first is pinned by a mutation probe instead"),
+        ("r", "Prove the new tests fail on the old code and pass on the new", "the same setup holding the new code passes first, so a failure for the wrong reason never counts; a test that can't fail first is pinned by a mutation probe instead"),
         ("r", "Try to break the new code itself", ""),
         ("r", "Explain every change in the test results since last time", ""),
         ("r", "Write a separate note on any security code", ""),
@@ -3367,7 +3367,7 @@ PLAIN_HASH = {
     "f-before-you-plan": "ac3f147d05",
     "f-planning": "cc9465b88d",
     "f-writing-a-work-order": "8f85a49163",
-    "f-reviewing-a-work-order": "2d933087ab",
+    "f-reviewing-a-work-order": "863480abcd",
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",
     "f-the-end-game": "db4b494c3d",

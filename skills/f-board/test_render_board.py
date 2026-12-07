@@ -280,6 +280,33 @@ class Board(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("would open", out)                                            # the topping out opens it
 
+    def test_show_opens_the_board_and_writes_nothing(self):
+        self.refused(2, "show")                                                     # no page yet: render first
+        self.ok()
+        page = (self.dir / "board.html").read_bytes()
+        before = self.digest()
+        out = self.ok("show")
+        self.assertIn("would open", out)
+        self.assertEqual(page, (self.dir / "board.html").read_bytes(), "show must never rewrite board.html")
+        self.assertEqual(before, self.digest(), "show must never write BOARD.json")
+        self.refused(2, "show", "--standalone")                                     # no flags: it renders nothing
+        r = subprocess.run([sys.executable, str(TOOL), str(self.path), "show"], capture_output=True, text=True,
+                           encoding="utf-8", env={**os.environ, "FOREMAN_BOARD_NO_OPEN": "1"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("not opened (FOREMAN_BOARD_NO_OPEN is set)", r.stdout)        # never a silent exit that reads as opened
+
+    def test_show_works_on_a_topped_out_board_and_a_renamed_page(self):
+        self.edit(lambda s: s.setdefault("publish", {}).update(local_html="page.html"))
+        self.ok()
+        self.assertTrue((self.dir / "page.html").exists())
+        self.ok("start", "01", "--run", "J2")
+        self.ok("halt", "01", "--reason", "parked", "--to", "open")
+        self.ok("topout", "--report", "r.md", "--quote", "top it out, carry the rest", "--head", "partly")
+        page = (self.dir / "page.html").read_bytes()
+        out = self.ok("show")
+        self.assertIn("page.html", out)
+        self.assertEqual(page, (self.dir / "page.html").read_bytes())
+
     def test_topout_freezes_the_board_and_carries_unfinished_jobs(self):
         self.refused(2, "topout")                                                   # needs the report
         self.refused(2, "topout", "--report", "r.md")                               # jobs would be carried over: needs the owner's words

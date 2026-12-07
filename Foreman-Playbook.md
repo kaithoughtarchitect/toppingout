@@ -71,7 +71,7 @@ Before sending, check every work order against this list:
 
 In this order, every time:
 1. **Disk first**: commits (count, subjects, files, no trailer, not pushed), capture folders (`.exit` count, `ALL DONE`), any shared state restored (database roles, fixtures), the job file. Only then the report, starting with its "Needs from the foreman" line and its "Not confirmed" section.
-2. **Verify the test-first claim yourself**: run the new tests against the *previous* commit's code (the repo profile's old-code method, `templates/TEST-ADAPTERS.md`). They must fail there and pass at head (except the work order's named "tests that cannot fail first", which a mutation probe pins instead).
+2. **Verify the test-first claim yourself**: run the new tests against the *previous* commit's code (the repo profile's old-code method, `templates/TEST-ADAPTERS.md`). They must fail on the previous commit's code and pass at head (except the work order's named "tests that cannot fail first", which a mutation probe pins instead). First a control run: the same layout holding head's code must pass them, or the old-code failure proves nothing.
 3. **Probe the new code yourself** with hostile inputs: a scratch script, reproduced output pasted into the review.
 4. **Attribute every difference from the last capture** (a real case: two "environment-dependent" skips turned out to be caused by the new test module).
 5. **Security code gets a paragraph of its own**: what's checked, in what order, what's raised after its except block, and anything not frozen, with why it is or isn't exploitable.

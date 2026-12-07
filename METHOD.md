@@ -160,7 +160,7 @@ Each work order (`templates/WORK-ORDER.txt`):
 **After each work order, the foreman:**
 1. **checks the disk first**: `git log`, the `.exit` files, the capture folders, the job file;
 2. then reads the report;
-3. **probes** the new code itself (a scratch script that feeds it hostile inputs, or mutation probes);
+3. **probes** the new code itself (a scratch script that feeds it hostile inputs, or mutation probes: `snippets/mutation_probes.py` on a scratch copy with `PROBE_ROOT=<copy>`, never a hand-rolled loop, so a copy missing something the code needs shows as DIRTY or UNRUN, never as a clean bite; in Python check that `<package>.__file__` points into the copy, or the probes may test head's package and read GREEN);
 4. writes `JOB-<N>-WORK-ORDER-<m>-REVIEW.md` from `templates/WORK-ORDER-REVIEW.md` (findings R1..Rn, each reproduced);
 5. puts the repairs, test-first, at the top of the next work order (PART A of `WORK-ORDER.txt`; a repair-only work order simply has no PART B);
 6. **keeps the job file current** (in the records repo): the plan in force (gate-1 findings applied) under Phase 4, each task marked ✅ with its commit, and each review's findings linked. Before `/f-signoff` it fills Phases 5–7 (no phase is opt-in; QUICK records its lens inspection as `SKIP (QUICK)`), so `/f-signoff` finds every required phase ✅ and its drift audit compares against the plan that was actually built. It also notes each step's start and how long it took in Phase 7's step times table, as they happen, or `not recorded`;
@@ -206,7 +206,7 @@ Eight refinements that made the builder reliable, plus four added later to cut t
 One review file per work order, `JOB-<N>-WORK-ORDER-<m>-REVIEW.md` (`templates/WORK-ORDER-REVIEW.md`):
 - **Disk first**: the commit range, files touched per commit, subject lines, the capture counts, database roles restored, FAILED/ERROR lists against the previous capture.
 - **Earlier findings re-probed** at the new head (each must now refuse).
-- **The test-first claim verified independently**: the foreman runs the work order's new tests against the *previous* commit's code (the profile's old-code method, `templates/TEST-ADAPTERS.md`: in Python a scratch copy placed first on `PYTHONPATH`, elsewhere a throwaway worktree at the previous commit with only the new tests copied in) and confirms they fail there and pass at head. The builder's word is never enough.
+- **The test-first claim verified independently**: the foreman runs the work order's new tests against the *previous* commit's code (the profile's old-code method, `templates/TEST-ADAPTERS.md`: in Python a scratch copy placed first on `PYTHONPATH`, elsewhere a throwaway worktree at the previous commit with only the new tests copied in) and confirms they fail there and pass at head, after a control run (the same layout holding head's code passes), so a failure for the wrong reason (a file missing from the copy) never counts. The builder's word is never enough.
 - **Extra care on security code**: a paragraph per security-relevant path (credentials, identity, user context).
 - **A switch-rule line every time**: "no security-class bug, no repeat of a warned finding: the builder continues", or the trigger that fired.
 

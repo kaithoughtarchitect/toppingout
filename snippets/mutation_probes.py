@@ -23,6 +23,10 @@ Never restore with `git checkout --`; the rescue copy is the restore.
 
 Run:  python <this file>            every probe
       python <this file> P01 P03    only those probes
+      PROBE_ROOT=<copy> python <this file>
+                                    every probe on a scratch copy (the foreman's own probes, kept out of
+                                    the product tree); a copy missing something the code needs shows as DIRTY or
+                                    UNRUN, never a clean bite. Check <package>.__file__ points into the copy
       PROBE_ROOT=<tree> python <this file> --check-anchors
                                     no tests: check every anchor matches exactly once in <tree>
                                     (run it on the tree as it will be after a work order's edits,
@@ -41,7 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 # ---- CONFIG -----------------------------------------------------------------------------
-ROOT = Path(os.environ.get("PROBE_ROOT") or Path(__file__).resolve().parents[2])  # the repo root (PROBE_ROOT overrides, for --check-anchors)
+ROOT = Path(os.environ.get("PROBE_ROOT") or Path(__file__).resolve().parents[2])  # the repo root (PROBE_ROOT overrides: a scratch copy, or --check-anchors)
 TEST_CMD = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=line"]
 RESULTS = "pytest"        # how to read TEST_CMD's output: "pytest", or "unittest" with
                           # TEST_CMD = [sys.executable, "-m", "unittest", "-v"] and dotted test ids
