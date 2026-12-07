@@ -20,7 +20,7 @@ Close a merged Topping Out job: check the acceptance ledger, reconcile planned-v
 
 **Deliberately not part of this close:** any engine- or service-side capture of the job (a repo that has one runs it as its own step, named in the repo profile), an unattended `--strict` runner with ack receipts (job closes run after a verified merge, attended or under an autonomous run; there is no separate unattended runner), and completed-plan retirement: **Topping Out never retires the blueprint at a job close** (Phase 4).
 
-**Where it sits:** work orders → inspections → acceptance ledger → PR → Greptile rounds (≤3, on every PR; skipped only for a recorded `none`) → PR description check → merge (verified) → **`/f-signoff`** → dev report → next-ticket decision → the owner confirms → next job: the ground investigation → `/f-board close` → shift handover and opener → the lock clears → records push. **At the board's head, the other branch:** close the last job → `topout` → the topping out report → the next heads, and no handover or opener (`METHOD.md` §11b).
+**Where it sits:** work orders → inspections → acceptance ledger → PR → Greptile rounds (≤3, on every PR; skipped only for a recorded `none`) → PR description check → merge (verified) → **`/f-signoff`** → dev report → next-ticket decision → the owner confirms → next job: the ground investigation → `/f-board close` → shift handover and opener → the lock clears → records push. **At the board's head, the other branch:** close the last job → `topout` → the topping out report → the next heads (with whether the audit is due, and "next head: audit" offered when it is: `skills/f-audit`), and no handover or opener (`METHOD.md` §11b).
 
 ---
 
@@ -401,6 +401,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
    (the opener's Crew: line is this job's crew with its source, the owner's crew word quoted and the job it was said in, unless the owner named another for the next job; no owner's word on record: foreman and builder: METHOD.md, "The crew carries over")
    (the session brief's "Last key's mistakes" is filled from this job's dev report: the KEY-WRONG items of its own site walk's outside grade, so the new key doesn't repeat them)
    (then the **Topping Out version**, read-only: `node <package>/skills/f-setup/install.mjs --repo <repo> --pkg <package> --check`, the package as `/f-setup` finds it; `UPDATE AVAILABLE` goes on the card's ⬆️ line with the first one to three headlines of the changelog lines it prints, and under a goal into the final status block's `owed:` line as `/f-setup before the next job (Topping Out update: <headline>)`; never applied here, since an upgrade commits method files on the owner's word)
+   (then the **audit count**, read-only: `node <skills>/f-audit/audit-due.mjs --records <records repo> --repo <target repo> --threshold <the profile's "Audit every", 100 when the row is missing> --main <remote>/<main>`, in lane mode after `snippets/board_pull.sh`; when it prints `AUDIT OVERDUE <n> jobs` (one and a half times the threshold: 150 at the default), the card gains its 🔎 line; an error is reported as `Audit: not checked: <why>`, never read as "not due"; the audit itself is only ever offered at a topping out)
    (then give the owner the opener's path and the **"how does the next job run" card** below, as the last thing on screen)
 5. records push         -> names check over everything staged (names-check.mjs --staged, METHOD.md §10 step 9; a hit is rewritten first), merge <remote>/<main> into
                            the records branch (never a rebase), check only records differ, push; then check CI on main
@@ -413,7 +414,11 @@ TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved,
 2b. topping out report  -> write it from the topped-out board's check output, then
                            endgame.mjs tick ground-investigation --file <day folder>/TOPPING-OUT-REPORT.md
 3.  board               -> endgame.mjs tick board --file <project>/BOARD.json   (must be topped out)
-4.  next heads          -> endgame.mjs tick handover --file <day folder>/NEXT-HEADS.md (no opener), then endgame.mjs clear
+4.  next heads          -> first run audit-due.mjs (as in step 4 above) and paste its "Audit: ..." line into NEXT-HEADS.md's fixed Audit: line
+                           ("Audit: not checked: <why>" when it stops on an error); when it says due, add the extra row
+                           "Run the audit (<n> jobs since the last one)", shape "audit (/f-audit, then its own board)", not one of the 3 to 5;
+                           then endgame.mjs tick handover --file <day folder>/NEXT-HEADS.md (no opener; refused while the Audit: line is unfilled), then endgame.mjs clear
+    (when the audit is due, say so with the heads: "The audit is due (<n> jobs since <date>). To run it, say: next head: audit". It is offered, never started: the audit runs only on that pick, in a fresh foreman session, /f-audit)
     (then tell the owner the project topped out, and give the candidate heads, the evidence's pick first, with how each starts; then the same ⬆️ Topping Out line as the next-job card, from the same read-only check, since a new head is the best moment to upgrade; and the crew line: the crew the owner last chose, quoted; the next board's first job asks the staffing question again, naming it)
 ```
 
@@ -435,6 +440,7 @@ TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved,
     ⛔ Can't run now: <"none" | B: <what's missing, e.g. no Orca, no Pi> | C: <only one job is ready, or what's missing>>
     ⬆️ Topping Out: <"up to date" | "update available (<headline>; <headline>): run /f-setup before you start job <N>" | "not checked: <why>">
     📋 ⬆️: /f-setup   (only with an update available: run it first, in a fresh session in this repo; it shows what changes and commits only on your yes; then paste A, B or C)
+    🔎 Audit overdue (<n> jobs): it is offered at this board's topping out.   (only when audit-due.mjs printed AUDIT OVERDUE; otherwise leave the line out)
     🏗️ Crew: <foreman and builder | master builder>, the same as this job (the owner's "<crew word>", J<n>; or the default); change it with "go, foreman" / "go, master builder", or ", foreman" / ", master builder" in B or C (no crew word on record yet: the staffing question from METHOD.md, "The crew carries over", instead)
     Not now? Nothing starts until you paste one.
 ```

@@ -48,7 +48,7 @@ SKILLS = {
     "f-board": ("Update the project board when a job starts, merges, gets stuck or is added",
                 "Throughout a project: marks a job as started when you say go, merged after the merge, and stuck when it stops.",
                 "It works out by itself which jobs are ready and which are waiting, counts each change as a new version, and republishes the board page at the same link. When every job is done the board tops out: it is frozen as the project's record, and the next head gets a new board. An iteration board takes small jobs as they are found. Tags show what each job needs to run (a browser, you present, a screen, a login by its name, never the password), and \"Needs you\" lists what to set up before it runs.",
-                [], ["f-schedule", "f-shift"], ["f-signoff"]),
+                [], ["f-schedule", "f-shift", "f-audit"], ["f-signoff"]),
     "f-signoff": ("Close a merged job: check every requirement passed, save the lessons, file the job away",
                 "After the merge: closes the job only when every requirement has passed, with nothing put off for later.",
                 "Then come the dev report, the choice of the next job, the board update and the handover, in that order. At the board's head it tops the project out instead: a topping out report, the frozen board, and candidate next heads for you to pick from.",
@@ -81,6 +81,10 @@ SKILLS = {
                    "On every pull request, right after it opens and before you say \"merge\"; a fourth round is your word, \"greploop\". Then the pull request's description is checked, on every job.",
                    "Each finding is checked, the builder makes the fixes, the tests run again every round, and the fixes are pushed with your permission.",
                    [], [], ["f-inspect"]),
+    "f-audit": ("Audit the whole codebase between two boards, and turn the findings you keep into their own board",
+                "Between boards, only when you pick it: a topping out offers it once 100 jobs have merged since the last audit, and \"next head: audit\" starts it in a fresh foreman session. Never in the middle of a board, never by itself.",
+                "It reads main at one pinned commit: the repo's own tools first, then finders from two AI companies, then a script that checks every cited file, line and quote is real, then a skeptic from the other company who tries to disprove each serious finding. What survives is rated against your threat model and written to a run record. You strike or add in one reply, and the kept findings become an audit board, one job per root cause. No reader can write, and a finder's suggested check runs only when it is on a short list of git reads.",
+                ["agents/audit-finder", "agents/audit-refuter", "f-board"], [], ["f-signoff"]),
     "f-night-shift": ("Run several jobs one after another without you: a shift boss opens a fresh foreman for each",
                       "When you type /goal night shift with a list of jobs, or a number of jobs to pick: usually before you sleep.",
                       "Each job is its own autonomous run; the boss only starts it and checks the repo. Any stop ends the shift, and so does a completed topping out (the next head is yours to pick); the morning summary is one file. It runs wherever Orca runs: on your computer, or on a Linux server of your own (`SETUP.md` §8b), so your computer can sleep too. Before the first job it checks each job's tags: a job that needs you, or a login that isn't set, is named before bed and skipped if you don't fix it, never left stuck at 2am.",
@@ -168,6 +172,10 @@ AGENTS = {
                               "Used as a reviewer inside [[f-inspect]] when the changes touch the database. Every database change also needs your approval."),
     "lens-loose-ends": ("Find what a change should also have touched: an untouched copy, a sibling line, a companion piece, an existing function",
                         "Used as a reviewer inside [[f-inspect]]; the only lens that reads the rest of the repo rather than the diff. Its candidate list comes from a local script in f-inspect's folder."),
+    "audit-finder": ("Read one part of the codebase and report what is wrong, with the file, the line and the code quoted",
+                     "Used by [[f-audit]], one finder per component, from two AI companies. It finds and never rates: the foreman sets the severity after the finding has been checked."),
+    "audit-refuter": ("Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm",
+                      "Used by [[f-audit]], always from a different AI company than the one that raised the finding. A refutation needs a cited defence, or it counts as unverifiable."),
 }
 
 
@@ -189,6 +197,7 @@ WHEN = {
     'f-comply': 'Before you trust a Claude builder or foreman with real work, or before turning a rule into an automatic check.',
     'f-inspect': "When a job's build is finished and its tests pass, before the pull request is opened.",
     'f-greploop': 'On every pull request, right after it opens.',
+    'f-audit': 'After a topping out says the audit is due and you say "next head: audit". Never in the middle of a board.',
     'f-night-shift': 'Before you sleep, when the next jobs are on the board and you want them built one after another without you.',
     'orca-pi-connect': 'When the builder runs in an Orca pane next to the foreman.',
     'pack-review': "Once the first review's fixes are in, to prepare the brief for the outside reviewer.",
@@ -217,6 +226,8 @@ WHEN = {
     'lens-instructions': 'When skills, prompts, agents or templates changed. It also runs on demand, outside any job, whenever you decide: ask the session "run lens-instructions over <files or folder>" (`/f-setup` installs it in `.claude/agents/`).',
     'lens-migrations': 'When the changes touch the database.',
     'lens-loose-ends': 'When the changes add functions or edit existing code, which is nearly every job.',
+    'audit-finder': "You don't call it yourself: `/f-audit` seats one per part of the codebase.",
+    'audit-refuter': "You don't call it yourself: `/f-audit` seats it on every serious finding and on a random sample of the rest.",
 }
 
 
@@ -271,6 +282,7 @@ GROUPS = [
     ("PR and merge", ["f-greploop"]),
     ("Close", ["f-signoff"]),
     ("Several jobs in a row", ["f-night-shift"]),
+    ("Between boards: the audit", ["f-audit"]),
     ("The Logbook: context that outlives a job", ["f-card", "f-search", "f-archive", "f-archive-search", "f-catchup", "f-context", "f-distill", "f-dream"]),
     ("Catch-up", ["f-status"]),
     ("Rules that bind", ["f-comply"]),
@@ -280,6 +292,7 @@ AG_GROUPS = [
     ("Agents still in use", ["simplicity-critic", "handoff-builder", "spec-validator-fixer"]),
     ("Used only inside f-plancheck", ["plan-validator"]),
     ("Agents used as review lenses (through f-inspect)", ["lens-code", "lens-errors", "lens-types", "lens-tests", "lens-comments", "lens-instructions", "lens-migrations", "lens-loose-ends", "lens-simplify"]),
+    ("Agents used only inside f-audit", ["audit-finder", "audit-refuter"]),
     ("Agents that are optional", ["code-explorer"]),
 ]
 all_ids = list(SKILLS) + [f"agents/{a}" for a in AGENTS]

@@ -2068,6 +2068,10 @@ SK_FACTS = {
                       [("you", "One typed line in a fresh session: `/goal night shift`. Nothing else starts it."),
                        ("boss", "It opens a fresh foreman, or master builder, for each job, and does none of the job itself. It needs Orca.")],
                       ("The shift record", "`foreman/handovers/NIGHT-SHIFT-<date>.md`, ending in the morning summary"), False),
+    "f-audit": ([], "Between boards", [("you", "Say \"next head: audit\" after a topping out that offers it. Never in the middle of a board, and never under a night shift or an autonomous run."),
+                                      ("sess", "A fresh foreman session runs it against main at one pinned commit. It asks you about seats and cost first."),
+                                      ("others", "Finders from two model families, then a skeptic from the family that did not raise the finding.")],
+                ("A run record and an audit board", "`foreman/audits/AUDIT-<date>.md`, then a board of the findings you keep, one job per root cause"), True),
     "model-council": (["Shape the idea"], "or any time", [("skill:f-survey", "For a choice the survey cannot settle, only if you allowed it."),
                                                           ("you", "Or type it. You pick two to five seats and an auditor first.")],
                       ("A decision, with reasons", "Given in chat by the session that chairs it"), False),
@@ -2096,6 +2100,10 @@ SK_FACTS = {
     "agents/code-explorer": (["Shape the idea", "Write the plan"], "or any time",
                              [("skill:f-survey,f-blueprint,f-context,f-catchup", "Optional: one bounded question the session cannot answer quickly itself.")],
                              ("A trace through the code", "A report. It changes nothing."), False),
+    "agents/audit-finder": ([], "Between boards", [("skill:f-audit", "One for each part of the codebase, from two model families. It finds and never rates.")],
+                            ("Findings with evidence", "Each with its file, line and quoted code at the pinned commit. It changes nothing."), False),
+    "agents/audit-refuter": ([], "Between boards", [("skill:f-audit", "On every serious finding and a random sample of the rest, always from another model family than the finder's.")],
+                             ("A verdict per finding", "Confirmed, refuted with a cited defence, or unverifiable. It changes nothing."), False),
 }
 # The nine lenses: when /f-inspect sends each one (its SKILL.md table, section 2, said short). The build checks the names and takes the order from that table.
 SK_LENS = {
@@ -2140,7 +2148,8 @@ SK_NOSKILL = {
 # The toolkit in zones: (chip, line with {n} for the count in words, the ids). The Logbook's zones are LG_TOOLS' own, with these lines.
 SK_TOOLKIT = [("Run", "{n} skills set a repo up and keep the work moving.", ["f-setup", "orca-pi-connect", "f-night-shift"]),
               ("Decide", "{n} councils help settle a design choice, and only when you allow it.", ["model-council", "agent-council"]),
-              ("Check", "{n} skills tell you where things stand, by eye or by ear.", ["f-status", "f-comply", "speak", "converse"])]
+              ("Check", "{n} skills tell you where things stand, by eye or by ear.", ["f-status", "f-comply", "speak", "converse"]),
+              ("Audit", "{n} skill audits the whole codebase between two boards, when you pick it.", ["f-audit"])]
 SK_MEMORY_LINE = {"Write": "{n} skills write cards.", "Read": "{n} skills read them.", "Keep": "{n} skills keep the Logbook small and true."}
 # drawn on the whole picture beside the steps, not inside two of them: it runs whole jobs
 SK_SPANS = {"f-night-shift"}
@@ -2211,6 +2220,7 @@ SK_SHEET_CSS = r"""
 .skany{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px}
 .skany li{min-width:0;display:flex;background:var(--ground);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .skany .skb1{display:flex;flex-direction:column;padding:10px 12px 11px}
+.skany li.snd{flex-direction:column}.skany li.snd .skb1{flex:1}
 .skany .skb1 i{margin-bottom:6px;font:700 9px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .skany .skb1:hover i,.skany .skb1:focus-visible i{color:#30363B}
 .sklegend{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;line-height:1.3;color:var(--ink-2)}
@@ -3275,8 +3285,8 @@ PLAIN = {
         ("r", "End every reply with a short status block", "so you, and it, always know where things stand"),
         ("h", "The jobs"),
         ("r", "You confirm the next job before it starts", ""),
-        ("r", "When every job is done, it tops the board out and stops. The next head is always yours to pick", "with jobs left, only your own words top it out"),
-        ("r", "Every job starts with work order 1, research too", ""),
+        ("r", "When every job is done, it tops the board out and stops. The next head is always yours to pick, and so is the audit when it is due", "with jobs left, only your own words top it out"),
+        ("r", "Every job starts with work order 1, research a ticket asks for too", "the audit the foreman runs between boards is its own paperwork, not a job"),
         ("r", "Every job gets merged, code or not", ""),
     ],
     "f-tool-hygiene": [
@@ -3371,7 +3381,7 @@ PLAIN_HASH = {
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",
     "f-the-end-game": "db4b494c3d",
-    "f-talking-to-the-owner": "15e574540a",
+    "f-talking-to-the-owner": "00a4e454b9",
     "f-tool-hygiene": "9f36e5fffc",
     "f-your-own-scorecard": "1aac6f628f",
     "b-job": "ffc33f1ee4",
@@ -7885,6 +7895,16 @@ def logbook_facts() -> dict:
     }
 
 
+def audit_every() -> int:
+    """How many merged jobs make the audit due by default: the repo profile template's "Audit every" row, which
+    skills/f-audit/audit-due.mjs must agree with."""
+    m = re.search(r"\| Audit every \|[^|]*\(default (\d+)\)", (ROOT / "templates" / "REPO-PROFILE.md").read_text(encoding="utf-8"))
+    d = re.search(r"export const DEFAULT_THRESHOLD = (\d+);", (ROOT / "skills" / "f-audit" / "audit-due.mjs").read_text(encoding="utf-8"))
+    if not m or not d or m.group(1) != d.group(1):
+        raise SystemExit("build_site: templates/REPO-PROFILE.md's \"Audit every\" default and audit-due.mjs's DEFAULT_THRESHOLD no longer agree")
+    return int(m.group(1))
+
+
 # ---------- the Skill Atlas (sheet 08) ----------
 # Every link between two skills or agents, each with the words in a source file that say so. The build finds those words
 # (and stops if a file no longer has them), takes the line number from where they sit, and counts everything from this list.
@@ -7935,6 +7955,11 @@ ATLAS_LINKS = [
     ("f-night-shift", "f-setup", "tool", "skills/f-night-shift/SKILL.md", "skills/f-setup/install.mjs --repo", "Reads the installed version for the morning summary. It changes nothing."),
     ("f-night-shift", "f-board", "tool", "skills/f-night-shift/SKILL.md", "`render_board.py BOARD.json preflight", "Checks what each job needs with the board's `preflight`."),
     ("agents/lens-loose-ends", "f-inspect", "tool", "agents/lens-loose-ends.md", "f-inspect/loose-ends/loose-ends.mjs", "Runs the loose-ends script kept in its folder."),
+    ("f-audit", "agents/audit-finder", "run", "skills/f-audit/SKILL.md", "host subagents of type `audit-finder`", "One finder for each part of the codebase, from two model families."),
+    ("f-audit", "agents/audit-refuter", "run", "skills/f-audit/SKILL.md", "host subagents of type `audit-refuter`", "A skeptic on every serious finding and a random sample of the rest, from the other family."),
+    ("f-audit", "f-signoff", "tool", "skills/f-audit/SKILL.md", "f-signoff/endgame.mjs check", "First of all, checks the end-game lock: `endgame.mjs check`."),
+    ("f-audit", "f-plancheck", "tool", "skills/f-audit/SKILL.md", "f-plancheck/plancheck-dispatch.mjs", "Its dispatcher is built on the plan check's runner, and seats come from the plan check's roster."),
+    ("f-audit", "f-board", "tool", "skills/f-audit/SKILL.md", "f-board/render_board.py foreman/projects/audit-<date>/BOARD.json init", "Starts the audit board with `init --audit`, then adds one job for each root cause you kept."),
     ("f-survey", "speak", "tool", "skills/f-survey/SKILL.md", "run `npx tsx scripts/speak.ts scratch/survey-voice.txt`", "A voice survey speaks each turn with the voice add-on's script, never through `/speak` itself."),
     ("converse", "speak", "tool", "skills/converse/SKILL.md", "Uses the same engine as `/speak`", "Speaks each summary with the same voice engine."),
     # what one leaves is what the other starts from
@@ -7951,6 +7976,7 @@ ATLAS_LINKS = [
     ("f-catchup", "f-distill", "next", "skills/f-catchup/SKILL.md", "Offer `/f-distill` as a separate owner step", "Offered afterwards, as a separate step of yours."),
     ("f-shift", "f-dream", "next", "METHOD.md", "`/f-dream` fixes or retires stale cards", "The stale marks it writes on cards are what the dream fixes or retires."),
     ("f-signoff", "f-night-shift", "next", "skills/f-signoff/SKILL.md", "/goal night shift: jobs <id>", "Its last message offers a night shift as one way to run the next jobs."),
+    ("f-signoff", "f-audit", "next", "skills/f-signoff/SKILL.md", "To run it, say: next head: audit", "At a topping out it counts the jobs merged since the last audit, and offers the audit when it is due."),
     ("f-setup", "f-sketch", "next", "skills/f-setup/SKILL.md", "`/f-sketch` for an idea", "Named as a way into the first job: an idea."),
     ("f-setup", "f-schedule", "next", "skills/f-setup/SKILL.md", "`/f-schedule` for a big plan", "Named as a way into the first job: a big plan."),
 ]
@@ -8540,7 +8566,9 @@ class Site:
             + f'<div class="rvtop"><span class="rvpt">{topout}</span>'
             '<p>The board is frozen as the project&rsquo;s record, with what was built and what is carried over. '
             'It offers three to five candidate next heads. You pick one, whenever you&rsquo;re ready. It is never picked for you, '
-            'and your pick starts again at step 01.</p>'
+            'and your pick starts again at step 01. '
+            f'Once {audit_every()} jobs have merged since the last audit, it also offers an audit of the whole codebase: say &ldquo;next head: audit&rdquo;, '
+            'and the findings you keep become their own board (<a href="skills/f-audit.html">/f-audit</a>). The audit never runs by itself.</p>'
             f'<div class="rvnx"><span>Candidate next heads</span><ul aria-hidden="true"><li>A</li><li class="pick">B</li><li>C</li></ul>'
             f'{ymark("word", "next head: 2")}</div></div></div>'
             # D: what the yes up front covers
@@ -9472,7 +9500,7 @@ class Site:
                        f'<p class="rjnext"><span aria-hidden="true">&#8617;</span>Next ticket: a fresh session, started from <button type="button" data-row="r{find("foreman/handovers/")["id"]}">the handover and the opener</button>, at step {once + 1:02d}</p></div>'
                        + zone("When every job is done", "The board tops out, and the last job writes a report instead of an opener.")
                        + f'<ul class="rjtop"><li><button type="button" data-row="r{find("the dev report")["id"]}"><code>TOPPING-OUT-REPORT.md</code></button><span>What the board built, and what is carried over. In the day folder.</span></li>'
-                       f'<li><button type="button" data-row="r{find("the dev report")["id"]}"><code>NEXT-HEADS.md</code></button><span>Three to five candidate next heads. You pick one, whenever you are ready.</span></li>'
+                       f'<li><button type="button" data-row="r{find("the dev report")["id"]}"><code>NEXT-HEADS.md</code></button><span>Three to five candidate next heads, and whether the audit is due. You pick one, whenever you are ready.</span></li>'
                        f'<li><button type="button" data-row="r{find("foreman/projects/<slug>/BOARD.json")["id"]}"><code>BOARD.json</code></button><span>The board, frozen as the project&rsquo;s record.</span></li></ul>'
                        '<p class="rvnote">Every step in full, with its smaller steps: <a href="route.html">Order of works &rarr;</a></p></div></section>')
 
@@ -10557,13 +10585,22 @@ class Site:
         loose = [p for _k, p in flat if p not in placed]
         if any(facts[p][0] for p in loose if p not in SK_SPANS):
             raise SystemExit("build_site: a skill with a step is missing from the whole picture's step cards")
+        # an agent tied to no step (the audit's two) is never typed: it shows as a chip under the skill that sends it
+        sent_by = {p: [r[6:] for r, _t in facts[p][2] if r.startswith("skill:")] for p in loose if by[p]["type"] == "agent"}
+        if any(len(v) != 1 or v[0] not in loose for v in sent_by.values()):
+            raise SystemExit(f"build_site: an agent with no step must be sent by exactly one skill that has no step either: {sent_by}")
+        loose = [p for p in loose if p not in sent_by]
         gname = {k: t for k, t, _s in groups}
 
         def span_words(p):
             sts = facts[p][0]
             return f"steps {steps.index(sts[0]) + 1:02d} to {steps.index(sts[-1]) + 1:02d}" if sts else fx(facts[p][1]).lower()
-        anyt = "".join(f'<li><button type="button" class="skb1" data-open="{sid[p]}"><i>{esc(gname[kind[p]])} &middot; {esc(span_words(p))}</i><b>{esc(name(p))}</b>'
-                       f'<small>{tx(cap(blurb(p)))}.</small></button></li>' for p in loose)
+        def sends(p):
+            mine_ = [a for a, v in sent_by.items() if v[0] == p]
+            return ('<div class="ska"><span>Sends</span>' + "".join(f'<button type="button" class="skchip ag" data-open="{sid[a]}">{esc(name(a))}</button>' for a in mine_) + '</div>') if mine_ else ""
+        snd = {True: ' class="snd"', False: ""}
+        anyt = "".join(f'<li{snd[bool(sends(p))]}><button type="button" class="skb1" data-open="{sid[p]}"><i>{esc(gname[kind[p]])} &middot; {esc(span_words(p))}</i><b>{esc(name(p))}</b>'
+                       f'<small>{tx(cap(blurb(p)))}.</small></button>{sends(p)}</li>' for p in loose)
         overview = ('<section class="spage ovw rv rpv" id="sk-overview">'
                     f'<div class="rset">{crew_opt}<div class="ropt"><div class="rsw plain"><span>{n_skill} skills, {n_agent} agents</span></div>'
                     '<p>A skill is a written procedure a session follows: a step runs it, or you type its name. An agent is a helper a skill sends off with one bounded job. '
@@ -10691,10 +10728,11 @@ class Site:
         zone = {c: ss for c, _l, ss in SK_TOOLKIT}
         mem = [(g, [s for s, *_r in rows_ if s in mine["memory"]]) for g, _l, rows_ in LG_TOOLS]
         plan_helpers = [p for p in sk["helpers"] if set(facts[p][0]) & set(ATLAS_PHASES[0][2])]
+        audit_helpers = [p for p in sk["helpers"] if not facts[p][0]]   # tied to no step: the two /f-audit sends
         extra = {"plan": [("Decide", zone["Decide"]), ("Helpers", plan_helpers)],
                  "inspect": [("Lenses", sk["lenses"])],
-                 "close": [("Helper", [p for p in sk["helpers"] if p not in plan_helpers])] + [(f"Logbook: {g.lower()}", ps) for g, ps in mem if ps],
-                 "kit": [("Run", zone["Run"]), ("Check", zone["Check"])]}
+                 "close": [("Helper", [p for p in sk["helpers"] if p not in plan_helpers and p not in audit_helpers])] + [(f"Logbook: {g.lower()}", ps) for g, ps in mem if ps],
+                 "kit": [("Run", zone["Run"]), ("Check", zone["Check"]), ("Audit", zone["Audit"] + audit_helpers)]}
         fam.update({p: phase_of[home[p][1]] for p in mine["route"]})
         fam.update({p: f for f, groups_ in extra.items() for _l, ps in groups_ for p in ps})
         if sorted(fam) != sorted(ids):

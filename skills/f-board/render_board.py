@@ -10,6 +10,9 @@ summaries), then run `render`.
   render_board.py BOARD.json init --title "..." --head "<outcome>" [--test "..."] --job <id> --job-title "..." [--iteration]
                                                         start a board for a project not cut by /f-schedule
                                                         (--iteration: a board of small jobs added as they are found)
+  render_board.py BOARD.json init ... --audit <run record path> --ticket <path> --footprint "src/x/" --est <n>
+                                                        an audit board (/f-audit): an iteration board whose jobs are
+                                                        the findings the owner kept; project.audit names the run record
   render_board.py BOARD.json [render] [--standalone]   validate + write board.html (--standalone rewrites a tracked page: to open it, use show)
   render_board.py BOARD.json show                       open the board in the browser and write nothing in the repo
                                                         (a fragment opens from a standalone copy in the temp folder,
@@ -78,7 +81,9 @@ A `gate` is an order-only rule: the job may not land (close) before its gate is 
 With one lane, an open build gate also holds the job back from starting (it shows as blocked); a gate
 on a decision does so only while that decision can't yet be decided. A board with project.schedule 2
 (cut by /f-schedule v2) also requires `uses` for every need, and ticket, footprint and est_work_orders
-on every open build job.
+on every open build job. A board with project.audit (an audit board, made by `init --audit`) requires
+ticket, footprint and est_work_orders on every open build job too; its merged jobs are not counted
+toward the next audit (skills/f-audit/audit-due.mjs).
 
 Exit codes: 0 ok · 1 the data is invalid (BOARD ERROR) · 2 bad usage or an impossible
 event (USAGE ERROR) · 3 crash · 4 the event was recorded but the page wasn't written.
@@ -179,6 +184,13 @@ def stored(b):
 
 def v2(board):
     return (board.get("project") or {}).get("schedule") == 2
+
+
+def audit_board(board):
+    return bool((board.get("project") or {}).get("audit"))
+
+
+AUDIT_RECORD = re.compile(r"(^|[\\/])AUDIT-[^\\/]+\.md$")
 
 
 def lanes_on(board):
@@ -384,6 +396,8 @@ def validate(board):
         e.append(f"project.mode must be 'iteration' when present, got {project.get('mode')!r}")
     if project.get("schedule") not in (None, 2) or type(project.get("schedule", 2)) is not int:
         e.append(f"project.schedule must be 2 when present (a board cut by /f-schedule v2), got {project.get('schedule')!r}")
+    if "audit" in project and not (is_str(project["audit"]) and AUDIT_RECORD.search(project["audit"].strip())):
+        e.append(f"project.audit must be the path of the audit's run record (foreman/audits/AUDIT-<date>.md), got {project.get('audit')!r}")
     ln = project.get("lanes")
     if ln is not None and ln != list(LANE_NAMES):
         e.append(f"project.lanes must be exactly [\"A\", \"B\"] (two lanes, never more), got {ln!r}")
@@ -602,6 +616,13 @@ def validate(board):
                 for f in ("ticket", "footprint", "est_work_orders"):
                     if not b.get(f):
                         e.append(f"job {b['id']}: an open build job on a v2 board needs {f}")
+    if audit_board(board) and not v2(board):
+        for b in jobs:
+            if kind(b) == "build" and stored(b) in ("open", "in-progress"):
+                for f in ("ticket", "footprint", "est_work_orders"):
+                    if not b.get(f):
+                        e.append(f"job {b['id']}: an open build job on an audit board needs {f} "
+                                 f"(the finding's ticket, its module area and an estimate)")
     sup = board.get("superseded", [])
     if not isinstance(sup, list):
         e.append("superseded must be a list")
@@ -2431,7 +2452,7 @@ def render(board, standalone=False):
     list_html = f'<section aria-label="All jobs" class="list"><div class="plate">All jobs <b>· {len(jobs)}</b></div>{job_rows(jobs, by_id, nset)}</section>'
 
     # footer
-    foot = [f'<p>{"Iteration board" if project.get("mode") == "iteration" else "Project board"} v{esc(board["version"])}'
+    foot = [f'<p>{"Audit board" if project.get("audit") else "Iteration board" if project.get("mode") == "iteration" else "Project board"} v{esc(board["version"])}'
             f'{(" · " + esc(project["eyebrow"])) if project.get("eyebrow") else ""}{(" · " + esc(project["project_file"])) if project.get("project_file") else ""}</p>']
     sup = board.get("superseded", [])
     if sup:
@@ -2453,7 +2474,7 @@ def render(board, standalone=False):
     logo = logo_uri(Path(__file__).with_name("foreman-logo.png"))
     icon = f'<link rel="icon" type="image/png" href="{logo}">' if logo else ""
     mark = f'<img class="mark" src="{logo}" alt="">' if logo else ""
-    kick = (f'Topping Out · {"iteration board" if project.get("mode") == "iteration" else "project board"}'
+    kick = (f'Topping Out · {"audit board" if project.get("audit") else "iteration board" if project.get("mode") == "iteration" else "project board"}'
             f'{(" · topped out " + esc(board["topped_out"]["date"])) if board.get("topped_out") else ""} · {esc(board["updated"])}')
     eyebrow = f'<span class="eyb">{esc(project["eyebrow"])}</span>' if project.get("eyebrow") else ""
     body = f"""<title>{esc(project["title"])}</title>{icon}<script>try{{var t=localStorage.getItem("foreman-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}</script>
@@ -2542,7 +2563,8 @@ def write_atomic(pairs):
 def init(path, args):
     """Start a board for a project that wasn't cut by /f-schedule: the head and the first job.
     Later jobs come by 'add' (merged ones by 'add --merged'). Refuses to overwrite a board."""
-    pos, vals, flags = parse(args, ("--title", "--head", "--test", "--job", "--job-title"), ("--iteration",))
+    first_job_opts = ("--ticket", "--footprint", "--est")
+    pos, vals, flags = parse(args, ("--title", "--head", "--test", "--job", "--job-title", "--audit") + first_job_opts, ("--iteration",))
     if pos:
         raise Usage(f"unexpected arguments {pos}")
     if path.exists():
@@ -2553,13 +2575,29 @@ def init(path, args):
     head = {"outcome": need(vals, "--head")}
     if vals.get("--test"):
         head["test"] = vals["--test"]
+    audit = "--audit" in vals
+    if audit:
+        # an audit board (/f-audit): an iteration board, and its first job is ticketed like every later one
+        if not AUDIT_RECORD.search(vals["--audit"].strip()):
+            raise Usage(f"--audit is the path of the audit's run record (foreman/audits/AUDIT-<date>.md), got {vals['--audit']!r}")
+        missing = [o for o in first_job_opts if not vals.get(o)]
+        if missing:
+            raise Usage(f"init --audit needs {', '.join(missing)} for its first job: every job on an audit board has a ticket, "
+                        f"a footprint and an estimate")
+    elif any(o in vals for o in first_job_opts):
+        raise Usage("--ticket, --footprint and --est at init are for an audit board (init --audit <run record>); "
+                    "on another board, add them with 'add' or /f-schedule")
+    job1 = {"id": first, "title": need(vals, "--job-title"), "kind": "build", "state": "open", "needs": [], "notes": []}
+    if audit:
+        apply_v2_opts(job1, {o: vals[o] for o in first_job_opts})
     board = {"schema": 1,
              "project": dict({"title": need(vals, "--title"), "head": head, "owed": [], "alerts": [], "facts": []},
-                             **({"mode": "iteration"} if "--iteration" in flags else {})),
+                             **({"mode": "iteration"} if "--iteration" in flags or audit else {}),
+                             **({"audit": vals["--audit"].strip()} if audit else {})),
              "publish": {"local_html": "board.html"}, "version": 1,
              "updated": datetime.date.today().isoformat(), "next": None,
-             "jobs": [{"id": first, "title": need(vals, "--job-title"), "kind": "build", "state": "open", "needs": [], "notes": []}],
-             "log": ["v1: board started with init"]}
+             "jobs": [job1],
+             "log": ["v1: board started with init" + (f" (audit board: {vals['--audit'].strip()})" if audit else "")]}
     validate(board)
     path.parent.mkdir(parents=True, exist_ok=True)
     out = path.with_name("board.html")

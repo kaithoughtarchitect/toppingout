@@ -14,7 +14,7 @@
  *        still owes; each step ticks its line with the file it wrote (it must exist; the board step's is the
  *        project's BOARD.json: every project has a board, no step is skippable); the handover step clears
  *        it once every line is ticked. /f-survey,
- *        /f-blueprint, /f-schedule, /f-shift and work order 1 run `check` first and stop while it exists.
+ *        /f-blueprint, /f-schedule, /f-shift, /f-audit and work order 1 run `check` first and stop while it exists.
  *
  *        Lane mode (the repo profile's "Lanes" row): each lane has its own lock, foreman/ENDGAME-PENDING-<lane>.md,
  *        named by --lane A or --lane B (nothing else), and the file records "lane: <lane>". Two lanes' locks are
@@ -34,7 +34,9 @@
  * the board version it chose from ("board v<n>"); the ground investigation ticks a JOB-<next>-GROUND-INVESTIGATION.md
  * (METHOD.md §10 step 7b). When the decision says "Topping out: yes" (the board's head is reached, METHOD.md §11b),
  * the same steps take the topping-out files instead: the report (TOPPING-OUT-REPORT.md) in place of the
- * ground investigation, a topped-out BOARD.json, and NEXT-HEADS.md in place of the handover (no opener).
+ * ground investigation, a topped-out BOARD.json, and NEXT-HEADS.md in place of the handover (no opener). NEXT-HEADS.md
+ * must carry a filled "Audit:" line, pasted from skills/f-audit/audit-due.mjs: "due (<n> jobs since <date>)",
+ * "not due (<n>/<threshold>)" or "not checked: <why>"; the template's unfilled line doesn't pass.
  * The ground-investigation, board and handover ticks also need
  * the decision's filled "Owner confirmed:" line (step 7a: the owner's words, or the standing goal's under a /goal).
  * Exit codes: 0 ok (check: nothing pending) · 1 refused (pending steps, unmerged, untickable) ·
@@ -161,6 +163,13 @@ export function toppingOut(text) {
   return text.split(/\r?\n/).map((l) => l.replace(/\*/g, "").replace(/^[-#>\s]+/, "").trim()).some((l) => /^Topping out:\s*yes\b/i.test(l));
 }
 
+// the candidate next heads say whether the audit is due (METHOD.md §11b step 3): a line "Audit: due (<n> jobs since
+// <date>)", "Audit: not due (<n>/<threshold>)" or "Audit: not checked: <why>". The template's line, with its blanks, doesn't count
+export function auditLine(text) {
+  return text.split(/\r?\n/).map((l) => l.replace(/[*`]/g, "").replace(/^[-#>\s]+/, "").trim()).filter((l) => /^Audit:/.test(l)).map((l) => l.slice("Audit:".length).trim())
+    .some((v) => !/[<>|]/.test(v) && (/^due \(\d+ jobs since \S.*\)$/.test(v) || /^not due \(\d+\/\d+\)$/.test(v) || /^not checked: \S/.test(v)));
+}
+
 // f-signoff's job-file hash: drop the "## Close Mutation Checkpoints" block (to the next "## " heading or the end),
 // CRLF -> LF, collapse every run of blank lines to one, then sha256 (so rewriting the block never changes the hash)
 export function jobFileHash(text) {
@@ -218,6 +227,7 @@ export function tick(root, step, { file, na, opener, lane }) {
   }
   if (step === "handover" && topping) {
     if (!/NEXT-HEADS\.md$/i.test(file)) throw new Refused(`the decision tops the project out: the last step ticks NEXT-HEADS.md (the candidate next heads, METHOD.md §11b), not '${file}'`);
+    if (!auditLine(text)) throw new Refused(`'${file}' has no filled "Audit:" line: run skills/f-audit/audit-due.mjs and paste its "Audit: due (...)" or "Audit: not due (...)" line; when git can't be read, write "Audit: not checked: <why>" (METHOD.md §11b step 3)`);
   } else if (step === "handover") {
     if (!opener) throw new Usage("the handover step also needs --opener foreman/handovers/OPENER-JOB-<next>.txt (the next session's opener, every blank filled)");
     if (!existsSync(resolve(root, opener))) throw new Refused(`'${opener}' doesn't exist: write the next session's opener from templates/SESSION-OPENER.txt before ticking the handover`);
@@ -331,6 +341,14 @@ function selfTest() {
     t("topping out: a topped-out board ticks", () => !!tick(root, "board", { file: "p/BOARD.json" }));
     writeFileSync(join(root, "NEXT-HEADS.md"), "x");
     t("topping out: a handover file is refused (NEXT-HEADS.md instead)", () => refuses(() => tick(root, "handover", { file: "ho.md" })));
+    t("topping out: NEXT-HEADS.md without an Audit line is refused", () => refuses(() => tick(root, "handover", { file: "NEXT-HEADS.md" })));
+    writeFileSync(join(root, "NEXT-HEADS.md"), "# heads\n\n**Audit:** due (<n> jobs since <date>) | not due (<n>/<threshold>) | not checked: <why>\n");
+    t("topping out: the template's unfilled Audit line is refused", () => refuses(() => tick(root, "handover", { file: "NEXT-HEADS.md" })));
+    t("an Audit line counts only when filled", () => auditLine("**Audit:** due (112 jobs since 2026-09-01)") && auditLine("Audit: due (3 jobs since the start (no audit yet))") && auditLine("- Audit: not due (40/100)")
+      && auditLine("Audit: not checked: the fetch failed (no network)") && !auditLine("Audit: due") && !auditLine("Audit: not checked:") && !auditLine("Audit: not checked: <why>") && !auditLine("Audit: not due (<n>/<threshold>)") && !auditLine("The audit is not due."));
+    writeFileSync(join(root, "NEXT-HEADS.md"), "# heads\n\n**Audit:** not checked: the target repo's remote could not be fetched\n");
+    t("topping out: 'Audit: not checked: <why>' is accepted", () => { const lock = readFileSync(LOCK(root), "utf8"); const ok = !!tick(root, "handover", { file: "NEXT-HEADS.md" }); writeFileSync(LOCK(root), lock); return ok; });
+    writeFileSync(join(root, "NEXT-HEADS.md"), "# heads\n\n**Audit:** not due (40/100)\n");
     t("topping out: NEXT-HEADS.md ticks the last step, no opener needed", () => !!tick(root, "handover", { file: "NEXT-HEADS.md" }));
     t("topping out: the lock clears", () => !!clear(root) && !existsSync(LOCK(root)));
     t("the template's 'Topping out: no | yes' doesn't count as yes", () => !toppingOut("**Topping out:** no | yes (the board's head is reached)"));

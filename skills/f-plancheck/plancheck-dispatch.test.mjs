@@ -13,6 +13,10 @@ import {
   agySeatSettings,
   agyUsageLimitOf,
   buildArgvForSeat,
+  dispatchSeat,
+  killLiveChildren,
+  runPreflight,
+  spawnCapture,
   parseAgyOutput,
   resolveSeats,
   refuseOwnFamily,
@@ -289,6 +293,41 @@ t("a seat of the plan author's own family is refused when --host is given", () =
   assert.equal(refuseOwnFamily(seats, "codex", roster).ok, false);
   assert.equal(refuseOwnFamily(seats, "gemini", roster).ok, false);
   assert.equal(refuseOwnFamily(seats, "agy", roster).ok, false);
+});
+
+// ── the options /f-audit's dispatcher passes (skills/f-audit/audit-dispatch.mjs) ──
+
+t("the plan check's own argv is unchanged when no option is given", () => {
+  const cwd = process.cwd();
+  const ctx = { cwd, absAssignmentPath: path.join(cwd, "a.md") };
+  assert.deepEqual(buildArgvForSeat({ doorSlug: "claude", model: "m" }, ctx), [
+    "-p", "--model", "m", "--effort", "high", "--permission-mode", "plan",
+    "--tools", "Read,Grep,Glob,Bash", "--disallowedTools", "Edit,Write,NotebookEdit",
+    "--no-session-persistence", "--output-format", "text",
+  ]);
+  assert.ok(buildArgvForSeat({ doorSlug: "agy", model: "m" }, ctx)[1].startsWith("Execute the cold-seat f-plancheck assignment in the file a.md exactly as written."));
+  assert.equal(buildArgvForSeat({ doorSlug: "openrouter", model: "v/m" }, ctx).at(-1), "Execute the attached cold-seat f-plancheck assignment exactly as written. Output findings only, in the shape it specifies.");
+});
+
+t("claudeTools narrows the Claude seat's tools, and a dropped Bash is also denied", () => {
+  const cwd = process.cwd();
+  const argv = buildArgvForSeat({ doorSlug: "claude", model: "m" }, { cwd, absAssignmentPath: path.join(cwd, "a.md"), claudeTools: "Read,Grep,Glob" });
+  const at = (flag) => argv[argv.indexOf(flag) + 1];
+  assert.equal(at("--tools"), "Read,Grep,Glob");
+  assert.equal(at("--disallowedTools"), "Edit,Write,NotebookEdit,Bash");
+  assert.equal(at("--permission-mode"), "plan");
+});
+
+t("promptLine replaces the one-line instruction of the agy and OpenRouter doors", () => {
+  const cwd = process.cwd();
+  const ctx = { cwd, absAssignmentPath: path.join(cwd, "a.md"), promptLine: "Do the audit assignment in {assignment}." };
+  assert.equal(buildArgvForSeat({ doorSlug: "agy", model: "m" }, ctx)[1], "Do the audit assignment in a.md.");
+  assert.equal(buildArgvForSeat({ doorSlug: "openrouter", model: "v/m" }, ctx).at(-1), "Do the audit assignment in the attached file.");
+});
+
+t("the dispatcher's runner is exported for /f-audit", () => {
+  for (const f of [dispatchSeat, runPreflight, spawnCapture, killLiveChildren]) assert.equal(typeof f, "function");
+  killLiveChildren(); // nothing running: a no-op, never a throw
 });
 
 console.log(`PASS ${n}/${n}`);

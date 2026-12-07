@@ -14,6 +14,13 @@
  *   through agy, on the owner's subscription at $0, whenever agy's preflight passes; --no-agy-swap keeps it
  *   on OpenRouter; --no-openrouter-fallback omits it instead when agy's preflight fails (an unattended
  *   run with no spend cap).
+ *
+ * /f-audit's dispatcher (skills/f-audit/audit-dispatch.mjs) imports `runPreflight`, `dispatchSeat`,
+ * `spawnCapture` and `killLiveChildren` from here. Three options change a seat for that caller only,
+ * each defaulting to the plan check's own behaviour: `ctx.shapeCheck` (the output floor, default
+ * `hasFindingsShape`), `ctx.claudeTools` (the Claude seat's tool list, default Read,Grep,Glob,Bash)
+ * and `ctx.promptLine` (the one-line instruction the agy and OpenRouter doors take; `{assignment}`
+ * in it becomes the assignment's path).
  */
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -590,6 +597,9 @@ function relativizeUnderCwd(cwd, absPath) {
  * (`<base>.attempt<N>.last.md`) so a retried attempt never overwrites the
  * first attempt's evidence before `dispatchSeat` decides which one won.
  */
+const CLAUDE_SEAT_TOOLS = "Read,Grep,Glob,Bash";
+const CLAUDE_SEAT_DENIED = "Edit,Write,NotebookEdit";
+
 export function buildArgvForSeat(seat, ctx) {
   const assignmentPathArg = relativizeUnderCwd(ctx.cwd, ctx.absAssignmentPath);
   switch (seat.doorSlug) {
@@ -611,12 +621,17 @@ export function buildArgvForSeat(seat, ctx) {
         "--skip-git-repo-check", "-o", lastMessageArg, "-",
       ];
     }
-    case "claude":
+    case "claude": {
+      // ctx.claudeTools narrows the tool list (the audit's seats get no Bash); a tool left out is
+      // also named in --disallowedTools, so nothing the list drops can come back another way.
+      const tools = ctx.claudeTools || CLAUDE_SEAT_TOOLS;
+      const denied = tools.split(",").includes("Bash") ? CLAUDE_SEAT_DENIED : `${CLAUDE_SEAT_DENIED},Bash`;
       return [
         "-p", "--model", seat.model, "--effort", EFFORT, "--permission-mode", "plan",
-        "--tools", "Read,Grep,Glob,Bash", "--disallowedTools", "Edit,Write,NotebookEdit",
+        "--tools", tools, "--disallowedTools", denied,
         "--no-session-persistence", "--output-format", "text",
       ];
+    }
     case "grok":
       return [
         "--prompt-file", assignmentPathArg, "--output-format", "json", "--cwd", ctx.cwd,
@@ -632,7 +647,9 @@ export function buildArgvForSeat(seat, ctx) {
       // suffixed one (gemini-4-hydrogen-high): a suffixed id with --effort
       // is refused as a conflict (probed 2026-11-20).
       return [
-        "-p", `Execute the cold-seat f-plancheck assignment in the file ${assignmentPathArg} exactly as written. Read that file first. Output findings only, in the shape it specifies, in your reply text (not in a file or an artifact).`,
+        "-p", ctx.promptLine
+          ? ctx.promptLine.split("{assignment}").join(assignmentPathArg)
+          : `Execute the cold-seat f-plancheck assignment in the file ${assignmentPathArg} exactly as written. Read that file first. Output findings only, in the shape it specifies, in your reply text (not in a file or an artifact).`,
         "--model", seat.model, "--effort", EFFORT, "--output-format", "stream-json",
         "--disable-slash-commands", "--settings", agySeatSettings(ctx.cwd),
       ];
@@ -644,7 +661,9 @@ export function buildArgvForSeat(seat, ctx) {
         "-p", "--mode", "json", "--no-session", "--no-context-files", "--no-extensions", "--no-skills",
         "--no-prompt-templates", "--no-mcp", "--no-approve", "--tools", "read,grep,find,ls",
         "--model", `openrouter/${seat.model}`, "--thinking", EFFORT, `@${assignmentPathArg}`,
-        "Execute the attached cold-seat f-plancheck assignment exactly as written. Output findings only, in the shape it specifies.",
+        ctx.promptLine
+          ? ctx.promptLine.split("{assignment}").join("the attached file")
+          : "Execute the attached cold-seat f-plancheck assignment exactly as written. Output findings only, in the shape it specifies.",
       ];
     default:
       throw new Error(`unknown doorSlug ${seat.doorSlug}`);
@@ -664,7 +683,7 @@ export function buildArgvForSeat(seat, ctx) {
  * resolved anyway with `killedUnconfirmed: true` rather than hanging the
  * seat forever (B6).
  */
-function spawnCapture({ command, args, cwd, env, shell, input, timeoutMs, maxBytes }) {
+export function spawnCapture({ command, args, cwd, env, shell, input, timeoutMs, maxBytes }) {
   return new Promise((resolve) => {
     const startedAt = new Date().toISOString();
     let child;
@@ -839,7 +858,7 @@ async function refreshPiCatalog(env, cwd) {
  * Bounded per-seat preflight. Returns { ok, version?, reason?, invocation }.
  * `invocation` is carried for the dispatch step, never serialized as-is.
  */
-async function runPreflight(seat, ctx) {
+export async function runPreflight(seat, ctx) {
   const cliName = CLI_NAME_FOR_DOOR[seat.doorSlug];
   const env = seatEnv(seat, ctx.env);
   const invocation = resolveCli(cliName, env);
@@ -1052,8 +1071,23 @@ function writeAttemptArtifact(outDir, fileName, data, artifactErrors) {
   }
 }
 
-/** Retry-once dispatch for one already-preflighted seat. Mutates `seat`. */
-async function dispatchSeat(seat, ctx) {
+/**
+ * Kills every child `spawnCapture` still has running (best effort, the same `killTree` it uses on a
+ * timeout). For an interrupt: call it before exiting, so no seat process is left behind.
+ */
+export function killLiveChildren() {
+  for (const { killTree } of LIVE_CHILDREN) {
+    try { killTree(); } catch { /* best effort */ }
+  }
+}
+
+/**
+ * Retry-once dispatch for one already-preflighted seat. Mutates `seat` (its attempts, status and
+ * per-run fields), so a caller that runs one seat on several assignments passes a copy each time.
+ * `ctx.shapeCheck(text)` replaces the plan check's output floor when given.
+ */
+export async function dispatchSeat(seat, ctx) {
+  const shapeCheck = typeof ctx.shapeCheck === "function" ? ctx.shapeCheck : hasFindingsShape;
   const invocation = seat._invocation;
   const base = baseNameFor(seat);
 
@@ -1083,7 +1117,7 @@ async function dispatchSeat(seat, ctx) {
     // reused out dir cannot leave a stale one behind if this attempt's
     // process never writes it.
     if (seat.doorSlug === "codex") {
-      seat._doorArgv = buildArgvForSeat(seat, { cwd: ctx.cwd, absAssignmentPath: ctx.absAssignmentPath, outDir: ctx.outDir, attemptNum });
+      seat._doorArgv = buildArgvForSeat(seat, { cwd: ctx.cwd, absAssignmentPath: ctx.absAssignmentPath, outDir: ctx.outDir, attemptNum, claudeTools: ctx.claudeTools, promptLine: ctx.promptLine });
       try { fs.unlinkSync(seat._lastMessagePath); } catch { /* not present */ }
       try { fs.unlinkSync(path.join(ctx.outDir, `${base}.last.md`)); } catch { /* not present */ }
     }
@@ -1208,7 +1242,7 @@ async function dispatchSeat(seat, ctx) {
     // unread-refusal words); a transport-clean refusal or chatter does not count.
     let shapeOk = null;
     if (attemptOk) {
-      shapeOk = hasFindingsShape(logText);
+      shapeOk = shapeCheck(logText);
       if (!shapeOk) attemptOk = false;
     }
 
@@ -1543,9 +1577,7 @@ async function main() {
     // (win32: synchronous taskkill /T /F; else SIGTERM then a scheduled
     // SIGKILL that a subsequent process.exit below may cut off) — same
     // caveat as every other killTree call site in this file.
-    for (const { killTree } of LIVE_CHILDREN) {
-      try { killTree(); } catch { /* best effort */ }
-    }
+    killLiveChildren();
     // Any seat that hasn't reached a terminal status yet was in flight —
     // preflight-failed / dry-run / already-dispatched seats already have
     // `seat.status` set and are left untouched.

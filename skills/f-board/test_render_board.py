@@ -481,6 +481,72 @@ class Board(unittest.TestCase):
         self.assertEqual((b["version"], [j["id"] for j in b["jobs"]], b["jobs"][0]["state"]), (1, ["01"], "open"))
         self.assertTrue((p.parent / "board.html").exists())
 
+    # an audit board (/f-audit): init --audit
+    AUDIT = ("--title", "Audit 2026-12-07", "--head", "Every finding the owner kept is fixed or ruled on",
+             "--job", "01", "--job-title", "Check who may read an order", "--audit", "foreman/audits/AUDIT-2026-12-07.md")
+    FIRST = ("--ticket", "foreman/projects/audit-2026-12-07/TICKET-01.md", "--footprint", "src/orders/,tests/orders/", "--est", "3")
+
+    def test_init_audit_starts_an_iteration_board_with_a_ticketed_first_job(self):
+        p = self.dir / "audit" / "BOARD.json"
+        code, out = self.init_tool(p, *self.AUDIT, *self.FIRST)
+        self.assertEqual(code, 0, out)
+        b = json.loads(p.read_text(encoding="utf-8"))
+        self.assertEqual((b["project"]["audit"], b["project"]["mode"]), ("foreman/audits/AUDIT-2026-12-07.md", "iteration"))
+        j = b["jobs"][0]
+        self.assertEqual((j["ticket"], j["footprint"], j["est_work_orders"]),
+                         ("foreman/projects/audit-2026-12-07/TICKET-01.md", ["src/orders/", "tests/orders/"], 3))
+        self.assertIn("audit board", (p.parent / "board.html").read_text(encoding="utf-8"))
+
+    def test_init_audit_refuses_a_first_job_without_its_ticket_footprint_and_estimate(self):
+        p = self.dir / "audit2" / "BOARD.json"
+        code, out = self.init_tool(p, *self.AUDIT)
+        self.assertEqual(code, 2, out)
+        for o in ("--ticket", "--footprint", "--est"):
+            self.assertIn(o, out)
+        code, out = self.init_tool(p, *self.AUDIT, *self.FIRST[:4])
+        self.assertEqual(code, 2, out)
+        self.assertFalse(p.exists())
+
+    def test_init_audit_needs_a_run_record_path_and_the_first_job_options_need_audit(self):
+        p = self.dir / "audit3" / "BOARD.json"
+        args = list(self.AUDIT)
+        args[args.index("--audit") + 1] = "the audit we ran last week"
+        code, out = self.init_tool(p, *args, *self.FIRST)
+        self.assertEqual(code, 2, out)
+        self.assertIn("run record", out)
+        code, out = self.init_tool(p, "--title", "x", "--head", "y", "--job", "1", "--job-title", "z", *self.FIRST)
+        self.assertEqual(code, 2, out)
+        self.assertFalse(p.exists())
+
+    def test_project_audit_is_validated(self):
+        p = self.dir / "audit4" / "BOARD.json"
+        self.assertEqual(self.init_tool(p, *self.AUDIT, *self.FIRST)[0], 0)
+        self.path = p
+        for bad in ("", 7, "notes.md", ["foreman/audits/AUDIT-2026-12-07.md"]):
+            self.edit(lambda s, bad=bad: s["project"].update(audit=bad))
+            code, out = self.run_tool("check")
+            self.assertEqual(code, 1, out)
+            self.assertIn("project.audit", out)
+
+    def test_an_audit_board_refuses_an_add_without_a_ticket(self):
+        p = self.dir / "audit5" / "BOARD.json"
+        self.assertEqual(self.init_tool(p, *self.AUDIT, *self.FIRST)[0], 0)
+        self.path = p
+        self.refused(1, "add", "02", "--title", "No timeout on the payment call", "--footprint", "src/pay/", "--est", "2")
+        self.refused(1, "add", "03", "--title", "No footprint", "--ticket", "foreman/projects/audit-2026-12-07/TICKET-03.md", "--est", "2")
+        self.refused(1, "add", "04", "--title", "No estimate", "--ticket", "foreman/projects/audit-2026-12-07/TICKET-04.md", "--footprint", "src/pay/")
+        self.ok("add", "02", "--title", "No timeout on the payment call", "--ticket", "foreman/projects/audit-2026-12-07/TICKET-02.md",
+                "--footprint", "src/pay/", "--est", "2")
+        self.ok("add", "D1", "--title", "Accept the risk?", "--decision", "The owner: accept the open redirect until launch?")
+        self.assertEqual([j["id"] for j in self.data()["jobs"]], ["01", "02", "D1"])
+
+    def test_a_board_that_is_not_an_audit_board_still_adds_without_a_ticket(self):
+        p = self.dir / "plain" / "BOARD.json"
+        self.assertEqual(self.init_tool(p, "--title", "x", "--head", "y", "--job", "1", "--job-title", "z", "--iteration")[0], 0)
+        self.path = p
+        self.ok("add", "2", "--title", "found as we went")
+        self.assertNotIn("audit", self.data()["project"])
+
     def test_init_never_overwrites(self):
         before = self.digest()
         code, out = self.init_tool(self.path, "--title", "x", "--head", "y", "--job", "1", "--job-title", "z")

@@ -80,4 +80,4 @@ The board tops out. `topout` freezes it as the project's record: no event runs a
 ## Connections
 
 - Comes after: f-signoff
-- Used by: f-schedule, f-shift, f-setup
+- Used by: f-audit, f-schedule, f-shift, f-setup

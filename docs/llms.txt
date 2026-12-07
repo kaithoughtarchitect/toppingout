@@ -12,7 +12,7 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 - [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, who does each one with either crew, and where you say OK.
 - [Your repo](https://toppingout.dev/repo.html): Every folder and file Topping Out adds to your repo, who writes each one and at which step of a job, and what stays out: your product code.
 - [Logbook](https://toppingout.dev/logbook.html): The Logbook: the three kinds of card, their life from a job's close to a firm rule, the skills that read and write them, and its files.
-- [Skills and agents](https://toppingout.dev/skills.html): Every Topping Out skill and agent: 30 skills and 14 agents.
+- [Skills and agents](https://toppingout.dev/skills.html): Every Topping Out skill and agent: 31 skills and 16 agents.
 - [Skill Atlas](https://toppingout.dev/atlas.html): Every Topping Out skill and agent as a map, with the links between them.
 - [Example board](https://toppingout.dev/board.html): What a Topping Out project board looks like, and how to read it: a made-up project with synthetic data.
 - [Requirements](https://toppingout.dev/requirements.html): What Topping Out needs: a kit check for the five tools that start a first job, then every tool in my setup, what it does and when you need it.
@@ -23,6 +23,8 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 ## Skills and agents (Markdown)
 
 - [All skills and agents](https://toppingout.dev/skills.md): the full list, one line each
+- [audit-finder](https://toppingout.dev/agents/audit-finder.md): Read one part of the codebase and report what is wrong, with the file, the line and the code quoted.
+- [audit-refuter](https://toppingout.dev/agents/audit-refuter.md): Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm.
 - [code-explorer](https://toppingout.dev/agents/code-explorer.md): Trace how an existing feature works through the code.
 - [handoff-builder](https://toppingout.dev/agents/handoff-builder.md): Write the handover notes so the next session can pick up the work.
 - [lens-code](https://toppingout.dev/agents/lens-code.md): Look for bugs and broken project rules in the changed code.
@@ -42,6 +44,7 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 - [converse](https://toppingout.dev/skills/converse.md): Speak a short summary of every reply until you turn it off.
 - [f-archive-search](https://toppingout.dev/skills/f-archive-search.md): Search the archived Logbook cards.
 - [f-archive](https://toppingout.dev/skills/f-archive.md): Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card.
+- [f-audit](https://toppingout.dev/skills/f-audit.md): Audit the whole codebase between two boards, and turn the findings you keep into their own board.
 - [f-blueprint](https://toppingout.dev/skills/f-blueprint.md): Write the full plan once every decision is made.
 - [f-board](https://toppingout.dev/skills/f-board.md): Update the project board when a job starts, merges, gets stuck or is added.
 - [f-card](https://toppingout.dev/skills/f-card.md): Save one lesson worth keeping as a Logbook card.

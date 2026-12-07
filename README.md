@@ -253,7 +253,7 @@ With an autonomous-run goal, a job runs to the merge without you (with the pane 
 
 Every project's jobs, drawn as a fishbone toward its head (`examples/example-board/board.html`). Solid is merged, yellow is in progress or next, dotted is blocked. The icons say what a job needs to run: 🌐 a browser, 👤 you, 🖥️ a screen, 🔑 a login (by name, never the password). "Needs you" lists what to set up before tonight's jobs.
 
-**Topping out.** When a board reaches its head (every job merged or resolved), the end game freezes it as the project's record, writes what was built and what's carried over, and offers three to five candidate next heads. You pick one, whenever you're ready, and the cycle starts again on a new board (`METHOD.md` §11b).
+**Topping out.** When a board reaches its head (every job merged or resolved), the end game freezes it as the project's record, writes what was built and what's carried over, and offers three to five candidate next heads. You pick one, whenever you're ready, and the cycle starts again on a new board (`METHOD.md` §11b). Once 100 jobs have merged since the last one, it also offers a whole-codebase audit as an extra head: say "next head: audit", and what you keep of its findings becomes its own board (`/f-audit`). It never runs by itself, and never in the middle of a board.
 
 ## What it is not
 
@@ -309,7 +309,7 @@ Between jobs, type **`/f-setup`** in your project. It takes the newest Topping O
 | `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md` | what changed, what's next, how to help |
 | `DESIGN.md` | the look every Topping Out page shares |
 | `flow.html` | the whole flow as one picture: 46 steps in seven stages |
-| `skills/`, `agents/` | the 30 skills and the review lenses and helpers they call |
+| `skills/`, `agents/` | the 31 skills and the review lenses and helpers they call |
 | `templates/`, `snippets/` | fill-in-the-blanks for every document the method writes, and code to copy |
 | `scripts/` | the review dispatcher, the voice scripts and the generators for the site, the wiki and these pictures |
 | `skills-wiki/` | the map of every skill and agent |

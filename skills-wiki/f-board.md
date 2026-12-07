@@ -7,6 +7,7 @@ relates:
   - index
   - f-schedule
   - f-shift
+  - f-audit
   - f-signoff
 updated: 2026-09-25
 ---
@@ -27,6 +28,7 @@ It works out by itself which jobs are ready and which are waiting, counts each c
 
 - used by [[f-schedule]]
 - used by [[f-shift]]
+- used by [[f-audit]]
 - used after [[f-signoff]]
 
 ## See also

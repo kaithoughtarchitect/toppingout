@@ -38,7 +38,7 @@ const fail = (msg) => { console.error(`f-setup: ${msg}`); process.exit(2); };
 const SCRIPTS = new Set(["scripts/cross-review-dispatch.mjs", "scripts/speak.ts", "scripts/speak-setup.ts", "scripts/bootstrap-env.ts"]);
 const SKIP = /(^|\/)(\.git|__pycache__|scratch|node_modules)(\/|$)|\.(pyc|tmp|part)$|(^|\/)(\.DS_Store|Thumbs\.db|[a-z-]*-pick\.json)$/;
 const LOGBOOK_DATA = /^foreman\/logbook\/(logbook_index\.md|logbook_links\.md|entries\/(?!.*-TEMPLATE\.md$)|archived\/|sessions\/)/; // card templates stay installable
-const DIRS = ["foreman/jobs", "foreman/completed-jobs", "foreman/ideas", "foreman/projects", "foreman/handovers", "foreman/blueprints/ready", "foreman/blueprints/deferred"];
+const DIRS = ["foreman/jobs", "foreman/completed-jobs", "foreman/ideas", "foreman/projects", "foreman/handovers", "foreman/audits", "foreman/blueprints/ready", "foreman/blueprints/deferred"];
 
 export const ADDONS = new Set(["deep-agents"]);
 const PROGRESS_IGNORE = "foreman/projects/*/progress.js";
@@ -324,7 +324,7 @@ function selfTest() {
     const pkg = join(tmp, "pkg"), repo = join(tmp, "repo");
     const files = {
       "METHOD.md": "method v1\n", "RULES.md": "rules v1\n", "templates/WORK-ORDER.txt": "wo v1\n",
-      "skills/f-a/SKILL.md": "a v1\n", "skills/f-b/SKILL.md": "b v1\n", "agents/x.md": "x v1\n",
+      "skills/f-a/SKILL.md": "a v1\n", "skills/f-b/SKILL.md": "b v1\n", "agents/x.md": "x v1\n", "skills/f-a/tool.mjs": "tool v1\n", "templates/AUDIT-REPORT.md": "report v1\n",
       "scripts/speak.ts": "speak\n", "scripts/build_site.py": "not installed\n", "docs/index.html": "not installed\n", "AGENTS.md": "not installed\n", "CONTRIBUTING.md": "not installed\n", "ROADMAP.md": "not installed\n",
       "foreman/templates/JOB-QUICK.md": "job v1\n", "foreman/logbook/logbook_index.md": "pkg index\n",
       "foreman/logbook/ARCHIVE-SYSTEM.md": "archive v1\n", "skills/f-a/__pycache__/c.pyc": "junk",
@@ -342,9 +342,11 @@ function selfTest() {
 
     const first = install(pkg, repo, { log: quiet });
     check("install copies what's missing", first.includes("foreman/method/METHOD.md") && first.includes(".claude/skills/f-a/SKILL.md") && first.includes("scripts/speak.ts") && first.includes("foreman/logbook/logbook_index.md"));
+    check("a skill's scripts and the templates install with it", first.includes(".claude/skills/f-a/tool.mjs") && first.includes("foreman/method/templates/AUDIT-REPORT.md") && first.includes(".claude/agents/x.md"));
     check("install skips the site, generators and caches", !first.some((d) => /build_site|docs\/|pycache/.test(d)));
     check("install skips the package's own repo pages", ["AGENTS.md", "CONTRIBUTING.md", "ROADMAP.md", "CHANGELOG.md"].every((n) => !first.includes(n) && !first.includes("foreman/method/" + n)));
     check("install never overwrites", readFileSync(join(repo, ".claude/skills/f-b/SKILL.md"), "utf8") === "b adapted\n");
+    check("install makes the records folders, the audits folder included", DIRS.every((d) => existsSync(join(repo, d))) && DIRS.includes("foreman/audits"));
     check("install writes the receipt and ignores scratch", readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8").includes(`revision: ${v1}`) && readFileSync(join(repo, ".gitignore"), "utf8").includes("scratch/"));
     const progressLines = () => readFileSync(join(repo, ".gitignore"), "utf8").split(/\r?\n/).filter((l) => l === PROGRESS_IGNORE).length;
     check("install ignores the board's progress.js", progressLines() === 1);

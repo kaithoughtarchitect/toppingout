@@ -57,6 +57,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
    (the opener's Crew: line is this job's crew with its source, the owner's crew word quoted and the job it was said in, unless the owner named another for the next job; no owner's word on record: foreman and builder: METHOD.md, "The crew carries over")
    (the session brief's "Last key's mistakes" is filled from this job's dev report: the KEY-WRONG items of its own site walk's outside grade, so the new key doesn't repeat them)
    (then the **Topping Out version**, read-only: `node <package>/skills/f-setup/install.mjs --repo <repo> --pkg <package> --check`, the package as `/f-setup` finds it; `UPDATE AVAILABLE` goes on the card's ⬆️ line with the first one to three headlines of the changelog lines it prints, and under a goal into the final status block's `owed:` line as `/f-setup before the next job (Topping Out update: <headline>)`; never applied here, since an upgrade commits method files on the owner's word)
+   (then the **audit count**, read-only: `node <skills>/f-audit/audit-due.mjs --records <records repo> --repo <target repo> --threshold <the profile's "Audit every", 100 when the row is missing> --main <remote>/<main>`, in lane mode after `snippets/board_pull.sh`; when it prints `AUDIT OVERDUE <n> jobs` (one and a half times the threshold: 150 at the default), the card gains its 🔎 line; an error is reported as `Audit: not checked: <why>`, never read as "not due"; the audit itself is only ever offered at a topping out)
    (then give the owner the opener's path and the **"how does the next job run" card** below, as the last thing on screen)
 5. records push         -> names check over everything staged (names-check.mjs --staged, METHOD.md §10 step 9; a hit is rewritten first), merge <remote>/<main> into
                            the records branch (never a rebase), check only records differ, push; then check CI on main
@@ -69,7 +70,11 @@ TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved,
 2b. topping out report  -> write it from the topped-out board's check output, then
                            endgame.mjs tick ground-investigation --file <day folder>/TOPPING-OUT-REPORT.md
 3.  board               -> endgame.mjs tick board --file <project>/BOARD.json   (must be topped out)
-4.  next heads          -> endgame.mjs tick handover --file <day folder>/NEXT-HEADS.md (no opener), then endgame.mjs clear
+4.  next heads          -> first run audit-due.mjs (as in step 4 above) and paste its "Audit: ..." line into NEXT-HEADS.md's fixed Audit: line
+                           ("Audit: not checked: <why>" when it stops on an error); when it says due, add the extra row
+                           "Run the audit (<n> jobs since the last one)", shape "audit (/f-audit, then its own board)", not one of the 3 to 5;
+                           then endgame.mjs tick handover --file <day folder>/NEXT-HEADS.md (no opener; refused while the Audit: line is unfilled), then endgame.mjs clear
+    (when the audit is due, say so with the heads: "The audit is due (<n> jobs since <date>). To run it, say: next head: audit". It is offered, never started: the audit runs only on that pick, in a fresh foreman session, /f-audit)
     (then tell the owner the project topped out, and give the candidate heads, the evidence's pick first, with how each starts; then the same ⬆️ Topping Out line as the next-job card, from the same read-only check, since a new head is the best moment to upgrade; and the crew line: the crew the owner last chose, quoted; the next board's first job asks the staffing question again, naming it)
 ```
 
@@ -105,6 +110,6 @@ Yes: `/f-close` still works.
 
 ## Connections
 
-- Leads to: f-board, f-night-shift
+- Leads to: f-audit, f-board, f-night-shift
 - Uses: spec-validator-fixer
 - Used by: f-setup

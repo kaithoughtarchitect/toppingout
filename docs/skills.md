@@ -1,6 +1,6 @@
 # Topping Out skills and agents
 
-30 skills and 14 agents. Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked.
+31 skills and 16 agents. Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked.
 
 ## The order of works
 
@@ -40,6 +40,7 @@
 - [f-comply](skills/f-comply.md): Check whether the agent really follows a rule when it's tempted to break it.
 - [speak](skills/speak.md): Read one reply out loud as a short spoken summary.
 - [converse](skills/converse.md): Speak a short summary of every reply until you turn it off.
+- [f-audit](skills/f-audit.md): Audit the whole codebase between two boards, and turn the findings you keep into their own board.
 
 ## Agents
 
@@ -47,6 +48,8 @@
 - [handoff-builder](agents/handoff-builder.md): Write the handover notes so the next session can pick up the work.
 - [spec-validator-fixer](agents/spec-validator-fixer.md): Correct statements in a plan or job file that the code proves wrong.
 - [plan-validator](agents/plan-validator.md): Check a plan against the real code before it's built (used inside f-plancheck).
+- [audit-finder](agents/audit-finder.md): Read one part of the codebase and report what is wrong, with the file, the line and the code quoted.
+- [audit-refuter](agents/audit-refuter.md): Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm.
 - [code-explorer](agents/code-explorer.md): Trace how an existing feature works through the code.
 - [lens-code](agents/lens-code.md): Look for bugs and broken project rules in the changed code.
 - [lens-tests](agents/lens-tests.md): Find changed behaviour no test would catch, and new tests that prove nothing more.

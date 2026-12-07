@@ -20,6 +20,7 @@ relates:
   - f-comply
   - f-inspect
   - f-greploop
+  - f-audit
   - f-night-shift
   - orca-pi-connect
   - pack-review
@@ -48,6 +49,8 @@ relates:
   - agents/lens-instructions
   - agents/lens-migrations
   - agents/lens-loose-ends
+  - agents/audit-finder
+  - agents/audit-refuter
 updated: 2026-09-25
 ---
 
@@ -99,6 +102,10 @@ The method itself: `../README.md` → `../METHOD.md`. The whole flow as a pictur
 
 - [[f-night-shift]]: Run several jobs one after another without you: a shift boss opens a fresh foreman for each
 
+## Between boards: the audit
+
+- [[f-audit]]: Audit the whole codebase between two boards, and turn the findings you keep into their own board
+
 ## The Logbook: context that outlives a job
 
 - [[f-card]]: Save one lesson worth keeping as a Logbook card
@@ -146,6 +153,11 @@ The method itself: `../README.md` → `../METHOD.md`. The whole flow as a pictur
 - [[agents/lens-migrations]]: Review database changes: migrations, queries and access rules
 - [[agents/lens-loose-ends]]: Find what a change should also have touched: an untouched copy, a sibling line, a companion piece, an existing function
 - [[agents/lens-simplify]]: Spot code that could be simpler, without changing what it does
+
+## Agents used only inside f-audit
+
+- [[agents/audit-finder]]: Read one part of the codebase and report what is wrong, with the file, the line and the code quoted
+- [[agents/audit-refuter]]: Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm
 
 ## Agents that are optional
 

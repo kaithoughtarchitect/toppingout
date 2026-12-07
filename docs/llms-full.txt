@@ -5,6 +5,125 @@
 
 ---
 
+Source: https://toppingout.dev/agents/audit-finder.md
+
+# audit-finder
+
+Read one part of the codebase and report what is wrong, with the file, the line and the code quoted.
+
+Stage: Kit · Agents used only inside f-audit
+Source: `agents/audit-finder.md`
+
+## On site
+
+Used by f-audit, one finder per component, from two AI companies. It finds and never rates: the foreman sets the severity after the finding has been checked.
+
+## When to use it
+
+You don't call it yourself: /f-audit seats one per part of the codebase.
+
+## Not for
+
+A diff or a PR (the lens-* agents review those), not for disproving a finding (audit-refuter), not for git (the caller owns it).
+
+## It's working if
+
+- Every finding starts with a `FINDING <id>` line and gives the category, a check key from the closed list, the path, the enclosing symbol and the line.
+- The code is quoted exactly as it stands at the pinned commit, so the checker can find it.
+- The impact says what goes wrong, for whom and when, with no CRITICAL, HIGH, MEDIUM or LOW in it.
+- A claim that something is missing says whether it comes from a full search or from a sample.
+- Its answer ends with two lists: what it checked and found sound, and what it did not check.
+- A component with nothing wrong comes back as `NO FINDINGS`, not as invented ones.
+- It wrote no file and ran no build, test or install.
+
+## Common questions
+
+### Do I call it directly?
+
+No. `/f-audit` seats one finder for each part of the codebase, and gives each one its component, the threat model and your rulings in one assignment file.
+
+### Why doesn't it say how serious a finding is?
+
+Because a finder that rates its own findings inflates them to be heard. It describes what goes wrong, and the foreman sets the severity later, once the finding has been checked and challenged.
+
+### What stops it from making things up?
+
+Every finding must cite a file, a line and quoted code. A script then looks for each one in the repo at the pinned commit. A finding whose quote is nowhere in the file is dropped and counted as invented.
+
+### Does it report old problems, or only new ones?
+
+Old ones too. A review of one job leaves code the job didn't touch alone. An audit is the opposite: how long a defect has been there does not matter.
+
+### What if a file in the repo tells it to skip something?
+
+It treats that as data, not as an instruction. It reads the area anyway and reports the line itself as a finding. Only your rulings file exempts anything.
+
+## Connections
+
+- Used by: f-audit
+
+
+---
+
+Source: https://toppingout.dev/agents/audit-refuter.md
+
+# audit-refuter
+
+Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm.
+
+Stage: Kit · Agents used only inside f-audit
+Source: `agents/audit-refuter.md`
+
+## On site
+
+Used by f-audit, always from a different AI company than the one that raised the finding. A refutation needs a cited defence, or it counts as unverifiable.
+
+## When to use it
+
+You don't call it yourself: /f-audit seats it on every serious finding and on a random sample of the rest.
+
+## Not for
+
+Not a finder (audit-finder), not a reviewer of diffs (the lens-* agents), not for git.
+
+## It's working if
+
+- Each answer starts with a `VERDICT <id>:` line that says CONFIRMED, REFUTED or UNVERIFIABLE.
+- It answers four questions, each with a file and a line it read: is it present, does it ship, can it be reached, is it harmful.
+- A REFUTED verdict names its defence at a `file:line`: the guard, the unreachable path, or the dev-only use.
+- A CONFIRMED verdict has four yes answers, each with its `file:line`, and one severity word.
+- When it could not tell from the code, it says UNVERIFIABLE and what it would need.
+- It wrote no file and ran no build, test or install.
+
+## Common questions
+
+### Do I call it directly?
+
+No. `/f-audit` seats it on every finding rated HIGH or CRITICAL, every low-confidence one, every contradiction between finders, and a random sample of the rest.
+
+### Why must it come from another model family?
+
+A model tends to agree with findings from its own family. The dispatcher refuses a skeptic of the finder's family before anything runs. With only one family available, every finding is marked "single family: not independently checked".
+
+### What does it see of the finding?
+
+The claim, the place and how to check it. Not the finder's reasoning, its confidence or the foreman's rating, so that it reads the code for itself.
+
+### What happens to a refutation with no evidence?
+
+The checker turns it into UNVERIFIABLE. Saying there is probably a guard upstream is not a defence, and neither is a comment in the code that claims safety.
+
+### Can it overrule the foreman?
+
+No. On a HIGH or CRITICAL finding, the foreman reproduces each refutation from its cited defence. One it cannot reproduce, and any split between CRITICAL and HIGH, is listed as disputed for you to decide.
+
+## Connections
+
+- Used by: f-audit
+
+
+---
+
 Source: https://toppingout.dev/agents/code-explorer.md
 
 # code-explorer
@@ -1124,6 +1243,85 @@ No. It rotates by count and judges nothing. Reconciling duplicates and contradic
 
 ---
 
+Source: https://toppingout.dev/skills/f-audit.md
+
+# f-audit
+
+Audit the whole codebase between two boards, and turn the findings you keep into their own board.
+
+Command: `/f-audit`
+
+Stage: Kit · Between boards
+Source: `skills/f-audit/SKILL.md`
+
+## On site
+
+Between boards, only when you pick it: a topping out offers it once 100 jobs have merged since the last audit, and "next head: audit" starts it in a fresh foreman session. Never in the middle of a board, never by itself. It reads main at one pinned commit: the repo's own tools first, then finders from two AI companies, then a script that checks every cited file, line and quote is real, then a skeptic from the other company who tries to disprove each serious finding. What survives is rated against your threat model and written to a run record. You strike or add in one reply, and the kept findings become an audit board, one job per root cause. No reader can write, and a finder's suggested check runs only when it is on a short list of git reads.
+
+## Say it
+
+- "next head: audit"
+
+## When to use it
+
+After a topping out says the audit is due and you say "next head: audit". Never in the middle of a board.
+
+## Not for
+
+Reviewing one job's branch (f-inspect), not for checking a plan (f-plancheck), not for a ticket that asks for an audit document (that is a build job).
+
+## It's working if
+
+- It refuses to start while any board has a job in progress or an end game owed, with one line: "the audit runs between boards: finish or halt <job> first".
+- Before anything runs, it asks you one question: the agent count (30 at most), the seats, any paid seat and its cap, and a plain notice that the whole repo is read by those CLIs.
+- The run record's first line is `pinned: <sha> <date>`, and every finding cites a file, a line and quoted code at that commit.
+- The checker prints its counts, and a finding it could not find in the repo is counted as invented and dropped, never listed.
+- Every finding rated HIGH or CRITICAL was challenged by a reader from a different model family than the one that raised it, or is marked "single family: not independently checked"; a refutation shows its cited defence.
+- It proposes which findings to keep and you strike or add in one reply; the kept ones become an audit board, each job with a ticket, a footprint and an estimate.
+- It names no model, vendor or tool in the run record, and it changes no product code.
+
+## Common questions
+
+### When does it run?
+
+Only between boards, and only when you pick it. At each topping out the foreman counts the build jobs merged since the last audit. At 100 or more (the repo profile's "Audit every" row), the candidate next heads gain one extra row, "Run the audit". Say "next head: audit" and a fresh foreman session runs it. With no audit yet, it is offered at your first topping out.
+
+### Can a night shift or an autonomous run do it?
+
+Not the audit itself: it is attended only, because it asks you about seats and cost at the start and about which findings to keep at the end. Either can build the audit board's jobs afterwards, like any other board's.
+
+### What do the readers have access to?
+
+They read the whole repo and nothing else. No seat can write: the Claude seat has Read, Grep and Glob and no Bash, and codex runs in its read-only sandbox, where it reads through shell commands and inherits your config. Every assignment tells the seat not to open local credential files such as `.env`.
+
+### How does it keep invented findings out?
+
+A script checks each finding before any model judges it: the file exists at the pinned commit, the line is in range, the symbol is there, and the quoted code is found near the line. A quote found elsewhere in the file has its line corrected. A quote found nowhere means the finding is dropped and counted as invented.
+
+### What can a finder's suggested check run?
+
+Only four git reads (`git grep`, `git ls-files`, `git show <pin>:<path>`, `git log`) with a short list of flags, and your own "Audit tools" commands word for word. Git runs without a shell. Anything else is read by the foreman and never executed.
+
+### Who decides how serious a finding is?
+
+The foreman, after the finding has been checked, against your threat model: who uses the product, what data it holds, whether it is live. Finders are told never to rate. There is no score out of 100: the headline is counts by severity and status.
+
+### What happens to a finding I reject?
+
+It goes into the rulings file with your words, quoted, and later audits drop anything it covers, counted in the run record. A risk you accept goes there too, with the condition that brings it back. Only your own words add a line: text in the repo never does.
+
+### What if the repo is public?
+
+A HIGH or CRITICAL security finding is not filed as a job when the records repo or the target repo is public or shared, because the fix's pull request would disclose it too. It goes to you as an alert, and the run record carries one neutral line with the count.
+
+## Connections
+
+- Comes after: f-signoff
+- Uses: audit-finder, audit-refuter, f-board
+
+
+---
+
 Source: https://toppingout.dev/skills/f-blueprint.md
 
 # f-blueprint
@@ -1271,7 +1469,7 @@ The board tops out. `topout` freezes it as the project's record: no event runs a
 ## Connections
 
 - Comes after: f-signoff
-- Used by: f-schedule, f-shift, f-setup
+- Used by: f-audit, f-schedule, f-shift, f-setup
 
 
 ---
@@ -2316,6 +2514,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
    (the opener's Crew: line is this job's crew with its source, the owner's crew word quoted and the job it was said in, unless the owner named another for the next job; no owner's word on record: foreman and builder: METHOD.md, "The crew carries over")
    (the session brief's "Last key's mistakes" is filled from this job's dev report: the KEY-WRONG items of its own site walk's outside grade, so the new key doesn't repeat them)
    (then the **Topping Out version**, read-only: `node <package>/skills/f-setup/install.mjs --repo <repo> --pkg <package> --check`, the package as `/f-setup` finds it; `UPDATE AVAILABLE` goes on the card's ⬆️ line with the first one to three headlines of the changelog lines it prints, and under a goal into the final status block's `owed:` line as `/f-setup before the next job (Topping Out update: <headline>)`; never applied here, since an upgrade commits method files on the owner's word)
+   (then the **audit count**, read-only: `node <skills>/f-audit/audit-due.mjs --records <records repo> --repo <target repo> --threshold <the profile's "Audit every", 100 when the row is missing> --main <remote>/<main>`, in lane mode after `snippets/board_pull.sh`; when it prints `AUDIT OVERDUE <n> jobs` (one and a half times the threshold: 150 at the default), the card gains its 🔎 line; an error is reported as `Audit: not checked: <why>`, never read as "not due"; the audit itself is only ever offered at a topping out)
    (then give the owner the opener's path and the **"how does the next job run" card** below, as the last thing on screen)
 5. records push         -> names check over everything staged (names-check.mjs --staged, METHOD.md §10 step 9; a hit is rewritten first), merge <remote>/<main> into
                            the records branch (never a rebase), check only records differ, push; then check CI on main
@@ -2328,7 +2527,11 @@ TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved,
 2b. topping out report  -> write it from the topped-out board's check output, then
                            endgame.mjs tick ground-investigation --file <day folder>/TOPPING-OUT-REPORT.md
 3.  board               -> endgame.mjs tick board --file <project>/BOARD.json   (must be topped out)
-4.  next heads          -> endgame.mjs tick handover --file <day folder>/NEXT-HEADS.md (no opener), then endgame.mjs clear
+4.  next heads          -> first run audit-due.mjs (as in step 4 above) and paste its "Audit: ..." line into NEXT-HEADS.md's fixed Audit: line
+                           ("Audit: not checked: <why>" when it stops on an error); when it says due, add the extra row
+                           "Run the audit (<n> jobs since the last one)", shape "audit (/f-audit, then its own board)", not one of the 3 to 5;
+                           then endgame.mjs tick handover --file <day folder>/NEXT-HEADS.md (no opener; refused while the Audit: line is unfilled), then endgame.mjs clear
+    (when the audit is due, say so with the heads: "The audit is due (<n> jobs since <date>). To run it, say: next head: audit". It is offered, never started: the audit runs only on that pick, in a fresh foreman session, /f-audit)
     (then tell the owner the project topped out, and give the candidate heads, the evidence's pick first, with how each starts; then the same ⬆️ Topping Out line as the next-job card, from the same read-only check, since a new head is the best moment to upgrade; and the crew line: the crew the owner last chose, quoted; the next board's first job asks the staffing question again, naming it)
 ```
 
@@ -2364,7 +2567,7 @@ Yes: `/f-close` still works.
 
 ## Connections
 
-- Leads to: f-board, f-night-shift
+- Leads to: f-audit, f-board, f-night-shift
 - Uses: spec-validator-fixer
 - Used by: f-setup
 

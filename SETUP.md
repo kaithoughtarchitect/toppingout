@@ -4,7 +4,7 @@
 
 **The way in is `/f-setup`.** Start a session in the repo that will hold your records and say `Read <path to the package>/skills/f-setup/SKILL.md and follow it`. It installs the package, writes the repo profile from what the repo actually has (asking you only what it can't find out), sets up the names files and the test adapter, runs the checks, and lists the files for your commit. The install copies `f-setup` too, so later runs (an upgrade, a re-check) are just `/f-setup`. The sections below say what it does, for reference and for a setup by hand.
 
-This folder is the whole package: **30 skills** (Topping Out's own `f-*`, including `f-setup`, `f-sketch`, `f-comply`, `f-inspect` and `f-greploop`, plus the shared `pack-review`, `xreview`, `adjudicate`, `f-plancheck`, `model-council`, `agent-council`, `speak`, `converse`, `orca-pi-connect`), 14 agents (repo-agnostic), templates, snippets, scripts. **Install rule: copy only what's missing; never overwrite.** A skill, agent, template or Logbook the repo already has may carry that repo's adaptations (§1 "Adapt"), so an install never replaces it. Updating an existing file is an **upgrade** (below), done file by file with a diff. Topping Out's skills are all `f-*` or uniquely named, so they sit beside a repo's other skills without colliding.
+This folder is the whole package: **31 skills** (Topping Out's own `f-*`, including `f-setup`, `f-sketch`, `f-comply`, `f-inspect`, `f-greploop` and `f-audit`, plus the shared `pack-review`, `xreview`, `adjudicate`, `f-plancheck`, `model-council`, `agent-council`, `speak`, `converse`, `orca-pi-connect`), 16 agents (repo-agnostic), templates, snippets, scripts. **Install rule: copy only what's missing; never overwrite.** A skill, agent, template or Logbook the repo already has may carry that repo's adaptations (§1 "Adapt"), so an install never replaces it. Updating an existing file is an **upgrade** (below), done file by file with a diff. Topping Out's skills are all `f-*` or uniquely named, so they sit beside a repo's other skills without colliding.
 
 The installer is one Node script, the same on Windows, macOS and Linux:
 
@@ -30,6 +30,7 @@ It copies skills to `.claude/skills/`, agents to `.claude/agents/`, the dispatch
 - **Voice** (`speak`, `converse`, `f-survey --voice`): `OPENROUTER_API_KEY` in the repo's `.env` (read by `scripts/bootstrap-env.ts`), Node with `npx tsx`, Windows audio playback. Check with `npx tsx scripts/speak.ts <a text file>`.
 - **Councils.** `model-council`: an OpenRouter key. `agent-council`: **always** the pinned Pi CLI (the exact version in its `references/`) with an OpenRouter key, because its preflight and auditor run through Pi; qualified native subscription CLIs (claude, codex, grok) are optional extra transports. Its `self-test` is structural only: it doesn't prove seats are reachable. `f-survey` uses the councils to settle a fork only when the owner authorises it.
 - **`f-comply`**: the `claude` CLI, authenticated. `node .claude/skills/f-comply/comply.test.mjs` checks the grader offline; `--run` spends subscription turns and is opt-in.
+- **`f-audit`** (the whole-codebase audit, offered at a topping out): the plan check's seats, with at least one from a model family other than the foreman's, and the target repo's full git history (not a shallow clone). `node .claude/skills/f-audit/audit-due.mjs --self-test`, `audit-gate.mjs --self-test` and `audit-dispatch.test.mjs` check it offline and spend nothing.
 
 **Then write the repo profile** (`templates/REPO-PROFILE.md` → `<records>/REPO-PROFILE-<product>.md`, i.e. `foreman/REPO-PROFILE-<product>.md` in single-repo mode), and the git-ignored names file it points to (default `scratch/names-kept-out.txt`: the builders' model, vendor and tool names, one per line; and `scratch/names-allowed.txt`: the contexts that contain one by design, such as the builder tool's own folder; `node <skills>/f-signoff/names-check.mjs --self-test` proves the checker on this machine): the method root, gates, shell, worktree tool, ticket mode (tracker or local), board publish mode (artifact or local), merge strategy, budgets, and the test adapter. Every opener names it.
 
@@ -50,9 +51,9 @@ For builders that read agent-neutral folders instead of `.claude/`, and for a fo
 | `flow.html` | the whole flow as one picture: 46 steps in seven stages, swimlaned by who does each, with the skill, agent and template used |
 | `skills-wiki/` | the map of every skill and agent: start at `skills-wiki/index.md`; `graph.html` pictures the links |
 | `scripts/` | `build_site.py` (builds `docs/`, the site), `build_flow.py` (builds `flow.html`), `build_skills_wiki.py` (builds `skills-wiki/`) and `build_foreman_playbook.py` (builds `Foreman-Playbook.html`): edit these, never the pages they write. `wiki_lint.py`, `wiki_graph_html.py` (the Skill Atlas), `skills_wiki_sync.py` (keeps the wiki honest), `picker_style.py` (applies `DESIGN.md` to the picker consoles), `cross-review-dispatch.mjs` (runs `/xreview` headless on another model family) and the voice trio `speak.ts`, `speak-setup.ts`, `bootstrap-env.ts` |
-| `skills/` | the 30 skills. Topping Out's own: `f-setup`, `f-sketch`, `f-survey`, `f-blueprint`, `f-schedule`, `f-shift`, `f-board`, `f-signoff`, `f-night-shift`, `f-status`, `f-comply`, `f-inspect`, `f-greploop`, and the Logbook's `f-card`, `f-search`, `f-archive`, `f-archive-search`, `f-catchup`, `f-context`, `f-distill`, `f-dream`. Shared: `f-plancheck`, `pack-review`, `xreview`, `adjudicate`, `model-council`, `agent-council`, `speak`, `converse`, and the pane link `orca-pi-connect` (Orca) |
+| `skills/` | the 31 skills. Topping Out's own: `f-setup`, `f-sketch`, `f-survey`, `f-blueprint`, `f-schedule`, `f-shift`, `f-board`, `f-signoff`, `f-night-shift`, `f-status`, `f-comply`, `f-inspect`, `f-greploop`, `f-audit`, and the Logbook's `f-card`, `f-search`, `f-archive`, `f-archive-search`, `f-catchup`, `f-context`, `f-distill`, `f-dream`. Shared: `f-plancheck`, `pack-review`, `xreview`, `adjudicate`, `model-council`, `agent-council`, `speak`, `converse`, and the pane link `orca-pi-connect` (Orca) |
 | `skills/f-schedule/templates/` | `PROJECT.md`, `TICKET.md`, `BOARD.json`: the files `/f-schedule` writes for a project (the one copy); `BOARD-v2.json` is an example of a board cut by v2 |
-| `agents/` | `simplicity-critic`, `handoff-builder`, `spec-validator-fixer`, the review lenses `f-inspect` calls (`lens-*`, including `lens-instructions`, `lens-migrations` and `lens-loose-ends`), the optional `code-explorer`, and `plan-validator` (used only inside `f-plancheck`, as its checklist) |
+| `agents/` | `simplicity-critic`, `handoff-builder`, `spec-validator-fixer`, the review lenses `f-inspect` calls (`lens-*`, including `lens-instructions`, `lens-migrations` and `lens-loose-ends`), the optional `code-explorer`, `plan-validator` (used only inside `f-plancheck`, as its checklist), and `audit-finder` and `audit-refuter` (the two readers `f-audit` seats) |
 | `templates/` | fill-in-the-blanks for every document the method produces, in the order they're used (`METHOD.md`) |
 | `snippets/` | code to copy: the gate runner template, the import-scan script, the mutation-probe harness template, the parallel proof, the test-time counter, the site walk's outside grader, and for two lanes the board's pull and push (`board_pull.sh`, `board_push.sh`) and the tested landing (`land_tested.sh`) |
 | `examples/example-board/` | a made-up project board (synthetic data, generated by `/f-board`): open `board.html` |
@@ -77,8 +78,8 @@ Everything below is created by the install (§1) or by a step of the method; the
 ```
 your-repo/
 ├── .claude/
-│   ├── skills/                    the 30 skills (see the skills pages)          install
-│   └── agents/                    the 14 agents (see the skills pages)          install
+│   ├── skills/                    the 31 skills (see the skills pages)          install
+│   └── agents/                    the 16 agents (see the skills pages)          install
 ├── scripts/
 │   ├── cross-review-dispatch.mjs  sends the independent review to another AI company's session   install
 │   └── speak.ts, speak-setup.ts, bootstrap-env.ts   the voice add-on (optional)   install
@@ -100,6 +101,7 @@ your-repo/
 │   ├── jobs/                      JOB_<date>_<slug>.md: the job in progress    work order 1
 │   ├── completed-jobs/<YYYY-MM>/  closed jobs, filed by month                  /f-signoff
 │   ├── handovers/                 AGENT-HANDOFF-<date>-job-<N>-<slug>.md, its site-walk answer key, and OPENER-JOB-<N>.txt (the next session's opener)   end of each job with a next job
+│   ├── audits/                    AUDIT-<date>.md, one run record per whole-codebase audit, and RULINGS.md, what the owner ruled is not a finding   /f-audit
 │   ├── logbook/                   lessons that outlive a job                   /f-card, /f-signoff
 │   │   ├── logbook_index.md       the card catalogue: every live card, its type and topic, the counts   updated with every card
 │   │   ├── logbook_links.md       how cards relate: one supersedes, refines or contradicts another     updated with every card
