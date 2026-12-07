@@ -14,7 +14,8 @@ pinned: <sha> <date>
 
 | | CRITICAL | HIGH | MEDIUM | LOW | no severity (architecture, dead code) |
 |---|---|---|---|---|---|
-| confirmed (skeptic or command) | <n> | <n> | <n> | <n> | <n> |
+| confirmed (a skeptic of another family) | <n> | <n> | <n> | <n> | <n> |
+| shown by a command only (present, absent) | <n> | <n> | <n> | <n> | <n> |
 | disputed | <n> | <n> | | | |
 | unchallenged | | | <n> | <n> | <n> |
 
@@ -31,14 +32,14 @@ What was read, by whom, and what was not. A path with no row here was not audite
 **Skipped, each with its reason:**
 - `<path>`: <vendored / generated / binary / out of the product, as decided at phase 0 or by the inventory>
 
-**Not checked** (what the seats said they did not get to, and findings set aside after their repair round): <list, or none>
+**Not checked** (what the seats said they did not get to, findings set aside after their repair round, and findings git could not look up): <list, or none>
 **Seats that returned nothing:** <component and family, with the reason in neutral words (not found, usage limit, wrong shape, timed out), or none>
 
 ## Tools (phase 1)
 
 | Tool | Command (from the profile's "Audit tools" row) | Result at the pin |
 |---|---|---|
-| Tests | <main's CI run, or the adapter in the foreman's own worktree at the pin> | <passed n, failed n; the reds "Base green here" already lists> |
+| Tests | <main's CI run, or the adapter in the audit's worktree at the pin> | <passed n, failed n; the reds "Base green here" already lists> |
 | Linter | <command, or none> | <n reports, or "nothing to run"> |
 | Type checker | <command, or none> | |
 | Dependency audit | <command, or none> | |
@@ -49,7 +50,7 @@ A tool that does not exist is "nothing to run", and that absence is a finding be
 
 ## Confirmed
 
-One row per finding, grouped by root cause. Status is `confirmed` (a skeptic of another family), or `confirmed by command`.
+One row per finding, grouped by root cause. Status is `confirmed` (a skeptic of another family), or what the finding's own command showed and nobody judged: `present by command` (the code is there) or `absent by command` (the thing said to be missing is missing). A command shows that the code is there, never that it is harmful.
 
 | Id | Severity | Status | Where | What goes wrong, for whom, when | How to check | Job |
 |---|---|---|---|---|---|---|
@@ -103,14 +104,14 @@ Open jobs on earlier audit boards, each by its own ticket's check (`audit-gate.m
 
 ## Counts (pasted from `audit-gate.mjs`)
 
-- **This run:** raised <n> · kept <n> · invented <n> (dropped) · relocated <n> · duplicates merged <n> · suppressed by a ruling <n> (<R1: n, R2: n>) · capped <n> · set aside as not checked <n>
-- **Phase 5:** challenged <n> (seed <n>) · confirmed <n> · refuted <n> · unverifiable <n> · disputed <n> · unchallenged <n> · settled by a command <n>
+- **This run:** raised <n> · kept <n> · invented <n> (dropped) · relocated <n> · duplicates merged <n> · same id kept apart <n> · suppressed by a ruling <n> (<R1: n, R2: n>) · capped <n> · set aside as not checked <n>
+- **Phase 5:** challenged <n> (seed <n>) · confirmed <n> · refuted <n> · unverifiable <n> · disputed <n> · unchallenged <n> · present by command <n> · absent by command <n> · refuted by command <n>
 - **The random sample:** <n> refuted of <n> judged, of <n> sampled (`AUDIT_GATE_SAMPLE`). A rough estimate of how many unchallenged findings are wrong, from a sample of this size.
 - **About the previous audit** (left out on the first run): of its board's <n> jobs, <n> reproduced (the job's failing test), <n> closed "does not reproduce" (with the command), <n> fixed or accepted before this run.
 
 ## Cost, as read
 
-- Paid seats: <n> USD, read from the seats' own usage (`AUDIT_DISPATCH_SPEND`), cap <n> USD. <or: none>
+- Paid seats: <n> USD, read from the seats' own usage (`AUDIT_DISPATCH_SPEND`), cap <n> USD; <n> assignment(s) cut off with their spend unknown. <or: none>
 - Wall time: <start> to <end>.
 - Agents: family A <n>, family B <n>, of the <n> agreed at phase 0 (hard cap 30).
 - Subscription and host usage not measured. The phase 0 figure was an estimate: <what was said>.

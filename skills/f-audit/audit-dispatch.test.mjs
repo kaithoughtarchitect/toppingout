@@ -162,12 +162,24 @@ if (at >= 0) { fs.writeFileSync(path.resolve(process.argv[at + 1]), canned[id]);
     for (const id of ["orders", "orders-second", "pay", "clean"]) assert.equal(calls(id), before[id], `${id} ran again`);
     assert.equal(calls("chatter"), before.chatter + 2);
     assert.ok(again.results.filter((r) => r.skipped).length === 4);
-    // a changed assignment is new work
-    fs.rmSync(path.join(tmp, "calls-clean"));
-    const assignments = resolvePlan(plan([one("clean", "A")]), roster);
-    assignments[0].abs = assignmentFile("clean", "now with one more line\n");
-    await runPlan(assignments, { kind: "find", outDir: out, cwd: repo, preflight, log: () => {} });
-    assert.equal(calls("clean"), 1);
+  });
+
+  await t("a finished assignment whose file changed is refused, so a repair round can't overwrite the first answer; a fresh --out takes it", async () => {
+    const before = calls("orders");
+    const first = fs.readFileSync(path.join(out, "orders", found.results.find((r) => r.id === "orders").log), "utf8");
+    const changed = () => { const as = resolvePlan(plan([one("orders", "A"), one("pay", "B")]), roster); as[0].abs = assignmentFile("orders", "repair only SEC-authz-missing-get-order\n"); as[1].abs = assignmentFile("pay"); return as; };
+    await assert.rejects(() => runPlan(changed(), { kind: "find", outDir: out, cwd: repo, preflight, log: () => {} }), /already holds its answer.*fresh --out/);
+    assert.equal(calls("orders"), before, "nothing ran");
+    assert.equal(fs.readFileSync(path.join(out, "orders", found.results.find((r) => r.id === "orders").log), "utf8"), first, "the first answer is still there");
+    assert.match(fs.readFileSync(path.join(out, "gate-inputs.json"), "utf8"), /orders/);
+    const repair = await runPlan(changed().slice(0, 1), { kind: "find", outDir: path.join(tmp, "out-repair"), cwd: repo, preflight, log: () => {} });
+    assert.equal(repair.results[0].status, "ok");
+    assert.equal(calls("orders"), before + 1);
+    assert.ok(fs.existsSync(path.join(tmp, "out-repair", "gate-inputs.json")));
+    // told to, it runs the changed assignment in place
+    await runPlan(changed().slice(0, 1), { kind: "find", outDir: out, cwd: repo, preflight, log: () => {}, rerunChanged: true });
+    assert.equal(calls("orders"), before + 2);
+    fs.writeFileSync(path.join(assignmentDir, "orders.md"), "component: orders\nRead-only audit assignment.\n");
   });
 
   await t("a state file from the other kind of run is refused", async () => {
@@ -238,6 +250,45 @@ if (at >= 0) { fs.writeFileSync(path.resolve(process.argv[at + 1]), canned[id]);
     assert.match(last.results[0].reason, /reached the cap/);
   });
 
+  await t("paid assignments run one at a time, so the cap holds whatever the concurrency", async () => {
+    const mk = () => ["a", "b", "c", "d"].map((id) => { const [x] = resolvePlan(plan([one(id, "B")], { cap_usd: 1 }), roster); x.abs = assignmentFile(id); x.seat.paid = true; return x; });
+    let started = 0, live = 0, most = 0;
+    const dispatch = async (seat) => { started++; live++; most = Math.max(most, live); await new Promise((r) => setTimeout(r, 15)); live--; seat.status = "ok"; seat.log = "answer.log"; seat.attempts = [{}]; seat.spend_usd = 5; };
+    const r = await runPlan(mk(), { kind: "find", outDir: path.join(tmp, "out-cap"), cwd: repo, capUsd: 1, concurrency: 3, log: () => {}, preflight, dispatch });
+    assert.equal(started, 1, "the first costs 5 against a cap of 1: nothing else starts");
+    assert.equal(most, 1);
+    assert.equal(r.spendUsd, 5);
+    assert.deepEqual(r.results.map((x) => x.status), ["ok", "omitted", "omitted", "omitted"]);
+    assert.match(r.results[1].reason, /reached the cap/);
+    // free seats still run side by side
+    live = 0; most = 0;
+    const free = ["a", "b", "c"].map((id) => { const [x] = resolvePlan(plan([one(id, "B")]), roster); x.abs = assignmentFile(id); return x; });
+    await runPlan(free, { kind: "find", outDir: path.join(tmp, "out-free"), cwd: repo, concurrency: 3, log: () => {}, preflight, dispatch });
+    assert.equal(most, 3);
+  });
+
+  await t("a paid assignment cut off before its usage was read is unknown spend: no further paid assignment starts", async () => {
+    const mk = () => ["a", "b", "c"].map((id) => { const [x] = resolvePlan(plan([one(id, "B")], { cap_usd: 50 }), roster); x.abs = assignmentFile(id); x.seat.paid = true; return x; });
+    let started = 0;
+    const cutOff = async (seat) => { started++; seat.status = "omitted"; seat.reason = "timed out"; seat.attempts = [{ timed_out: true }]; seat.spend_usd = 0; };
+    const o7 = path.join(tmp, "out-unknown");
+    const r = await runPlan(mk(), { kind: "find", outDir: o7, cwd: repo, capUsd: 50, concurrency: 2, log: () => {}, preflight, dispatch: cutOff });
+    assert.equal(started, 1);
+    assert.equal(r.spendUnknown, 1);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(o7, "state.json"), "utf8")).assignments.a.spend_unknown, true);
+    assert.match(r.results[1].reason, /cut off before its usage could be read.*cap can't be held/);
+    assert.match(r.results[2].reason, /cut off before its usage could be read/);
+    // a paid seat that failed outright, with its usage read, stops nothing; nor does a free seat that timed out
+    started = 0;
+    const failed = async (seat) => { started++; seat.status = "omitted"; seat.reason = "exit code 1"; seat.attempts = [{}]; seat.spend_usd = 0.01; };
+    assert.equal((await runPlan(mk(), { kind: "find", outDir: path.join(tmp, "out-known"), cwd: repo, capUsd: 50, log: () => {}, preflight, dispatch: failed })).spendUnknown, 0);
+    assert.equal(started, 3);
+    started = 0;
+    const free = mk().map((x) => { x.seat.paid = false; return x; });
+    assert.equal((await runPlan(free, { kind: "find", outDir: path.join(tmp, "out-free-slow"), cwd: repo, log: () => {}, preflight, dispatch: cutOff })).spendUnknown, 0);
+    assert.equal(started, 3);
+  });
+
   await t("a dry run starts no seat", async () => {
     const before = calls("pay");
     const r = await run(plan([one("pay", "B")]), path.join(tmp, "out-dry"), { dryRun: true });
@@ -254,6 +305,16 @@ if (at >= 0) { fs.writeFileSync(path.resolve(process.argv[at + 1]), canned[id]);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /AUDIT_DISPATCH_REFUSED .*finder's own family/);
     assert.ok(!fs.existsSync(path.join(tmp, "out-cli")));
+    // a finished assignment whose file changed: refused by the CLI too, exit 1, the answer untouched
+    const planFile = path.join(assignmentDir, "plan.json");
+    fs.writeFileSync(planFile, JSON.stringify(plan([one("orders", "A")])));
+    const answer = path.join(out, "orders", JSON.parse(fs.readFileSync(path.join(out, "state.json"), "utf8")).assignments.orders.log);
+    const kept = fs.readFileSync(answer, "utf8");
+    fs.appendFileSync(path.join(assignmentDir, "orders.md"), "repair this\n");
+    const again = cli("--plan", planFile, "--out", out, "--cwd", repo);
+    assert.equal(again.status, 1);
+    assert.match(again.stderr, /AUDIT_DISPATCH_REFUSED assignment orders: .*already holds its answer/);
+    assert.equal(fs.readFileSync(answer, "utf8"), kept);
   });
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

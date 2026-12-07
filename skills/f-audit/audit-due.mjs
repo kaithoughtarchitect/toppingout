@@ -17,7 +17,7 @@
  *   AUDIT OVERDUE <n> jobs                     (a third line, at one and a half times the threshold: 150 at the default)
  *
  * The last audit is read from the run records, <records>/foreman/audits/AUDIT-*.md: only finished ones (they hold
- * the line "phase: 7 done"), and among those the one whose "pinned: <sha> <date>" first line names a commit that is
+ * the line "phase: 7 done", read through list or bold dressing), and among those the one whose "pinned: <sha> <date>" first line names a commit that is
  * not an ancestor of another's. Never by file name. With no finished audit, the audit is due.
  *
  * A job counts when: its board (<records>/foreman/projects/<slug>/BOARD.json) is not an audit board (no project.audit);
@@ -28,7 +28,9 @@
  *
  * Git errors are errors (RULES.md rule 12): it fetches first (unless --no-fetch), and a failed fetch, a shallow
  * clone, an ambiguous short sha, a pin git can't find or any other git failure stops it with the reason. None of
- * them is ever read as "another product" or "not due". In lane mode run snippets/board_pull.sh first.
+ * them is ever read as "another product" or "not due". A records root with no foreman/projects folder is an error
+ * too (a wrong --records would otherwise count nothing). In lane mode run snippets/board_pull.sh first.
+ * The error line holds no angle brackets, so it can be pasted after "Audit: not checked: " as it is.
  *
  * --main defaults to origin/main: pass the repo profile's <remote>/<main> when it is another.
  * --threshold defaults to 100 (the repo profile's "Audit every" row; an install not yet upgraded has no row).
@@ -58,7 +60,8 @@ function arg(name, fallback, argv) {
 export function readRecord(text) {
   const first = String(text || "").split(/\r?\n/)[0] || "";
   const m = /^pinned:\s+([0-9a-f]{7,40})\s+(\d{4}-\d{2}-\d{2})\s*$/i.exec(first);
-  return { finished: /^phase:\s*7 done\s*$/m.test(text || ""), pin: m ? m[1] : null, date: m ? m[2] : null };
+  // the phase line, read through a list marker, a quote mark, bold or code dressing: "- phase: 7 done", "**phase: 7 done**"
+  return { finished: /^[\s>*_`-]*phase:[\s*_`]*7 done[\s*_`.]*$/m.test(text || ""), pin: m ? m[1] : null, date: m ? m[2] : null };
 }
 
 /** Pure. The merge shas a board contributes: merged build jobs of a board that is not an audit board. */
@@ -70,7 +73,7 @@ export function boardMerges(board) {
 
 function gitRunner(repo) {
   const env = { ...process.env, GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0" };
-  const run = (args, input) => spawnSync("git", ["--no-pager", "-C", repo, ...args], { encoding: "utf8", env, input, maxBuffer: 1 << 26 });
+  const run = (args, input) => spawnSync("git", ["--no-pager", "-C", repo, ...args], { encoding: "utf8", env, input, maxBuffer: 1 << 29 });
   const ok = (args, input) => {
     const r = run(args, input);
     if (r.error) throw new Error(`git did not start: ${r.error.message}`);
@@ -85,6 +88,9 @@ function gitRunner(repo) {
     if (r.status === 1) return false;
     throw new Error(`git merge-base --is-ancestor ${a.slice(0, 12)} ${b.slice(0, 12)} failed (exit ${r.status}) in ${repo}: ${String(r.stderr).trim().split("\n")[0]}`);
   };
+  /** Every commit reachable from `tip` and from none of `not`, as a set of full shas: one git call, whatever the
+   *  number of jobs asked about afterwards. */
+  const reachable = (tip, not = []) => new Set(ok(["rev-list", tip, ...not.map((x) => `^${x}`)]).split(/\r?\n/).filter(Boolean));
   /** Every name in one `git cat-file --batch-check`: full sha for a commit, null for an object git doesn't have.
    *  An ambiguous short sha, or a name that is not a commit, is an error. The bare sha is asked for, never
    *  `<sha>^{commit}`: git answers "missing" for an ambiguous sha written that way. */
@@ -102,7 +108,7 @@ function gitRunner(repo) {
     });
     return out;
   };
-  return { ok, isAncestor, resolveAll };
+  return { ok, isAncestor, resolveAll, reachable };
 }
 
 /**
@@ -123,7 +129,7 @@ export function auditDue({ records, repo, threshold = DEFAULT_THRESHOLD, main = 
   for (const name of existsSync(dir) ? readdirSync(dir).filter((f) => /^AUDIT-.*\.md$/.test(f)).sort() : []) {
     const r = readRecord(readFileSync(join(dir, name), "utf8"));
     if (!r.finished) { unfinished++; continue; }
-    if (!r.pin) throw new Error(`foreman/audits/${name} is finished but its first line is not "pinned: <sha> <date>"`);
+    if (!r.pin) throw new Error(`foreman/audits/${name} is finished but its first line is not "pinned: ", the full sha, a space and the date (YYYY-MM-DD)`);
     recs.push({ name, ...r });
   }
   const pins = git.resolveAll(recs.map((r) => r.pin));
@@ -138,9 +144,10 @@ export function auditDue({ records, repo, threshold = DEFAULT_THRESHOLD, main = 
 
   // the merges since
   const projects = join(records, "foreman", "projects");
+  if (!existsSync(projects)) throw new Error(`${projects} is missing: --records must be the records root, the folder that holds foreman/projects. Nothing was counted`);
   const shas = [];
   let boards = 0;
-  for (const slug of existsSync(projects) ? readdirSync(projects).sort() : []) {
+  for (const slug of readdirSync(projects).sort()) {
     const file = join(projects, slug, "BOARD.json");
     if (!existsSync(file)) continue;
     let board;
@@ -151,11 +158,12 @@ export function auditDue({ records, repo, threshold = DEFAULT_THRESHOLD, main = 
   const resolved = git.resolveAll([...new Set(shas)]);
   const full = new Set(), other = new Set();
   for (const [name, sha] of resolved) (sha ? full : other).add(sha || name);
+  // two git calls for the whole count, not two per job: what is on main, and what is on main and not behind the pin
+  const onMain = git.reachable(mainSha), sincePin = last ? git.reachable(mainSha, [last.full]) : onMain;
   let n = 0, skipped = 0;
   for (const sha of full) {
-    if (!git.isAncestor(sha, mainSha)) { skipped++; continue; }
-    if (last && git.isAncestor(sha, last.full)) continue;
-    n++;
+    if (!onMain.has(sha)) { skipped++; continue; }
+    if (sincePin.has(sha)) n++;
   }
   return { due: !last || n >= threshold, n, threshold, overdue: n >= Math.ceil(threshold * 1.5), since: last ? last.date : null, pin: last ? last.full : null,
     skipped, otherProducts: other.size, boards, unfinished };
@@ -172,6 +180,12 @@ export function lines(r) {
   else out.push(`AUDIT NOT DUE ${r.n}/${r.threshold}`, `Audit: not due (${r.n}/${r.threshold})`);
   if (r.overdue) out.push(`AUDIT OVERDUE ${r.n} jobs`);
   return out;
+}
+
+/** Pure. An error as one line that can be pasted after "Audit: not checked: ": no angle brackets (the end game
+ *  reads them as an unfilled template slot), no line break, at most 300 characters. */
+export function errorLine(message) {
+  return String(message).replace(/[<>]/g, "'").replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
 function selfTest() {
@@ -195,6 +209,7 @@ function selfTest() {
     const job = (id, merge, extra = {}) => ({ id, kind: "build", state: "merged", merge, pr: "#1", run: "J1", ...extra });
     const record = (name, text) => { mkdirSync(join(records, "foreman", "audits"), { recursive: true }); writeFileSync(join(records, "foreman", "audits", name), text); };
     const run = (o = {}) => auditDue({ records, repo, main: "main", fetch: false, ...o });
+    const cli = (...a) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...a], { encoding: "utf8" });
 
     board("first", [job("01", m1), job("02", m2.slice(0, 9)), job("03", m3), { id: "04", kind: "build", state: "open" }, { id: "05", kind: "decision", state: "resolved" }]);
     t("no audit yet: due at once, whatever the count", () => { const r = run(); return r.due && r.n === 3 && r.since === null && lines(r).includes("AUDIT DUE 3 jobs since the start (no audit yet)") && lines(r).includes("Audit: due (3 jobs since the start (no audit yet))"); });
@@ -240,8 +255,27 @@ function selfTest() {
       execFileSync("git", ["clone", "-q", "--depth", "1", `file://${repo.replace(/\\/g, "/")}`, shallow], { stdio: "ignore" });
       return errs(() => auditDue({ records, repo: shallow, main: "origin/main", fetch: false }), /shallow clone/);
     });
+    t("the count reads main's history in one call and agrees with asking git job by job", () => {
+      const g2 = gitRunner(repo), mainNow = g("rev-parse", "main");
+      const since = g2.reachable(mainNow, [pinA]), all = g2.reachable(mainNow);
+      const each = [m1, m2, pinA, m3, m4, offMain].map((x) => [all.has(x), since.has(x)].join());
+      const slow = [m1, m2, pinA, m3, m4, offMain].map((x) => [g2.isAncestor(x, mainNow), g2.isAncestor(x, mainNow) && !g2.isAncestor(x, pinA)].join());
+      return each.join("|") === slow.join("|") && each.join("|") === "true,false|true,false|true,false|true,true|true,true|false,false";
+    });
+    t("a records root with no foreman/projects folder stops it", () => {
+      const empty = join(root, "not-records"); mkdirSync(join(empty, "foreman", "audits"), { recursive: true });
+      return errs(() => auditDue({ records: empty, repo, main: "main", fetch: false }), /foreman.projects is missing: --records must be the records root/) && cli("--records", empty, "--repo", repo, "--main", "main", "--no-fetch").status === 3;
+    });
+    t("the phase line is read through list and bold dressing, and nothing else passes for it", () => ["phase: 7 done", "- phase: 7 done", "* phase: 7 done", "**phase: 7 done**", "- **phase:** 7 done", "`phase: 7 done`", "> phase: 7 done.", "  phase:  7 done  "].every((l) => readRecord(`pinned: ${pinA} 2026-10-01\n\n${l}\n`).finished)
+      && ["phase: 7 done later", "phase: 17 done", "not phase: 7 done", "phase: 7 not done", "phase: 6 done"].every((l) => !readRecord(`pinned: ${pinA} 2026-10-01\n\n${l}\n`).finished));
+    t("an error line holds no angle brackets and no line break, so it can be pasted after 'Audit: not checked: '", () => {
+      record("AUDIT-2026-12-03.md", "# audit\n\nphase: 7 done\n");
+      const r = cli("--records", records, "--repo", repo, "--main", "main", "--no-fetch");
+      rmSync(join(records, "foreman", "audits", "AUDIT-2026-12-03.md"));
+      const line = r.stderr.trim();
+      return r.status === 3 && /^AUDIT_DUE_ERROR foreman\/audits\/AUDIT-2026-12-03\.md is finished but its first line is not/.test(line) && !/[<>\n]/.test(line) && errorLine("fatal: bad <thing>\n  at <x>") === "fatal: bad 'thing' at 'x'";
+    });
     t("a board that is not valid JSON stops it", () => { mkdirSync(join(records, "foreman", "projects", "broken")); writeFileSync(join(records, "foreman", "projects", "broken", "BOARD.json"), "{"); const ok = errs(() => run(), /not valid JSON/); rmSync(join(records, "foreman", "projects", "broken"), { recursive: true }); return ok; });
-    const cli = (...a) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...a], { encoding: "utf8" });
     t("the CLI prints the result and the NEXT-HEADS line, and the threshold defaults to 100", () => { const r = cli("--records", records, "--repo", repo, "--main", "main", "--no-fetch"); return r.status === 0 && /^AUDIT DUE \d+ jobs since the start \(no audit yet\)$/m.test(r.stdout) && /^Audit: due \(\d+ jobs since the start \(no audit yet\)\)$/m.test(r.stdout) && DEFAULT_THRESHOLD === 100; });
     t("the CLI: an error exits 3, bad usage exits 2", () => cli("--records", records, "--repo", join(root, "nowhere"), "--no-fetch").status === 3 && cli("--records", records).status === 2 && cli("--records", records, "--repo", repo, "--threshold", "0").status === 2);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -263,7 +297,7 @@ function main() {
     for (const l of lines(r)) console.log(l);
   } catch (e) {
     if (e instanceof Usage) { console.error(`AUDIT_DUE_USAGE ${e.message}`); process.exit(2); }
-    console.error(`AUDIT_DUE_ERROR ${String(e.message).trim().slice(0, 300)}`);
+    console.error(`AUDIT_DUE_ERROR ${errorLine(e.message)}`);
     process.exit(3);
   }
 }

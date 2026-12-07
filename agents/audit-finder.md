@@ -75,7 +75,7 @@ Check keys: `authn-missing`, `authz-missing`, `injection`, `path-traversal`, `un
 
 - **Who can do what.** For each entry point: who may call it, and where is that checked? A read or a write that takes an id from the caller and never checks that the caller owns the record. Take trust from what the code enforces, not from what a document says.
 - **Input handling.** For each place a value reaches a query, a shell, a file path, a template, a deserialiser or an outgoing request: walk back to where the value enters and read every hop. Report only when the path is real.
-- **Secrets in code.** A key, a token or a password committed in a file, fixtures included. Quote the line; the checker masks the value. Say whether it looks live.
+- **Secrets in code.** A key, a token or a password committed in a file, fixtures included. Quote the line, and never repeat the value anywhere else in the finding: the checker masks the whole quote before anything is written down. Say whether it looks live.
 - Weak or home-made cryptography; a comparison of secrets that leaks timing; tokens that never expire.
 - Data sent to a log, an error message or a third party that the threat model says must not leave.
 - These are usually **not** findings unless the threat model makes them so: denial of service by volume, missing rate limits, a missing hardening header a framework sets by default, a theoretical race with no path to it, an issue only in a test file.
@@ -162,11 +162,15 @@ impact: <what goes wrong, for whom, when. No severity word>
 confidence: <high | medium | low>   (architecture and dead-code: Strong | Worth exploring | Speculative)
 absence: <full-search | sample>      (optional: only when the claim is that something is missing)
 root: <a few words naming the root cause>   (optional: when several findings share one cause)
+repairs: <the ref you were given>           (optional: only when a finding is sent back to you and you were told to add this line)
 verify: <how to check it: one read-only git command if one settles it, otherwise the steps in plain words>
 expect: <match | no-match>           (optional: only with a git command, when its output alone settles the claim)
 ````
 
-- **The id** is built from the category's code, the check key and a short slug of the place (`SEC-authz-missing-orders-get`), never from a line number: it has to stay the same when the file moves a few lines.
+- **The heading** is the word `FINDING`, a space and the id, on a line of its own, with nothing after the id.
+- **The id** is built from the category's code, the check key and a short slug of the place (`SEC-authz-missing-orders-get`), never from a line number: it has to stay the same when the file moves a few lines. After the code and its dash it holds only letters, digits, dots, dashes and underscores, at most 80 of them: no space, slash, comma or other mark. Two findings never share an id.
+- **`path:`** is one file, written from the repo root with forward slashes (`src/pay/charge.js`): not a folder (only an absence claim names a folder), not a pattern, nothing in front of it.
+- **`symbol:`** is a name that appears in the file. For code with no name of its own (a callback, a route handler, top-level statements) write `-`.
 - **`verify:`** A command, when one settles it, is one of `git grep`, `git ls-files`, `git show <pin>:<path>` or `git log`, with only the flags `-n -i -F -w -l -e`, and `--` before any path: `git grep -n -F -e "catch (e) {}" -- src/pay/`. Every one reads the pin and nothing else. Anything else is read by the foreman, never run, so write it as steps. Pick a command whose output settles the claim, not one that only shows the quoted line exists.
 - **An absence claim** has nothing to quote: write `quote:` with a fenced line saying what you searched for, `line: 0`, and the folder you searched as the `path`.
 - At most three findings for one root cause. Name the cause in `root:` and list the other places in the claim.
