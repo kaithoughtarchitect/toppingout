@@ -4501,7 +4501,7 @@ def kit_rack() -> str:
     bays = [("need", "Needs", "", [("claude", "#D97757", "Claude Code"), ("git", "#F03C2E", "git"), ("nodedotjs", "#5FA04E", "Node 18+"),
                                     ("python", "#3776AB", "Python 3.9+"), ("gnubash", "#4EAA25", "Bash")]),
             ("full", "Full checks", "add after setup", [("openai", "", "A second model family, e.g. Codex"), ("img:greptile", "", "Greptile"),
-                                                         ("img:openrouter", "", "OpenRouter key, optional")]),
+                                                         ("img:openrouter", "", "OpenRouter key")]),
             ("night", "Unattended", "runs and night shifts", [("img:orca", "", "Orca")])]
     return "".join(f'<div class="kbay {k}"><span class="kbh"><b>{t}</b>' + (f"<small>{sub}</small>" if sub else "") + "</span><ul>"
                    + "".join(f"<li>{brand_mark(m, c)}<span>{esc(n)}</span></li>" for m, c, n in items) + "</ul></div>" for k, t, sub, items in bays)
@@ -9539,7 +9539,7 @@ class Site:
                   ("python", "python", "#3776AB", "Python 3.9+"), ("bash", "gnubash", "#4EAA25", "Bash")]),
                 ("later", "Add after setup", "the full checks",
                  [("codex", "openai", "", "A second model family, e.g. Codex"), ("greptile", "img:greptile", "", "Greptile"),
-                  ("openrouter", "img:openrouter", "", "OpenRouter key, optional")]),
+                  ("openrouter", "img:openrouter", "", "OpenRouter key")]),
                 ("night", "For unattended runs", "and night shifts", [("orca", "img:orca", "", "Orca")])]
         short = {"codex": "a second model family", "openrouter": "an OpenRouter key"}
         bay_html = "".join(
@@ -10244,7 +10244,7 @@ class Site:
                   [("Claude Code", "need", "the foreman"), ("Orca", "night", "")]),
                  ("Builders", "My picks, not requirements. <b>Any model can build.</b>", None),
                  ("Checks", "Someone else reviews every job.",
-                  [("Codex", "later", "the second family"), ("Greptile", "later", "PR review rounds"), ("OpenRouter", "later", "the key, optional"),
+                  [("Codex", "later", "the second family"), ("Greptile", "later", "PR review rounds"), ("OpenRouter", "later", "the key: plan check readers, councils, voice"),
                    ("Antigravity", "later", "extra Gemini seat")]),
                  ("Plumbing", "Records, merge, installer, board.",
                   [("Git", "need", ""), ("GitHub and gh", "later", ""), ("Node", "need", "22 here, min 18"), ("Python 3", "need", "3.12 here, min 3.9")])]
