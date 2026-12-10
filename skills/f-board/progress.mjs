@@ -15,7 +15,7 @@
  * - The job file is found by its J-number in foreman/jobs/, then foreman/completed-jobs/**. Its records are every
  *   file named JOB-<N>-* under work-sessions/ (a job spans day folders).
  * - The step list is built for this job: QUICK has no lens inspection, a repo whose profile says
- *   "PR review bot: none" has no Greptile step, a master builder has no gate 2 review and has base-vs-head instead.
+ *   "PR review bot: none" has no review bot step (Greptile's, or cubic's where the profile says cubic), a master builder has no gate 2 review and has base-vs-head instead.
  *   A decision job has no bar.
  * - Five bands (setup 10, plan 15, build 45, checks 20, close 10), each shared equally between its steps.
  *   Done steps are summed; nothing is inferred from position.
@@ -26,7 +26,7 @@
  *   foreman and builder crew, its work order's review file exists. Other commits on the branch show as repairs.
  * - Two grades. Verified: what the session can't write (git ancestry, the PR and CI as `gh` reports them, a
  *   dispatcher's receipt). Recorded: files the session writes (reviews, the ledger, the job file).
- * - The checks band binds to the head it checked. The ledger, base-vs-head, Greptile and CI are stale (not counted)
+ * - The checks band binds to the head it checked. The ledger, base-vs-head, the review bot's rounds and CI are stale (not counted)
  *   when the head has moved since. Gate 2 and the two inspections are stale when the head has moved and no later
  *   review record reads the new head (METHOD.md §8 step 5: nobody signs off their own repair).
  *   A merge that only brings main into the branch is not the job's own commit: those checks stand, CI must be at the head.
@@ -229,7 +229,22 @@ function lockIsFor(lock, job) {
   return job.board ? idNorm(lock.job) === idNorm(job.board) : idNorm(lock.job) === String(job.n);
 }
 
-/** The repo profile's rows this script reads. Missing profile: Greptile applies, origin/main is tried. */
+/** The repo profile's rows this script reads. Missing profile: Greptile applies, origin/main is tried.
+ *  `botKind` is which bot's rounds count, from the "PR review bot" row (see reviewBot). */
+/**
+ * Which PR review bot a profile row names: {bot, botKind}. A row that starts with `none` has no bot. Otherwise
+ * the row must name exactly one of Greptile and cubic, anywhere in it. A row that names both (the template's
+ * unfilled row does) or neither is "unreadable": never a silent Greptile. No row at all is an older profile: Greptile.
+ */
+export function reviewBot(row) {
+  const text = String(row || "");
+  if (blank(text)) return { bot: true, botKind: "greptile" };
+  if (/^[\s`*]*none\b/i.test(text)) return { bot: false, botKind: null };
+  const g = /greptile/i.test(text), c = /\bcubic\b/i.test(text);
+  if (g !== c) return { bot: true, botKind: g ? "greptile" : "cubic" };
+  return { bot: true, botKind: "unreadable" };
+}
+
 function readProfile(root, given, job) {
   let files = [];
   if (given) files = [resolve(given)];
@@ -238,12 +253,12 @@ function readProfile(root, given, job) {
   }
   const texts = files.map((f) => { try { return { f, t: read(f) }; } catch { return null; } }).filter(Boolean);
   const mine = texts.find((x) => job.target && x.t.includes(job.target)) || texts[0];
-  if (!mine) return { file: null, bot: true, remote: null, main: null };
+  if (!mine) return { file: null, bot: true, botKind: "greptile", remote: null, main: null };
   const row = (name) => { const m = new RegExp(`^\\|\\s*${reEsc(name)}\\s*\\|([^\\n]*)`, "im").exec(mine.t); return m ? m[1] : ""; };
   const tr = row("Target repo");
   return {
     file: mine.f,
-    bot: !/^[\s`*]*none\b/i.test(row("PR review bot")),
+    ...reviewBot(row("PR review bot")),
     remote: (/remote\s+`([^`<]+)`/.exec(tr) || [])[1] || null,
     main: (/main branch\s+`([^`<]+)`/.exec(tr) || [])[1] || null,
   };
@@ -290,17 +305,21 @@ function records(root, job) {
   };
 }
 
-/** Which round an adjudication file records: lens, independent, or greptile with its round number. */
+/** Which round an adjudication file records: lens, independent, or a review bot's (greptile, cubic) with its round number. */
 function adjudicationKind(a, text) {
   const name = a.rest.toUpperCase();
   const g = /GREPTILE-?(\d+)?/.exec(name);
   if (g) return { kind: "greptile", round: Number(g[1] || 1) };
+  const c = /CUBIC-?(\d+)?/.exec(name);
+  if (c) return { kind: "cubic", round: Number(c[1] || 1) };
   if (/LENS/.test(name)) return { kind: "lens" };
   if (/XREVIEW|INDEPENDENT/.test(name)) return { kind: "independent" };
   const heading = (text.split(/\r?\n/).find((l) => l.startsWith("#")) || "");
   if (heading.includes("|")) return { kind: null };   // the template's unfilled heading names all three
   const gr = /Greptile round\s*(\d+)/i.exec(heading);
   if (gr) return { kind: "greptile", round: Number(gr[1]) };
+  const cr = /Cubic round\s*(\d+)/i.exec(heading);
+  if (cr) return { kind: "cubic", round: Number(cr[1]) };
   if (/lens inspection/i.test(heading)) return { kind: "lens" };
   if (/independent inspection/i.test(heading)) return { kind: "independent" };
   return { kind: null };
@@ -577,22 +596,33 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
   else if (pr.none) steps.push(step("checks", "pr", "PR opened", "todo", null, "no PR for the branch"));
   else if (pr.state === "CLOSED") steps.push(step("checks", "pr", "PR opened", "failed", null, `PR #${pr.number} was closed without merging`));
   else steps.push(step("checks", "pr", "PR opened", "done", "verified", ""));
-  if (prof.bot) {
-    const rounds = adjs.filter((x) => x.kind === "greptile").sort((a, b) => b.round - a.round || b.a.mtime - a.a.mtime);
+  if (prof.bot && prof.botKind === "unreadable") {
+    // the row names both bots or neither: say so on the line, and count nothing for it
+    steps.push(step("checks", "review-bot", "PR review bot rounds", "failed", null, "the repo profile's PR review bot row is unreadable: it must name one of Greptile, cubic or none"));
+  } else if (prof.bot) {
+    // one step, for the profile's bot: Greptile's rounds, or cubic's. The other bot's files are never counted.
+    const id = prof.botKind, label = id === "cubic" ? "cubic rounds" : "Greptile rounds", who = id === "cubic" ? "cubic" : "Greptile";
+    const rounds = adjs.filter((x) => x.kind === id).sort((a, b) => b.round - a.round || b.a.mtime - a.a.mtime);
     const last = rounds[0];
-    if (!last) steps.push(step("checks", "greptile", "Greptile rounds", "todo", null, "no Greptile round adjudicated"));
-    else if (!last.res) steps.push(step("checks", "greptile", "Greptile rounds", "todo", null, `round ${last.round} has no result line: the loop has not exited`));
-    else if (last.res.result === "fail") steps.push(step("checks", "greptile", "Greptile rounds", "failed", null, `round ${last.round} says fail`));
-    else if (!last.res.head) steps.push(step("checks", "greptile", "Greptile rounds", "todo", null, `round ${last.round}'s result names no head sha`));
+    if (!last) steps.push(step("checks", id, label, "todo", null, `no ${who} round adjudicated`));
+    else if (!last.res) steps.push(step("checks", id, label, "todo", null, `round ${last.round} has no result line: the loop has not exited`));
+    else if (last.res.result === "fail") steps.push(step("checks", id, label, "failed", null, `round ${last.round} says fail`));
+    else if (!last.res.head) steps.push(step("checks", id, label, "todo", null, `round ${last.round}'s result names no head sha`));
     else {
       let grade = "recorded";
       if (pr && !pr.none && pr.number && same(last.res.head, head || last.res.head)) {
-        const r = gh(["api", `repos/{owner}/{repo}/pulls/${pr.number}/reviews`], repo);
         try {
-          if (r && r.ok && JSON.parse(r.out).some((v) => v && v.user && /^greptile-apps/i.test(String(v.user.login || "")) && same(v.commit_id, last.res.head))) grade = "verified";
+          if (id === "cubic") {
+            // cubic's proof is its review check, by name, on that head: a clean re-review may post no review at all
+            const r = gh(["api", `repos/{owner}/{repo}/commits/${last.res.head}/check-runs?per_page=100`], repo);
+            if (r && r.ok && (JSON.parse(r.out).check_runs || []).some((v) => v && v.app && v.app.slug === "cubic-dev-ai" && /^cubic\s*[\u00b7.\-]\s*AI code reviewer$/i.test(String(v.name || "").trim()) && v.status === "completed" && v.conclusion === "success" && same(v.head_sha, last.res.head))) grade = "verified";
+          } else {
+            const r = gh(["api", `repos/{owner}/{repo}/pulls/${pr.number}/reviews`], repo);
+            if (r && r.ok && JSON.parse(r.out).some((v) => v && v.user && /^greptile-apps/i.test(String(v.user.login || "")) && same(v.commit_id, last.res.head))) grade = "verified";
+          }
         } catch { /* stays recorded */ }
       }
-      steps.push(bound("greptile", "Greptile rounds", last.res.head, grade));
+      steps.push(bound(id, label, last.res.head, grade));
     }
   }
   if (!pr) steps.push(step("checks", "ci", "CI green at the head", "unchecked", null, prWhy));
@@ -645,7 +675,7 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
     : `where: ${who} · ${build}${stopped ? ` · stopped: ${stopped}` : ""} · ${percent}% as of ${hhmm} (${grades})`;
 
   return { ...base0, bar: true, label: "share of steps done", percent, state: closed ? "closed" : stopped ? "stopped" : "running", stopped,
-    head, head_from: headFrom || null, base, repo, profile: prof.file, review_bot: prof.bot,
+    head, head_from: headFrom || null, base, repo, profile: prof.file, review_bot: prof.bot, review_bot_name: prof.bot ? (prof.botKind === "cubic" ? "cubic" : prof.botKind === "greptile" ? "Greptile" : "unreadable") : null,
     tasks: tasksOut, repairs, counts, bands, steps, where };
 }
 
@@ -727,7 +757,7 @@ function selfTest() {
     ].join("\n");
     const jobPath = join(root, "foreman", "jobs", `JOB_2026-12-04_demo-${n}.md`);
     writeFileSync(jobPath, jobText());
-    writeFileSync(join(root, "foreman", "REPO-PROFILE-demo.md"), `# Repo profile\n\n| Field | Value |\n|---|---|\n| Target repo | \`${repo}\`, remote \`origin\` (usually \`origin\`), main branch \`main\` |\n| PR review bot | ${o.noBot ? "`none`: the owner's reason, quoted" : "`Greptile` (a requirement)"} |\n`);
+    writeFileSync(join(root, "foreman", "REPO-PROFILE-demo.md"), `# Repo profile\n\n| Field | Value |\n|---|---|\n| Target repo | \`${repo}\`, remote \`origin\` (usually \`origin\`), main branch \`main\` |\n| PR review bot | ${o.botRow !== undefined ? o.botRow : o.noBot ? "`none`: the owner's reason, quoted" : o.cubic ? "`cubic` (the cubic app installed on the repo)" : "`Greptile` (a requirement)"} |\n`);
     const w = (dayDir, name, body) => { const p = join(dayDir, name); writeFileSync(p, body); return p; };
     const mark = (res = "pass", at = headSha) => `**result:** ${res} · **head:** \`${at}\`\n`;
     const files = {
@@ -744,10 +774,12 @@ function selfTest() {
       ledger: w(day2, `JOB-${n}-ACCEPTANCE-LEDGER.md`, `# J${n}: acceptance ledger (pre-merge)\n\n**By:** the foreman. **Final reviewed head:** \`${headSha}\` on \`j${n}-work\`. **Base:** \`${baseSha}\`.\n\n| ID | Risk | Requirement / VP (verbatim) | Result | Achieved mode | Evidence at the final head |\n|---|---|---|---|---|---|\n| R1 | P1 | it works | PASS | executed test | t |\n| VP1 | P1 | it holds | PENDING | CI | run |\n`),
       greptile: w(day2, `JOB-${n}-GREPTILE-1-ADJUDICATION.md`, `# J${n}: Greptile round 1 (f-greploop, on the open PR): adjudication\n\nScore ${o.greptileScore || "5/5"}.\n\n${mark()}`),
     };
+    if (o.cubic) { rmSync(files.greptile); delete files.greptile; files.cubic = w(day2, `JOB-${n}-CUBIC-1-ADJUDICATION.md`, `# J${n}: Cubic round 1 (f-cubicloop, on the open PR): adjudication\n\nCheck success, 1 issue. Score 4/5.\n\n${mark()}`); }
     if (master) for (const k of ["wo1", "r2", "r3", "r4", "gate2"]) rmSync(files[k]);
     if (quick) { rmSync(files.lens); rmSync(files.lensRecord); }
     const ghFake = (state) => (args) => {
-      if (args[0] === "api") return { ok: true, out: JSON.stringify(state.greptile ? [{ user: { login: "greptile-apps[bot]" }, commit_id: state.greptile }] : []), err: "" };
+      if (args[0] === "api" && /\/check-runs/.test(args[1])) return { ok: true, out: JSON.stringify({ total_count: (state.cubicChecks || []).length, check_runs: state.cubicChecks || [] }), err: "" };
+      if (args[0] === "api") return { ok: true, out: JSON.stringify(state.greptile ? [{ user: { login: "greptile-apps[bot]" }, commit_id: state.greptile }] : state.cubicReview ? [{ user: { login: "cubic-dev-ai[bot]" }, commit_id: state.cubicReview }] : []), err: "" };
       if (state.none) return { ok: false, out: "", err: "no pull requests found for branch" };
       return { ok: true, err: "", out: JSON.stringify({ number: 41, state: state.pr || "OPEN", headRefName: state.branch || `j${n}-work`, headRefOid: state.oid || g(repo, "rev-parse", `j${n}-work`), mergeCommit: state.merge ? { oid: state.merge } : null,
         statusCheckRollup: state.checks || [{ name: "checks", status: "COMPLETED", conclusion: "SUCCESS" }], url: "u" }) };
@@ -841,6 +873,41 @@ function selfTest() {
     t("a Greptile round with no result line means the loop has not exited", () => { const f = fixture(); writeFileSync(f.files.greptile, "# J7: Greptile round 1 (f-greploop, on the open PR): adjudication\n\nScore 3/5.\n"); return st(f.run(), "greptile") === "todo"; });
     t("the latest Greptile round decides", () => { const f = fixture(); f.w(f.day2, "JOB-7-GREPTILE-2-ADJUDICATION.md", "# J7: Greptile round 2 (f-greploop, on the open PR): adjudication\n"); return st(f.run(), "greptile") === "todo"; });
     t("a Greptile review of this head on the PR makes the step verified", () => { const f = fixture(); return f.run({ state: { greptile: f.headSha } }).steps.find((s) => s.id === "greptile").grade === "verified"; });
+
+    // the other review bot: a profile that says cubic counts cubic's rounds the same way, and only those
+    const cubicStep = (r) => r.steps.find((s) => s.id === "cubic") || {};
+    const cubicCheck = (sha, o = {}) => ({ app: { slug: "cubic-dev-ai" }, name: "cubic \u00b7 AI code reviewer", head_sha: sha, status: "completed", conclusion: "success", ...o });
+    t("PR review bot cubic: a cubic step where the Greptile one was, same sum", () => { const r = fixture({ cubic: true }).run();
+      return ids(r) === STANDARD.replace(",greptile,", ",cubic,") && st(r, "cubic") === "done" && cubicStep(r).label === "cubic rounds" && cubicStep(r).grade === "recorded" && r.review_bot === true && r.review_bot_name === "cubic" && r.percent === 90; });
+    t("a Greptile profile still says so, and none says null", () => r0.review_bot_name === "Greptile" && fixture({ noBot: true }).run().review_bot_name === null);
+    t("no cubic round adjudicated is a todo", () => { const f = fixture({ cubic: true }); rmSync(f.files.cubic); const r = f.run(); return st(r, "cubic") === "todo" && r.percent < 90; });
+    t("a cubic round with no result line means the loop has not exited", () => { const f = fixture({ cubic: true }); writeFileSync(f.files.cubic, "# J7: Cubic round 1 (f-cubicloop, on the open PR): adjudication\n\nCheck success, 2 issues.\n"); return st(f.run(), "cubic") === "todo"; });
+    t("the latest cubic round decides", () => { const f = fixture({ cubic: true }); f.w(f.day2, "JOB-7-CUBIC-2-ADJUDICATION.md", "# J7: Cubic round 2 (f-cubicloop, on the open PR): adjudication\n"); return st(f.run(), "cubic") === "todo"; });
+    t("a cubic round that says fail is failed", () => { const f = fixture({ cubic: true }); writeFileSync(f.files.cubic, `# J7: Cubic round 1 (f-cubicloop, on the open PR): adjudication\n\n${f.mark("fail")}`); return st(f.run(), "cubic") === "failed"; });
+    t("a cubic round is read from its heading when the file has an older name", () => { const f = fixture({ cubic: true }); const body = read(f.files.cubic); rmSync(f.files.cubic); f.w(f.day2, "ADJUDICATION-3.md", body); return st(f.run(), "cubic") === "done"; });
+    t("a cubic round at an older head is stale", () => { const f = fixture({ cubic: true }); commit(f.repo, "late.txt", "l\n", "late fix"); return st(f.run(), "cubic") === "stale"; });
+    t("cubic's completed, successful check on this head makes the step verified", () => { const f = fixture({ cubic: true }); return cubicStep(f.run({ state: { cubicChecks: [cubicCheck(f.headSha)] } })).grade === "verified"; });
+    t("a cubic review alone doesn't verify it: the check run is the proof", () => { const f = fixture({ cubic: true }); return cubicStep(f.run({ state: { cubicReview: f.headSha } })).grade === "recorded"; });
+    t("cubic's check on another head, still running, failed, or another app's check verifies nothing", () => { const f = fixture({ cubic: true });
+      return [cubicCheck(f.baseSha), cubicCheck(f.headSha, { status: "in_progress", conclusion: null }), cubicCheck(f.headSha, { conclusion: "failure" }), cubicCheck(f.headSha, { app: { slug: "github-actions" } })]
+        .every((c) => cubicStep(f.run({ state: { cubicChecks: [c] } })).grade === "recorded"); });
+    t("another cubic check on this head is not the review check: it verifies nothing", () => { const f = fixture({ cubic: true });
+      return [cubicCheck(f.headSha, { name: "cubic \u00b7 Auto-fix" }), cubicCheck(f.headSha, { name: undefined })].every((c) => cubicStep(f.run({ state: { cubicChecks: [c] } })).grade === "recorded")
+        && cubicStep(f.run({ state: { cubicChecks: [cubicCheck(f.headSha, { name: "cubic . AI code reviewer" })] } })).grade === "verified"; });
+
+    // the profile's row: one bot named, or it is unreadable; never a silent Greptile
+    t("the row is read by the one bot it names, wherever in the row", () => reviewBot("`cubic` (auto-fix off)").botKind === "cubic" && reviewBot("the cubic app, installed 2026-12-10").botKind === "cubic" && reviewBot("`Greptile` (a requirement: the Greptile app; `/f-greploop`). `none` only with the owner's recorded reason").botKind === "greptile"
+      && reviewBot("we use Greptile").botKind === "greptile" && reviewBot("`none`: the owner prefers cubic later").bot === false && reviewBot("").botKind === "greptile" && reviewBot(undefined).botKind === "greptile" && reviewBot("`/f-cubicloop` on every PR").botKind === "unreadable");
+    t("a row that names both bots, or neither, is unreadable", () => reviewBot("`Greptile` (the Greptile app) or `cubic` (the cubic app)").botKind === "unreadable" && reviewBot("`Greptile`, moved from cubic").botKind === "unreadable"
+      && reviewBot("CodeRabbit").botKind === "unreadable" && reviewBot("yes").botKind === "unreadable");
+    t("the template's own unfilled row is unreadable until someone fills it", () => { const m = /^\|\s*PR review bot\s*\|([^\n]*)/im.exec(read(join(dirname(SELF), "..", "..", "templates", "REPO-PROFILE.md"))); return !!m && reviewBot(m[1]).botKind === "unreadable"; });
+    t("an unreadable row is a failed step with its reason on the line, and no bot's rounds are counted", () => { const r = fixture({ botRow: "`Greptile` (the Greptile app) or `cubic` (the cubic app)" }).run(); const s = r.steps.find((x) => x.id === "review-bot");
+      return !!s && s.state === "failed" && /unreadable/.test(s.why) && !ids(r).includes("greptile") && !ids(r).includes("cubic,") && r.review_bot_name === "unreadable" && r.percent < 90 && r.where.includes("PR review bot row is unreadable"); });
+    t("a row that names another tool is unreadable too, never Greptile", () => { const r = fixture({ botRow: "CodeRabbit" }).run(); return st(r, "review-bot") === "failed" && !ids(r).includes("greptile"); });
+    t("a profile with no PR review bot row at all is an older profile: Greptile", () => { const f = fixture(); const p = join(f.root, "foreman", "REPO-PROFILE-demo.md"); writeFileSync(p, read(p).split("\n").filter((l) => !/PR review bot/.test(l)).join("\n")); const r = f.run(); return st(r, "greptile") === "done" && r.review_bot_name === "Greptile"; });
+    t("a Greptile round's file is not a cubic round, and a cubic one is not a Greptile round", () => { const a = fixture({ cubic: true }); const body = read(a.files.cubic); rmSync(a.files.cubic); a.w(a.day2, "JOB-7-GREPTILE-1-ADJUDICATION.md", `# J7: Greptile round 1 (f-greploop, on the open PR): adjudication\n\n${a.mark()}`);
+      const b = fixture(); rmSync(b.files.greptile); b.w(b.day2, "JOB-7-CUBIC-1-ADJUDICATION.md", body.replace(a.headSha, b.headSha));
+      return st(a.run(), "cubic") === "todo" && !ids(a.run()).includes("greptile") && st(b.run(), "greptile") === "todo" && !ids(b.run()).includes("cubic"); });
 
     // older names, and day folders
     t("a job's records are found across day folders", () => dirname(full.files.r3) !== dirname(full.files.r4) && st(r0, "task-T2") === "done" && st(r0, "task-T3") === "done");

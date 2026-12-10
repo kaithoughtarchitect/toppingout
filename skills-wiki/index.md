@@ -20,6 +20,7 @@ relates:
   - f-comply
   - f-inspect
   - f-greploop
+  - f-cubicloop
   - f-audit
   - f-night-shift
   - orca-pi-connect
@@ -93,6 +94,7 @@ The method itself: `../README.md` → `../METHOD.md`. The whole flow as a pictur
 ## PR and merge
 
 - [[f-greploop]]: Run an open pull request through Greptile's review, up to three rounds
+- [[f-cubicloop]]: Run an open pull request through cubic's review, up to three rounds
 
 ## Close
 

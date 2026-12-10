@@ -21,7 +21,7 @@ When a job's build is finished and its tests pass, before the pull request is op
 
 ## Not for
 
-The independent inspection (pack-review → xreview → adjudicate), not a review of an open PR (f-greploop).
+The independent inspection (pack-review → xreview → adjudicate), not a review of an open PR (f-greploop, f-cubicloop).
 
 ## It's working if
 
@@ -74,5 +74,5 @@ Yes: `/f-lens` still works.
 
 ## Connections
 
-- Leads to: f-greploop, pack-review
+- Leads to: f-cubicloop, f-greploop, pack-review
 - Uses: lens-code, lens-comments, lens-errors, lens-instructions, lens-loose-ends, lens-migrations, lens-simplify, lens-tests, lens-types

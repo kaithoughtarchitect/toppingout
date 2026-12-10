@@ -95,7 +95,7 @@ _Helper agents used (mechanical work only, inside the file list):_ <none, or wha
 | Lens inspection (`/f-inspect`, fresh lens agents) | | | | |
 | Independent inspection (`/xreview`, another family, seated by the dispatcher) | | | | |
 | Fix review (fixes no reviewer specified, through the dispatcher, another family) | | | | |
-| Greptile rounds (`/f-greploop`, max 3; the round table in the skill) | | score per round | | |
+| Review bot rounds (`/f-greploop`, or `/f-cubicloop` on cubic; max 3; the round table in the skill) | | score per round (cubic: check result per round) | | |
 
 ## Phase 7: Verification
 
@@ -122,7 +122,7 @@ _Helper agents used (mechanical work only, inside the file list):_ <none, or wha
 | Gate 2 | | |
 | Lens inspection | | |
 | Independent inspection | | |
-| PR, Greptile and CI | | |
+| PR, review bot and CI | | |
 
 ### Verification points
 

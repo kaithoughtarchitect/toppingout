@@ -8,7 +8,7 @@ description: >
   exists yet and none is needed: this runs before the PR is prepared. Never
   fixes, never gives a verdict, never commits or pushes. Not the independent
   inspection (pack-review → xreview → adjudicate), not a review of an open PR
-  (f-greploop). Also answers to its old name, /f-lens.
+  (f-greploop, f-cubicloop). Also answers to its old name, /f-lens.
 argument-hint: "<base sha>..<final head sha> [worktree]"
 allowed-tools: ["Bash", "Glob", "Grep", "Read", "Task"]
 ---

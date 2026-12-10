@@ -383,7 +383,7 @@ STEP_NOTES = {
     'Build': ('brick', 'The builder does one small task at a time, writing the test first. The foreman reviews every change.', "The foreman's work orders.", 'Code and tests, one commit per task.', 'A test that fails only on the new code stops the work.', []),
     'Inspect': ('lens', 'Two separate checks of the finished work. Fresh reviewers look for problems, then a model from another company reads it cold. Reviewers report problems; they never fix them.', 'The changes, and a brief with every model name taken out.', 'Findings, never fixes. Accepted fixes go back to the builder as a work order.', 'Both checks run, even when the first finds nothing.', []),
     'Open the PR': ('pr', 'The work goes up for review as a pull request, with a description checked against what was actually built.', 'The final changes and test runs.', 'The pull request.', 'Only under your /goal, or on your OK.', []),
-    'Review the PR': ('review', 'Greptile reviews the pull request. Each finding is checked, the builder fixes it, and the tests run again.', "The review's findings.", 'Fix commits, pushed with your word or your /goal.', 'Three rounds at most.', []),
+    'Review the PR': ('review', 'Your PR review bot, Greptile or cubic, reviews the pull request. Each finding is checked, the builder fixes it, and the tests run again.', "The review's findings.", 'Fix commits, pushed with your word or your /goal.', 'Three rounds at most.', []),
     'Merge': ('merge', 'The work is merged, and the result is checked against what was reviewed.', 'The reviewed branch.', 'The merge.', 'Only under your /goal, or on your OK.', []),
     'Close': ('flag', 'The job is checked against every requirement, then wrapped up: a short report, the lessons saved, any change of plan checked against the open tickets, the board updated, and notes for the next job.', 'The acceptance ledger and the job file.', 'Logbook cards, stale tickets put to you on the board, the board close, the handover and the next opener.', 'Every requirement has passed, with nothing left for later.', [('writes', 'logbook'), ('writes', 'board'), ('writes', 'handover'), ('writes', 'opener')]),
 }
@@ -399,7 +399,7 @@ STEP_SHORT = {
     'Build': ('One small task at a time, test first.', 'A test that breaks stops the work.'),
     'Inspect': ('Two reviews: a fresh AI session, then an AI from another company.', 'Both run, always.'),
     'Open the PR': ('The work goes up as a pull request.', 'Only under your /goal, or on your word.'),
-    'Review the PR': ('Greptile reviews it; findings get fixed.', 'Three rounds at most.'),
+    'Review the PR': ('Greptile or cubic reviews it; findings get fixed.', 'Three rounds at most.'),
     'Merge': ('Merged, then checked against what was reviewed.', 'Only under your /goal, or on your word.'),
     'Close': ('Every requirement checked, notes left for the next job.', 'Nothing left for later.'),
 }
@@ -723,7 +723,7 @@ ORDER_MAP = {
     "Build": ["Work order 1: setup and t0", "Scoping", "The plan and gate 1", "Write the work order", "Pass the pointer", "Build it", "Review it"],
     "Inspect": ["Base versus head", "Gate 2", "Lens inspection", "Check every finding", "Fix what was accepted", "Pack the review", "Cross-model review", "Adjudicate", "Final re-run and the ledger"],
     "Open the PR": ["PR body", "Open the PR"],
-    "Review the PR": ["Greptile rounds", "PR description check"],
+    "Review the PR": ["Review bot rounds", "PR description check"],
     "Merge": ["Merge", "Clean up"],
     "Close": ["Close the job", "Dev report", "Next-ticket decision", "Confirm the next job", "Ground investigation", "Board close", "Shift handover and opener", "Top out (when the head is reached)", "Push the records", "How the next job runs"],
 }
@@ -759,7 +759,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Final re-run and the ledger': 'Everything again at the final commit, and a page check in a browser for any screen the job changed. Every requirement passes, or no PR.',
     'PR body': 'Titled J<N> · board <id>: what it delivers. What changed, the proof, the limits, the review record.',
     'Open the PR': 'Pushed and opened. Opening is not merging.',
-    'Greptile rounds': 'Scored out of 5, findings fixed. Three rounds at most.',
+    'Review bot rounds': 'Greptile or cubic reads the PR; findings fixed. Three rounds at most.',
     'PR description check': 'Re-read against the final code before you are asked to merge.',
     'Merge': 'Then checked: what landed is what was reviewed.',
     'Clean up': 'Branch and worktrees removed. The tracker waits for your word.',
@@ -810,7 +810,7 @@ REPO_JOB = {
         ("JOB-<N>-ACCEPTANCE-LEDGER.md", "JOB-<N>-ACCEPTANCE-LEDGER.md", "Every requirement, passed with its evidence at the final head.", ["foreman"], ["master"])]),
     "Open the PR": ("", [
         ("JOB-<N>-ACCEPTANCE-LEDGER.md", "the PR body", "What changed, the proof at the final head and the review record. It is scanned for builder names first.", ["foreman"], ["master"])]),
-    "Review the PR": ("Greptile's accepted findings become fix commits on the pull request, in your product.", [
+    "Review the PR": ("The review bot's accepted findings become fix commits on the pull request, in your product.", [
         ("JOB-<N>-WORK-ORDER-<m>.txt", "JOB-<N>-WORK-ORDER-<m>.txt, -REPORT.md, -REVIEW.md", "A repair work order for each finding the foreman accepts.", ["foreman", "builder"], None),
         ("JOB-<N>-ACCEPTANCE-LEDGER.md", "JOB-<N>-ACCEPTANCE-LEDGER.md, the PR body", "Both brought up to date at the new head, with each round's score.", ["foreman"], ["master"])]),
     "Merge": ("Nothing new is written to your records. The pull request lands the product change on main, then the job's own copies of the code are removed.", []),
@@ -940,7 +940,7 @@ ROUTE_YES = {
 # marks a step carries that are not a smaller step's own word: (kind, the word, the line). RULES.md act 10.
 ROUTE_YES_MORE = {
     "Review the PR": [("carried", "", "Rounds 1 to 3, and the pushes of their reviewed repair commits, run on the yes that opened the PR."),
-                      ("word", "greploop", "A fourth round needs your word, each time. A /goal never covers it.")],
+                      ("word", "greploop", "A fourth round needs your word, each time (cubicloop where the review bot is cubic). A /goal never covers it.")],
 }
 ROUTE_NOYES = {"Shape the idea": "No yes to give here. It asks, you answer."}
 # what each step hands on, as the home page's OUT dockets name it
@@ -951,9 +951,9 @@ ROUTE_OUT = {"Shape the idea": "A brief", "Write the plan": "The blueprint", "Ch
 ROUTE_ROLE = {"Cold read of the blueprint": "others"}
 # RULES.md, "The one exception: an autonomous run": what the goal is the owner's word for, and "It never covers"
 ROUTE_COVERS = ["the go that starts the job", "the job's own survey answers, marked for you to review", "pushing the branch and opening the PR",
-                "Greptile rounds 1 to 3 and their repair pushes", "the walkthrough the ticket asks for", "the merge", "the records pushes",
+                "review bot rounds 1 to 3 and their repair pushes", "the walkthrough the ticket asks for", "the merge", "the records pushes",
                 "confirming the next job"]
-ROUTE_NEVER = ["a ticket-tracker transition", "a message to a stakeholder", "a force push", "a fourth Greptile round", "spend over the cap the goal names",
+ROUTE_NEVER = ["a ticket-tracker transition", "a message to a stakeholder", "a force push", "a fourth review bot round", "spend over the cap the goal names",
                "an edit outside the ticket's files, or a migration, unless your repo profile holds a standing grant",
                "adding, removing or splitting other jobs on the board", "topping out a board with jobs left", "picking the next head"]
 # Labels that group a long step's smaller steps: {step: {index of the first smaller step in the group: (label, line)}}
@@ -1002,6 +1002,7 @@ GLOSSARY = [
     ("Model family", "AI models from one company. A reviewer from another family has different blind spots."),
     ("Pull request (PR)", "A request to merge the job's branch, where the change is reviewed before it lands."),
     ("Greptile", "An automated pull-request reviewer. It reviews each pull request, up to three rounds."),
+    ("cubic", "An automated pull-request reviewer, used in place of Greptile where the repo profile says so. Up to three rounds on each pull request."),
     ("Acceptance ledger", "Every requirement with its check and its result. Every row must pass before the job closes."),
     ("Opener, handover", "What one session leaves the next: a short opener to paste, and the notes on where the job ended."),
     ("D- decisions", "Design decisions in the plan, labelled D- and a letter, each settled down to the exact detail before a work order uses it."),
@@ -1020,7 +1021,7 @@ HEAD_DEF = "The product outcome a board builds to, for example &ldquo;checkout w
 # Where a glossary word appears on a step page, its first use carries the definition on hover (pattern, glossary word)
 GLOSS_HINTS = [(r"\bcold(?: read)?\b", "Cold read"), (r"\bwork orders?\b", "Work order"), (r"\bworktrees?\b", "Worktree"), (r"\bt0\b", "t0"),
                (r"\bbase versus head\b", "Base versus head"), (r"\bgate [12]\b", "Gate 1, gate 2"), (r"\bblueprint\b", "Blueprint"),
-               (r"\b(?:opener|handover)\b", "Opener, handover"), (r"\bledger\b", "Acceptance ledger"), (r"\bGreptile\b", "Greptile"),
+               (r"\b(?:opener|handover)\b", "Opener, handover"), (r"\bledger\b", "Acceptance ledger"), (r"\bGreptile\b", "Greptile"), (r"\bcubic\b", "cubic"),
                (r"\bsafety fact\b", "Safety fact"), (r"\bcards in force\b", "Cards in force"), (r"/goal\b", "/goal"), (r"\blens\b", "Lens"),
                (r"\badjudicate\b", "Adjudicate"), (r"\bhead\b", "Head"), (r"\b(?:top out|next heads)\b", "Top out, next heads")]
 HEAD_HINT = f'<span class="gt" tabindex="0" title="Head: {HEAD_DEF}">head</span>'
@@ -2045,6 +2046,9 @@ SK_FACTS = {
     "f-greploop": (["Review the PR"], "", [("sess", "By itself, right after the PR opens. The yes that opened the PR covers rounds 1 to 3."),
                                            ("you", "A fourth round needs your word.")],
                    ("Reviewed fix commits", "Each round recorded in the job file. Pushes are never forced, and it never merges."), False),
+    "f-cubicloop": (["Review the PR"], "where the review bot is cubic", [("sess", "By itself, right after the PR opens, in place of `/f-greploop`. The yes that opened the PR covers rounds 1 to 3."),
+                                            ("you", "A fourth round needs your word.")],
+                    ("Reviewed fix commits", "Each round recorded in the job file. It never resolves a thread, never asks cubic for a fix, and never merges."), False),
     "f-signoff": (["Close"], "", [("sess", "Without asking, once the merge is verified on main.")],
                   ("A closed job", "The job file moved to `foreman/completed-jobs/<YYYY-MM>/`, its Logbook cards, and the upkeep line"), False),
     "f-board": (["Start the shift", "Merge", "Close"], "or any time", [("sess", "At every board event: a job starts, may land, closes, halts or is added."),
@@ -3171,7 +3175,7 @@ PLAIN = {
          "fresh eyes that saw none of the work. The foreman or the master builder runs them, so they count as fresh, not as independent"),
         ("r", "**After the build: the independent inspection.** A fresh session of a different model family reads the whole change (`/xreview`)",
          "the one read from outside the crew. It is never skipped because the lens inspection found nothing"),
-        ("r", "**On the pull request: Greptile and CI.** Greptile reviews the pull request, three rounds at most; a fourth needs your word. CI runs everything again", "CI runs on a machine nobody in the job controls"),
+        ("r", "**On the pull request: the review bot and CI.** Greptile or cubic reviews the pull request, three rounds at most; a fourth needs your word. CI runs everything again", "CI runs on a machine nobody in the job controls"),
         ("n", "Every finding is reproduced before it is accepted or rejected. Accepted fixes are built test-first, and a security or concurrency fix goes back to the reviewer who found it before the merge. "
               "A job you agree to run as QUICK skips the lens inspection; the independent inspection still runs."),
     ],
@@ -3185,7 +3189,7 @@ PLAIN = {
         ("r", "Run the lens inspection with fresh agents that see only the diff, the plan and the ticket", "fresh eyes on every change"),
         ("r", "Run the independent inspection, in a fresh session of another model family", "the check it can't do itself"),
         ("r", "At the final head, the whole suite once, a page check in a browser for any screen it changed, then the acceptance ledger", "every requirement proven before the PR"),
-        ("r", "Open the PR, fix what Greptile finds that it accepts, and wait for CI", "CI runs everything again on a machine nobody in the job controls"),
+        ("r", "Open the PR, fix what the review bot (Greptile or cubic) finds that it accepts, and wait for CI", "CI runs everything again on a machine nobody in the job controls"),
         ("r", "You merge; it writes the report and closes the job", "the next job starts from its records"),
     ],
     "f-before-you-plan": [
@@ -3372,7 +3376,7 @@ PLAIN_HASH = {
     "i-job": "0dcd8cf8c3",
     "i-reads": "0dcd8cf8c3",
     "m-job": "01bdcc9b77",
-    "m-steps": "f53b4afb06",
+    "m-steps": "8bfd550f61",
     "f-job": "b3cac87d49",
     "f-before-you-plan": "ac3f147d05",
     "f-planning": "cc9465b88d",
@@ -3380,9 +3384,9 @@ PLAIN_HASH = {
     "f-reviewing-a-work-order": "863480abcd",
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",
-    "f-the-end-game": "db4b494c3d",
-    "f-talking-to-the-owner": "00a4e454b9",
-    "f-tool-hygiene": "9f36e5fffc",
+    "f-the-end-game": "fcbbc5b9e9",
+    "f-talking-to-the-owner": "157d1abc0f",
+    "f-tool-hygiene": "57c3613f73",
     "f-your-own-scorecard": "1aac6f628f",
     "b-job": "ffc33f1ee4",
     "b-before-the-job": "c986d78075",
@@ -3924,7 +3928,7 @@ FRONT = {
     "shift_stops": [
         "A security finding, or a critical one left unresolved",
         "The same failure still red after two repair rounds",
-        "Greptile under 5/5 after three rounds",
+        "The PR review bot not satisfied after three rounds",
         "A walkthrough failure it can't repair",
         "A question the cold second opinion doesn't settle",
         "The merge not matching what was reviewed",
@@ -3936,7 +3940,7 @@ FRONT = {
     ],
     "shift_never": [
         "A force push",
-        "A fourth Greptile round",
+        "A fourth review bot round",
         "Spend over the cap",
         "A message to a stakeholder, or a ticket-tracker change",
         "A file outside the ticket, or a migration, without your standing grant",
@@ -3990,7 +3994,7 @@ FRONT = {
         ("Build", "builder", False, []),
         ("Inspect", "inspectors", False, ["f-inspect", "pack-review", "xreview", "adjudicate"]),
         ("Open the PR", "foreman", True, []),
-        ("Review the PR", "foreman", True, ["f-greploop"]),
+        ("Review the PR", "foreman", True, ["f-greploop", "f-cubicloop"]),
         ("Merge", "foreman", True, []),
         ("Close", "foreman", True, ["f-signoff", "f-board"]),
     ],
@@ -4013,7 +4017,7 @@ FRONT = {
         ("pi", "", "Pi", "the plan check's readers", "The plan check's OpenRouter readers and agent-council, and the default builder harness."),
         ("openai", "", "Codex", "ChatGPT subscription", "The second model family: the codex CLI, signed in with ChatGPT, runs the independent review and the sol plan-check seat (GPT-6.2 Sol) at no per-call cost."),
         ("img:orca", "", "Orca", "the workspace", "Foreman and builder, side by side."),
-        ("img:greptile", "", "Greptile", "the review rounds", "Reviews every PR, up to three rounds."),
+        ("img:greptile", "", "Greptile", "the review rounds", "Reviews every PR, up to three rounds. cubic can take its place."),
         ("img:openrouter", "", "OpenRouter", "the key", "The plan check, the councils, and voice."),
         ("git", "#F03C2E", "Git", "the records", "Every job, plan and lesson is a file."),
         ("github", "", "GitHub and gh", "the merge", "Work reaches `main` only by pull request."),
@@ -5069,7 +5073,7 @@ def crews_pane() -> str:
             + lanes +
             '<ul class="crloop"><li>plan-check findings go back to the plan</li>'
             '<li><span class="c-fb">every accepted fix goes back to the builder, as a test-first work order</span><span class="c-mb">every accepted fix goes back to the build, test-first</span></li>'
-            '<li>Greptile: three rounds at most</li></ul>'
+            '<li>Greptile or cubic: three rounds at most</li></ul>'
             '<p class="rvnote">Every step in order, and what each one hands on: <a href="route.html">Order of works &rarr;</a></p></div>'
             '</section>')
 
@@ -8889,7 +8893,7 @@ class Site:
                 '<p class="sleep">Jobs and night shifts run here</p></section>'
                 '<div class="cm-link gh"><b>Pull requests</b><span>gh, signed in</span></div>'
                 f'<section class="cm-box gh"><header>{mark("github", "")}<div><b>GitHub</b><small>Where the work lands</small></div></header>'
-                '<ul><li>Work reaches <code>main</code> only by pull request.</li><li>Greptile reviews each one there.</li></ul></section></div>')
+                '<ul><li>Work reaches <code>main</code> only by pull request.</li><li>Greptile or cubic reviews each one there.</li></ul></section></div>')
         need = ('<div class="cspec"><div class="who">' + mark("server", "#E95420") + '<div><b>A small server</b><small>A VPS from any provider.</small></div></div>'
                 '<div class="n"><b>4</b><span>Cores, about</span></div><div class="n"><b>8<i>GB</i></b><span>RAM</span></div>'
                 '<div class="n"><b>50<i>GB</i></b><span>Disk, or more</span></div><div class="n"><b>24.04</b><span>Ubuntu LTS</span></div>'
@@ -9584,7 +9588,7 @@ class Site:
                  '<p>Tick what you already have.</p></div>'
                  f'<div class="kc-b"><div class="kc-bays">{bay_html}'
                  '<p class="kc-note">The same three bays as the kit rack on the home page. <code>/f-setup</code> stops only if one of the first five is missing. '
-                 'It warns about Pi, Orca, Greptile and the OpenRouter key, and still finishes.</p></div>'
+                 'It warns about Pi, Orca, a PR review bot (Greptile or cubic) and the OpenRouter key, and still finishes.</p></div>'
                  '<div class="kc-res"><div class="kc-ph"><span>Your pass</span></div><div class="kc-pb">'
                  f'<div class="kc-dyn"><div class="kc-k">Needed to start</div><div class="kc-count"><b class="kc-n">0</b><i> / {n_need}</i></div>'
                  '<div class="kc-bar" aria-hidden="true"><i></i></div></div>'
@@ -9619,7 +9623,7 @@ class Site:
                 ("Codex", "later", "codex", "", "<p>The second model family. The codex CLI, signed in with your ChatGPT subscription, runs the independent review "
                                                 "(another model family reads each job cold) and the plan check&rsquo;s sol seat (GPT-6.2 Sol), at no per-call cost.</p>"
                                                 "<p>The method asks for this review on every job. Any second family works, and carrying the brief into its session by hand works too.</p>"),
-                ("Greptile", "later", "greptile", "", "<p>The Greptile app, installed on your repo, reviews every PR before you merge: up to three rounds, each finding checked and fixed.</p>"),
+                ("Greptile", "later", "greptile", "", "<p>The Greptile app, installed on your repo, reviews every PR before you merge: up to three rounds, each finding checked and fixed. cubic can take its place: the repo profile says which.</p>"),
                 ("OpenRouter", "later", "openrouter", "", "<p>Readers from other model families for the plan check and the councils, and voice. "
                                                           "Paid calls only within the cap you set; tests always run with paid keys stripped.</p>"),
                 ("Pi", "later", "", "optional", "<p>Runs the plan check&rsquo;s OpenRouter readers and agent-council, and is the default builder harness. "

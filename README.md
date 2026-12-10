@@ -91,7 +91,7 @@ Every PR is titled `J<N> · board <id>: <what it delivers>` (`METHOD.md` §10).
 | A builder: Pi, Claude Code or agy | the coding, on any model (a master builder can also be codex) |
 | Codex CLI (your ChatGPT subscription) | the rival model family: the independent inspection and a plan-check seat |
 | Pi and an OpenRouter key | the plan check's OpenRouter reader and the councils (needed with a master builder too); paid calls only within your cap |
-| The Greptile app on your repo | up to three review rounds on every PR |
+| A PR review bot on your repo: the Greptile app, or cubic | up to three review rounds on every PR (`/f-greploop`, or `/f-cubicloop`) |
 
 **Extras**
 
@@ -136,7 +136,7 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
 1. Give the foreman a ticket: a tracker link, or a short `TICKET-<nn>-<slug>.md` (`/f-survey` turns an idea into one).
 2. It walks the site, then asks for your **"go"**.
 3. It writes work orders and the pane link passes each pointer to the builder (or you paste it), until the build, the two inspections and the acceptance ledger are done. A master builder builds it itself.
-4. On your word ("open the PR") it opens the PR and runs up to three Greptile review rounds on it. You say **"merge"** when the evidence satisfies you.
+4. On your word ("open the PR") it opens the PR and runs up to three review rounds on it with your PR review bot (Greptile or cubic). You say **"merge"** when the evidence satisfies you.
 5. It closes the job, saves the lessons, and proposes the next ticket for you to confirm.
 
 <details>
@@ -166,7 +166,7 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
  FINAL RE-RUN  captures, probes, base-vs-head; the whole suite once, each red test labelled
  ACCEPTANCE LEDGER  every requirement row PASS (CI green at the final head) to merge
                                           │
- PR opened ──> /f-greploop: ≤3 Greptile rounds ──> [owner: "merge"]
+ PR opened ──> /f-greploop (or /f-cubicloop): ≤3 review bot rounds ──> [owner: "merge"]
                                           │
  /f-signoff (+ Logbook cards) ──> dev report ──> next ticket, you confirm ──> /f-board close ──> handover + opener
 ```
@@ -273,7 +273,7 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 | Promise | Enforced today by | What is not prevented |
 |---|---|---|
 | Gated acts (push, merge, messages) wait for your word | **instruction** (`RULES.md`), plus your coding tool's own permission prompts. The package ships no hook that blocks a gated act | an agent with push rights and pre-allowed commands can push; nothing in the package blocks it technically. `SETUP.md` §5 suggests a hook for migrations only, and `SETUP.md` §7 asks you to pre-allow `git push`, `gh pr create` and `gh pr merge` for an autonomous run |
-| A voice message never stands in for your word | **a script in the voice add-on, plus instruction:** Topping Out Gaffer refuses to send a message that is only a gated act ("merge", "push", "open the PR", "greploop") and marks every message it sends `[voice]` (`addons/gaffer/brain.ts`); `RULES.md` says a `[voice]` message is never the owner's word | the refusal covers only a message that is the gated act alone; any other `[voice]` message reaches the session, where only the instruction stops it |
+| A voice message never stands in for your word | **a script in the voice add-on, plus instruction:** Topping Out Gaffer refuses to send a message that is only a gated act ("merge", "push", "open the PR", "greploop", "cubicloop") and marks every message it sends `[voice]` (`addons/gaffer/brain.ts`); `RULES.md` says a `[voice]` message is never the owner's word | the refusal covers only a message that is the gated act alone; any other `[voice]` message reaches the session, where only the instruction stops it |
 | What merged is what was reviewed | **a check the foreman runs:** the merged commit's tree must equal the reviewed and tested tree (`METHOD.md` §10 step 3), and `skills/f-signoff/endgame.mjs verify-merge` refuses a close whose merge isn't on the main branch | with one lane the tree comparison is not scripted (in lane mode `snippets/land_tested.sh` refuses to push a merge whose tree differs from the proven head's, and its `verify` checks the landed merge), and `verify-merge` checks only that the merge commit is on main (and runs because `/f-signoff` calls it); an edit after the final re-run invalidates the acceptance and is caught only if the foreman re-runs, as the rules require |
 | Nothing new starts until a closed job's end game is done | **a script the skills run:** `endgame.mjs` keeps a lock file (one per lane with two lanes); the planning skills and work order 1 run its `check` and stop while it exists | an agent that skips the `check` call isn't stopped |
 | The review is independent | **a script, when used:** `scripts/cross-review-dispatch.mjs` seats the reviewer on another vendor's CLI, in a separate process, from a brief (`/pack-review`) | the foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation |
@@ -309,7 +309,7 @@ Between jobs, type **`/f-setup`** in your project. It takes the newest Topping O
 | `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md` | what changed, what's next, how to help |
 | `DESIGN.md` | the look every Topping Out page shares |
 | `flow.html` | the whole flow as one picture: 46 steps in seven stages |
-| `skills/`, `agents/` | the 31 skills and the review lenses and helpers they call |
+| `skills/`, `agents/` | the 32 skills and the review lenses and helpers they call |
 | `templates/`, `snippets/` | fill-in-the-blanks for every document the method writes, and code to copy |
 | `scripts/` | the review dispatcher, the voice scripts and the generators for the site, the wiki and these pictures |
 | `skills-wiki/` | the map of every skill and agent |

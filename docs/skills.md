@@ -1,6 +1,6 @@
 # Topping Out skills and agents
 
-31 skills and 16 agents. Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked.
+32 skills and 16 agents. Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked.
 
 ## The order of works
 
@@ -15,6 +15,7 @@
 - [xreview](skills/xreview.md): Review another session's work with fresh eyes: list each claim, never rewrite it.
 - [adjudicate](skills/adjudicate.md): Go through a review point by point: accept, reject, partly accept, or can't verify.
 - [f-greploop](skills/f-greploop.md): Run an open pull request through Greptile's review, up to three rounds.
+- [f-cubicloop](skills/f-cubicloop.md): Run an open pull request through cubic's review, up to three rounds.
 - [f-board](skills/f-board.md): Update the project board when a job starts, merges, gets stuck or is added.
 - [f-signoff](skills/f-signoff.md): Close a merged job: check every requirement passed, save the lessons, file the job away.
 

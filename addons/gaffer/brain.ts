@@ -94,7 +94,7 @@ const WAKE_PREFIX_RE =
 export const VOICE_SEND_PREFIX = "[voice] ";
 
 const STANDALONE_GATED_ACT_RE =
-  /^(?:(?:please|yes|yeah|ok|okay|go ahead and)\s+)*(?:merge(?:\s+(?:it|that|this|the\s+pr|pr))?|push(?:\s+(?:it|that|this|to\s+\S+))?|git\s+push|open(?:\s+(?:the\s+)?pr)|create(?:\s+(?:the\s+)?pr)|(?:run\s+(?:a\s+fourth\s+)?)?greploop|delete(?:\s+(?:the\s+)?(?:branch|worktree))|(?:run\s+)?migrations?|migrate)$/i;
+  /^(?:(?:please|yes|yeah|ok|okay|go ahead and)\s+)*(?:merge(?:\s+(?:it|that|this|the\s+pr|pr))?|push(?:\s+(?:it|that|this|to\s+\S+))?|git\s+push|open(?:\s+(?:the\s+)?pr)|create(?:\s+(?:the\s+)?pr)|(?:run\s+(?:a\s+fourth\s+)?)?(?:grep|cubic)loop|delete(?:\s+(?:the\s+)?(?:branch|worktree))|(?:run\s+)?migrations?|migrate)$/i;
 
 export function isStandaloneGatedAct(cleanMessage: string): boolean {
   const norm = cleanMessage
@@ -1180,12 +1180,12 @@ export class VoiceBrain {
         };
       }
 
-      // Refuse standalone gated acts (merge, push, open the PR, greploop, migrations) until RULES.md decides voice authority.
+      // Refuse standalone gated acts (merge, push, open the PR, greploop, cubicloop, migrations) until RULES.md decides voice authority.
       if (isStandaloneGatedAct(message)) {
         return {
           ok: false,
           refused: true,
-          error: `Refused to stage "${message}": gated acts like merge, push, open the PR, and greploop must be typed directly by the owner.`,
+          error: `Refused to stage "${message}": gated acts like merge, push, open the PR, greploop and cubicloop must be typed directly by the owner.`,
         };
       }
 

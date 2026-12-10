@@ -80,7 +80,7 @@ _One paragraph the foreman rewrites at every phase boundary: what's decided and 
 
 ## Phase 5: Build
 
-_Each work order's review is linked in the task row above. Repairs are counted against the budget, as a running count per task:_ <task: build repairs n, inspection repairs n, walkthrough repairs n, Greptile repairs n>.
+_Each work order's review is linked in the task row above. Repairs are counted against the budget, as a running count per task:_ <task: build repairs n, inspection repairs n, walkthrough repairs n, review bot repairs n>.
 
 ## Phase 6: Gate 2 and inspections
 
@@ -91,7 +91,7 @@ _Each work order's review is linked in the task row above. Repairs are counted a
 | Lens inspection | SKIP (QUICK) | none | none | none |
 | Independent inspection (`/xreview`, another family) | | | | |
 | Fix review | | | | |
-| Greptile rounds (`/f-greploop`, max 3; the round table in the skill) | | score per round | | |
+| Review bot rounds (`/f-greploop`, or `/f-cubicloop` on cubic; max 3; the round table in the skill) | | score per round (cubic: check result per round) | | |
 
 ## Phase 7: Verification
 
@@ -114,7 +114,7 @@ _Each work order's review is linked in the task row above. Repairs are counted a
 | Gate 2 | | |
 | Lens inspection | SKIP (QUICK) | none |
 | Independent inspection | | |
-| PR, Greptile and CI | | |
+| PR, review bot and CI | | |
 
 ### Verification points
 

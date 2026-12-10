@@ -4,7 +4,7 @@
 
 **The way in is `/f-setup`.** Start a session in the repo that will hold your records and say `Read <path to the package>/skills/f-setup/SKILL.md and follow it`. It installs the package, writes the repo profile from what the repo actually has (asking you only what it can't find out), sets up the names files and the test adapter, runs the checks, and lists the files for your commit. The install copies `f-setup` too, so later runs (an upgrade, a re-check) are just `/f-setup`. The sections below say what it does, for reference and for a setup by hand.
 
-This folder is the whole package: **31 skills** (Topping Out's own `f-*`, including `f-setup`, `f-sketch`, `f-comply`, `f-inspect`, `f-greploop` and `f-audit`, plus the shared `pack-review`, `xreview`, `adjudicate`, `f-plancheck`, `model-council`, `agent-council`, `speak`, `converse`, `orca-pi-connect`), 16 agents (repo-agnostic), templates, snippets, scripts. **Install rule: copy only what's missing; never overwrite.** A skill, agent, template or Logbook the repo already has may carry that repo's adaptations (§1 "Adapt"), so an install never replaces it. Updating an existing file is an **upgrade** (below), done file by file with a diff. Topping Out's skills are all `f-*` or uniquely named, so they sit beside a repo's other skills without colliding.
+This folder is the whole package: **32 skills** (Topping Out's own `f-*`, including `f-setup`, `f-sketch`, `f-comply`, `f-inspect`, `f-greploop`, `f-cubicloop` and `f-audit`, plus the shared `pack-review`, `xreview`, `adjudicate`, `f-plancheck`, `model-council`, `agent-council`, `speak`, `converse`, `orca-pi-connect`), 16 agents (repo-agnostic), templates, snippets, scripts. **Install rule: copy only what's missing; never overwrite.** A skill, agent, template or Logbook the repo already has may carry that repo's adaptations (§1 "Adapt"), so an install never replaces it. Updating an existing file is an **upgrade** (below), done file by file with a diff. Topping Out's skills are all `f-*` or uniquely named, so they sit beside a repo's other skills without colliding.
 
 The installer is one Node script, the same on Windows, macOS and Linux:
 
@@ -51,7 +51,7 @@ For builders that read agent-neutral folders instead of `.claude/`, and for a fo
 | `flow.html` | the whole flow as one picture: 46 steps in seven stages, swimlaned by who does each, with the skill, agent and template used |
 | `skills-wiki/` | the map of every skill and agent: start at `skills-wiki/index.md`; `graph.html` pictures the links |
 | `scripts/` | `build_site.py` (builds `docs/`, the site), `build_flow.py` (builds `flow.html`), `build_skills_wiki.py` (builds `skills-wiki/`) and `build_foreman_playbook.py` (builds `Foreman-Playbook.html`): edit these, never the pages they write. `wiki_lint.py`, `wiki_graph_html.py` (the Skill Atlas), `skills_wiki_sync.py` (keeps the wiki honest), `picker_style.py` (applies `DESIGN.md` to the picker consoles), `cross-review-dispatch.mjs` (runs `/xreview` headless on another model family) and the voice trio `speak.ts`, `speak-setup.ts`, `bootstrap-env.ts` |
-| `skills/` | the 31 skills. Topping Out's own: `f-setup`, `f-sketch`, `f-survey`, `f-blueprint`, `f-schedule`, `f-shift`, `f-board`, `f-signoff`, `f-night-shift`, `f-status`, `f-comply`, `f-inspect`, `f-greploop`, `f-audit`, and the Logbook's `f-card`, `f-search`, `f-archive`, `f-archive-search`, `f-catchup`, `f-context`, `f-distill`, `f-dream`. Shared: `f-plancheck`, `pack-review`, `xreview`, `adjudicate`, `model-council`, `agent-council`, `speak`, `converse`, and the pane link `orca-pi-connect` (Orca) |
+| `skills/` | the 32 skills. Topping Out's own: `f-setup`, `f-sketch`, `f-survey`, `f-blueprint`, `f-schedule`, `f-shift`, `f-board`, `f-signoff`, `f-night-shift`, `f-status`, `f-comply`, `f-inspect`, `f-greploop`, `f-cubicloop`, `f-audit`, and the Logbook's `f-card`, `f-search`, `f-archive`, `f-archive-search`, `f-catchup`, `f-context`, `f-distill`, `f-dream`. Shared: `f-plancheck`, `pack-review`, `xreview`, `adjudicate`, `model-council`, `agent-council`, `speak`, `converse`, and the pane link `orca-pi-connect` (Orca) |
 | `skills/f-schedule/templates/` | `PROJECT.md`, `TICKET.md`, `BOARD.json`: the files `/f-schedule` writes for a project (the one copy); `BOARD-v2.json` is an example of a board cut by v2 |
 | `agents/` | `simplicity-critic`, `handoff-builder`, `spec-validator-fixer`, the review lenses `f-inspect` calls (`lens-*`, including `lens-instructions`, `lens-migrations` and `lens-loose-ends`), the optional `code-explorer`, `plan-validator` (used only inside `f-plancheck`, as its checklist), and `audit-finder` and `audit-refuter` (the two readers `f-audit` seats) |
 | `templates/` | fill-in-the-blanks for every document the method produces, in the order they're used (`METHOD.md`) |
@@ -78,7 +78,7 @@ Everything below is created by the install (§1) or by a step of the method; the
 ```
 your-repo/
 ├── .claude/
-│   ├── skills/                    the 31 skills (see the skills pages)          install
+│   ├── skills/                    the 32 skills (see the skills pages)          install
 │   └── agents/                    the 16 agents (see the skills pages)          install
 ├── scripts/
 │   ├── cross-review-dispatch.mjs  sends the independent review to another AI company's session   install
@@ -127,7 +127,7 @@ your-repo/
 │   ├── captures                    test and gate outputs, from the first run and each work order
 │   ├── JOB-<N>-GATE2-REVIEW.md                                                gate 2
 │   ├── JOB-<N>-LENS-INSPECTION.md, blind-pack/ (the outside review's brief)  the two reviews
-│   ├── JOB-<N>-LENS-ADJUDICATION.md, JOB-<N>-XREVIEW-ADJUDICATION.md          their adjudications (a Greptile round: JOB-<N>-GREPTILE-<n>-ADJUDICATION.md)
+│   ├── JOB-<N>-LENS-ADJUDICATION.md, JOB-<N>-XREVIEW-ADJUDICATION.md          their adjudications (a Greptile round: JOB-<N>-GREPTILE-<n>-ADJUDICATION.md; a cubic round: JOB-<N>-CUBIC-<n>-ADJUDICATION.md)
 │   ├── JOB-<N>-ACCEPTANCE-LEDGER.md, the PR body                              before the pull request
 │   └── the dev report, JOB-<next>-NEXT-TICKET-DECISION.md, the next session's brief (a topping out: TOPPING-OUT-REPORT.md, NEXT-HEADS.md)   after the merge
 ├── .claude/skills/deep/, deepagents-ref/, .mcp.json   the Deep Agents add-on (only on yes); its agent skeleton (src/agent/, tests/ …) only for a new project   /f-setup
@@ -261,7 +261,7 @@ tailscale serve --bg --https=4111 http://127.0.0.1:4111
 - `SPEAK_GROK_VOICE`: Grok voice (`leo` default).
 - `GAFFER_STYLE` (`brief` default, or `speak`), `GAFFER_ALL_STOPS` (`0` default: only decision stops; `1` alerts on all stops), `GAFFER_MANAGED_BUILDER_ALERTS` (`0` default: suppresses routine work-order stops on managed Builders while their paired Foreman is working; `1` alerts on them), `GAFFER_POLL_MS` (default `2500`, minimum `2500`), `GAFFER_ALERT_COOLDOWN_MS` (default `30000`), `GAFFER_LOCAL_AUDIO` (`1` enables headless Windows MediaPlayer fallback), `GAFFER_OWNER_NAME` (optional greeting name).
 
-**Safety note:** Every confirmed voice message is prefixed with `[voice] `, refuses leading `/`, `!`, or `#` command prefixes, and refuses standalone gated acts (`merge`, `push`, `open the PR`, `greploop`, migrations) until `RULES.md` defines voice approval authority.
+**Safety note:** Every confirmed voice message is prefixed with `[voice] `, refuses leading `/`, `!`, or `#` command prefixes, and refuses standalone gated acts (`merge`, `push`, `open the PR`, `greploop`, `cubicloop`, migrations) until `RULES.md` defines voice approval authority.
 
 ## 9 · Tested setup
 
@@ -276,7 +276,7 @@ tailscale serve --bg --https=4111 http://127.0.0.1:4111
 | `git`, Node 18+, Python 3.9+, Bash | required | `/f-setup` checks each |
 | Pi | optional | Pi runs the plan check's OpenRouter readers and `agent-council`, and is the default builder harness. A Claude Code builder (any Claude model) or an agy builder (Antigravity's CLI, any model it lists) can build instead (`orca-pi-connect`, §4) |
 | Orca (the workspace) | required to run without you | the pane link (`skills/orca-pi-connect`, §4): the foreman sends each work order to the builder beside it; autonomous runs, the night shift and the cloud setup run through it. Without Orca a job still runs with you: you carry each one-line pointer to the builder by hand, which `/f-setup` warns about |
-| Greptile | required | the review rounds on every PR (`skills/f-greploop`): the Greptile app installed on the repo. `/f-setup` warns if it isn't |
+| A PR review bot: Greptile or cubic | required | the review rounds on every PR: the Greptile app installed on the repo (`skills/f-greploop`), or cubic (`skills/f-cubicloop`; turn off its auto-fix and its PR description writing, the method does both itself). The repo profile's "PR review bot" row says which. `/f-setup` warns if neither is there |
 | An OpenRouter key | required | the plan check's and the councils' readers from other model families (`f-plancheck`, whose suggested pool is `sol` · `claude` · `gemini-hydrogen-agy` · `qwen4-max`, every family but the plan author's, with `gemini-hydrogen` on OpenRouter in place of the agy seat when Antigravity's `agy` is missing; the councils), and voice. Paid calls only within a cap you set; tests always run with paid keys stripped. `/f-setup` warns if `.env` has no `OPENROUTER_API_KEY` |
 | Antigravity's CLI `agy`, signed in with your Antigravity subscription | optional | the plan check's Gemini seat on the subscription, no per-call charge (`gemini-hydrogen-agy`, `f-plancheck`); without it that seat runs on OpenRouter (`gemini-hydrogen`) |
 | A session from a second model family (the independent review) | required (`METHOD.md` §8) | its CLI lets the dispatcher run it headless (Claude, codex and Gemini foremen: `METHOD.md` §8 step 4); hand-carrying the brief into that family's session also works |

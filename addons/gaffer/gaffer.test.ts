@@ -456,6 +456,8 @@ test("7. deterministic confirmation gate: prefixes [voice], refuses gated acts &
   assert.equal(isStandaloneGatedAct("push"), true);
   assert.equal(isStandaloneGatedAct("open the PR"), true);
   assert.equal(isStandaloneGatedAct("greploop"), true);
+  assert.equal(isStandaloneGatedAct("cubicloop"), true);
+  assert.equal(isStandaloneGatedAct("run a fourth cubicloop"), true);
   assert.equal(isStandaloneGatedAct("run tests and report back"), false);
 
   let nextStageMessage = "/clear";

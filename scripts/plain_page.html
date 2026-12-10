@@ -134,7 +134,7 @@ footer a{overflow-wrap:anywhere}
     <li><span>The foreman writes the plan. Readers from other model families check it before any code.</span></li>
     <li><span>The builder works through it task by task, test first, one commit per task. The foreman checks each step on disk.</span></li>
     <li><span>Inspectors review the whole change. A finding is reproduced before it is accepted, then fixed test first.</span></li>
-    <li><span>A pull request opens with the evidence. Greptile reviews it and CI runs. Then it merges, on your goal line or on your word.</span></li>
+    <li><span>A pull request opens with the evidence. Greptile or cubic reviews it and CI runs. Then it merges, on your goal line or on your word.</span></li>
     <li><span>The job writes its report, its lessons and the next job's opener. What runs next is your pick.</span></li>
   </ol>
 </section>
@@ -153,7 +153,7 @@ footer a{overflow-wrap:anywhere}
   <p>It checks your tools, reads your repo and asks only what it can't find out. It never commits or pushes: it ends with a list of files for you to commit.</p>
   <dl class="rows">
     <div><dt>To set up</dt><dd>Claude Code, git, Node 18+, Python 3.9+ and Bash. Setup stops only if one of the last four is missing.</dd></div>
-    <div><dt>For the full checks</dt><dd>A second model family (the Codex CLI, say) for the independent inspection, the Greptile app on your repo, and an OpenRouter key (the plan check's other readers, the councils, voice).</dd></div>
+    <div><dt>For the full checks</dt><dd>A second model family (the Codex CLI, say) for the independent inspection, a PR review bot on your repo (the Greptile app, or cubic), and an OpenRouter key (the plan check's other readers, the councils, voice).</dd></div>
     <div><dt>To run without you</dt><dd>Orca. Without it a job still runs with you.</dd></div>
     <div><dt>Runs on</dt><dd>Windows 11 and Linux.</dd></div>
   </dl>

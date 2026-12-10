@@ -405,7 +405,7 @@ function paint(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ROUTE=[["ph","Before a job"],["f-sketch"],["f-survey"],["f-blueprint"],["f-plancheck"],["f-schedule"],
  ["ph","Each job"],["f-shift"],["pl","work orders","the builder builds one task at a time; the foreman reviews each"],["f-inspect"],["pack-review"],["xreview"],["adjudicate"],
- ["pl","PR","opened on your word"],["f-greploop"],["pl","merge","your word"],["ph","After the merge"],["f-signoff"],["f-board"]];
+ ["pl","PR","opened on your word"],["f-greploop"],["f-cubicloop"],["pl","merge","your word"],["ph","After the merge"],["f-signoff"],["f-board"]];
 const STEPS=ROUTE.filter(r=>r[0]!=="ph"&&r[0]!=="pl"&&byId[r[0]]).map(r=>r[0]);
 function chip(r,shared){const m=byId[r.id];return '<li><button type="button" class="nb f-'+m.family+(m.type==="agent"?" ag":"")+'" data-id="'+esc(r.id)+'"><i></i><span>'+esc(m.label)+(r.note&&!shared?'<small>'+esc(r.note)+'</small>':'')+'</span></button></li>'}
 // a note every link in the block shares is said once, under the heading, not on each chip

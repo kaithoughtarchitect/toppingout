@@ -15,7 +15,7 @@ allowed-tools: ["Bash", "Glob", "Grep", "Read", "Task"]
 
 # Topping Out: Greptile rounds
 
-The third review of a job, and the only one on the **open PR**. It runs after the owner's "open the PR" and before "merge" (`METHOD.md` §10 step 2a). Greptile reads the PR and gives a confidence score out of 5; the goal is **5/5**.
+The third review of a job, and the only one on the **open PR**, on a repo whose profile says `PR review bot: Greptile` (for one that says `cubic` the loop is `/f-cubicloop`, never both). It runs after the owner's "open the PR" and before "merge" (`METHOD.md` §10 step 2a). Greptile reads the PR and gives a confidence score out of 5; the goal is **5/5**.
 
 **Greptile reads; it doesn't run anything.** So a fix made to satisfy it can score 5/5 and still break a test or undo a requirement. Every round that changes code therefore re-runs the mechanical checks (tests, base-vs-head, the acceptance ledger) before the push. The inspections don't need re-running.
 
