@@ -4,6 +4,7 @@ What changed for a project that upgrades, newest first. `/f-setup` shows the ent
 
 ## 2026-12-14
 
+- **The board's fishbone gives each job the room it takes, so a big board no longer piles up.** Plates, need icons and names are measured, and the ribs are spaced so none of them touch. The icons hang off the plate's spine side instead of running into the next plate. When room runs short, finished jobs give up their names first, then their ticks, while the open jobs keep names of up to three lines. Past that the drawing slides sideways, as it already did on a phone. Re-render a board to see it.
 - **cubic is gone again; Greptile is the one PR review bot.** `/f-cubicloop`, its waiter and the profile's `cubic` choice are removed, and everything is back as it was on 2026-12-08. A project that installed the 2026-12-10 version loses `/f-cubicloop` on its next `/f-setup`. If its repo profile says `PR review bot: cubic`, set it back to `Greptile` (or `none`) and uninstall the cubic app from GitHub.
 
 ## 2026-12-08

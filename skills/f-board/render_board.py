@@ -1730,7 +1730,8 @@ def fishbone(board, by_id):
         p.append(f'<rect class="chip" x="{tx - cw / 2:.0f}" y="{cy}" width="{cw}" height="22"/>')
         p.append(f'<text class="chipt" x="{tx:.0f}" y="{cy + 15.5}" text-anchor="middle">{esc(plate)}</text>')
         if st not in DONE and rib_icons(b):
-            p.append(f'<text class="ribtags" x="{tx + cw / 2 + 7:.0f}" y="{cy + 16}">{esc(rib_icons(b))}</text>')
+            # the need icons hang off the plate's spine side, left of the rib's line (as the script draws them)
+            p.append(f'<text class="ribtags" x="{tx - 6:.0f}" y="{ty + 18 if up else ty - 3}" text-anchor="end">{esc(rib_icons(b))}</text>')
         names = wrap(b["title"], width=24, lines=2)
         cx = max(tx, 90)
         for k, ln in enumerate(names):
@@ -2140,7 +2141,7 @@ svg.fish{display:block;width:100%;height:100%}
  .need{flex-direction:column;gap:4px}.need.owed{flex-direction:row;gap:10px}
  .nowrow .nm{margin-left:0}
 }
-@media (max-width:759px){.slide{display:block}}
+.fishwrap.slides .slide{display:block}
 @media (max-width:560px){
  .box{padding:0 12px 14px}.box>.lbl{margin-left:-12px}
  .jobp{padding:26px 12px 16px}.jt,.jn{font-size:26px}.nowrow .nt{font-size:22px}.nowrow .ck{font-size:26px}
@@ -2160,33 +2161,83 @@ const chips = [...document.querySelectorAll(".jc")], cards = [...document.queryS
 const NS = "http://www.w3.org/2000/svg", box = document.querySelector(".fishwrap .scroll"), svg = $("fish");
 const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function el(t, a, x){ const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; }
-// a rib's name in at most two lines; the one place a cut is allowed (the full name is on the card and in the list)
-function twoLines(t, w){ const out = []; let c = "";
-  String(t || "").split(/\s+/).filter(Boolean).forEach(x => { if (!c) c = x; else if ((c + " " + x).length <= w) c += " " + x; else { out.push(c); c = x; } });
+// widths are measured in the page's own fonts, so a number plate, its need icons and a name each get the room they take
+const pen = document.createElement("canvas").getContext("2d");
+function px(font, s){ pen.font = font; return pen.measureText(s).width; }
+const F_CHIP = '600 11.5px "Martian Mono", ui-monospace, monospace', F_NAME = '700 13px "Public Sans", system-ui, sans-serif',
+      F_TAG = '12px "Public Sans", system-ui, sans-serif';
+const chipW = s => Math.max(30, px(F_CHIP, s) + 0.345 * s.length + 14), nameW = s => px(F_NAME, s);
+// a rib's name in at most three lines of at most `max` pixels; the one place a cut is allowed (the full name is on the card and in the list)
+function nameLines(t, max){
+  const fit = s => nameW(s) <= max, cut = s => { while (s && !fit(s + "…")) s = s.slice(0, -1); return s.trimEnd() + "…"; };
+  const out = []; let c = "";
+  String(t || "").split(/\s+/).filter(Boolean).forEach(x => { if (!c || fit(c + " " + x)) c = c ? c + " " + x : x; else { out.push(c); c = x; } });
   if (c) out.push(c);
-  if (out.length > 2) { out.length = 2; out[1] = out[1].slice(0, w - 1).trimEnd() + "…"; }
-  return out.map(l => l.length > w ? l.slice(0, w - 1) + "…" : l); }
-// what a rib's number plate says: done jobs carry a tick, the job in hand says so
+  return out.slice(0, 3).map((l, k) => (k === 2 && out.length > 3) || !fit(l) ? cut(l) : l);
+}
+// what a rib's number plate says: done jobs carry a tick (a crowded drawing drops it: the colour says done), the job in hand says so
 const NX = D.nexts || (D.next ? [D.next] : []);
-function plate(j){ const done = j.state === "merged" || j.state === "resolved";
-  return j.id + (j.state === "in-progress" ? " · now" : j.state === "decision" ? " · decide" : NX.indexOf(j.id) >= 0 ? " · next" : done ? " ✓" : ""); }
+const isDone = j => j.state === "merged" || j.state === "resolved";
+function plate(j, bare){
+  return j.id + (j.state === "in-progress" ? " · now" : j.state === "decision" ? " · decide" : NX.indexOf(j.id) >= 0 ? " · next" : isDone(j) && !bare ? " ✓" : ""); }
+// how much each rib shows, roomiest first: a crowded drawing gives up the finished jobs' names first
+// (the chosen job's name is in the bar above), then narrows the open jobs' names, then drops the ticks
+const LEVELS = [{done:150, open:150}, {done:116, open:116}, {done:0, open:150}, {done:0, open:116}, {done:0, open:92}, {done:0, open:92, bare:true},
+                {done:0, open:76, bare:true}];
+// what one rib takes on its side of the spine, row by row: its plate; its need icons, which hang off the plate's spine side,
+// left of the rib's own line, so they never meet a neighbour's plate; and its name
+function foot(j, L){
+  if (!j) { const w = nameW("next: not chosen") / 2 + 3; return {cl:w, cr:w, il:0, nl:0, nr:0}; }
+  const label = plate(j, L.bare && isDone(j)), cw = chipW(label), tw = j.tags ? px(F_TAG, j.tags) : 0;
+  const max = isDone(j) ? L.done : L.open, lines = max ? nameLines(j.title, max) : [];
+  const nw = lines.length ? Math.max(...lines.map(nameW)) / 2 + 2 : 0;
+  return {label, cw, lines, cl:cw / 2, cr:cw / 2, il:tw ? tw + 6 : 0, nl:nw, nr:nw};
+}
+const lft = f => Math.max(f.cl, f.nl, f.il), rgt = f => Math.max(f.cr, f.nr), TICK = 12;
+// two ribs on the same side: plates, names and icons never touch, and icons clear the line of the rib before them
+// (16: that line's lean across the icons' row); two bare plates may sit closer, nothing else is there
+function need(a, b){ return Math.max(a.cr + b.cl, a.nr && b.nl ? a.nr + b.nl : 0, b.il ? 16 + b.il : 0) + (a.nr || b.nr || b.il ? 12 : 8); }
+// the furthest left each rib's tip can sit: in spine order, a tick apart, its neighbour on the same side `need` away
+function earliest(F){ const e = [];
+  F.forEach((f, i) => { e[i] = Math.max(6 + lft(f), i > 0 ? e[i - 1] + TICK : -1e9, i > 1 ? e[i - 2] + need(F[i - 2], f) : -1e9); });
+  return e; }
 let ribs = [], cur = D.start;
 const hash = decodeURIComponent((location.hash || "").slice(1)), hi = jobs.findIndex(j => j.id === hash);
 if (hi >= 0) cur = hi;
 function draw(){
   const slot = (D.next || D.topped) ? 0 : 1, total = n + slot, half = Math.ceil(total / 2) + 0.5;
-  // a narrow screen keeps a drawing wide enough for the names and scrolls it sideways inside its own box
-  const narrow = box.clientWidth < 760, W = narrow ? Math.max(900, Math.round(half * 175 + 190)) : box.clientWidth, H = Math.max(260, box.clientHeight);
-  const refocus = ribs.indexOf(document.activeElement);
-  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.style.width = narrow ? W + "px" : "";
-  svg.textContent = "";
+  const bw = box.clientWidth, H = Math.max(280, box.clientHeight), refocus = ribs.indexOf(document.activeElement);
   // the head closes the drawing: the spine's arrow runs into it
-  const HW = 112, HH = 84, SP = H / 2, left = 36, right = W - HW - 44, step = (right - left) / half;
-  const rise = SP - 66, run = Math.min(step * 0.55, rise * 0.6), cpl = Math.max(10, Math.floor((step - 18) / 7.1));
+  const HW = 112, HH = 84, SP = H / 2, left = 36, rise = SP - 82, rmax = rise * 0.6;
+  const stepAt = W => (W - HW - 44 - left) / half, runAt = W => Math.min(rmax, Math.max(28, stepAt(W) * 0.55));
+  const feet = L => { const F = jobs.map(j => foot(j, L)); if (slot) F.push(foot(null, L)); return F; };
+  // the right end of a rib's room: the box's edge, and a tick short of the arrow
+  const fits = (E, F, W, run) => E.every((x, i) => x + rgt(F[i]) <= W - 6 && x + run <= W - HW - 44 - 16);
+  // the roomiest level that fits the box; a narrow screen keeps every name and slides the drawing sideways instead
+  const levels = bw < 760 ? LEVELS.slice(0, 2) : LEVELS;
+  let W = bw, run = runAt(bw), F = null, E = null;
+  for (const L of levels) { const f = feet(L), e = earliest(f); if (fits(e, f, W, run)) { F = f; E = e; break; } }
+  if (!F) { // nothing fits: the last level, on a drawing wide enough for it, slid sideways inside its box
+    F = feet(levels[levels.length - 1]); E = earliest(F);
+    W = Math.ceil(Math.max(bw, ...E.map((x, i) => Math.max(x + rgt(F[i]) + 6, x + rmax + 16 + HW + 44))));
+    run = runAt(W); }
+  const right = W - HW - 44, x0 = E[0], N = F.length;
+  // spread the tightest packing to fill the room: every gap grows by the same factor, so nothing that cleared still touches
+  let k = Infinity;
+  E.forEach((x, i) => { if (x > x0) k = Math.min(k, (Math.min(W - 6 - rgt(F[i]), right - 16 - run) - x0) / (x - x0)); });
+  if (!isFinite(k) || k < 1) k = 1;
+  const X = E.map(x => x0 + (x - x0) * k);
+  // then ease each rib toward the middle of its two neighbours on the other side, inside what its own neighbours allow,
+  // so the ribs keep alternating along the spine instead of meeting it in pairs
+  const least = i => Math.max(6 + lft(F[i]), X[i - 1] + TICK, i > 1 ? X[i - 2] + need(F[i - 2], F[i]) : -1e9);
+  const most = i => Math.min(W - 6 - rgt(F[i]), right - 16 - run, X[i + 1] - TICK, i < N - 2 ? X[i + 2] - need(F[i], F[i + 2]) : 1e9);
+  for (let pass = 0; pass < 40; pass++) for (let i = 1; i < N - 1; i++) X[i] = Math.min(Math.max((X[i - 1] + X[i + 1]) / 2, least(i)), Math.max(least(i), most(i)));
+  box.parentElement.classList.toggle("slides", W > bw);
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.style.width = W > bw ? W + "px" : "";
+  svg.textContent = "";
   svg.appendChild(el("line", {class:"spine", x1:left - 10, y1:SP, x2:right + 4, y2:SP}));
-  let built = -1; jobs.forEach((j, i) => { if (j.state === "merged" || j.state === "resolved") built = i; });
-  const pos = i => { const up = i % 2 === 0, bx = left + run + Math.floor(i / 2) * step + (up ? 0 : step / 2); return {up, bx, tx: bx - run, ty: SP + (up ? -1 : 1) * rise}; };
-  if (built >= 0) { const bxb = pos(built).bx;
+  let built = -1; jobs.forEach((j, i) => { if (isDone(j)) built = i; });
+  if (built >= 0) { const bxb = X[built] + run;
     svg.appendChild(el("line", {class:"spine built", x1:left - 10, y1:SP, x2:bxb, y2:SP}));
     svg.appendChild(el("circle", {class:"builtdot", cx:bxb, cy:SP, r:6})); }
   svg.appendChild(el("path", {class:"spinehead", d:"M" + (right + 2) + "," + (SP - 11) + " L" + (right + 18) + "," + SP + " L" + (right + 2) + "," + (SP + 11) + " Z"}));
@@ -2199,30 +2250,27 @@ function draw(){
   svg.appendChild(hg);
   ribs = [];
   jobs.forEach((j, i) => {
-    const {up, bx, tx, ty} = pos(i), d = up ? -1 : 1, isnext = NX.indexOf(j.id) >= 0;
+    const up = i % 2 === 0, d = up ? -1 : 1, tx = X[i], bx = tx + run, ty = SP + d * rise, isnext = NX.indexOf(j.id) >= 0, f = F[i];
     const g = el("g", {class:"rib " + j.state + (isnext ? " next" : ""), tabindex:"0", role:"button", "aria-label": j.id + " " + j.title + ", " + (isnext ? "next, " : "") + LABEL[j.state]});
     g.appendChild(el("title", {}, j.id + " · " + j.title));
     g.appendChild(el("line", {class:"tick", x1:bx, y1:SP - 7, x2:bx, y2:SP + 7}));
     const dp = "M" + bx + "," + SP + " L" + tx + "," + ty;
     if (isnext) g.appendChild(el("path", {class:"ribcase", d:dp}));
     g.appendChild(el("path", {class:"ribl", d:dp}));
-    (j.twigs || []).forEach((t, k) => { const f = (k + 1) / 4, px = bx - run * f, py = SP + d * rise * f;
-      g.appendChild(el("line", {class:"twl", x1:px, y1:py, x2:px + 14, y2:py})); });
-    const label = plate(j), cw = Math.max(30, 7.4 * label.length + 14), cy = up ? ty - 22 : ty + 2;
-    const px = Math.min(Math.max(tx, 6 + cw / 2), W - 6 - cw / 2);
-    g.appendChild(el("rect", {class:"chipsh", x:px - cw / 2 + 4, y:cy + 4, width:cw, height:22}));
-    g.appendChild(el("rect", {class:"chip", x:px - cw / 2, y:cy, width:cw, height:22}));
-    g.appendChild(el("text", {class:"chipt", x:px, y:cy + 15.5, "text-anchor":"middle"}, label));
-    if (j.tags) g.appendChild(el("text", {class:"ribtags", x:px + cw / 2 + 7, y:cy + 16}, j.tags));
-    const lines = twoLines(j.title, cpl), wide = Math.max(...lines.map(l => l.length)) * 7.1 / 2;
-    const cx = Math.min(Math.max(tx, 4 + wide), W - 4 - wide);
-    lines.forEach((ln, k) => g.appendChild(el("text", {class:"ribname", x:cx, "text-anchor":"middle",
-      y: up ? cy - 8 - 16 * (lines.length - 1 - k) : cy + 40 + 16 * k}, ln)));
+    (j.twigs || []).forEach((t, k) => { const q = (k + 1) / 4, qx = bx - run * q, qy = SP + d * rise * q;
+      g.appendChild(el("line", {class:"twl", x1:qx, y1:qy, x2:qx + 14, y2:qy})); });
+    const cw = f.cw, cy = up ? ty - 22 : ty + 2;
+    g.appendChild(el("rect", {class:"chipsh", x:tx - cw / 2 + 4, y:cy + 4, width:cw, height:22}));
+    g.appendChild(el("rect", {class:"chip", x:tx - cw / 2, y:cy, width:cw, height:22}));
+    g.appendChild(el("text", {class:"chipt", x:tx, y:cy + 15.5, "text-anchor":"middle"}, f.label));
+    if (j.tags) g.appendChild(el("text", {class:"ribtags", x:tx - 6, y:up ? ty + 18 : ty - 3, "text-anchor":"end"}, j.tags));
+    f.lines.forEach((ln, k) => g.appendChild(el("text", {class:"ribname", x:tx, "text-anchor":"middle",
+      y: up ? cy - 8 - 16 * (f.lines.length - 1 - k) : cy + 40 + 16 * k}, ln)));
     g.addEventListener("click", () => pick(i, true));
     g.addEventListener("keydown", e => keys(e, i));
     g.dataset.x = tx; svg.appendChild(g); ribs.push(g);
   });
-  if (slot) { const {up, bx, tx, ty} = pos(n);
+  if (slot) { const up = n % 2 === 0, tx = X[n], bx = tx + run, ty = SP + (up ? -1 : 1) * rise;
     svg.appendChild(el("path", {class:"nextl", d:"M" + bx + "," + SP + " L" + tx + "," + ty}));
     svg.appendChild(el("text", {class:"nextt", x:tx, y:up ? ty - 6 : ty + 16, "text-anchor":"middle"}, "next: not chosen")); }
   if (ribs[cur]) { ribs[cur].classList.add("on"); svg.appendChild(ribs[cur]); }
@@ -2264,6 +2312,8 @@ $("jnav").hidden = false;
 $("prev").addEventListener("click", () => cur > 0 && pick(cur - 1, false));
 $("nextb").addEventListener("click", () => cur < n - 1 && pick(cur + 1, false));
 draw(); pick(cur, false);
+// the widths are measured in the page's fonts: draw again whenever more of them finish loading
+if (document.fonts) { const again = () => { draw(); pick(cur, false); }; document.fonts.ready.then(again); document.fonts.addEventListener("loadingdone", again); }
 // redrawn when the box changes width (a resize, or fonts and a frame settling), never on a height-only change
 let rt, lw = box.clientWidth; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (box.clientWidth === lw) return; lw = box.clientWidth; draw(); pick(cur, false); }, 120); });
 })();
