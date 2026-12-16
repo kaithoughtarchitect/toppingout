@@ -3283,7 +3283,7 @@ PLAIN = {
         ("r", "Write down what must not change", "the builder can't guess what's off-limits"),
     ],
     "f-writing-a-work-order": [
-        ("p", "Check every work order against this list before sending it."),
+        ("p", "Before sending, the foreman ticks every box of the checklist at the top of the work order template, the one copy of it. In short:"),
         ("h", "What it says"),
         ("r", 'Say what "done" means, right at the top', "the builder can check itself against it"),
         ("r", "One outcome per task; a work order may carry one or several tasks", ""),
@@ -3463,7 +3463,7 @@ PLAIN_HASH = {
     "f-job": "b3cac87d49",
     "f-before-you-plan": "ac3f147d05",
     "f-planning": "cc9465b88d",
-    "f-writing-a-work-order": "12d25222b3",
+    "f-writing-a-work-order": "3231fdc371",
     "f-reviewing-a-work-order": "9e97236b8e",
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",

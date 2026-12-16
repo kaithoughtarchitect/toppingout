@@ -43,30 +43,14 @@ So: **distrust your own work exactly as much as the builder's.** Every safeguard
 
 ## Writing a work order
 
-Before sending, check every work order against this list:
-- [ ] **"Done when" sits right under the opening line**: the finish line the builder can check itself against (the tests that pass at head, one commit per task, the report written).
-- [ ] **One outcome per task.** A work order may carry one or several tasks; each task is one independently verifiable outcome with the `D-` decisions it needs, its own commit and every check.
-- [ ] **Every decision labelled `D-…` and final**, down to the exact expression or data shape. A decision an earlier work order settled is one line (its expression and a `file:line` pointer), never the design's argument again.
-- [ ] **Every command exact**, with the prefix line of variables; `NEW`, `BEFORE` and `AFFECTED` defined once.
-- [ ] **The state check pins the worktree, branch and exact HEAD sha** (re-pinned after the previous work order's review).
-- [ ] **Tests that must fail at the current head, named**; for existing code, "break it, see it fail, restore it".
-- [ ] **The hostile-input checklist H1–Hn, specific to this task**, plus the coverage gate, probes per task, G1–G6 and "untested paths".
-- [ ] **The existing tests of every touched module run before the commit**, with the adapter's literal `ran_ok` + `failed_ids` diff (`templates/TEST-ADAPTERS.md`).
-- [ ] **Every test case you specify can actually exist.** Check it against the code before sending (a real miss: a "600-byte title" case for a field with no length limit).
-- [ ] **The reading fence** lists only what the builder may open, and **`READ FIRST` pins the spans** (`file:start-end`, the function) you read in review; a repair also pins each finding's reproducing command and its output now. Look each span up at the pinned head (`grep -n`) when you write it. Never "re-read the design document".
-- [ ] **Evidence on disk first.** Before you order a run, read what the newest outputs already show and what changed since (`git diff --stat`). Cite a run that valid output already covers instead of ordering it again (`BEFORE`: only an earlier `BEFORE` at this same head over the same set that passed `ran_ok`, such as a stopped work order's for its `<m>b`; never an `AFFECTED`, which ran before tests could be added). Never drop this way a work order's own `NEW`, `AFFECTED`, coverage gate or probes, a capture, base-vs-head, `t-final` or any gate (`METHOD.md` §7f).
-- [ ] **Slow files named.** Each test file the builder will loop on that takes over about 60 s here comes with its quick check (one test, or `-k`), or sits in `burst.json`'s `slow_paths` where Burst is on.
-- [ ] **Several findings: triaged by root cause first** (`METHOD.md` §8, "Root-cause triage"). A security-class cluster (security, consent, isolation or concurrency, or a broken P0 VP) alone and first; the rest of one subsystem in one work order, a task per cause.
-- [ ] **Every anchor a probe uses stays unique** after this work order's edits, checked with grep (a real miss: a decision duplicated the literal a probe anchored on).
-- [ ] **After a plan-check finding changed a decision**, every probe anchor and test name that cites that decision was re-checked.
-- [ ] **Each long run in its own tool call** (a whole suite, a base-vs-head leg), writing its own exit file; never two chained in one call (a call past the builder's tool limit loses the exit code).
-- [ ] **Every assertion about logs, callbacks or library behaviour was probed in scratch first** (a real miss: a library logs a callback error before re-raising it, so the planned log assertion couldn't hold).
-- [ ] **Page work: click the change in a real browser yourself** before the owner sees it. A string test doesn't prove page JavaScript.
-- [ ] **Character or prompt text: quote the owner's intent in words** ("never invent the save's world"), not a list of forbidden nouns.
-- [ ] **One report file, numbered sections, STOP.** It opens with "Needs from the foreman" (none, or BLOCKED on X) and has a "Not confirmed" section: anything the builder couldn't confirm, with where it looked.
-- [ ] **Read it once for contradictions**: numbers, dates, names, SHAs, paths and line ranges agree everywhere in the work order.
-- [ ] **The payload line range is computed from the banners**, and you hand over a one-line pointer, never text in chat.
-- [ ] **No builder name anywhere.**
+**The checklist is the one at the top of `templates/WORK-ORDER.txt`.** Tick every box before the pointer goes out (`RULES.md`, "Foreman rules"). It is the only copy, so this section doesn't repeat it. What its boxes guard against, from real misses:
+- **A test case that can't exist.** Check each one against the code before sending: a work order once asked for a "600-byte title" case on a field with no length limit.
+- **A probe anchor broken by an edit.** A decision duplicated the literal a probe anchored on, so the probe would have tested nothing. Grep every anchor against the tree as it will be after the edits, and again after a plan-check finding changes a decision.
+- **An assertion about a library that can't hold.** A library logs a callback error before re-raising it, so a planned log assertion couldn't hold. Probe every such claim in scratch first.
+- **Page work proved by a string test.** A string test doesn't prove page JavaScript: click the change in a real browser yourself before the owner sees it.
+- **Character or prompt text as a word list.** Quote the owner's intent in words ("never invent the save's world"), not a list of forbidden nouns.
+- **A long run that loses its result.** A whole suite or a base-vs-head leg chained with another in one tool call can outlive the builder's tool limit and lose its exit code: one long run per call.
+- **Time lost between checks** (`METHOD.md` §7f): the spans to read pinned and looked up at the pinned head, a quick check named for each slow file, the evidence on disk read before any run is ordered, and several findings triaged by root cause first. None of them drops a check.
 
 **Pipelining:** draft the next one or two work orders while the current one runs. Each still opens with its own state check, so a stale draft stops on its first step. Revise drafts after every review.
 

@@ -16,7 +16,7 @@ How we work on this job - this is decided, do not ask about it:
 - The builder is <a pane link: /orca-pi-connect in Orca (the default) | hand-carried (the fallback, when Orca or Pi is missing)>. You write each work order as a file, then tell me in chat its absolute path and payload line range, and give me a ONE-LINE pointer ("Read the file X, lines A to B only, and carry it out exactly as written."). Do not rely on me copying text out of the chat. Every work order is one complete step and ends by naming one report file and STOP.
 - Every work order follows the one default in Builder-Playbook.md: decisions not questions, one or several tasks with one commit and every check per task, exact commands, test-first, the hostile-input checklist.
 - The foreman (METHOD.md §5, §12): you write the scoping and the plan, have your plan cold-read with /f-plancheck, and work order 2 is "plan in force + T1". The builder runs no planning commands and never writes the plan.
-- Read Foreman-Playbook.md in the method folder before planning; its work order checklist and review order apply to every work order.
+- Read Foreman-Playbook.md in the method folder before planning; its review order, and the pre-send checklist at the top of templates/WORK-ORDER.txt, apply to every work order.
 - Read OVERRIDES.md in the method folder: where it disagrees with a bundled skill, the method wins.
 - A builder pre-flight: <path to JOB-<N>-BUILDER-PREFLIGHT.txt, or "write one first">. Read its report before you write work order 1.
 - When I tell you the builder is done, check the real artefacts on disk (commits, capture folders, the report file) before you read its report.

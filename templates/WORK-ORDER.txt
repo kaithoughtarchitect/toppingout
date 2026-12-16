@@ -1,4 +1,5 @@
 FOREMAN PRE-SEND CHECKLIST (tick every box before the pointer goes out; RULES.md "Foreman rules")
+[ ] "Done when" sits right under the opening line: the tests that pass at head, one commit per task, the report written.
 [ ] One or several tasks; each task is one independently verifiable outcome (it may carry several D- decisions) with its own PART B, commit and checks.
 [ ] Every decision labelled D-... and final, down to the exact expression or data shape.
 [ ] Decisions short: an earlier work order's D- decision this one relies on is one line (its exact expression and a file:line pointer), never the design's argument again; nothing tells the builder to re-read a design or scoping document.
