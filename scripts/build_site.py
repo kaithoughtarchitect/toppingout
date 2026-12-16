@@ -61,6 +61,7 @@ SHEETS = [
     ("board.html", "Example board"),
     ("requirements.html", "Requirements"),
     ("cloud.html", "Cloud setup"),
+    ("burst.html", "Burst"),
 ]
 # Brand marks for the requirements sheet, from Simple Icons (CC0): one 24x24 path each.
 BRAND_PI = ('M420 280H280V140H0V0H420V280Z', 'M560 560H420V280H560V560Z', 'M140 560H0V140H140V280H280V420H140V560Z')
@@ -2947,6 +2948,81 @@ CLOUD_CSS = r"""
 @media (prefers-reduced-motion:reduce){.cr-strip a{transition:none}}
 """
 
+BURST_CSS = r"""
+/* Sheet 12, Burst: one job timed to scale, where each run goes, what goes and what stays, what you agree to, the steps, day to day.
+   Built on CLOUD_CSS (the header, sections, plates and steps); only what is new here. */
+.brace{margin:30px 0 0;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.br-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 14px;background:#101316;color:#FBB401;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.br-h span+span{color:#C9CFC7}
+.br-g{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px 18px;align-items:center;padding:18px 22px 6px 16px}
+.br-l b{display:block;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.br-l small{display:block;margin-top:4px;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.br-t{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:76px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/var(--min) 100% repeat-x}
+.br-bar{position:relative;display:flex;align-items:center;justify-content:flex-end;width:100%;height:44px;background:var(--ink);transform-origin:0 50%}
+.br-bar em,.br-t>em{font:800 34px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;font-style:normal;white-space:nowrap}
+.br-bar em{padding:0 12px;color:var(--panel)}
+.br-lanes{flex:none;width:var(--share);height:74px;border:2px solid #101316;background:repeating-linear-gradient(to bottom,#FBB401 0 2px,#101316 2px 3px);transform-origin:0 50%}
+.br-t>em{color:var(--ink)}
+.br-ax{grid-column:2;position:relative;height:18px;border-top:2px solid var(--ink)}
+.br-ax span{position:absolute;top:4px;transform:translateX(-50%);font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-3);white-space:nowrap}
+.br-ax span:first-child{transform:none}
+.brace figcaption{padding:8px 16px 12px;border-top:2px dashed var(--line);font-size:14px;line-height:1.5;color:var(--ink-2)}
+.brace.wait .br-bar,.brace.wait .br-lanes{transform:scaleX(0)}.brace.wait .br-bar em,.brace.wait .br-t>em{opacity:0}
+@keyframes br-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes br-in{from{opacity:0}to{opacity:1}}
+.brace.go .br-bar{animation:br-grow 4.8s linear both}
+.brace.go .br-lanes{animation:br-grow calc(4.8s * var(--share-n,.165)) linear both}
+.brace.go .br-bar em{animation:br-in .3s ease-out 4.8s both}
+.brace.go .br-t>em{animation:br-in .3s ease-out .8s both}
+/* where each run goes: a row a rule, the destination first */
+.bwh{list-style:none;margin:0;padding:0;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.bwh li{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1.45fr);border-top:2px solid var(--ink)}
+.bwh li:first-child{border-top:0}
+.bwh .to{display:grid;place-items:center;padding:10px 6px;border-right:2px solid var(--ink);font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.bwh .to.c{background:#FBB401;color:#101316}.bwh .to.h{background:#101316;color:#F4F4EF}
+.bwh li>b{padding:11px 14px;font-weight:700;line-height:1.4;border-right:2px dashed var(--line)}
+.bwh li>span:last-child{padding:11px 14px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.bwh-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0 0}
+.brule{margin:0;padding:12px 14px;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:4px 4px 0 var(--ink);font-size:15px;line-height:1.5}
+.bwhy{padding:12px 14px;border:2px solid var(--ink);background:var(--panel)}
+.bwhy p,.bup-c p{margin:0;font-size:14px;color:var(--ink-2)}
+.bwhy .cplt,.bup-c .cplt{max-width:none}
+/* what goes, what stays */
+.bup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:16px;align-items:start}
+.bup section{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
+.bup h3{margin:0;padding:9px 14px;border-bottom:2px solid var(--ink);font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.bup .go h3{background:#FBB401;color:#101316;border-bottom-color:#101316}.bup .no h3{background:#101316;color:#F4F4EF}
+.bup ul{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:8px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+.bup li{position:relative;padding-left:21px}.bup li b{color:var(--ink)}
+.bup .go li::before{content:"";position:absolute;left:0;top:.38em;width:9px;height:9px;background:#FBB401;border:1.5px solid #101316}
+.bup .no li::before{content:"\00D7";position:absolute;left:0;top:-.08em;font:800 19px/1 "Public Sans",sans-serif;color:#C42B1C}
+:root[data-theme="dark"] .bup .no li::before{color:#FF6B5B}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bup .no li::before{color:#FF6B5B}}
+.bup-c{margin-top:auto;padding:10px 14px 14px;border-top:2px dashed var(--line)}
+.bu #upload .cwarn{max-width:none;margin-top:16px}
+.bu .cwarn code{background:#fff;color:#101316;border-color:#C9CFC7}
+/* what you agree to */
+.bag{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bag li{padding:12px 14px 14px;border:2px solid var(--ink);border-top:8px solid #FBB401;background:var(--panel);min-width:0}
+.bag b{display:block;margin-bottom:6px;font:800 21px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.bag p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+/* turn it off, and the limits: a row each */
+.blist{list-style:none;margin:0;padding:0;border:2px solid var(--ink);background:var(--panel)}
+.blist li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);border-top:2px solid var(--ink)}.blist li:first-child{border-top:0}
+.blist b{padding:10px 14px;border-right:8px solid #FBB401;font:800 19px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.blist span{padding:10px 14px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.bu .cr-strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bu .cr-strip a{min-height:66px}
+.bu .ctips li{border-left-width:8px}
+@media (max-width:1280px){.bu .cr-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.bag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.bwh li{grid-template-columns:80px minmax(0,1fr)}.bwh li>b{border-right:0}.bwh li>span:last-child{grid-column:2;padding-top:0}
+ .bwh .to{grid-row:1/span 2}.bwh-f,.bup{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.br-g{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 14px 6px}.br-ax{grid-column:1}.br-l{margin-top:8px}
+ .br-bar em,.br-t>em{font-size:27px}.blist li{grid-template-columns:minmax(0,1fr)}.blist b{border-right:0;border-left:8px solid #FBB401;padding-bottom:4px}.blist span{padding-top:2px}}
+@media (max-width:560px){.bag{grid-template-columns:minmax(0,1fr)}.bu .cr-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bwh li{grid-template-columns:minmax(0,1fr)}.bwh .to{grid-row:auto;justify-items:start;padding:6px 14px;border-right:0;border-bottom:2px solid var(--ink)}.bwh li>span:last-child{grid-column:1}
+ .br-t{min-height:60px}.br-bar{height:36px}.br-lanes{height:56px;background:repeating-linear-gradient(to bottom,#FBB401 0 1.5px,#101316 1.5px 2.25px)}}
+@media (prefers-reduced-motion:reduce){.brace.go .br-bar,.brace.go .br-lanes,.brace.go .br-bar em,.brace.go .br-t>em{animation:none}}
+"""
+
 ABOUT_CSS = r"""
 .ab .wrap{max-width:1180px;margin:0 auto;padding:34px 32px 56px}
 .ab .eyebrow,.ab .flk{font:700 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
@@ -4037,7 +4113,7 @@ FRONT = {
         ("gemini", "#4285F4", "Antigravity", "Antigravity subscription", "The agy CLI, signed in with your Antigravity subscription: a builder option (Gemini Hydrogen), the foreman or master builder on a Gemini model, and the gemini-hydrogen-agy plan-check seat at no per-call cost, on by default in unattended runs. A Gemini seat picked on OpenRouter runs here instead when agy can serve it, so your subscription pays before OpenRouter credit. Without agy, the Gemini seat runs on OpenRouter."),
         ("tailscale", "", "Tailscale", "the private network", "Runs jobs on a Linux server of your own while your computer sleeps. See Cloud setup."),
         ("headset", "", "Topping Out Gaffer", "the voice add-on", "In this repo only: ask your live sessions how they're doing, hear stop alerts, reply by voice. A voice message is never your word for a gated act."),
-        ("burst", "", "Burst", "the fast-tests add-on", "Runs a slow pytest suite on many rented machines at once. Your code is uploaded to Daytona, so it is off until you say yes."),
+        ("burst", "", "Burst", "the fast-tests add-on", "Runs a slow pytest suite on many rented machines at once. Your code is uploaded to Daytona, so it is off until you say yes. See Burst."),
     ],
     # the skeptic's questions: (question, the answer in one line, the proof, the source, (where the site shows it, link))
     "skeptic": [
@@ -4091,12 +4167,12 @@ FRONT = {
     "gaps": [
         "The example board is synthetic: a made-up project, labelled as one.",
     ],
-    # the drawing register on the home page: each sheet below sits in exactly one set, so the sets stay three across
-    # and no row is ever left with one card. (title, what the set is for, its sheets)
+    # the drawing register on the home page: each sheet below sits in exactly one set of three or four, three or four
+    # across, so no row is ever left with one card. (title, what the set is for, its sheets)
     "see_sets": [
         ("Learn the method", "Who does what, in what order, and what the next job starts with.", ("playbooks.html", "route.html", "logbook.html")),
         ("See it run", "Every skill and agent, and a made-up project's board.", ("skills.html", "atlas.html", "board.html")),
-        ("Set it up", "What lands in your repo, the kit I use, and a server of your own.", ("repo.html", "requirements.html", "cloud.html")),
+        ("Set it up", "What lands in your repo, the kit I use, a server of your own, and faster tests.", ("repo.html", "requirements.html", "cloud.html", "burst.html")),
     ],
     # the sheets, each with its preview image (docs/assets/see/<preview>-<light|dark>.webp, made by scripts/previews.mjs)
     # and the page it was taken from, so the build can say when a preview is older than its page
@@ -4110,6 +4186,7 @@ FRONT = {
         ("board.html", "Example board", "A made-up shop's eleven jobs: merged, in progress, blocked.", "Synthetic data", "board", "raw/board.html"),
         ("requirements.html", "Requirements", "Every tool in my setup, and what each one does here.", "", "requirements", "requirements.html"),
         ("cloud.html", "Cloud setup", "Your own server: jobs run while your computer sleeps.", "", "cloud", "cloud.html"),
+        ("burst.html", "Burst", "A slow pytest suite on many rented machines at once, only on your yes.", "Optional", "burst", "burst.html"),
     ],
 }
 
@@ -6537,6 +6614,11 @@ FRONT_CSS = r"""
 @container (min-width:600px) and (max-width:779px){.card .tb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.card .tn{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:6px 12px;border-right:0;border-bottom:2px solid var(--ink)}.card .tn b{font-size:22px}.card .tt>b{font-size:21px}}
 @container (min-width:780px){.reg-l{grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 12px}.reg-l p,.reg-l small{grid-column:auto;margin:0}.reg-l p{padding-left:14px;border-left:2px solid var(--line)}
  .card .shot{aspect-ratio:16/10}.card .tt{padding:12px 14px 14px}.card .tt>span{font-size:14px}}
+/* a set of four: two across as short cards (the view beside the title, as on a phone), then four across where there is room */
+@container (min-width:600px) and (max-width:999px){.reg-c.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reg-c.four .card{grid-template-columns:120px minmax(0,1fr);grid-template-rows:1fr auto}.reg-c.four .card .shot{grid-row:1/3;aspect-ratio:auto;min-height:118px;outline:2px solid var(--ink)}
+ .reg-c.four .card .tb,.reg-c.four .card .go{margin-left:2px}.reg-c.four .card .tb{border-top:0}}
+@container (min-width:1000px){.reg-c.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.reg-c.four .card .tt{padding:11px 12px 13px}.reg-c.four .card .tt>b{font-size:21px}}
 .closer{margin-top:56px;border:3px solid var(--ink);background:var(--panel)}
 .closer>.haz{height:14px}
 .closer .cl{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:0 40px;padding:30px 30px 0}
@@ -8973,6 +9055,232 @@ class Site:
                          CLOUD_CSS, "cloud.html", body, subs=[("#site", "Two machines"), ("#need", "What you need"), ("#steps", f"{word} steps"),
                                                               ("#night", "The first night"), ("#tips", "On a server")])
 
+    def burst(self) -> str:
+        """The Burst add-on: a slow pytest suite on many rented machines at once. One measured job drawn to scale, where
+        each run goes, what is uploaded and what never is, what the owner agrees to, the six steps by hand (README "Set it
+        up", every command word for word), day to day, turning it off, and the limits. Every fact on the page is checked
+        against its source below, so the sheet can't drift from addons/burst/README.md."""
+        repo = INSTALL["repo"]
+        src_url = f"https://github.com/{repo}/blob/main/addons/burst/README.md"
+        bdir = ROOT / "addons" / "burst"
+        flat = " ".join((bdir / "README.md").read_text(encoding="utf-8").split())
+        setup = " ".join((ROOT / "skills" / "f-setup" / "SKILL.md").read_text(encoding="utf-8").split())
+        log = " ".join((ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split())
+        proof = (bdir / "prove-burst.sh").read_text(encoding="utf-8")
+        snap = (bdir / "burst_snapshot.py").read_text(encoding="utf-8")
+        here_s, cloud_s, boxes, tests = 9 * 60 + 23, 60 + 33, 25, "9,672"
+        for fact in (f"Measured on one project's job ({tests} tests): 9 min 23 s on one 4-core machine, 1 min 33 s on {boxes} machines, with the same failing tests",
+                     "Off unless you say yes twice", "once to install it, once to the upload after seeing the file list",
+                     "They are started in Daytona's EU region. Its docs don't say where the uploaded copy is stored.", "It needs your Daytona account and key.",
+                     "1,712 machine-seconds, about $0.16 at the prices listed on 2026-12-15", "the first tier allowed 10 cores",
+                     "Five small machines fit, and on that project they ran the suite in 4 min 22 s instead of 15 min 13 s",
+                     "The 25 machines above need the second tier (100 cores), which asks for a linked card and a $25 top-up",
+                     "| 4 test files or more | the cloud |", "1 to 3 test files, or a `-k` pick", "it would finish before the machines had started",
+                     "`keep_local_markers`", "`keep_local_env`", "a marker goes in `keep_local_markers` only when its tests fail without the service",
+                     "tests that skip without it need only their variable in `keep_local_env`", "coverage, `--lf`, a debugger, one process asked for",
+                     "the cloud runs pytest with `pytest_args`, never the adapter's own line. `init` copies them",
+                     "no room, a lost machine, no snapshot, starting the machines took the run's time", "the output's first line says why",
+                     "A run only counts when every machine finished and the parts add up to the whole suite. Anything less is thrown away and the tests run here.",
+                     "says where a run would go, and why", "Anything git ignores.", "Secrets, tracked or not: `.env` files and names ending in `.env`",
+                     "keys and certificates, `auth.json`, cloud credentials", "Local databases, media and caches. A test that needs a small fixture database: name it in `allow_data`.",
+                     "Links that lead out of the repo or to any of these.", "Your job records (`foreman/`, `work-sessions/`, `scratch/`)",
+                     "Anything you list in `never_upload`.", "These rules go by a file's name and place, not its text.",
+                     "A key typed inside a code file would go along.", "it can't know every kind: read the list before you say yes, and keep keys in `.env`",
+                     "prints both lists and sends nothing", "a machine gets only what `env` in `burst.json` names, and a name that looks like a key is refused there",
+                     "one that can manage sandboxes and snapshots, nothing else", "your settings. An upgrade never touches it",
+                     "`FOREMAN_BURST=0` runs it here, `FOREMAN_BURST=1` in the cloud", "each machine reinstalls first, and the output says so",
+                     "`build --replace` saves that time again", "Daytona puts the snapshot to sleep, and the next run wakes it",
+                     "lists this project's machines, and `--delete` removes them", "Every run deletes its own, also when it is stopped, and each machine has an end time",
+                     "delete `foreman/.burst`", "delete the Burst line from `foreman/test-adapter.sh`",
+                     "`burst_snapshot.py remove` deletes the snapshot. Daytona bills a snapshot's storage for as long as it exists",
+                     "Split across machines, a test that needed another one to run first fails. That is a real fault in the test: fix it, never retry it to green.",
+                     "The machines run Linux, as root, with no `.git` folder.", "A test that reads git history, needs a `.pem` fixture or expects not to be root fails there, and the proof says so.",
+                     "can install a newer version in the cloud", "Pin it in your requirements; the proof shows it as a difference.",
+                     "A Windows checkout is sent with Linux line endings,", "Burst replaces runs on your machine, never the run on the pull request.",
+                     "Python 3.10 or later on this machine, Bash, and a pytest suite. Other test runners stay on this machine.",
+                     "every machine proves itself and switches itself on", "The adapter line goes last, after the adapter's own functions.",
+                     "macOS and Linux: .venv-burst/bin/python", "then check every line of foreman/burst/burst.json, and every folder it says is big"):
+            assert fact in flat, f"build_site: the Burst sheet says {fact!r}, addons/burst/README.md no longer does"
+        for fact, src, name in (("anything else is reported with its line, and Burst stays off", setup, "skills/f-setup/SKILL.md"),
+                                ("prints one line when the whole suite takes over 5 minutes: your own machine's workers first, since they are free", log, "CHANGELOG.md"),
+                                ("PROVED <date>: <n> tests, here <s>s, cloud <a>/<b>s on <m> machines (<x>x faster), identical failing IDs (<n>) in 3 runs", proof, "prove-burst.sh"),
+                                ('sub.add_parser("yes")', snap, "burst_snapshot.py"), ("require_yes(s)", snap, "burst_snapshot.py")):
+            assert fact in src, f"build_site: the Burst sheet relies on {fact!r}, {name} no longer has it"
+        tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>'
+        shown = []
+
+        def toks(line):  # a command wraps between its words, never inside one
+            return re.sub(r"\S+", lambda m: f'<span class="tk">{esc(m.group())}</span>' if len(m.group()) <= 32 else esc(m.group()), line)
+
+        def plate(body, kind="pc", label="In your repo &middot; Bash"):
+            """A command, copied from the README (kind pc), or what a step prints (kind file, from its script)."""
+            if kind == "pc":
+                shown.append(body)
+            return f'<div class="cplt"><span class="ctag {kind}">{label}</span><pre><code>{toks(body)}</code></pre></div>'
+
+        def item(*parts):
+            return "<li>" + "".join(parts) + "</li>"
+
+        P = "<p>{}</p>".format
+        C = "<code>{}</code>".format
+        hook = """echo '. "$(dirname "${BASH_SOURCE[0]:-$0}")/burst/burst-adapter.sh" # Burst (the add-on): delete this line to take it out' >> foreman/test-adapter.sh"""
+        # a step: (title, short name for the strip, the line under it, its parts, a warning, how to tell it worked)
+        steps = [
+            ("Install it", "Install", "<code>/f-setup</code> offers Burst only when the whole suite takes over 5 minutes with your own machine&rsquo;s workers on, and installs nothing without your yes.",
+             [item(P("Copy the add-on into your repo:"), plate("node <package>/skills/f-setup/install.mjs --repo . --addon burst")),
+              item(P("Give it its own Python, apart from your project&rsquo;s requirements:"),
+                   plate("python -m venv .venv-burst\n.venv-burst/Scripts/python -m pip install -r foreman/burst/requirements-burst.txt"),
+                   P(f"On macOS and Linux: {C('.venv-burst/bin/python')}."))], "",
+             P(f"{C('foreman/burst/')} holds the scripts, and {C('.venv-burst')} the Daytona client.")),
+            ("Write the settings", "Settings", f"It reads your repo and your test adapter, and writes its guesses to {C('burst.json')}.",
+             [item(plate("python foreman/burst/burst_snapshot.py init")),
+              item(P(f"Then check every line of {C('foreman/burst/burst.json')}, and every folder it says is big."))], "",
+             P(f"{C('burst.json')} holds your settings, with every flag your adapter&rsquo;s {C('run_tests')} adds copied into {C('pytest_args')}.")
+             + P("An upgrade never touches it.").replace("<p>", '<p class="sub">')),
+            ("Read the list, say yes", "Your yes", "Nothing is sent yet. This is the yes to the upload, after you have seen what goes.",
+             [item(P("What would be uploaded:"), plate("python foreman/burst/burst_snapshot.py files")),
+              item(P("Your yes, in your own words:"), plate('python foreman/burst/burst_snapshot.py yes "<your words>"'))], "",
+             P(f"Your words and the date are in {C('burst.json')}.") + P("The upload refuses to run without them.").replace("<p>", '<p class="sub">')),
+            ("Upload", "Upload", f"Put a Daytona key in {C('~/.daytona_api_key')} yourself: one that can manage sandboxes and snapshots, nothing else.",
+             [item(P("Upload the repo and install its dependencies:"), plate(".venv-burst/Scripts/python foreman/burst/burst_snapshot.py build"))], "",
+             plate("READY: now prove it (prove-burst.sh) before this machine's switch goes on", "file", "It prints")
+             + P("Anything else is reported with its line, and Burst stays off.").replace("<p>", '<p class="sub">')),
+            ("Prove it", "Prove", "Between jobs, with no other test run going. The whole suite runs once here and twice in the cloud.",
+             [item(P("Add the one line to your test adapter. It goes last, after the adapter&rsquo;s own functions:"), plate(hook)),
+              item(P("Run the proof:"), plate('PROOF_DIR="$PWD/scratch/burst-proof" bash foreman/burst/prove-burst.sh foreman/test-adapter.sh <test paths>'))], "",
+             plate("PROVED <date>: <n> tests, here <s>s, cloud <a>/<b>s on <m> machines (<x>x faster), identical failing IDs (<n>) in 3 runs", "file", "It prints")
+             + P("Anything else names what differed, and the switch stays off.").replace("<p>", '<p class="sub">')),
+            ("Switch it on", "Switch on", "Only after PROVED. The switch is this machine&rsquo;s own: git ignores it, so every machine proves itself and switches itself on.",
+             [item(plate("echo 1 > foreman/.burst"))], "",
+             P("Runs of 4 test files or more go to the cloud, unless the list above keeps them here.") + P(f"{C('FOREMAN_BURST=0')} runs one here instead.").replace("<p>", '<p class="sub">')),
+        ]
+        for body in shown:  # every command shown is in the README, word for word
+            for ln in body.splitlines():
+                assert " ".join(ln.split()) in flat, f"build_site: the Burst sheet shows a command the README doesn't have: {ln!r}"
+        n = len(steps)
+        word = {6: "Six", 7: "Seven", 8: "Eight"}.get(n, str(n))
+        strip = "".join(f'<li><a href="#s{i}"><b>{i:02d}</b><span>{esc(short)}</span></a></li>' for i, (_t, short, *_r) in enumerate(steps, 1))
+        steps_html = "".join(
+            f'<li class="cs" id="s{i}"><div class="cs-n"><b>{i:02d}</b><span>Step {i} of {n}</span></div>'
+            f'<div class="cs-b"><h3>{esc(title)}</h3><p>{lead}</p><ol class="cs-l">{"".join(parts)}</ol>'
+            + (f'<p class="cwarn"><b>Careful</b><span>{warn}</span></p>' if warn else "") + '</div>'
+            f'<div class="cs-ok"><div class="cs-in"><h4><i>{tick}</i>Worked when</h4>{ok}</div></div></li>'
+            for i, (title, _short, lead, parts, warn, ok) in enumerate(steps, 1))
+        mark = brand_mark
+        times = lambda s: f"{s // 60} min {s % 60} s"
+        share = 100 * cloud_s / here_s
+        ticks = "".join(f'<span style="left:{100 * 60 * k / here_s:.3f}%">{k}{" min" if k == 9 else ""}</span>' for k in range(0, here_s // 60 + 1, 3))
+        race = (f'<figure class="brace" id="race" style="--min:{100 * 60 / here_s:.3f}%;--share:{share:.2f}%;--share-n:{share / 100:.3f}">'
+                f'<div class="br-h"><span>One job, timed</span><span>{tests} tests &middot; drawn to scale &middot; a line a minute</span></div>'
+                '<div class="br-g">'
+                f'<div class="br-l"><b>Here</b><small>One 4-core machine</small></div>'
+                f'<div class="br-t"><span class="br-bar"><em>{times(here_s)}</em></span></div>'
+                f'<div class="br-l"><b>Burst</b><small>{boxes} machines at once</small></div>'
+                f'<div class="br-t"><span class="br-lanes" aria-hidden="true"></span><em>{times(cloud_s)}</em></div>'
+                f'<div class="br-ax" aria-hidden="true">{ticks}</div></div>'
+                f'<figcaption>Measured on one project&rsquo;s job, with the same failing tests both ways. Each of the {boxes} stripes is a machine with its share of the tests; '
+                'the answer comes when the last one finishes.</figcaption></figure>')
+        to = {"c": '<span class="to c">Cloud</span>', "h": '<span class="to h">Here</span>'}
+        where = [
+            ("c", "4 test files or more", "Split across the machines, then put back together as one answer."),
+            ("h", f"1 to 3 test files, or a {C('-k')} pick", "It would finish before the machines had started."),
+            ("h", "Tests that need a service on this machine",
+             f"A marker in {C('keep_local_markers')} that the run can select, or a variable in {C('keep_local_env')} that is set. "
+             "Keep a marker only when its tests fail without the service: tests that skip without it need only their variable."),
+            ("h", f"Coverage, {C('--lf')}, a debugger, or one process asked for", "Always."),
+            ("h", f"A flag your adapter&rsquo;s {C('run_tests')} adds that {C('burst.json')} lacks",
+             f"The cloud runs pytest with {C('pytest_args')}, never the adapter&rsquo;s own line. {C('init')} copies them."),
+            ("h", "The cloud can&rsquo;t give a whole answer",
+             "No room, a lost machine, no snapshot, or starting the machines took the run&rsquo;s time. The output&rsquo;s first line says why."),
+        ]
+        why_cmd = plate("python foreman/burst/burst_pytest.py --why -- <test paths>")
+        where_html = ('<ul class="bwh">' + "".join(f'<li>{to[k]}<b>{cond}</b><span>{why}</span></li>' for k, cond, why in where) + '</ul>'
+                      '<div class="bwh-f"><p class="brule"><b>A run only counts whole.</b> Every machine must finish, and the parts must add up to the whole suite. '
+                      'Anything less is thrown away and the tests run here.</p>'
+                      f'<div class="bwhy"><p>Where would a run go, and why?</p>{why_cmd}</div></div>')
+        files_cmd = plate("python foreman/burst/burst_snapshot.py files --all")
+        upload = ('<div class="bup"><section class="go"><h3>Goes</h3><ul>'
+                  '<li>Your repo&rsquo;s files, tracked or not, except those under Never goes.</li>'
+                  f'<li>A page your {C("docs/")} link to, even inside your job records.</li>'
+                  f'<li>A small fixture database a test needs, once you name it in {C("allow_data")}.</li>'
+                  '</ul>'
+                  f'<div class="bup-c"><p>Both lists, sending nothing:</p>{files_cmd}</div></section>'
+                  '<section class="no"><h3>Never goes</h3><ul>'
+                  '<li>Anything git ignores.</li>'
+                  f'<li><b>Secrets, tracked or not:</b> {C(".env")} files and names ending in {C(".env")}, such as {C("prod.env")} (examples like {C(".env.example")} do go), '
+                  f'keys and certificates, {C("auth.json")}, cloud credentials.</li>'
+                  '<li>Local databases, media and caches.</li>'
+                  '<li>Links that lead out of the repo, or to any of these.</li>'
+                  f'<li>Your job records: {C("foreman/")}, {C("work-sessions/")}, {C("scratch/")}.</li>'
+                  f'<li>Anything you list in {C("never_upload")}.</li>'
+                  f'<li>This computer&rsquo;s environment variables. A machine gets only what {C("env")} in {C("burst.json")} names, and a name that looks like a key is refused there.</li></ul></section></div>'
+                  '<p class="cwarn"><b>Careful</b><span>These rules go by a file&rsquo;s name and place, not its text. A key typed inside a code file would go along. '
+                  f'{C("files")} names any file holding text shaped like a known kind of key, but it can&rsquo;t know every kind: read the list before you say yes, '
+                  f'and keep keys in {C(".env")}.</span></p>')
+        for fact in ("such as `prod.env` (except examples: `.env.example`", "except a page that your `docs/` link to"):
+            assert fact in flat, f"build_site: the Burst sheet says {fact!r}, addons/burst/README.md no longer does"
+        agree = ('<ul class="bag">'
+                 f'<li><b>Your code leaves this machine</b><p>It is uploaded to Daytona, which rents the machines. They start in Daytona&rsquo;s EU region; '
+                 'its docs don&rsquo;t say where the uploaded copy is stored.</p></li>'
+                 f'<li><b>Your account and key</b><p>A Daytona account, and a key you put in {C("~/.daytona_api_key")} yourself: one that can manage sandboxes and snapshots, nothing else.</p></li>'
+                 '<li><b>Machine time</b><p>The job above used 1,712 machine-seconds: about $0.16 at the prices listed on 2026-12-15. '
+                 'The uploaded copy is billed for as long as it exists.</p></li>'
+                 '<li><b>A new account is smaller</b><p>On 2026-12-15 the first tier allowed 10 cores at once: five small machines, which ran that suite in 4 min 22 s instead of 15 min 13 s. '
+                 'The 25 machines need the second tier: a linked card and a $25 top-up.</p></li></ul>')
+        day = ('<ul class="ctips">'
+               f'<li><b>One run the other way</b><p>{C("FOREMAN_BURST=0")} runs it here, {C("FOREMAN_BURST=1")} in the cloud.</p></li>'
+               f'<li><b>After a dependency change</b><p>Nothing breaks: each machine reinstalls first, and the output says so. {C("build --replace")} saves that time again.</p></li>'
+               f'<li><b>Is anything still running?</b><p>{C("burst_snapshot.py machines")} lists this project&rsquo;s machines, and {C("--delete")} removes them. '
+               'Every run deletes its own, also when it is stopped, and each machine has an end time in case this computer dies mid-run.</p></li>'
+               '<li><b>Two weeks unused</b><p>Daytona puts the snapshot to sleep, and the next run wakes it.</p></li></ul>')
+        off = ('<ul class="blist">'
+               f'<li><b>This machine</b><span>Delete {C("foreman/.burst")}.</span></li>'
+               f'<li><b>The project</b><span>Delete the Burst line from {C("foreman/test-adapter.sh")}.</span></li>'
+               f'<li><b>The uploaded code</b><span>{C("burst_snapshot.py remove")} deletes the snapshot. Daytona bills its storage for as long as it exists.</span></li></ul>')
+        limits = ('<ul class="blist">'
+                  '<li><b>Tests that lean on each other show up</b><span>Split across machines, a test that needed another one to run first fails. '
+                  'That is a real fault in the test: fix it, never retry it to green.</span></li>'
+                  f'<li><b>Linux, as root, with no {C(".git")}</b><span>A test that reads git history, needs a {C(".pem")} fixture or expects not to be root fails there, '
+                  f'and the proof says so. Keep it here with a marker in {C("keep_local_markers")}, or write the fixture at test time.</span></li>'
+                  '<li><b>An unpinned dependency</b><span>It can install a newer version in the cloud than the one on your computer, and fail tests there. '
+                  'Pin it in your requirements; the proof shows it as a difference.</span></li>'
+                  '<li><b>Windows line endings</b><span>A Windows checkout is sent with Linux line endings, as a Linux checkout would have them.</span></li>'
+                  '<li><b>CI stays as it is</b><span>Burst replaces runs on your machine, never the run on the pull request.</span></li></ul>')
+        for fact in ("Keep it here with a marker in `keep_local_markers`, or write the fixture at test time.", "as a Linux checkout would have them",
+                     "in case this computer dies mid-run", "A dependency your requirements don't pin can install a newer version in the cloud", "than the one on your PC, and fail tests there."):
+            assert fact in flat, f"build_site: the Burst sheet says {fact!r}, addons/burst/README.md no longer does"
+        route = ('<div class="crh"><div class="crh-t"><h2>Turn it on <small>' + f'{n} steps' + '</small></h2></div>'
+                 '<div class="crh-k"><div><span class="lab">Key &middot; what each plate is</span><ul class="ckey">'
+                 '<li><span class="ctag pc">In your repo</span>you type it, in Bash</li><li><span class="ctag file">It prints</span>what a step ends with</li></ul></div>'
+                 '<div><span class="lab">The easy way</span><p class="crule"><b><code>/f-setup</code> does all of this</b> (Step 1d), asking you at each yes. '
+                 'By hand, from the repo, it is these steps.</p></div></div></div>'
+                 f'<ol class="cr-strip" aria-label="The {n} steps">{strip}</ol><ol class="csteps">{steps_html}</ol>')
+        foot = ('<div class="cfoot"><section class="cruns"><h2>Needs</h2>'
+                f'<ul class="os"><li>{mark("python", "#3776AB")}Python 3.10+</li><li>{mark("gnubash", "")}Bash</li><li>{mark("burst", "")}A pytest suite</li></ul>'
+                '<p><b>Python 3.10 or later on this machine, Bash, and a pytest suite.</b> Other test runners stay on this machine.</p>'
+                '<p>The machines are Daytona&rsquo;s; the code that starts, splits, checks and deletes them is in your repo, under <code>foreman/burst/</code>.</p></section>'
+                '<section class="cmore"><h2>The source</h2><p>This sheet follows the add-on&rsquo;s README. Every command here is copied from it.</p>'
+                f'<a href="{esc(src_url)}">Read the Burst README &#8599;</a></section></div>')
+        js = ('<script>(function(){var f=document.getElementById("race");if(!f||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+              'f.classList.add("wait");var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){f.classList.remove("wait");f.classList.add("go");io.disconnect()}},{threshold:.5});'
+              'io.observe(f)})()</script>')
+        body = (f'<main class="cl bu" id="burst"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("burst.html")} · Burst</span>'
+                '<h1>Burst</h1><p class="lede">For a pytest suite that is slow even with your own machine&rsquo;s workers on. Burst runs it on many rented machines at once, '
+                'each taking a share of the tests, and gives back one answer. Off unless you say yes twice: once to install it, once to the upload after you have seen the file list.</p></div>'
+                f'<ul class="cstat" aria-label="At a glance"><li><b>{boxes}</b><span>Machines</span></li><li><b>{round(here_s / cloud_s)}x</b><span>Faster,<br>one job</span></li>'
+                '<li class="hv"><b>2</b><span>Yeses before<br>any upload</span></li></ul></div>' + race + '</header>'
+                f'<section class="csec" id="where"><div class="csh"><h2>Where each run goes</h2><p>Decided run by run. What can&rsquo;t go whole runs here.</p></div>{where_html}</section>'
+                f'<section class="csec" id="upload"><div class="csh"><h2>What goes, what stays</h2><p>By a file&rsquo;s name and place.</p></div>{upload}</section>'
+                f'<section class="csec" id="agree"><div class="csh"><h2>What you agree to</h2><p>Read these before the first yes.</p></div>{agree}</section>'
+                f'<section class="csec" id="steps">{route}</section>'
+                f'<section class="csec" id="day"><div class="csh"><h2>Day to day</h2><p>Once it is on.</p></div>{day}</section>'
+                f'<section class="csec" id="off"><div class="csh"><h2>Turn it off</h2><p>As far as you want.</p></div>{off}</section>'
+                f'<section class="csec" id="limits"><div class="csh"><h2>Limits worth knowing</h2><p>What to expect from rented machines.</p></div>{limits}</section>'
+                f'{foot}</div></main>' + self.foot() + js)
+        return self.page("Burst · Topping Out", "Burst runs a slow pytest suite on many rented machines at once and gives back one answer: where each run goes, what is uploaded, and how to turn it on.",
+                         CLOUD_CSS + BURST_CSS, "burst.html", body, subs=[("#race", "One job, timed"), ("#where", "Where each run goes"), ("#upload", "What goes, what stays"),
+                                                                       ("#agree", "What you agree to"), ("#steps", f"{word} steps"), ("#day", "Day to day"), ("#limits", "Limits")])
+
     def board(self) -> str:
         fig = example_board_figures()
         c = fig["count"]
@@ -9645,7 +9953,7 @@ class Site:
                                                    "On one project&rsquo;s job, 9,672 tests went from 9 min 23 s to 1 min 33 s on 25 machines.</p>"
                                                    "<p><b>Your code is uploaded to Daytona,</b> so it stays off until you have seen the file list and said yes. It needs your own account and key there. "
                                                    "That run cost about $0.16 in machine time, and 25 machines need the account&rsquo;s second tier: a linked card and a $25 top-up (prices of 2026-12-15). "
-                                                   f'<a href="https://github.com/{esc(INSTALL["repo"])}/tree/main/addons/burst">What it uploads, and its limits &#8599;</a></p>')])]
+                                                   'See <a href="burst.html">Burst</a>: where each run goes, what it uploads, and how to turn it on.</p>')])]
         named = sorted(n for _i, _t, _n, tools in rows for n, *_ in (tools or []))
         assert named == sorted(by), "build_site: every requirement sits on the schedule once"
 
@@ -10330,19 +10638,19 @@ class Site:
                    'if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches){t.classList.add("live");return}'
                    'var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){t.classList.add("live");io.disconnect()}},{threshold:.15});io.observe(t)})()</script></section>')
 
-        # 05 see it: the drawing register, the other sheets in three sets of three (FRONT["see_sets"])
+        # 05 see it: the drawing register, the other sheets in sets of three or four (FRONT["see_sets"])
         sheet_no = {h: i for i, (h, _) in enumerate(SHEETS, 1)}
         see = {row[0]: row for row in F["see"]}
         placed = [h for _t, _n, hs in F["see_sets"] for h in hs]
-        if sorted(placed) != sorted(see) or len({len(hs) for _t, _n, hs in F["see_sets"]}) != 1:
-            raise SystemExit('build_site: FRONT["see_sets"] must hold every sheet in FRONT["see"] once, the same number in each set')
+        if sorted(placed) != sorted(see) or any(len(hs) not in (3, 4) for _t, _n, hs in F["see_sets"]):
+            raise SystemExit('build_site: FRONT["see_sets"] must hold every sheet in FRONT["see"] once, three or four in each set')
         n_skill, n_agent = self.counts()
         nos = sorted(sheet_no[h] for h in see)
         reg = [f'<div class="reg"><div class="reg-h"><span>Drawing register</span><span class="rgn">{len(see)} more sheets, {nos[0]:02d} to {nos[-1]:02d}, in {len(F["see_sets"])} sets.</span></div>']
         for k, (set_title, set_note, hs) in enumerate(F["see_sets"]):
             hs = sorted(hs, key=sheet_no.get)
             reg.append(f'<section class="reg-set" aria-labelledby="reg-{k}"><div class="reg-l"><span aria-hidden="true">{"ABCDE"[k]}</span><h3 id="reg-{k}">{esc(set_title)}</h3>'
-                       f'<p>{esc(set_note)}</p><small>Sheets {" &middot; ".join(f"{sheet_no[h]:02d}" for h in hs)}</small></div><ul class="reg-c">')
+                       f'<p>{esc(set_note)}</p><small>Sheets {" &middot; ".join(f"{sheet_no[h]:02d}" for h in hs)}</small></div><ul class="reg-c' + (" four" if len(hs) == 4 else "") + '">')
             for h in hs:
                 _h, name, what, flag, prev, _src = see[h]
                 ih = 1110 if prev == "atlas" else 1350
@@ -11070,6 +11378,7 @@ def main() -> int:
     write("logbook.html", site.logbook())
     write("requirements.html", site.requirements())
     write("cloud.html", site.cloud())
+    write("burst.html", site.burst())
     write("about.html", site.about())
     for pid in sorted(site.built):
         page, md = site.skill(pid)

@@ -30,6 +30,7 @@ const SHOTS = [
   ["requirements", "requirements.html", 300, 20,
    "['Claude Code','Git','Node'].forEach(function(k){var b=document.querySelector('.kit[data-k=\"'+k+'\"] button');b&&b.click()})"],
   ["cloud", "cloud.html", 286, 14, ""],
+  ["burst", "burst.html", 286, 14, ""],
 ];
 const W = 560, H = 900, SCALE = 1.5;
 const only = process.argv.slice(2);

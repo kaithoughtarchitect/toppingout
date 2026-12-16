@@ -1,12 +1,13 @@
 {
- "route.html": "9ba9bf2154669dcb234ba45ee8f1194fd5a18c66",
- "repo.html": "b58f5f6dd8467f5de4d47e469e7d9258cc39b6a0",
- "skills.html": "113cea631b48470ad7d9b8afa003fa1967401e73",
- "raw/atlas.html": "90c4811d80eeff721417829f4ac112590df31771",
+ "route.html": "7044e5af895d3f8dcaeb80c6bd28148da4267a2c",
+ "repo.html": "6c75e14a003b0ac1dec11f744edbbe13c05dc26d",
+ "skills.html": "db571b3d2996f5d09e1c52fdc17f3ca4dfa9e292",
+ "raw/atlas.html": "f13a274f4c25339e47a1edc1a011e52d0ca257c8",
  "raw/foreman-playbook.html": "9847eb71ddc6e99ebf6c72931c4836aece72372a",
- "raw/board.html": "7782438ad41a27fb16533ee45d330df8879eea16",
- "logbook.html": "eb9b26e04c1a749defb4a6fa80a2141cf3ecf7ba",
- "requirements.html": "e0b7a8c9d0ea0244f0e665b79ec57031399ff929",
- "playbooks.html": "e86c62a85aae0f01047ff3e2902637c198facbc4",
- "cloud.html": "4d400f6a9030bf6afc47b4704d615b3f7876156f"
+ "raw/board.html": "fa9a4c39f3e7b75a43a914df0af94d174f15a7d2",
+ "logbook.html": "5bd2e2b22d1059f6709940a5526d419a610f22e1",
+ "requirements.html": "69c6dabc5532ded3ea08ea7d1a0af528e044c6fa",
+ "playbooks.html": "bc1f78ba3dc937940b1ea649f3da98ca17014877",
+ "cloud.html": "233facc14c7ab4defe757b1cc3e5c814a7943469",
+ "burst.html": "10d13072506642adb42c0e22d005193920fb4502"
 }
