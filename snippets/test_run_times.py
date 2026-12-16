@@ -110,6 +110,28 @@ class TestTime(unittest.TestCase):
         self.assertIn("Burst add-on", self.say(row="`off`"))
         self.assertEqual(self.say(row="`on`: PROVED 2026-12-15: 900 tests"), "")
 
+    def test_slow_local_runs_are_listed_slowest_first_and_burst_and_service_gates_left_out(self):
+        self.put("wo7/try-1.txt", self.run_text(40, 20))                      # a quick check while iterating: fine
+        self.put("wo7/try-2.txt", self.run_text(41, 312.4))
+        self.put("wo7/try-3.txt", self.run_text(42, 75))
+        self.put("wo7/affected.txt", self.BURST)                               # in Burst: not on this machine
+        self.put("wo7/g2_db.txt", self.run_text(300, 500))                     # a database gate the foreman names
+        out = run_times.slow_local([self.d / "wo7"], ["g2_db"])
+        self.assertTrue(out.startswith("LOCAL RUNS OVER 60 s: 2, 0:06 in all, not in Burst, leaving out g2_db"), out)
+        self.assertLess(out.index("wo7/try-2.txt"), out.index("wo7/try-3.txt"))
+        for gone in ("try-1", "affected", "g2_db.txt"):
+            self.assertNotIn(gone, out)
+        self.assertIn("312.4s     41 tests  wo7/try-2.txt  TRY", out)
+        self.assertIn("; 2 of them TRY runs while iterating", out.splitlines()[0])
+        self.put("wo7/before.txt", self.run_text(300, 90))                     # run once: listed, not marked
+        out = run_times.slow_local([self.d / "wo7"], ["g2_db"])
+        self.assertIn("wo7/before.txt\n", out + "\n")
+        self.assertIn("; 2 of them TRY runs", out)
+        self.assertIn("local runs over 60 s 4, 0:16   (not in Burst", run_times.report([self.d / "wo7"]))
+        self.assertEqual(run_times.slow_local([self.d / "wo7"], ["g2_db"], limit=400), "")
+        self.assertIn("g2_db.txt", run_times.slow_local([self.d / "wo7"], []))
+        self.assertEqual(run_times.main([str(self.d / "wo7"), "--slow-local", "--limit", "1000"]), 0)
+
     def test_empty_and_bad_folder(self):
         self.assertEqual(run_times.report([self.d]), "runs 0")
         self.assertEqual(run_times.main([str(self.d / "nope")]), 2)

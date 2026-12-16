@@ -15,6 +15,14 @@
 
 "Ship with follow-ups" verdicts are rewritten: every accepted item is fixed in this job; there are no follow-ups. A ROUTED finding (Greptile rounds only, `skills/f-greploop` step 5) is not a follow-up: its fix lies outside this ticket's files and is recorded on the board.
 
+**Root-cause triage** (`METHOD.md` §8, written before the first repair work order; "one accepted claim: no triage" when there is one):
+
+| Cluster | Root cause (one sentence) and the reproduction that shows it | Claims | Alone and first: security-class (security, consent, isolation, concurrency) or a broken P0 VP? | Work order, task |
+|---|---|---|---|---|
+| K1 | <the one wrong assumption, missing guard or data shape behind these> | C1, C3 | <yes: a work order of its own, sent first / no> | <m>, T1 |
+
+Every accepted claim sits in exactly one cluster; a security-class cluster shares its work order with nothing else.
+
 **The fixes:** <for each accepted claim: the commit, the regression test, the probe added>.
 
 **Reviewer acknowledgment** (security or concurrency repairs, and converged-case fixes, `METHOD.md` §9): the changed-since-review diff `<reviewed sha>..<final sha>` sent back to the same reviewer; its answer: <ACK at `<final sha>` | objections> | not needed: <why>.

@@ -35,6 +35,8 @@ So the foreman does all the thinking, and the builder does precise execution. Th
 | **The hostile-input checklist** (below) in every work order that writes or changes code | on one job, every bug found in the first task came from this area |
 | **"Done when: …" right under the opening line** names the finish line: the tests that pass at head, one commit per task, the report written | the builder can check itself against it before it stops |
 | **Opens with a state check, ends with one report file and STOP** | survives a stopped or compacted session |
+| **`READ FIRST`: pinned spans.** The foreman names the exact `file:start-end` spans and functions the change needs. A repair (a finding from review, or a `<m>b`) also gets each finding's reproducing command, and the builder reads only those spans and the direct callers of what they define, unless it is blocked without more (then it says what it opened, and why). Settled decisions come as one line each, never the design's argument again | on one job, builders re-read design documents and long modules from scratch on every repair, even where the foreman had just read the exact lines: 1.5 to 2.5 hours over 20+ work orders |
+| **A quick check while iterating (`TRY`).** While it edits and re-runs, the builder checks one test (`file::test`, or `-k`), under about 30 s, and never repeats a run over 60 s here to debug. Where Burst is on, a wider check runs 4 test files or more, or the files `burst.json`'s `slow_paths` names, so Burst takes it; without Burst it is `AFFECTED`, once. When no check runs under 60 s, the narrowest one runs once per change, never in a loop, and the report lists those runs. `TRY` is never evidence: `NEW` and `AFFECTED` still run in full | on the same job, 1 to 3 slow files run here in an edit-fix loop took 4 to 6.5 minutes a run, four times the whole suite in Burst: about an hour over 100+ runs |
 | **The report opens with "Needs from the foreman"**: none, or BLOCKED on X | a stop that needs a decision isn't buried under a success summary |
 | **"Report only what you observed. Do not explain differences away."** | a builder once called two new skipped tests "environment-dependent" when its own new test module caused them |
 | **Evidence on every claim.** Every claim in the report cites its evidence: the command run and its output, the commit hash, the test name. A claim without evidence is treated as not done | agents often say they've finished when they haven't; it's the most common failure |
@@ -53,6 +55,8 @@ A builder's weakest areas are test breadth and judgment: on one job, four of fou
 | **"Untested paths" report section** | the builder lists what it did NOT test | builders report honestly when asked; nobody had asked |
 
 Target: roughly 8–9 work orders for a mid-sized ticket, not 14.
+
+**Speed rules never relax a check.** Pinned spans, the quick check while iterating, citing evidence already on disk and batching repairs by root cause (`METHOD.md` §7f) cut reading and repeated runs. Every check above runs exactly as before.
 
 **What won't help:** asking the builder to plan more, or to review itself more deeply. Keep the thinking with the foreman and make every check mechanical.
 
@@ -83,7 +87,7 @@ Put this in the work order, word for word if needed:
 
 1. Tell the foreman "work order N done" (over a pane link, its watcher sees the stop).
 2. It checks the disk first (commits, captures, report file), then reads the report, starting with its "Needs from the foreman" line.
-3. It probes the new code itself and writes the findings into the next work order, test-first.
+3. It probes the new code itself and writes the findings into the next work order, test-first. With several findings it first **groups them by root cause** (`METHOD.md` §8, "Root-cause triage"): a security-class cluster (security, consent, isolation or concurrency, or a broken P0 VP) gets a work order of its own, sent first; the other fixes of one subsystem share one work order, a task each. Sent one at a time, on one job, 5 tasks became 21+ work orders.
 
 ---
 

@@ -18,7 +18,7 @@ Components (new modules, classes, signatures), data flow for each path, error ha
 |---|---|---|---|---|
 | T1 | | D-… | | |
 
-A work order may carry one or several tasks, one commit and every check per task (`METHOD.md` §7). Repairs from a review go in PART A of the next work order, or a `<m>b` correction.
+A work order may carry one or several tasks, one commit and every check per task (`METHOD.md` §7). Repairs from a review go in PART A of the next work order, or a `<m>b` correction; several findings are triaged by root cause first, and a batch's root causes go in as tasks of their own (`METHOD.md` §8, "Root-cause triage").
 
 ## 4 · Verification points
 The table `/f-signoff` and the acceptance ledger read (columns exactly):

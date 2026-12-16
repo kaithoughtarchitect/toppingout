@@ -3,6 +3,7 @@
 Usage:
     python run_times.py <folder> [<folder> ...]
     python run_times.py <folder> [...] --suggest [--service <capture name> ...] [--profile <repo profile>]
+    python run_times.py <folder> [...] --slow-local [--service <capture name> ...] [--limit <seconds>]
 
 Reads every .txt file under the folders (the day folder, or a job's capture and work-order folders), takes each
 run's closing summary line (pytest: "== 12 passed, 1 failed in 34.56s ==", unittest: "Ran 12 tests in 3.4s"),
@@ -12,6 +13,7 @@ skips identical copies (a saved base copied into a base-vs-head folder is one ru
     whole-suite runs <n>, <h:mm>   (a run with at least 90% of the largest test count seen)
     other runs <n>, <h:mm>
     in Burst <n> of these, <h:mm>, machine time <h:mm>   (only when the Burst add-on ran some)
+    local runs over 60 s <n>, <h:mm>   (only when there are some: runs on this machine, not in Burst)
     slowest tests (from --durations): <seconds> <test id>   (the five slowest, if any output has them)
 
 --suggest prints one line, or nothing: what would make a slow pytest suite faster (/f-setup and /f-signoff ask for it,
@@ -19,6 +21,11 @@ never a job in the middle of its work). Under 5 minutes: nothing. In one process
 are free. Already on workers: the Burst add-on. Mostly tests that need a service here (the captures named with --service,
 such as a database gate): that Burst won't help. With --profile, a "no" in the repo profile's Burst row keeps it quiet
 until the suite takes twice as long as it did then.
+
+--slow-local lists every run on this machine (not in Burst) that took over --limit seconds (60 by default), slowest
+first, leaving out the captures named with --service, or prints nothing. The foreman reads it over a work order's
+folder in its review, and marks a builder's TRY runs: a check while it iterates stays under about 30 s (WORK-ORDER.txt,
+"While you iterate"), so a TRY run on the list is a loop to fix.
 
 Stdlib only. A file with no summary line is not a run and is left out.
 """
@@ -39,6 +46,7 @@ BURST_FIRST = re.compile(r"^shards=\d+ exit_code=-?\d+ total_wall_s=(?P<wall>[0-
 SHARD = re.compile(r"^===== SHARD \d+/\d+ \(exit=-?\d+, boot=([0-9.]+)s, up=([0-9.]+)s, unpack=([0-9.]+)s, pytest=([0-9.]+)s\)", re.M)  # that form's machine time
 WORKERS = re.compile(r"^(?:created: \d+/(?P<a>\d+) workers?|(?P<b>\d+) workers? \[)", re.M)
 LONG = 300          # seconds: a whole suite under this is fast enough to leave alone
+SLOW_LOCAL = 60     # seconds: a run on this machine past this is worth a look when it repeats while a builder iterates
 DURATION = re.compile(r"^(?P<secs>[0-9.]+)s (?:call|setup|teardown)\s+(?P<id>\S+)\s*$", re.M)
 
 
@@ -49,6 +57,7 @@ class Run(NamedTuple):
     workers: int = 1
     machine_secs: float = 0.0
     name: str = ""            # the capture's name, such as g1_tests
+    path: str = ""            # where its output is, from the folder given
 
 
 def counted(body: str) -> int:
@@ -100,6 +109,7 @@ def read(folders: list[Path]) -> tuple:
             r = details(text, f.stem)
             if r is None:
                 continue
+            r = r._replace(path=f"{folder.name}/{f.relative_to(folder).as_posix()}")
             seen.add(digest)
             runs.append(r)
             for d in DURATION.finditer(text):
@@ -120,9 +130,28 @@ def report(folders: list[Path]) -> str:
              f"other runs {len(other)}, {hm(sum(other))}"]
     if burst:
         lines.append(f"in Burst {len(burst)} of these, {hm(sum(r.secs for r in burst))}, machine time {hm(sum(r.machine_secs for r in burst))}")
+    local = [r.secs for r in runs if r.kind != "burst" and r.secs > SLOW_LOCAL]
+    if local:
+        lines.append(f"local runs over {SLOW_LOCAL} s {len(local)}, {hm(sum(local))}   (not in Burst; --slow-local lists them)")
     if slow:
         lines.append("slowest tests (from --durations):")
         lines += [f"  {s:8.2f}s {i}" for i, s in sorted(slow.items(), key=lambda x: -x[1])[:5]]
+    return "\n".join(lines)
+
+
+def slow_local(folders: list[Path], service: list[str], limit: float = SLOW_LOCAL) -> str:
+    """Every run on this machine past the limit, slowest first, or an empty string."""
+    runs, _ = read(folders)
+    local = sorted((r for r in runs if r.kind != "burst" and r.secs > limit and r.name not in service), key=lambda r: -r.secs)
+    if not local:
+        return ""
+    tried = sum(1 for r in local if r.name.startswith("try-"))
+    lines = [f"LOCAL RUNS OVER {limit:g} s: {len(local)}, {hm(sum(r.secs for r in local))} in all, not in Burst"
+             + (f", leaving out {', '.join(service)}" if service else "") + f"; {tried} of them TRY runs while iterating"]
+    lines += [f"  {r.secs:8.1f}s {r.tests:6d} tests  {r.path}" + ("  TRY" if r.name.startswith("try-") else "") for r in local]
+    lines.append("A check while the builder iterates stays under about 30 s. A wider one runs 4 test files or more, or the files "
+                 "burst.json's slow_paths names, so Burst takes it where it is on (WORK-ORDER.txt, \"While you iterate\"). "
+                 "The TRY runs are the loop to fix; NEW, BEFORE and AFFECTED run once each are expected.")
     return "\n".join(lines)
 
 
@@ -175,6 +204,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("folders", nargs="+")
     ap.add_argument("--suggest", action="store_true")
     ap.add_argument("--service", action="append", default=[], help="a capture whose tests need a service on this machine, such as g2_integration")
+    ap.add_argument("--slow-local", action="store_true", help="list the runs on this machine past --limit seconds")
+    ap.add_argument("--limit", type=float, default=SLOW_LOCAL, help="seconds, for --slow-local (default 60)")
     ap.add_argument("--profile", help="the repo profile, for the owner's earlier answer")
     args = ap.parse_args(argv)
     folders = [Path(a) for a in args.folders]
@@ -182,7 +213,10 @@ def main(argv: list[str]) -> int:
     if missing:
         print("not a folder: " + ", ".join(missing))
         return 2
-    line = suggest(folders, args.service, args.profile) if args.suggest else report(folders)
+    if args.slow_local:
+        line = slow_local(folders, args.service, args.limit)
+    else:
+        line = suggest(folders, args.service, args.profile) if args.suggest else report(folders)
     if line:
         print(line)
     return 0

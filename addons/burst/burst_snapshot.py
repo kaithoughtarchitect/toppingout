@@ -108,7 +108,7 @@ def guess(root: Path, python: str = "") -> tuple:
     data = {"project": name, "owner_yes": "", "region": "eu", "image": f"python:{version}-slim", "apt": list(Settings.apt), "setup": [],
             "install_files": files, "install": install, "env": {}, "pythonpath": paths, "packages": packages or ["-"],
             "pytest_args": (["--no-cov"] if "--cov" in ini else []) + own, "test_files": list(Settings.test_files), "never_upload": [],
-            "skip": list(Settings.skip), "allow_data": [], "keep_local_markers": markers, "keep_local_env": [], "strip_env": [],
+            "skip": list(Settings.skip), "allow_data": [], "keep_local_markers": markers, "keep_local_env": [], "slow_paths": [], "strip_env": [],
             "machines": Settings.machines, "workers": Settings.workers, "cpu": Settings.cpu, "memory": Settings.memory, "disk": Settings.disk}
     return data, check
 

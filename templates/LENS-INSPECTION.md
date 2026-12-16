@@ -24,6 +24,6 @@ The lenses ran in the foreman's session, so this round is **not independent of t
 
 ## 4 · Repairs
 
-Only accepted findings go to the builder, as **test-first repair work orders** (`templates/WORK-ORDER.txt`, one outcome each). The foreman reviews each fix like any work order (`templates/WORK-ORDER-REVIEW.md`). The foreman never makes the fix itself outside the converged case (`METHOD.md` §9).
+Only accepted findings go to the builder, as **test-first repair work orders** (`templates/WORK-ORDER.txt`, cut by the root-cause triage, `METHOD.md` §8: a security-class cluster (security, consent, isolation or concurrency, or one that breaks a P0 VP) alone and first, the rest of one subsystem in one work order, a task per root cause). The foreman reviews each fix like any work order (`templates/WORK-ORDER-REVIEW.md`). The foreman never makes the fix itself outside the converged case (`METHOD.md` §9).
 
 **Next:** the independent inspection (`METHOD.md` §8 step 4) over the final range, including these repairs.

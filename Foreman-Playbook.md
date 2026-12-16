@@ -46,15 +46,20 @@ So: **distrust your own work exactly as much as the builder's.** Every safeguard
 Before sending, check every work order against this list:
 - [ ] **"Done when" sits right under the opening line**: the finish line the builder can check itself against (the tests that pass at head, one commit per task, the report written).
 - [ ] **One outcome per task.** A work order may carry one or several tasks; each task is one independently verifiable outcome with the `D-` decisions it needs, its own commit and every check.
-- [ ] **Every decision labelled `D-…` and final**, down to the exact expression or data shape.
-- [ ] **Every command exact**, with the prefix line of variables; `NEW` and `AFFECTED` defined once.
+- [ ] **Every decision labelled `D-…` and final**, down to the exact expression or data shape. A decision an earlier work order settled is one line (its expression and a `file:line` pointer), never the design's argument again.
+- [ ] **Every command exact**, with the prefix line of variables; `NEW`, `BEFORE` and `AFFECTED` defined once.
 - [ ] **The state check pins the worktree, branch and exact HEAD sha** (re-pinned after the previous work order's review).
 - [ ] **Tests that must fail at the current head, named**; for existing code, "break it, see it fail, restore it".
 - [ ] **The hostile-input checklist H1–Hn, specific to this task**, plus the coverage gate, probes per task, G1–G6 and "untested paths".
 - [ ] **The existing tests of every touched module run before the commit**, with the adapter's literal `ran_ok` + `failed_ids` diff (`templates/TEST-ADAPTERS.md`).
 - [ ] **Every test case you specify can actually exist.** Check it against the code before sending (a real miss: a "600-byte title" case for a field with no length limit).
-- [ ] **The reading fence** lists only what the builder may open.
+- [ ] **The reading fence** lists only what the builder may open, and **`READ FIRST` pins the spans** (`file:start-end`, the function) you read in review; a repair also pins each finding's reproducing command and its output now. Look each span up at the pinned head (`grep -n`) when you write it. Never "re-read the design document".
+- [ ] **Evidence on disk first.** Before you order a run, read what the newest outputs already show and what changed since (`git diff --stat`). Cite a run that valid output already covers instead of ordering it again (`BEFORE`: only an earlier `BEFORE` at this same head over the same set that passed `ran_ok`, such as a stopped work order's for its `<m>b`; never an `AFFECTED`, which ran before tests could be added). Never drop this way a work order's own `NEW`, `AFFECTED`, coverage gate or probes, a capture, base-vs-head, `t-final` or any gate (`METHOD.md` §7f).
+- [ ] **Slow files named.** Each test file the builder will loop on that takes over about 60 s here comes with its quick check (one test, or `-k`), or sits in `burst.json`'s `slow_paths` where Burst is on.
+- [ ] **Several findings: triaged by root cause first** (`METHOD.md` §8, "Root-cause triage"). A security-class cluster (security, consent, isolation or concurrency, or a broken P0 VP) alone and first; the rest of one subsystem in one work order, a task per cause.
 - [ ] **Every anchor a probe uses stays unique** after this work order's edits, checked with grep (a real miss: a decision duplicated the literal a probe anchored on).
+- [ ] **After a plan-check finding changed a decision**, every probe anchor and test name that cites that decision was re-checked.
+- [ ] **Each long run in its own tool call** (a whole suite, a base-vs-head leg), writing its own exit file; never two chained in one call (a call past the builder's tool limit loses the exit code).
 - [ ] **Every assertion about logs, callbacks or library behaviour was probed in scratch first** (a real miss: a library logs a callback error before re-raising it, so the planned log assertion couldn't hold).
 - [ ] **Page work: click the change in a real browser yourself** before the owner sees it. A string test doesn't prove page JavaScript.
 - [ ] **Character or prompt text: quote the owner's intent in words** ("never invent the save's world"), not a list of forbidden nouns.
@@ -70,12 +75,12 @@ Before sending, check every work order against this list:
 ## Reviewing a work order
 
 In this order, every time:
-1. **Disk first**: commits (count, subjects, files, no trailer, not pushed), capture folders (`.exit` count, `ALL DONE`), any shared state restored (database roles, fixtures), the job file. Only then the report, starting with its "Needs from the foreman" line and its "Not confirmed" section.
+1. **Disk first**: commits (count, subjects, files, no trailer, not pushed), capture folders (`.exit` count, `ALL DONE`), any shared state restored (database roles, fixtures), the job file, and the runs here over 60 s (`snippets/run_times.py "$DAY/wo<m>" --slow-local`; a builder looping on slow `TRY` runs gets a quick check or `slow_paths` in the next work order, while `NEW`, `BEFORE` and `AFFECTED` once each are expected). Only then the report, starting with its "Needs from the foreman" line and its "Not confirmed" section.
 2. **Verify the test-first claim yourself**: run the new tests against the *previous* commit's code (the repo profile's old-code method, `templates/TEST-ADAPTERS.md`). They must fail on the previous commit's code and pass at head (except the work order's named "tests that cannot fail first", which a mutation probe pins instead). First a control run: the same layout holding head's code must pass them, or the old-code failure proves nothing.
 3. **Probe the new code yourself** with hostile inputs: a scratch script, reproduced output pasted into the review.
 4. **Attribute every difference from the last capture** (a real case: two "environment-dependent" skips turned out to be caused by the new test module).
 5. **Security code gets a paragraph of its own**: what's checked, in what order, what's raised after its except block, and anything not frozen, with why it is or isn't exploitable.
-6. **Every finding reproduced** before it goes into the next work order, test-first.
+6. **Every finding reproduced** before it goes into the next work order, test-first, and **several findings triaged by root cause** before any repair work order is written (`METHOD.md` §8).
 7. **The switch-rule line**: triggered or not, with evidence.
 8. **Update the job file** (tasks done, plan in force, review links).
 

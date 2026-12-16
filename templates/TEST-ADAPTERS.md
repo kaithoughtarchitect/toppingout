@@ -91,6 +91,18 @@ ran_ok()     { [ "$(cat "$2" 2>/dev/null)" != 124 ] && grep -qE '^running [1-9]'
 - **The whole test folder instead** when the derived set is empty, when the work order touches a conftest, a fixture, a test helper or a file the scan can't follow (data, SQL, config), or for a stack the scan can't read.
 - **A fast suite keeps the whole suite every work order.** When one whole-suite run takes under about 5 minutes, the repo profile says "Whole suite every work order: yes" and `AFFECTED` is the whole test folder. The rule follows the measured time, with this machine's workers. Where only the Burst add-on brings it under 5 minutes, the profile says `with Burst` instead: `AFFECTED` stays the affected set, and each capture runs the whole suite in the cloud (`FULL_EVERY_CAPTURE=burst` in the gate runner).
 
+## While the builder iterates
+
+Between `BEFORE` and B.2 a builder edits and re-runs, often many times. **Those runs are for the builder, never evidence,** and they are where a job's time leaks: on one project's job, 1 to 3 slow test files run here in an edit-fix loop took 4 to 6.5 minutes a run, four times the whole suite in Burst, about an hour over 100+ runs. The work order gives the builder `TRY` (`WORK-ORDER.txt`):
+
+- **While iterating, the narrowest check:** one test (`file::test`, or `-k <name>` with its file), under about 30 s. A run over 60 s here is never repeated to debug.
+- **A wider check before B.2** runs 4 test files or more, or the files `burst.json`'s `slow_paths` names (Burst, below), so Burst takes it where it is on. Without Burst, it is `AFFECTED` once, not a loop.
+- **When no check runs under 60 s here** (one test behind a slow fixture, say), the builder runs the narrowest one once per change it makes, never in a loop, and lists those runs in its report; the foreman then names a faster check or proposes the file for `slow_paths`.
+- **Database, other service and coverage runs stay on this machine**, whatever the work order says: the adapter decides where a run goes (Burst, below).
+- **The foreman sees the leak:** `python snippets/run_times.py "$DAY/wo<m>" --slow-local` lists every run here over 60 s, slowest first, marks the `TRY` runs, and prints nothing when there is none. The `TRY` runs on it are the loop to fix; `NEW`, `BEFORE` and `AFFECTED` once each belong on it and are fine. Over a day folder, `--service <capture name>` leaves a service gate's captures out.
+
+None of this changes a check: `NEW`, `BEFORE`, `AFFECTED`, the coverage gate, the probes and every capture run exactly as before (`METHOD.md` §7f).
+
 ## Slow tests stay out of the gate
 
 A test that takes minutes by design (a load or soak test, a long live check) gets a marker (`@pytest.mark.load`, a jest project, a Go build tag) and the whole-suite gate leaves it out (`-m "not load"`). It still runs: by hand, on a named command the repo profile's Gates row records, when the job touches what it measures. A slow test that is really a slow unit test (a sleep, a real network call) is a finding to fix, not a test to move out.
@@ -129,8 +141,9 @@ For a suite that is still over 5 minutes with this machine's workers on. `/f-set
 ```
 
 - **The three functions keep their contract.** `run_tests` writes the same two files, the output ends with pytest's own closing line, and `failed_ids` and `ran_ok` read it unchanged. With the switch off (no `foreman/.burst` on this machine), `run_tests` is the adapter's own.
-- **Where a run happens is the adapter's decision, never the work order's:** 4 test files or more go to the cloud; a few files, a service or database run and a coverage run stay here. When the cloud can't give a whole answer, the tests run here and the first line says why. `FOREMAN_BURST=0` or `1` decides for one run.
+- **Where a run happens is the adapter's decision, never the work order's:** 4 test files or more go to the cloud, and so do the files `slow_paths` names; a few other files, a service or database run and a coverage run stay here. When the cloud can't give a whole answer, the tests run here and the first line says why. `FOREMAN_BURST=0` or `1` decides for one run.
 - **A flag in `run_tests` goes in `burst.json` too.** The cloud runs pytest with `pytest_args` from `foreman/burst/burst.json`, never the adapter's own line, so a flag the adapter adds (`-m "not load"`, `-p no:randomly`) keeps every run here until `pytest_args` has it. `init` copies them; a later change to `run_tests` needs the same change there, and the proof again.
+- **Slow files you iterate on: `slow_paths`.** A whole test file or folder that `slow_paths` in `burst.json` names goes to the cloud even alone, its tests spread over every machine, so a slow harness or exam file you re-run while fixing it takes about what the whole suite takes there. A single test (`file::test`), a `-k` pick, a service test and a coverage run still stay here. A file goes in on the owner's yes, like every `burst.json` change, and stays only if the proof on that file alone, run after adding it, prints PROVED (`prove-burst.sh foreman/test-adapter.sh <the file>`): listed, it runs spread over the machines in the proof, as it will every time. Anything else takes it out again.
 - **Mutation probes:** `run_probes <output file> <exit file> <probe harness> [P01 ...]` runs each probe on its own machine, with the harness's own verdicts. With Burst off it runs the harness here, one probe after another.
 - **Only after the proof:** `bash foreman/burst/prove-burst.sh foreman/test-adapter.sh <test paths>` runs the suite once here and twice in the cloud, and prints **PROVED** only with identical failing-test IDs and the same number of tests.
 - **Tests that lean on each other show up.** A test that passes only after another one has run fails once they land on different machines. That is a finding about the test: fix it, never retry it to green.

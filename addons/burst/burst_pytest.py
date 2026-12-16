@@ -7,7 +7,8 @@ burst-adapter.sh calls this from the repo's test adapter; nobody needs to call i
 
 Exit 0:  the answer is in --out and --exit-file, with pytest's own exit codes (0 passed, 1 failures, 5 no tests).
 Exit 76: this run belongs on this machine (a few files, a database, coverage, a flag of the adapter's own that
-         burst.json's pytest_args lacks ...). Nothing was sent.
+         burst.json's pytest_args lacks ...). Nothing was sent. A few whole files that burst.json's slow_paths names
+         go all the same, spread over every machine.
 Exit 75: the cloud couldn't give a whole answer (no snapshot, no room on the account, a machine died, a missing
          dependency, starting the machines took the run's time). Nothing is in --out: the adapter runs the tests on
          this machine, so the cloud is never why a test run goes red.
@@ -187,6 +188,28 @@ def mentions(cwd: Path, targets: Sequence[str], s: Settings, marker: str, start:
     return any(f.is_file() and said.search(read_text(f)) for f in files)
 
 
+def all_slow(cwd: Path, targets: Sequence[str], s: Settings) -> bool:
+    """True when every target is a whole test file or folder in (or under) one of burst.json's slow_paths. A single test
+    (file::test) never is: a check that narrow belongs on this machine."""
+    if not s.slow_paths or not targets:
+        return False
+    root = find_root(cwd)[0]
+    slow = [(root / p).resolve() for p in s.slow_paths]
+    for t in targets:
+        full = (cwd / t).resolve()
+        if "::" in t or not any(full == p or p in full.parents for p in slow):
+            return False
+    return True
+
+
+def machines_for(cwd: Path, targets: Sequence[str], s: Settings, files: int) -> int:
+    """How many machines a run takes: no more than it has files, except a run of slow_paths, which spreads its tests over
+    every machine (pytest-split leaves a machine with no share an empty run, which counts as finished)."""
+    if all_slow(cwd, targets, s):
+        return s.machines
+    return min(s.machines, max(1, files), len(targets) if targets and all("::" in t for t in targets) else s.machines)
+
+
 def stays_local(args: Sequence[str], s: Settings, cwd: Path, env: Mapping[str, str], adapter: str = "") -> str:
     """Why this run belongs on this machine, or "" when it may go to the cloud. Force never beats a service or coverage.
     adapter: the text of the adapter's own run_tests, whose flags the cloud run must have too."""
@@ -218,7 +241,7 @@ def stays_local(args: Sequence[str], s: Settings, cwd: Path, env: Mapping[str, s
         if keyword:
             return "-k picks a few tests"
         n = count_files(cwd, targets, s, FEW)
-        if n < FEW:
+        if n < FEW and not all_slow(cwd, targets, s):
             return f"only {n} test file(s)"
     if s.keep_local_markers:                                # the -m pytest ends up with: the last one, the ini's addopts first
         paths = [(cwd / t.split("::", 1)[0]).resolve() for t in targets] or [cwd.resolve()]
@@ -383,7 +406,7 @@ async def burst(args: argparse.Namespace, s: Settings, pytest_args: Sequence[str
             if not p.is_git:
                 times = {}
             files = count_files(cwd, targets, s, s.machines)
-            parts = min(s.machines, max(1, files), len(targets) if targets and all("::" in t for t in targets) else s.machines)
+            parts = machines_for(cwd, targets, s, files)
             say(f"{parts} machines, {p.sent} file(s) sent, {p.deleted} removed"
                 + (", dependencies changed: reinstalling (rebuild the snapshot to save this time)" if p.reinstall else ""))
             gate = asyncio.Semaphore(s.machines)

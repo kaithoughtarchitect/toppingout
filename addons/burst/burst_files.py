@@ -91,6 +91,7 @@ class Settings:
     allow_data: tuple = ()
     keep_local_markers: tuple = ()                      # pytest markers whose tests need a service on this machine
     keep_local_env: tuple = ()                          # variables that, when set, point the tests at such a service
+    slow_paths: tuple = ()                              # test files or folders slow enough to send even one, over every machine
     strip_env: tuple = ()                               # extra paid keys, from the repo profile
     machines: int = 5                                   # what a new account's first tier fits (10 cores at once);
     workers: int = 2                                    # the second tier fits 25 machines of 4 cores, 8 GB and 10 GB
@@ -137,6 +138,9 @@ def settings_from(data: object) -> Settings:
     odd = sorted(n for n in (*s.env, *s.strip_env, *s.keep_local_env) if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", n))
     if odd:
         raise BurstError(f"burst.json: not a variable name: {', '.join(odd)}")
+    far = sorted(p for p in s.slow_paths if p.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", p) or ".." in re.split(r"[\\/]", p))
+    if far:
+        raise BurstError(f"burst.json: slow_paths must be paths inside the repo, such as tests/integration/: {', '.join(far)}")
     if any("\n" in c for c in (*s.setup, *s.install, *s.apt)):
         raise BurstError("burst.json: each command must be one line")
     return s

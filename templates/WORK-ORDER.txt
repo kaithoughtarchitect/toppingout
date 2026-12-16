@@ -1,12 +1,17 @@
 FOREMAN PRE-SEND CHECKLIST (tick every box before the pointer goes out; RULES.md "Foreman rules")
 [ ] One or several tasks; each task is one independently verifiable outcome (it may carry several D- decisions) with its own PART B, commit and checks.
 [ ] Every decision labelled D-... and final, down to the exact expression or data shape.
+[ ] Decisions short: an earlier work order's D- decision this one relies on is one line (its exact expression and a file:line pointer), never the design's argument again; nothing tells the builder to re-read a design or scoping document.
 [ ] Every command exact; prefix line on every command; NEW, BEFORE and AFFECTED defined once (the affected set from import_scan.py over the modules this work order touches; the whole test folder when the set is empty, the work order touches a conftest, fixture, helper or a file the scan can't follow, or the profile says "Whole suite every work order: yes"; a set over half the suite's test files runs once as the whole folder, with no BEFORE).
 [ ] State check pins worktree, branch and the exact HEAD sha (re-pinned after the previous work order's review).
 [ ] Tests that must fail at the current head are named - and each one CAN exist (checked against the code). A correct test that cannot fail first (the language already gives the behaviour, or it pins a value that already exists, like a product name) is named as such under TESTS THAT CANNOT FAIL FIRST, with what pins it, never listed as must-fail.
 [ ] Hostile-input checklist H1-Hn specific to this task; coverage gate, probes per task, G1-G6, untested paths.
 [ ] Existing tests of every touched module run before the commit, with the adapter's literal ran_ok + failed_ids diff (templates/TEST-ADAPTERS.md).
+[ ] Evidence on disk first: before ordering any run, read what the newest outputs already show (.exit, ran_ok, failed_ids, the probe and coverage files) and what changed since each was made (git diff --stat <its sha> <the pinned head>). A run that valid output already covers is cited, not ordered again: BEFORE may cite an earlier BEFORE made at this same pinned head over this same set (a stopped work order's, for its <m>b) that passed ran_ok; never an AFFECTED, which runs before B.2a and B.2c can add tests and so never ran at the commit. Never dropped this way: this work order's NEW, AFFECTED, coverage gate and probes for the code it changes, its captures, base-vs-head, t-final, or any gate (METHOD.md 7f).
+[ ] Iteration: every test file the builder will loop on that takes over about 60 s here is named with its quick check (one test, or -k), or is in burst.json's slow_paths where Burst is on.
 [ ] Reading fence lists only what the builder may open.
+[ ] READ FIRST pins the spans the builder needs (file:start-end and the function), the ones you read in review for this change, looked up at the pinned head with grep -n when you write it (again before a drafted work order goes out); a repair or <m>b order also pins each finding's reproducing command and its output now.
+[ ] Repairs from a review, an inspection or a live run of several cases: triaged by root cause first (METHOD.md section 8, "Root-cause triage"). A security-class cluster (security, consent, isolation or concurrency, or one that breaks a P0 VP) has a work order of its own and goes first; the other fixes of one subsystem share one work order, a task per root cause, each with its own B.1-B.5 block.
 [ ] Every anchor a probe uses stays unique after this work order's edits (checked with grep).
 [ ] After a plan-check finding changed a decision, every probe anchor and test name that cites that decision was re-checked.
 [ ] Every assertion about logs, callbacks or library behaviour was probed in scratch first.
@@ -14,6 +19,7 @@ FOREMAN PRE-SEND CHECKLIST (tick every box before the pointer goes out; RULES.md
 [ ] Character or prompt text: the owner's intent is quoted in words, not a list of forbidden nouns.
 [ ] Each long run (a whole suite, a base-vs-head leg) in its own tool call, writing its own exit file; never two chained in one call (a call past the builder's tool limit loses the exit code).
 [ ] One report file, numbered sections, STOP.
+[ ] Read it once for contradictions: numbers, dates, names, SHAs, paths and line ranges agree everywhere in the work order.
 [ ] Payload line range computed from the banners; one-line pointer only.
 [ ] No builder name anywhere.
 
@@ -54,12 +60,30 @@ Test commands (always from $WT, through the repo's test adapter, templates/TEST-
      order's whole-folder AFFECTED, or none>; a test red here that is green in that baseline, or that no
      baseline covers, is re-run alone in the base worktree and labelled (BASE-VS-HEAD.txt 1.4)". One whole run
      then costs less than a big set run twice.>
+  TRY      = ( cd "$WT" && run_tests "$O/try-<k>.txt" "$O/try-<k>.exit" <one test: file::test, or -k <name> with its file> )
+    <k> counts 1, 2, 3 ... WHILE YOU ITERATE (edit, run, fix), check with TRY only: the narrowest check that
+    shows what you are fixing, under about 30 s. Never repeat a run over 60 s on this machine to debug. Where
+    Burst is on, a wider check before B.2 runs 4 test files or more, or the files burst.json's slow_paths
+    names, so Burst takes it; without Burst the wider check is AFFECTED, once, at B.2 (Burst on this
+    machine: <on | off, from the repo profile's Burst row>; <the slow files and their quick checks, or none>). When no check of what you are fixing runs under 60 s here, run the narrowest
+    one once per change you make, never in a loop, and list those runs in report section 7. Database, other service and coverage
+    runs stay on this machine whatever you do: the adapter decides. TRY outputs are never evidence: B.2 still
+    runs NEW and AFFECTED in full.
   (paid keys are stripped inside run_tests by the adapter's no_paid guard)
+
+READ FIRST (pinned spans)
+-------------------------
+Read these first. In a repair (PART A, or a <m>b work order) read only these
+spans and the direct callers of what they define; open anything else only if
+you are blocked without it, and say what and why in report section 7.
+  <file>:<start>-<end>  <function or class>  <why: the finding R<i>, or what D-<x> changes>
+  <repro R<i>: the exact command that shows the finding, and its output at the pinned head>
+  <or "none": a first build work order reads as the fence below allows>
 
 FILES YOU MAY READ
 ------------------
-  <the previous capture's baseline file>, the runners in $DAY, and ANY
-  file inside $WT. Nothing else in $DAY or $REC.
+  <the previous capture's baseline file>, <the cited BEFORE file, if any>,
+  the runners in $DAY, and ANY file inside $WT. Nothing else in $DAY or $REC.
 
 PART 0 - STATE CHECK (stop on any mismatch; write it in the report)
 -------------------------------------------------------------------
@@ -73,9 +97,17 @@ PART 0 - STATE CHECK (stop on any mismatch; write it in the report)
 0.7  Run BEFORE now, before you change anything: ran_ok "$O/before.txt" "$O/before.exit" must pass.
      It is this work order's baseline for B.2. (No BEFORE when AFFECTED is the whole folder: the baseline
      is the whole-suite output the foreman named above, and B.2 compares against that file.)
+     <BEFORE CITED: when an earlier work order ran BEFORE at this same pinned head over this same set (a
+      stopped work order, for its <m>b), write instead: "BEFORE is <its before.txt and .exit>, made at this
+      head: run only ran_ok on it; B.2 compares against it, in place of $O/before.txt." Never an AFFECTED
+      output. Any doubt (a different set, a commit since, ran_ok fails): run BEFORE.>
 
 <PART A - REPAIRS FROM THE LAST REVIEW, if any: for each R<i>, the
- test to add (must FAIL now), the exact fix, the test PASSES after.>
+ test to add (must FAIL now), the exact fix, the test PASSES after.
+ A BATCH FROM THE ROOT-CAUSE TRIAGE instead: each root cause is a task
+ in BUILD ("TASK T<k>", naming the R<i> it covers) with its own
+ decisions, failing tests and B.1-B.5 block; PART A then only lists
+ which task covers each R<i>.>
 
 THE DECISIONS (settled)
 -----------------------
@@ -219,6 +251,13 @@ RULES THAT ARE NOT NEGOTIABLE
    board IDs, or how the code got here ("added in round 2", "previously
    did X"), into code, comments, docstrings or tests. A decision ID may
    stay only beside the reason, in words.
+9. While you iterate, check with TRY, under about 30 s. Never repeat a
+   run over 60 s on this machine to debug. Where Burst is on, batch a
+   wider check into 4 test files or more, or the slow_paths files, so
+   Burst takes it; without Burst, the wider check is AFFECTED, once. When
+   no check runs under 60 s, run the narrowest once per change, never in
+   a loop, and list those runs in report section 7. This rule saves time
+   only: every check in B.2 to B.5 still runs in full.
 
 ### END OF WORK ORDER <m>. WRITE THE REPORT FILE, THEN STOP.
 <<<<<<<<<< END OF PROMPT - payload ends on the line above <<<<<<<<<<

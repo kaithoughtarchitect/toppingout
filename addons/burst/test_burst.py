@@ -191,7 +191,8 @@ class Files(Tmp):
 
     def test_settings_are_strict(self):
         for bad in ({"machinez": 2}, {"machines": 0}, {"machines": "25"}, {"skip": "foreman/"}, {"env": {"MY_API_KEY": "x"}}, {"env": {"A B": "x"}},
-                    {"project": "My Shop"}, {"install": ["a\nb"]}, {"keep_local_env": ["x;y"]}):
+                    {"project": "My Shop"}, {"install": ["a\nb"]}, {"keep_local_env": ["x;y"]}, {"slow_paths": ["../other"]},
+                    {"slow_paths": ["/abs/tests"]}, {"slow_paths": ["C:/x"]}, {"slow_paths": ["tests\\..\\.."]}, {"slow_paths": "tests/"}):
             with self.assertRaises(bf.BurstError, msg=str(bad)):
                 settings(**bad)
         with self.assertRaisesRegex(bf.BurstError, "hasn't agreed"):
@@ -262,6 +263,24 @@ class Route(Tmp):
                      ["tests/test_1.py::a", "tests/test_1.py::b", "tests/test_1.py::c", "tests/test_1.py::d"]):
             self.assertTrue(self.why(*args), args)
             self.assertEqual(self.why(*args, FOREMAN_BURST_FORCE="1"), "", args)
+
+    def test_slow_paths_send_even_one_file_and_spread_it_over_every_machine(self):
+        self.put("repo/tests/slow/test_harness.py", "x\n")
+        self.put("repo/tests/slow/test_exam.py", "x\n")
+        self.s = settings(keep_local_markers=["postgres"], slow_paths=["tests/slow/", "tests/test_1.py"], machines=7)
+        for args in (["tests/slow/test_harness.py"], ["tests/slow"], ["tests/test_1.py", "tests/slow/test_exam.py"], ["-q", "tests/slow/test_exam.py"]):
+            self.assertEqual(self.why(*args), "", args)
+            targets = bp.parse(args)[1]
+            self.assertEqual(bp.machines_for(self.root, targets, self.s, bp.count_files(self.root, targets, self.s, 7)), 7, args)
+        for args in (["tests/slow/test_harness.py::test_one"], ["-k", "one", "tests/slow"], ["tests/slow/test_harness.py", "tests/test_2.py"],
+                     ["tests/test_2.py"], ["--cov=shop", "tests/slow"], ["--lf", "tests/slow"]):
+            self.assertTrue(self.why(*args), args)                         # a single test, a pick, a file not listed, coverage
+        self.s = settings(keep_local_markers=["postgres"], keep_local_env=["TEST_DB_URL"], slow_paths=["tests/slow"])
+        self.assertIn("TEST_DB_URL", self.why("tests/slow", TEST_DB_URL="postgresql://x"))
+        self.put("repo/tests/slow/test_db.py", "import pytest\n@pytest.mark.postgres\ndef test_q(): pass\n")
+        self.assertIn("postgres tests", self.why("tests/slow"))            # a service test in a slow folder still stays
+        targets = ["tests/test_1.py", "tests/test_2.py"]
+        self.assertEqual(bp.machines_for(self.root, targets, self.s, 2), 2)   # an ordinary run: no more machines than files
 
     def test_services_coverage_and_local_files_stay_even_when_forced(self):
         for args in (["-m", "postgres", "tests"], ["-mpostgres", "tests"], ["-m", "postgres or slow", "tests"], ["-m", "not postgres or redis", "tests"],

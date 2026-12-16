@@ -33,6 +33,7 @@ Measured on one project's job (9,672 tests): 9 min 23 s on one 4-core machine, 1
 |---|---|
 | 4 test files or more | the cloud |
 | 1 to 3 test files, or a `-k` pick | here: it would finish before the machines had started |
+| a whole test file or folder that `slow_paths` in `burst.json` names, even one | the cloud, its tests spread over every machine: for a slow file you re-run while fixing it. A file goes in on your yes, and stays only if the proof on that file alone, run after adding it, prints PROVED: `PROOF_DIR="$PWD/scratch/burst-proof" bash foreman/burst/prove-burst.sh foreman/test-adapter.sh <the file>`. Listed, it runs spread in the proof, as it will every time. A single test (`file::test`) or a `-k` pick of it stays here |
 | tests that need a service on this machine: a marker in `keep_local_markers` that a test file or `conftest.py` of the run names, unless the run's `-m` (or the ini's `addopts`) leaves it out; or a variable in `keep_local_env` that is set | here, always. So a marker goes in `keep_local_markers` only when its tests fail without the service; tests that skip without it need only their variable in `keep_local_env` |
 | coverage, `--lf`, a debugger, one process asked for | here, always |
 | a pytest flag the adapter's own `run_tests` adds that `pytest_args` in `burst.json` lacks (`-m "not load"`, `-p no:randomly`) | here, always: the cloud runs pytest with `pytest_args`, never the adapter's own line. `init` copies them |
