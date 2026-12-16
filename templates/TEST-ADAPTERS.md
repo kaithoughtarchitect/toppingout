@@ -89,7 +89,7 @@ ran_ok()     { [ "$(cat "$2" 2>/dev/null)" != 124 ] && grep -qE '^running [1-9]'
 - **Each work order** runs its affected set once before any change (`BEFORE`) and once after, with its new tests (`AFFECTED`), not the whole suite (`WORK-ORDER.txt`); the whole suite runs once, at the final head (`METHOD.md` §7 and §8 step 6). After must equal before: the same failing-test IDs, and the passed count up by exactly the new tests.
 - **A big set runs once, as the whole suite.** When the set holds more than half the suite's test files (a core module that most tests import), running it before and after would cost nearly two whole runs. The work order then runs the whole suite once, with no `BEFORE`, and compares it with the previous work order's whole-suite output if there is one (the same failing IDs, the passed count up by exactly the new tests); a test red in it that no earlier output covers is re-run alone in the base worktree and labelled (`templates/BASE-VS-HEAD.txt` 1.4). Measured on one project's job: its core module's set was 24 to 28 of 45 test files, 66 to 88% of a run's time.
 - **The whole test folder instead** when the derived set is empty, when the work order touches a conftest, a fixture, a test helper or a file the scan can't follow (data, SQL, config), or for a stack the scan can't read.
-- **A fast suite keeps the whole suite every work order.** When one whole-suite run takes under about 5 minutes, the repo profile says "Whole suite every work order: yes" and `AFFECTED` is the whole test folder. The rule follows the measured time.
+- **A fast suite keeps the whole suite every work order.** When one whole-suite run takes under about 5 minutes, the repo profile says "Whole suite every work order: yes" and `AFFECTED` is the whole test folder. The rule follows the measured time, with this machine's workers. Where only the Burst add-on brings it under 5 minutes, the profile says `with Burst` instead: `AFFECTED` stays the affected set, and each capture runs the whole suite in the cloud (`FULL_EVERY_CAPTURE=burst` in the gate runner).
 
 ## Slow tests stay out of the gate
 
@@ -119,6 +119,23 @@ Measured on one project's job (Postgres 17, 1,570 tests, both changes together, 
 **A trap, checked 2026-11-10:** `@pytest.mark.xdist_group` with `--dist loadgroup` silently does nothing with pytest 9.2 and pytest-xdist 3.8 (the grouped tests still ran on two workers and clashed); it works on pytest 8.4. Don't rely on it without the proof.
 
 **CI:** the same switch in the workflow's test step (`-n <workers> --dist loadfile`) once the proof holds on the CI runner's shape with that same worker count; prove the number CI will use. A hosted runner gives each job its own machine, so `-n` fits that machine's cores. Where several jobs can run at once on one self-hosted machine, the **sum** of their worker counts must fit its cores (on 6 cores, `-n 4` for one job and `-n 2` for the other, leaving room for a database container if there is one), proved with both running: jobs that oversubscribe one machine starve each other into timeouts.
+
+## Burst: the suite on many rented machines (optional add-on, pytest only)
+
+For a suite that is still over 5 minutes with this machine's workers on. `/f-setup` offers it and never installs it without a yes: the code is uploaded to Daytona, and it needs the owner's account and key (`addons/burst/README.md` in the package). It adds **one last line** to the repo's adapter and changes nothing above it:
+
+```bash
+. "$(dirname "${BASH_SOURCE[0]:-$0}")/burst/burst-adapter.sh"   # Burst (the add-on): delete this line to take it out
+```
+
+- **The three functions keep their contract.** `run_tests` writes the same two files, the output ends with pytest's own closing line, and `failed_ids` and `ran_ok` read it unchanged. With the switch off (no `foreman/.burst` on this machine), `run_tests` is the adapter's own.
+- **Where a run happens is the adapter's decision, never the work order's:** 4 test files or more go to the cloud; a few files, a service or database run and a coverage run stay here. When the cloud can't give a whole answer, the tests run here and the first line says why. `FOREMAN_BURST=0` or `1` decides for one run.
+- **A flag in `run_tests` goes in `burst.json` too.** The cloud runs pytest with `pytest_args` from `foreman/burst/burst.json`, never the adapter's own line, so a flag the adapter adds (`-m "not load"`, `-p no:randomly`) keeps every run here until `pytest_args` has it. `init` copies them; a later change to `run_tests` needs the same change there, and the proof again.
+- **Mutation probes:** `run_probes <output file> <exit file> <probe harness> [P01 ...]` runs each probe on its own machine, with the harness's own verdicts. With Burst off it runs the harness here, one probe after another.
+- **Only after the proof:** `bash foreman/burst/prove-burst.sh foreman/test-adapter.sh <test paths>` runs the suite once here and twice in the cloud, and prints **PROVED** only with identical failing-test IDs and the same number of tests.
+- **Tests that lean on each other show up.** A test that passes only after another one has run fails once they land on different machines. That is a finding about the test: fix it, never retry it to green.
+
+**When to think about it:** `python snippets/run_times.py <captures folder> --suggest` prints one line when there is something to gain, and nothing otherwise. This machine's own workers come first, because they are free.
 
 ## Coverage and the old-code check
 

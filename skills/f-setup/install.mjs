@@ -9,7 +9,7 @@
 //   node install.mjs --repo <repo> [--pkg <package>] --check     read-only: is a newer package on its remote? what's new?
 //   node install.mjs --self-test
 //   add --addon deep-agents to install with the Deep Agents add-on (addons/deep-agents/README.md), and --starter
-//   for its agent skeleton in a new project
+//   for its agent skeleton in a new project; add --addon burst for the Burst add-on (addons/burst/README.md)
 //
 // --pkg defaults to the package this script sits in (skills/f-setup/install.mjs); an installed copy needs --pkg.
 // Install: every package file the repo doesn't have yet is copied (mapping in dest()); an existing file may carry
@@ -40,8 +40,9 @@ const SKIP = /(^|\/)(\.git|__pycache__|scratch|node_modules)(\/|$)|\.(pyc|tmp|pa
 const LOGBOOK_DATA = /^foreman\/logbook\/(logbook_index\.md|logbook_links\.md|entries\/(?!.*-TEMPLATE\.md$)|archived\/|sessions\/)/; // card templates stay installable
 const DIRS = ["foreman/jobs", "foreman/completed-jobs", "foreman/ideas", "foreman/projects", "foreman/handovers", "foreman/audits", "foreman/blueprints/ready", "foreman/blueprints/deferred"];
 
-export const ADDONS = new Set(["deep-agents"]);
+export const ADDONS = new Set(["burst", "deep-agents"]);
 const PROGRESS_IGNORE = "foreman/projects/*/progress.js";
+const BURST_IGNORES = [".venv-burst/", "foreman/.burst", "foreman/.burst-times.json", "foreman/burst/__pycache__/"]; // the client's venv, this machine's switch and its test times
 const STARTER_IGNORES = [".venv/", ".env", "data/", "*.db", ".langgraph_api/", "__pycache__/", "*.pyc", ".pytest_cache/"];
 
 // package path -> repo path, or null when the file is not installed (html pages, the wiki, the site, generators).
@@ -49,8 +50,9 @@ const STARTER_IGNORES = [".venv/", ".env", "data/", "*.db", ".langgraph_api/", "
 export function dest(p, { addons = new Set(), starter = false } = {}) {
   const a = p.match(/^addons\/([^/]+)\/(.*)$/);
   if (a) {
-    if (a[1] !== "deep-agents" || !addons.has(a[1])) return null;
+    if (!ADDONS.has(a[1]) || !addons.has(a[1])) return null; // the Gaffer add-on is not installed into a repo
     const r = a[2];
+    if (a[1] === "burst") return /^test_/.test(r) ? null : "foreman/burst/" + r; // its tests are the package's own
     if (r.startsWith("skill/deep/")) return ".claude/skills/deep/" + r.slice("skill/deep/".length);
     if (r.startsWith("deepagents-ref/")) return r;
     if (r === "mcp.json") return ".mcp.json";
@@ -205,6 +207,7 @@ export function install(pkg, repo, { dryRun = false, log = console.log, addons =
   }
   ignoreScratch(repo, log);
   ignoreProgress(repo, log);
+  if (addons.includes("burst")) ignoreLines(repo, BURST_IGNORES, "Burst: this machine's own files", log);
   if (starter) ignoreLines(repo, STARTER_IGNORES, "the agent skeleton's local files", log);
   log(`f-setup: ${added.length} file(s) installed`);
   return added;
@@ -332,6 +335,8 @@ function selfTest() {
       "addons/deep-agents/README.md": "addon readme\n", "addons/deep-agents/skill/deep/SKILL.md": "deep v1\n",
       "addons/deep-agents/deepagents-ref/AGENTS.md": "ref v1\n", "addons/deep-agents/mcp.json": "{}\n",
       "addons/deep-agents/starter/src/agent/agent.py": "agent v1\n",
+      "addons/burst/README.md": "burst readme\n", "addons/burst/burst_files.py": "burst v1\n", "addons/burst/burst-adapter.sh": "hook v1\n",
+      "addons/burst/test_burst.py": "not installed\n", "addons/gaffer/gaffer.ts": "not installed\n",
     };
     for (const [p, c] of Object.entries(files)) put(join(pkg, p), c);
     git(tmp, "init", "-q", pkg);
@@ -352,7 +357,7 @@ function selfTest() {
     check("install ignores the board's progress.js", progressLines() === 1);
     check("a second install adds no second progress.js line", install(pkg, repo, { log: quiet }).length === 0 && progressLines() === 1);
     check("a second install adds nothing", install(pkg, repo, { log: quiet }).length === 0 && readFileSync(join(repo, ".gitignore"), "utf8").match(/scratch\//g).length === 1);
-    check("add-ons aren't installed unless asked", !first.some((d) => /deep|\.mcp\.json|agent\.py|addon/.test(d)));
+    check("add-ons aren't installed unless asked", !first.some((d) => /deep|\.mcp\.json|agent\.py|addon|burst|gaffer/.test(d)) && !readFileSync(join(repo, ".gitignore"), "utf8").includes("burst"));
     const withAddon = install(pkg, repo, { log: quiet, addons: ["deep-agents"] });
     check("--addon deep-agents installs the skill, the reference and .mcp.json, not the skeleton",
       withAddon.includes(".claude/skills/deep/SKILL.md") && withAddon.includes("deepagents-ref/AGENTS.md") && withAddon.includes(".mcp.json")
@@ -360,6 +365,13 @@ function selfTest() {
     const withStarter = install(pkg, repo, { log: quiet, addons: ["deep-agents"], starter: true });
     check("--starter copies the skeleton once and ignores its local files", withStarter.length === 1 && withStarter[0] === "src/agent/agent.py" && /^starter src\/agent\/agent\.py$/m.test(readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8"))
       && readFileSync(join(repo, ".gitignore"), "utf8").includes(".venv/") && (readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8").match(/^addons: /gm) || []).length === 1);
+
+    const withBurst = install(pkg, repo, { log: quiet, addons: ["burst"] });
+    const ignores = readFileSync(join(repo, ".gitignore"), "utf8").split(/\r?\n/);
+    check("--addon burst installs its files under foreman/burst, not its tests, and ignores this machine's own files",
+      withBurst.sort().join(" ") === "foreman/burst/README.md foreman/burst/burst-adapter.sh foreman/burst/burst_files.py" && BURST_IGNORES.every((l) => ignores.includes(l)));
+    check("two add-ons share one addons: line", /^addons: burst, deep-agents$/m.test(readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8")));
+    put(join(repo, "foreman/burst/burst.json"), "{}\n"); // written by the setup, never a package file
 
     // v2 of the package: a changed file, an adapted file, a removed file, a new file, a changed logbook index
     put(join(repo, "foreman/method/RULES.md"), "rules adapted\n");
@@ -370,6 +382,7 @@ function selfTest() {
     put(join(pkg, "foreman/logbook/entries/insights/INSIGHT-TEMPLATE.md"), "card template v2\n");
     put(join(pkg, "addons/deep-agents/deepagents-ref/AGENTS.md"), "ref v2\n");
     put(join(pkg, "addons/deep-agents/starter/src/agent/agent.py"), "agent v2\n");
+    put(join(pkg, "addons/burst/burst_files.py"), "burst v2\n");
     put(join(pkg, "CHANGELOG.md"), "# Changelog\n\n## v2\n- two\n");
     git(pkg, "add", "-A"); git(pkg, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=", "commit", "-q", "-m", "v2");
     const { plan } = upgradePlan(pkg, repo);
@@ -378,6 +391,8 @@ function selfTest() {
       && names(plan.add).includes(".claude/skills/f-c/SKILL.md") && plan.remove.includes(".claude/agents/x.md") && !names(plan.replace).concat(names(plan.adapted)).some((d) => d.includes("logbook_index")));
     check("an installed add-on upgrades, its skeleton never does", names(plan.replace).includes("deepagents-ref/AGENTS.md")
       && !names(plan.replace).concat(names(plan.add), names(plan.adapted)).some((d) => d.includes("agent.py")));
+    check("Burst upgrades too, and its settings file is left alone", names(plan.replace).includes("foreman/burst/burst_files.py")
+      && !Object.values(plan).flat().flat().some((d) => String(d).includes("burst.json")));
     check("card templates upgrade, cards don't", names(plan.replace).includes("foreman/logbook/entries/insights/INSIGHT-TEMPLATE.md") && !names(plan.add).concat(names(plan.replace)).some((d) => d.includes("INSIGHT_a")));
     // a package with uncommitted changes is refused; an untracked package file is never installed
     const cli = (...a) => { try { execFileSync(process.execPath, [fileURLToPath(import.meta.url), ...a], { stdio: "pipe" }); return 0; } catch (e) { return e.status; } };
@@ -456,7 +471,7 @@ else {
     else if (argv[i] === "--starter") starter = true;
     else fail(`unknown argument ${argv[i]}`);
   }
-  if (!repo) fail("usage: --repo <repo> [--pkg <package>] [--dry-run] [--addon deep-agents [--starter]] | --upgrade [--pull] [--apply] | --check | --self-test");
+  if (!repo) fail("usage: --repo <repo> [--pkg <package>] [--dry-run] [--addon deep-agents [--starter]] [--addon burst] | --upgrade [--pull] [--apply] | --check | --self-test");
   if (!pkg) pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
   pkg = resolve(pkg); repo = resolve(repo);
   if (!existsSync(join(pkg, "METHOD.md")) || !existsSync(join(pkg, "skills"))) fail(`${pkg} is not the Topping Out package (no METHOD.md and skills/): pass --pkg`);

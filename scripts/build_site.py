@@ -68,6 +68,7 @@ BRAND_MARKS = {
     'server': 'M2 3h20v7H2ZM5 5.5v2h2v-2ZM2 14h20v7H2ZM5 16.5v2h2v-2Z',  # drawn for the site: two rack units
     'gemini': 'M12 0C12 6.6 17.4 12 24 12C17.4 12 12 17.4 12 24C12 17.4 6.6 12 0 12C6.6 12 12 6.6 12 0Z',  # drawn for the site: a four-point spark
     'tailscale': 'M2 2h5v5H2ZM9.5 2h5v5h-5ZM17 2h5v5h-5ZM2 9.5h5v5H2ZM9.5 9.5h5v5h-5ZM17 9.5h5v5h-5ZM9.5 17h5v5h-5Z',  # drawn for the site: a grid of nodes
+    'burst': 'M9 9h6v6H9ZM10.5 2h3v4.5h-3ZM10.5 17.5h3V22h-3ZM2 10.5h4.5v3H2ZM17.5 10.5H22v3h-4.5ZM4.2 2.8 7.4 6 6 7.4 2.8 4.2ZM19.8 2.8 21.2 4.2 18 7.4 16.6 6ZM6 16.6 7.4 18 4.2 21.2 2.8 19.8ZM18 16.6 21.2 19.8 19.8 21.2 16.6 18Z',  # drawn for the site: one block sent out to many
     'headset': 'M12 2a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h2v-8H5v-2a7 7 0 0 1 14 0v2h-3v8h2a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9Z',  # drawn for the site: a headset
     'openai': 'M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z',
     'windows': 'M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623',
@@ -840,6 +841,8 @@ REPO_MB_WHY = {"JOB-<N>-BUILDER-PREFLIGHT.txt": "Pre-flight", "JOB-<N>-WORK-ORDE
 # files the method names that SETUP.md's tree does not list: (path, what, when or who, the step it falls in or "", source file, the words that must be in it)
 REPO_ALSO = [
     (".agents/skills/", "A mirror of the skills, for tools that read .agents/ instead of .claude/.", "/f-setup, only if the repo has .agents/ or the foreman runs in agy", "setup", "skills/f-setup/SKILL.md", ".agents/skills/"),
+    ("foreman/burst/", "The Burst add-on: its scripts, and burst.json, your settings and your dated yes to the upload.", "/f-setup, only on your yes, for a slow pytest suite", "setup", "addons/burst/README.md", "`foreman/burst/`, written by `init`"),
+    ("foreman/.burst", "This machine's Burst switch. No file, no cloud: every test runs here. Git ignores it, and its times file beside it.", "/f-setup, only after the proof on that machine", "setup", "addons/burst/README.md", "`foreman/.burst` is this machine's switch and git ignores it"),
     (".gitignore", "One line added, scratch/, if git does not ignore it yet.", "the install", "setup", "skills/f-setup/install.mjs", "added scratch/ to .gitignore"),
     ("foreman/logbook/rebuild_index.py", "Rebuilds the Logbook's index and links from the cards. Installed with its test.", "the install", "setup", "METHOD.md", "foreman/logbook/rebuild_index.py"),
     ("<day folder>/JOB-<N>-SITE-WALK-GRADE.md", "Another model family's grade of the site-walk answers.", "the site walk", "Start the shift", "METHOD.md", "JOB-<N>-SITE-WALK-GRADE.md"),
@@ -3260,7 +3263,7 @@ PLAIN = {
     "f-the-end-game": [
         ("p", "Before the merge."),
         ("r", "Test before and after the change: the builder runs it, the foreman checks it on disk and re-runs only what it doubts", ""),
-        ("r", "The whole suite runs once here, at the very end, and again on CI", "repairs re-run only the tests they touch"),
+        ("r", "The whole suite runs once here, at the very end, and again on CI", "repairs re-run only the tests they touch; with the Burst add-on it also runs after every work order"),
         ("r", "A test red on a clean main here but green on CI gets a fix job on the board, never a skip", "otherwise every job pays for it"),
         ("r", 'Reproduce every review comment before acting on it. Fix it now or reject it with a reason. No "later"', ""),
         ("r", "Run the inspection itself, then send the work to a reviewer from a different model family", "the builder never reviews its own work"),
@@ -4034,6 +4037,7 @@ FRONT = {
         ("gemini", "#4285F4", "Antigravity", "Antigravity subscription", "The agy CLI, signed in with your Antigravity subscription: a builder option (Gemini Hydrogen), the foreman or master builder on a Gemini model, and the gemini-hydrogen-agy plan-check seat at no per-call cost, on by default in unattended runs. A Gemini seat picked on OpenRouter runs here instead when agy can serve it, so your subscription pays before OpenRouter credit. Without agy, the Gemini seat runs on OpenRouter."),
         ("tailscale", "", "Tailscale", "the private network", "Runs jobs on a Linux server of your own while your computer sleeps. See Cloud setup."),
         ("headset", "", "Topping Out Gaffer", "the voice add-on", "In this repo only: ask your live sessions how they're doing, hear stop alerts, reply by voice. A voice message is never your word for a gated act."),
+        ("burst", "", "Burst", "the fast-tests add-on", "Runs a slow pytest suite on many rented machines at once. Your code is uploaded to Daytona, so it is off until you say yes."),
     ],
     # the skeptic's questions: (question, the answer in one line, the proof, the source, (where the site shows it, link))
     "skeptic": [
@@ -9636,7 +9640,12 @@ class Site:
             ("extra", "Optional", "Not needed to start. Each one adds something.", [
                 ("Tailscale", "night", "", "", f"<p>A free account. Your computer reaches the Linux server over it, and the server stays off the public internet. See {cloud}.</p>"),
                 ("Topping Out Gaffer", "later", "", "optional", "<p>In this repo only, not installed into yours: ask your live sessions how they&rsquo;re doing, hear stop alerts, reply by voice. "
-                                                               "A voice message is never your word for a gated act. Needs an OpenRouter key.</p>")])]
+                                                               "A voice message is never your word for a gated act. Needs an OpenRouter key.</p>"),
+                ("Burst", "later", "", "optional", "<p>For a pytest suite that still takes over 5 minutes with your own machine&rsquo;s workers on. It runs the suite on many rented machines at once and gives back one answer. "
+                                                   "On one project&rsquo;s job, 9,672 tests went from 9 min 23 s to 1 min 33 s on 25 machines.</p>"
+                                                   "<p><b>Your code is uploaded to Daytona,</b> so it stays off until you have seen the file list and said yes. It needs your own account and key there. "
+                                                   "That run cost about $0.16 in machine time, and 25 machines need the account&rsquo;s second tier: a linked card and a $25 top-up (prices of 2026-12-15). "
+                                                   f'<a href="https://github.com/{esc(INSTALL["repo"])}/tree/main/addons/burst">What it uploads, and its limits &#8599;</a></p>')])]
         named = sorted(n for _i, _t, _n, tools in rows for n, *_ in (tools or []))
         assert named == sorted(by), "build_site: every requirement sits on the schedule once"
 

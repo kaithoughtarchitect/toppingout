@@ -119,7 +119,7 @@ These bind the foreman. Each was paid for by a real mistake (`Foreman-Playbook.m
 
 ## Safety on the test machine
 
-- **Money guard:** every test run strips paid API keys first (`env -u OPENROUTER_API_KEY -u OPENAI_API_KEY ...`). Every `-u` comes before every `VAR=value`.
+- **Money guard:** every test run strips paid API keys first (`env -u OPENROUTER_API_KEY -u OPENAI_API_KEY ...`). Every `-u` comes before every `VAR=value`. **The Burst add-on** (tests on rented machines) runs only where the owner's yes to the upload is recorded, in their words and with its date (`foreman/burst/burst.json`, "owner_yes"). That yes covers the machine time of the job's own test runs, which is a running cost like CI's, not the job's "extra paid spend"; the dev report's "Test time" row gives the amount. Nobody but the owner creates the account or the key, tops it up, or raises `machines`.
 - **One test run at a time on each machine**, never two at once on one machine (in lane mode each lane is its own machine, so two lanes test side by side; one machine never holds two lanes). One job in progress per lane. One run may use several worker processes (the machine's `foreman/.test-workers`, read by the adapter), only after the repo profile records the parallel proof (`templates/TEST-ADAPTERS.md`).
 - Never start, restart, stop or remove shared containers or databases.
 - Destructive-test databases are **disposable and named** (e.g. port 5434), never the shared one.

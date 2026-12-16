@@ -24,6 +24,7 @@ source "$adapter" || { echo "cannot source the adapter: $adapter"; exit 2; }
 for f in run_tests failed_ids ran_ok; do
   declare -F "$f" >/dev/null || { echo "the adapter has no $f function"; exit 2; }
 done
+export FOREMAN_BURST=0   # this machine's own workers are what is being proved (the Burst add-on has its own proof)
 paths=("$@")
 dir=${PROOF_DIR:-$(mktemp -d)}
 mkdir -p "$dir" || exit 2

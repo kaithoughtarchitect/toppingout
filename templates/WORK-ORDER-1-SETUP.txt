@@ -51,7 +51,8 @@ PART 2 - WRITE THE RUNNERS, THEN CHECK THEM
 2.1  bash -n <each runner> && echo syntax-ok
 2.2  tr -cd '\r' < <each runner> | wc -c     (must be 0)
 2.3  grep -n '^WT=' <each runner>     (must name $WT)
-2.4  grep -nE '^(ADAPTER=|FULL_EVERY_CAPTURE=)|run_full_gate ' <each runner>   (ADAPTER names $REC/test-adapter.sh; one run_full_gate line, the profile's whole-suite gate)
+2.4  grep -nE '^(ADAPTER=|FULL_EVERY_CAPTURE=)|run_full_gate ' <each runner>   (ADAPTER names $REC/test-adapter.sh; one run_full_gate line, the profile's whole-suite gate; FULL_EVERY_CAPTURE is 1, burst or 0 for the
+     profile's "Whole suite every work order": yes, with Burst or no)
 Any failure: report and STOP.
 
 PART 3 - CAPTURE t0, ONE GATE AT A TIME

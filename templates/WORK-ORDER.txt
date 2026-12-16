@@ -144,6 +144,8 @@ B.2b PROBES FOR THIS TASK'S GUARDS. For every guard this work order adds
      its mutation probe to <probe harness> now and run it (each probe line
      names the P0 VP it proves, if any):
        <probe command> <probe ids>
+     <where the profile's Burst row says "on", write it as
+       ( cd "$WT" && run_probes "$O/probes.txt" "$O/probes.exit" <probe harness> <probe ids> )>
      Every probe must print BITES. On GREEN: report and STOP (rule 7).
 B.2c THE STANDARD GAP CHECKLIST. For each item, name the test that
      covers it, or write "not applicable: <why>":
@@ -166,7 +168,9 @@ B.5  Captures, one at a time: bash "$DAY/<gate runner>" t<k> then
      bash "$DAY/<other runner>" t<k>; wait for "ALL DONE" in each
      summary.txt; count the .exit files against the gates that ran (the
      whole-suite gate says SKIP except at t-final and *-full labels, and at t0 only where
-     the profile says "CI runs the whole suite: no";
+     the profile says "CI runs the whole suite: no"; where the profile says "Whole suite every
+     work order: with Burst" it runs at every label, and a test red in it that the last whole-suite
+     output had green is re-run alone in the base worktree and labelled, BASE-VS-HEAD.txt 1.4;
      a repeated t0 is t0-2. A repair work order captures under its own t<k>,
      never t-final: t-final is taken once, after the last repair before the PR).
 

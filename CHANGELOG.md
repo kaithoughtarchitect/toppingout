@@ -2,6 +2,13 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-16
+
+- **New, optional: Burst, for a slow pytest suite.** It runs the suite on many rented machines at once and gives back one answer. On one project's job, 9,672 tests went from 9 min 23 s to 1 min 33 s on 25 machines, with the same failing tests. It is off unless you say yes: your code is uploaded to Daytona, you need an account and a key there, and a run costs machine time (about $0.16 for that one). A project that doesn't want it changes nothing (`addons/burst/README.md`, `/f-setup` Step 1d).
+- **Topping Out now tells you when your tests are worth speeding up.** `run_times.py --suggest` prints one line when the whole suite takes over 5 minutes: your own machine's workers first, since they are free, then Burst, or that Burst won't help because the time goes to database tests. You see it at `/f-setup` and between jobs, never during one. A no is remembered until the suite takes twice as long.
+- **The test-time count no longer counts gate runs twice,** and reads a run split across machines whole. `run_times.py` read each gate folder's `summary.txt`, which repeats the end of every output, as one more run, so totals in earlier dev reports can be too high. And it read a split run by its last machine's line only: 398 tests instead of 9,914 on one project.
+- **The gate runner can run the whole suite at every capture only where Burst is on** (`FULL_EVERY_CAPTURE=burst`). A job already under way keeps its own copy of the runner.
+
 ## 2026-12-14
 
 - **The board's fishbone gives each job the room it takes, so a big board no longer piles up.** Plates, need icons and names are measured, and the ribs are spaced so none of them touch. The icons hang off the plate's spine side instead of running into the next plate. When room runs short, finished jobs give up their names first, then their ticks, while the open jobs keep names of up to three lines. Past that the drawing slides sideways, as it already did on a phone. Re-render a board to see it.

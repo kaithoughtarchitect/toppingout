@@ -12,7 +12,8 @@
 #     at t0 it is skipped (main's CI at the branch point is the baseline, METHOD.md section 8 step 6) unless
 #     WHOLE_AT_T0=1 (the repo profile's "CI runs the whole suite: no"); at other labels it is skipped because
 #     the work order already ran its affected tests (METHOD.md section 7). FULL_EVERY_CAPTURE=1 runs it every
-#     time (the repo profile's "Whole suite every work order: yes", for a suite under about 5 minutes).
+#     time (the repo profile's "Whole suite every work order: yes", for a suite under about 5 minutes);
+#     FULL_EVERY_CAPTURE=burst does that only on a machine where the Burst add-on is on (addons/burst/README.md).
 # A code area that no gate covers gets its own copy of this file, with gates that name
 # that area's tests by explicit path.
 set +e
@@ -23,7 +24,7 @@ WT="<absolute path to the job's worktree>"
 LOG="<absolute path to the day folder>/${TASK}-<ticket>-gates"
 MAIN_REF="origin/main"                 # the repo profile's remote and main branch
 PAID_KEYS=(OPENROUTER_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY)   # every paid key the tests could reach
-FULL_EVERY_CAPTURE=0                   # 1 = the repo profile says "Whole suite every work order: yes"
+FULL_EVERY_CAPTURE=0                   # 1 = the repo profile says "Whole suite every work order: yes"; burst = it says "with Burst"
 WHOLE_AT_T0=0                          # 1 = the repo profile says "CI runs the whole suite: no" (then t0 runs it here)
 ADAPTER="<records>/test-adapter.sh"    # the repo's test adapter: the whole-suite gate runs through its run_tests
 # -----------------------------------------------------------------------------------------
@@ -45,6 +46,15 @@ for k in "${PAID_KEYS[@]}"; do STRIP+=(-u "$k"); done
   echo "started:  $(date -Iseconds)"
   echo "====="
 } | tee -a "$SUMMARY"
+
+# "burst": every capture runs the whole suite where this machine's Burst is on, and only the usual ones where it isn't
+if [ "$FULL_EVERY_CAPTURE" = burst ]; then
+  if ( source "$ADAPTER" && declare -f burst_on && burst_on ) >/dev/null 2>&1; then
+    FULL_EVERY_CAPTURE=1; echo "BURST: on, so this capture runs the whole suite" | tee -a "$SUMMARY"
+  else
+    FULL_EVERY_CAPTURE=0; echo "BURST: off on this machine, so the whole suite runs at the usual captures only" | tee -a "$SUMMARY"
+  fi
+fi
 
 # run_gate <name> <command...>: capture one gate; never stops the run on a red gate.
 run_gate() {
@@ -92,6 +102,7 @@ run_full_gate() {
   end=$(date +%s)
   echo "END $name rc=$rc elapsed=$((end - start))s" | tee -a "$SUMMARY"
   echo "PATHS $name: $*" | tee -a "$SUMMARY"
+  head -n 1 "$LOG/${name}.txt" 2>/dev/null | grep '^\[burst\]' | tee -a "$SUMMARY"   # Burst: which machines ran it, or why they didn't
   tail -n 20 "$LOG/${name}.txt" | tee -a "$SUMMARY"
   echo "-----" | tee -a "$SUMMARY"
   return 0

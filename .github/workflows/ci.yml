@@ -67,9 +67,11 @@ jobs:
         run: python snippets/test_import_scan.py
       - name: Test-time tests
         run: python snippets/test_run_times.py
+      - name: Burst add-on tests (offline, nothing is uploaded)
+        run: python -m pip install -q pytest pytest-xdist pytest-split==0.11.0 && python addons/burst/test_burst.py
       - name: Site walk grader self-test
         run: node snippets/site_walk_grade.mjs --self-test
       - name: Topping Out Gaffer tests
         run: npx --yes tsx addons/gaffer/gaffer.test.ts
       - name: Snippet shell syntax
-        run: bash -n snippets/run-gates.sh && bash -n snippets/parallel_proof.sh && bash -n snippets/board_push.sh && bash -n snippets/board_pull.sh && bash -n snippets/land_tested.sh
+        run: bash -n snippets/run-gates.sh && bash -n snippets/parallel_proof.sh && bash -n snippets/board_push.sh && bash -n snippets/board_pull.sh && bash -n snippets/land_tested.sh && bash -n addons/burst/burst-adapter.sh && bash -n addons/burst/prove-burst.sh
