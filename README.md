@@ -27,6 +27,7 @@ Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.htm
 | 🏗️ **The fix** | Run it like a building site. A master builder (or a foreman with a builder) builds, rival model families inspect, and you give the word. Every job's context lives in files, not in a chat. |
 | 🧠 **The memory** | Nothing lives in a chat. The board, the handover, each day's work-session folder and the Logbook carry every job's context, so each fresh session starts knowing it all. You manage none of it. |
 | 📋 **The proof** | Every claim needs a command, a commit or a test behind it. Every job ends with a record you can check. |
+| ⚡ **The speed** | Optional: [Burst](#fast-tests-burst) runs a slow pytest suite on many rented machines at once. On one job, 9 min 23 s became 1 min 33 s, with the same failing tests. |
 
 ## What a finished job looks like
 
@@ -99,6 +100,7 @@ Every PR is titled `J<N> · board <id>: <what it delivers>` (`METHOD.md` §10).
 |---|---|
 | Antigravity's agy CLI | a builder option, a free Gemini plan-check seat, and the foreman or master builder on a Gemini model |
 | A Linux server and Tailscale | jobs that run while your computer sleeps (`SETUP.md` §8b) |
+| A Daytona account (the Burst add-on) | a slow pytest suite on many rented machines at once, only on your yes ([Fast tests: Burst](#fast-tests-burst)) |
 
 Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing in the core method needs Windows (`SETUP.md` §9).
 
@@ -254,6 +256,22 @@ With an autonomous-run goal, a job runs to the merge without you (with the pane 
 Every project's jobs, drawn as a fishbone toward its head (`examples/example-board/board.html`). Solid is merged, yellow is in progress or next, dotted is blocked. The icons say what a job needs to run: 🌐 a browser, 👤 you, 🖥️ a screen, 🔑 a login (by name, never the password). "Needs you" lists what to set up before tonight's jobs.
 
 **Topping out.** When a board reaches its head (every job merged or resolved), the end game freezes it as the project's record, writes what was built and what's carried over, and offers three to five candidate next heads. You pick one, whenever you're ready, and the cycle starts again on a new board (`METHOD.md` §11b). Once 100 jobs have merged since the last one, it also offers a whole-codebase audit as an extra head: say "next head: audit", and what you keep of its findings becomes its own board (`/f-audit`). It never runs by itself, and never in the middle of a board.
+
+## Fast tests: Burst
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/burst-dark.webp">
+  <img alt="Fast tests, Burst: one job's 9,672 tests took 9 min 23 s on one 4-core machine and 1 min 33 s on 25 rented machines at once, drawn to scale, with the same failing tests both ways, for about $0.16 of machine time. It stays off until you say yes twice" src="assets/readme/burst-light.webp">
+</picture>
+
+**Your slow pytest suite, on many rented machines at once, back as one answer.** Burst is an optional add-on. On one project's job, 9,672 tests went from 9 min 23 s on one machine to 1 min 33 s on 25 machines, about 6 times faster, with the same failing tests, for about $0.16 of machine time.
+
+- **Off until you say yes twice:** once to install it, once to the upload after you've seen the file list. Your code goes to [Daytona](https://www.daytona.io), which rents the machines. Secrets, your job records and anything git ignores never do.
+- **It proves itself first.** The whole suite runs once on your machine and twice in the cloud, and only the same failing tests, at least twice as fast, switch it on.
+- **Some runs always stay on your machine:** a few test files, coverage, tests that need your database, and any run the cloud can't answer whole (the output's first line then says why).
+- **`/f-setup` offers it only when it would help:** when the whole suite takes over 5 minutes, and after your own machine's workers, which are free.
+
+[Burst on one sheet](https://toppingout.dev/burst.html) · [What it sends, and its limits](addons/burst/README.md)
 
 ## What it is not
 

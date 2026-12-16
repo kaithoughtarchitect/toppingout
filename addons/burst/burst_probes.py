@@ -27,7 +27,7 @@ from typing import Any, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from burst_cloud import Fleet, Payload, active_snapshot, client, env_prefix, package_check, payload_for, prepare, say, snapshot_meta, stop_on_signal  # noqa: E402
-from burst_files import SETTINGS, BurstError, Settings, find_root, load_settings, require_yes  # noqa: E402
+from burst_files import SETTINGS, BurstError, Settings, find_root, load_settings, plain_output, require_yes  # noqa: E402
 
 COPY = "/tmp/probe_copy"
 HOME = "/tmp/burst_probe"
@@ -153,6 +153,7 @@ async def run_all(s: Settings, cwd: Path, harness: Path, probes: Sequence[Any], 
 
 
 def main(argv: Sequence[str]) -> int:
+    plain_output()
     ap = argparse.ArgumentParser(description="Run a job's mutation probes on cloud machines.")
     ap.add_argument("harness")
     ap.add_argument("ids", nargs="*")

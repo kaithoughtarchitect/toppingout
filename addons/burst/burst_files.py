@@ -19,6 +19,7 @@ import os
 import re
 import stat
 import subprocess
+import sys
 import tarfile
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -158,6 +159,17 @@ def load_settings(path: Path = SETTINGS) -> Settings:
 def require_yes(s: Settings) -> None:
     if not s.owner_yes.strip():
         raise BurstError("the owner hasn't agreed to upload this repo's code (owner_yes is empty in burst.json)")
+
+
+def plain_output() -> None:
+    """Print as UTF-8, replacing what can't be written. On Windows, output sent to a file or a pipe (an agent's shell,
+    the adapter's log) is cp1252 by default, and one character outside it (pip's progress bar in a build log, a test id)
+    raised mid-run and stopped the snapshot build or the probe run."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):            # not a text stream that can change (a test's stand-in)
+            pass
 
 
 def read_text(path: Path) -> str:

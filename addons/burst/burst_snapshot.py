@@ -30,7 +30,7 @@ from burst_cloud import (MAX_UPLOAD, META_DIR, WORK, Fleet, active_snapshot, cli
                          save_meta, snapshot_meta, write_whole)
 from burst_files import (PYTEST_SPLIT, SETTINGS, BurstError, Settings, collect, digests, find_root, key_shaped, load_settings, pack,  # noqa: E402
                          require_yes, settings_from, snapshot_keys)
-from burst_files import read_text as _read, section as _section  # noqa: E402
+from burst_files import plain_output, read_text as _read, section as _section  # noqa: E402
 from burst_pytest import adapter_flags  # noqa: E402
 
 TOOLS = (f"python -m pip install --no-cache-dir {PYTEST_SPLIT} && (python -c 'import xdist' 2>/dev/null || "
@@ -308,6 +308,7 @@ def record_yes(path: Path, words: str) -> int:
 
 
 def main(argv: Sequence[str]) -> int:
+    plain_output()
     ap = argparse.ArgumentParser(description="Set up Burst and keep its snapshot current.")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--settings", default=str(SETTINGS))

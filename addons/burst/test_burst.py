@@ -788,6 +788,28 @@ class Adapter(Tmp):
 # ---- the plugin, with the real pytest -------------------------------------------------------------------------------
 
 @unittest.skipUnless(all(importlib.util.find_spec(m) for m in ("pytest", "xdist", "pytest_split")), "pytest, pytest-xdist and pytest-split aren't installed")
+class Output(unittest.TestCase):
+    def test_a_character_the_output_cant_write_never_stops_a_run(self):
+        code = ("import sys; sys.path.insert(0, %r); import burst_files; burst_files.plain_output(); "
+                "print('Downloading \\u2501\\u2501 \\u2713'); print('[burst] \\u2501', file=sys.stderr)") % str(HERE)
+        env = {**os.environ, "PYTHONIOENCODING": "cp1252"}            # Windows output sent to a file or a pipe
+        bare = subprocess.run([sys.executable, "-c", code.replace("burst_files.plain_output(); ", "")], capture_output=True, env=env)
+        self.assertNotEqual(bare.returncode, 0)                        # what a snapshot build hit: cp1252 has no U+2501
+        done = subprocess.run([sys.executable, "-c", code], capture_output=True, env=env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\u2501\u2501 \u2713", done.stdout.decode("utf-8"))
+        self.assertIn("\u2501", done.stderr.decode("utf-8"))
+
+    def test_every_entry_point_sets_it_before_it_prints(self):
+        for mod, argv in ((bs, ["--help"]), (bp, ["--cwd", ".", "--why", "--", "x"]), (bb, ["no_such_harness.py"])):
+            with mock.patch.object(mod, "plain_output") as po, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                try:
+                    mod.main(argv)
+                except (SystemExit, Exception):                        # noqa: BLE001  only the first line matters here
+                    pass
+            po.assert_called_once()
+
+
 class Plugin(Tmp):
     def part(self, n, parts, *args, workers="2"):
         ran = self.d / f"ran{n}.json"

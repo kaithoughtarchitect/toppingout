@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the README's pictures (assets/readme/*-dark.webp and *-light.webp) in the site's look.
 
-    python scripts/readme_images.py
+    python scripts/readme_images.py [name ...]      (no names: every picture)
 
 Each picture is an HTML page rendered by headless Chrome, then trimmed and saved as WebP. The receipt's
 figures are read from README "What a finished job looks like" (the same rows the site's receipt reads),
@@ -281,8 +281,47 @@ def cycle_page():
 <div class="loop"><span>the cycle starts again on a new board</span></div>"""
 
 
+# ---------------------------------------------------------------- 7 · Burst: one job timed, drawn to scale
+def burst_page():
+    """The README's Burst numbers, drawn to scale. Each figure must be in README "Fast tests: Burst" word for word."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    sec = text[text.index("## Fast tests: Burst"):]
+    sec = sec[:sec.index("\n## ")]
+    here, cloud, boxes, tests, cost = 9 * 60 + 23, 60 + 33, 25, "9,672", "$0.16"
+    for fact in ("9 min 23 s", "1 min 33 s", f"{boxes} machines", f"{tests} tests", f"about {cost}", "the same failing tests",
+                 f"about {round(here / cloud)} times faster"):
+        if fact not in sec:
+            raise SystemExit(f"readme_images: the Burst picture says {fact!r}, README \"Fast tests: Burst\" doesn't")
+    share, minute = 100 * cloud / here, 100 * 60 / here
+    ticks = "".join(f'<span style="left:{minute * k:.3f}%">{k}{" min" if k == 9 else ""}</span>' for k in range(0, 10, 3))
+    facts = [("Same failing tests", "both ways, or it stays off"), ("About " + cost, "of machine time for that run"),
+             ("Off until you say yes", "twice: to install it, then to the upload")]
+    f = "".join(f'<div class="f"><b>{a}</b><span>{b}</span></div>' for a, b in facts)
+    return f"""<style>
+.bx{{border:3px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink)}}
+.bh{{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 28px 16px;background:#FBB401;color:#101316;border-bottom:3px solid #101316}}
+.bh h1{{margin:0;font-size:58px;line-height:.9}}.bh p{{margin:6px 0 0;font:600 15px/1.4 "Martian Mono",monospace}}
+.bh .x{{font:800 76px/.85 "Big Shoulders Display",sans-serif;white-space:nowrap}}.bh .x small{{display:block;font:700 13px/1.2 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:right}}
+.g{{display:grid;grid-template-columns:200px 1fr;gap:18px 22px;align-items:center;padding:26px 30px 8px}}
+.l b{{display:block;font:800 32px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}}.l span{{display:block;margin-top:5px;font:600 12px/1.3 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}}
+.t{{position:relative;display:flex;align-items:center;gap:14px;min-height:84px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/{minute:.3f}% 100% repeat-x}}
+.bar{{display:flex;align-items:center;justify-content:flex-end;width:100%;height:50px;background:var(--ink)}}
+.bar em,.t>em{{font:800 40px/1 "Big Shoulders Display",sans-serif;font-style:normal;white-space:nowrap;padding:0 14px}}.bar em{{color:var(--panel)}}.t>em{{padding:0}}
+.lanes{{flex:none;width:{share:.2f}%;height:76px;border:2px solid #101316;background:repeating-linear-gradient(to bottom,#FBB401 0 2px,#101316 2px 3px)}}
+.ax{{grid-column:2;position:relative;height:22px;border-top:2px solid var(--ink)}}.ax span{{position:absolute;top:5px;transform:translateX(-50%);font:600 12px/1 "Martian Mono",monospace;color:var(--ink3);white-space:nowrap}}.ax span:first-child{{transform:none}}
+.fs{{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);margin-top:14px}}
+.f{{padding:16px 22px 18px;border-right:1px solid var(--line)}}.f:last-child{{border-right:0}}.f b{{display:block;font-size:19px;line-height:1.2}}.f span{{color:var(--ink2);font-size:15px}}
+</style>
+<div class="bx"><div class="stripe"></div><div class="bh"><div><h1 class="disp">Fast tests: Burst</h1>
+<p>One job's {tests} tests, timed and drawn to scale. A line a minute.</p></div>
+<div class="x">{round(here / cloud)}x<small>faster, one job</small></div></div>
+<div class="g"><div class="l"><b>Here</b><span>One 4-core machine</span></div><div class="t"><span class="bar"><em>9 min 23 s</em></span></div>
+<div class="l"><b>Burst</b><span>{boxes} machines at once</span></div><div class="t"><span class="lanes"></span><em>1 min 33 s</em></div>
+<div class="ax">{ticks}</div></div><div class="fs">{f}</div></div>"""
+
+
 PAGES = {"receipt": receipt_page, "crew": crew_page, "floors": floors_page, "update": update_page,
-         "memory": memory_page, "cycle": cycle_page}
+         "memory": memory_page, "cycle": cycle_page, "burst": burst_page}
 
 
 def chrome():
@@ -304,7 +343,10 @@ def main():
     exe, tmp = chrome(), Path(tempfile.mkdtemp())
     OUT.mkdir(parents=True, exist_ok=True)
     try:
+        only = sys.argv[1:]                     # names to draw; none: every picture
         for name, build in PAGES.items():
+            if only and name not in only:
+                continue
             body = build()
             for theme in THEMES:
                 page = tmp / f"{name}-{theme}.html"

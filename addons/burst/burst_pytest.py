@@ -31,7 +31,7 @@ from typing import Mapping, Optional, Sequence
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from burst_cloud import (META_DIR, Fleet, Payload, active_snapshot, client, env_prefix, package_check, payload_for, prepare,  # noqa: E402
                          say, snapshot_meta, stop_on_signal, write_whole)
-from burst_files import CACHE_PARTS, SETTINGS, BurstError, Settings, find_root, listed, load_settings, read_text, require_yes, section  # noqa: E402
+from burst_files import CACHE_PARTS, SETTINGS, BurstError, Settings, find_root, listed, load_settings, plain_output, read_text, require_yes, section  # noqa: E402
 
 DONE, CLOUD_FAILED, LOCAL = 0, 75, 76
 FEW = 4                                 # fewer test files than this: starting machines costs more than it saves
@@ -448,6 +448,7 @@ async def guarded(args: argparse.Namespace, s: Settings, pytest_args: Sequence[s
 
 
 def main(argv: Sequence[str]) -> int:
+    plain_output()
     ap = argparse.ArgumentParser(description="Run one pytest command across cloud machines.")
     ap.add_argument("--cwd", default=".")
     ap.add_argument("--out")
