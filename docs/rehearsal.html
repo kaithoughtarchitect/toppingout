@@ -771,6 +771,14 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 /* Sheet: the Superintendent. The first screen answers what it is, who does what, when it stops for you and what it never
    does, then the reference below it */
 .su .chead .lede{font-size:19px;line-height:1.45;max-width:60ch;color:var(--ink)}
+.suphat{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 18px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.suphat svg.ri{width:96px;height:96px}
+.suphat ol{list-style:none;margin:0;padding:0;display:flex;gap:5px}
+.suphat li{width:34px;height:30px;display:grid;place-items:center;border:2px solid var(--ink);font:700 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
+.suphat li.ok{border-color:var(--ok,#2F6B3A);color:var(--ok,#2F6B3A)}.suphat li.run{border-width:3px;color:var(--ink)}
+.suphat li.you{background:#FBB401;border-color:#101316;color:#101316}.suphat li.next{border-style:dashed;border-color:var(--ink-3);color:var(--ink-3)}
+.suphat figcaption{font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:700px){.suphat{display:none}}
 .deal{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1.25fr) 72px minmax(0,1fr);align-items:stretch;margin:28px 0 0}
 .dl-box{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
 .dl-box>header{padding:10px 14px 9px;border-bottom:2px solid var(--ink)}

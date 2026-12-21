@@ -114,6 +114,7 @@ CREW = [
     ("foreman", "Foreman", "Or split it: the foreman plans, writes work orders and checks every step."),
     ("builder", "Builder", "Builds each work order test-first, on a fast or cheap model. Never makes design calls."),
     ("inspectors", "Inspectors", "Nine lens inspectors, then a rival model family. They find; they never fix."),
+    ("superintendent", "Superintendent", "Under a commission, one session is the foreman of every job on a board."),
 ]
 
 
@@ -121,12 +122,12 @@ def crew_page():
     cards = "".join(f'<div class="c{" you" if k == "you" else ""}"><div class="ic">{ROLE_ICONS[k]}</div><b class="disp">{n}</b><span>{d}</span></div>'
                     for k, n, d in CREW)
     return f"""<style>
-.row{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}}
+.row{{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}}
 .c{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}}
 .c.you{{background:#FBB401;color:#101316;border-color:#101316;box-shadow:4px 4px 0 #101316}}
 .c.you span{{color:#101316}}
 .ic svg{{width:84px;height:84px;display:block}}
-.c b{{font-size:30px;line-height:1}}
+.c b{{font-size:27px;line-height:1}}
 .c span{{color:var(--ink2);font-size:15.5px}}
 .top{{display:flex;align-items:baseline;gap:14px;margin:0 0 14px}}
 .top h1{{margin:0;font-size:44px;line-height:1}}
@@ -345,6 +346,7 @@ def superintendent_page():
 .row{{display:grid;grid-template-columns:1fr 46px 1.55fr 46px 1fr;align-items:stretch}}
 .st{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}}
 .st header{{padding:14px 18px 12px;border-bottom:2px solid var(--ink)}}
+.st.sup{{position:relative}}.st .badge{{position:absolute;right:-18px;top:-34px}}.st .badge svg{{width:76px;height:76px;display:block}}
 .st .k{{display:block;font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}}
 .st b.h{{display:block;font-size:34px;line-height:.95}}
 .st.you header{{background:#FBB401;color:#101316;border-bottom-color:#101316}}.st.you .k{{color:#30363B}}
@@ -364,7 +366,7 @@ def superintendent_page():
 <div class="st you"><header><span class="k">1 &middot; You start it</span><b class="disp h">Name the goal</b></header>
 <div class="bd"><code>/f-commission &lt;the goal&gt;</code><span>At most four questions. You review the charter it drafts, then paste the one grant line it prints.</span></div></div>
 <div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" stroke="var(--ink)" stroke-width="6"/></svg></div>
-<div class="st"><header><span class="k">2 &middot; It runs the board</span><b class="disp h">Every job, by the full method</b></header>
+<div class="st sup"><span class="badge">{ROLE_ICONS["superintendent"]}</span><header><span class="k">2 &middot; It runs the board</span><b class="disp h">Every job, by the full method</b></header>
 <div class="bd"><div class="jobs">{tiles}</div><span>Site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself.</span></div></div>
 <div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" stroke="var(--ink)" stroke-width="6"/></svg></div>
 <div class="st you"><header><span class="k">3 &middot; You finish it</span><b class="disp h">Answer, then walk</b></header>

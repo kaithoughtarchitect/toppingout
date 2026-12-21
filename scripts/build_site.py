@@ -275,6 +275,9 @@ ROLE_ICONS = {
                    '<path d="M21 41h15M28.5 37v4" stroke="#101316" stroke-width="1.6"/>'
                    '<g transform="rotate(-40 40 36)"><rect x="33" y="33" width="13" height="5.5" fill="#FBB401" stroke="#101316" stroke-width="2"/>'
                    '<path d="M46 33l4.5 2.75-4.5 2.75Z" fill="#E9D7B0" stroke="#101316" stroke-width="2" stroke-linejoin="round"/></g>'),
+    # the Superintendent: a blue hat with a star, and the charter on a clipboard (it runs a whole board under a commission)
+    "superintendent": _hat("#3F7FD9", '<path d="M24 15.6l1.9 3.9 4.3.6-3.1 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3.1-3 4.3-.6Z" fill="#FBB401" stroke="#101316" stroke-width="1.3" stroke-linejoin="round"/>'
+                            '<rect x="27" y="33" width="15" height="13" fill="#F4F4EF" stroke="#101316" stroke-width="2.2"/><rect x="31.5" y="30.8" width="6" height="3.6" fill="#101316"/><path d="M30 38.2h9M30 41.8h6" stroke="#101316" stroke-width="1.6"/>'),
     # the inspectors: the inspection scan's green, a magnifier
     "inspectors": _hat("#3FAE6A", '<circle cx="35" cy="38" r="6" fill="#DDEFE3" stroke="#101316" stroke-width="2.4"/>'
                        '<path d="M39.5 42.5l5 5" stroke="#101316" stroke-width="3.2" stroke-linecap="round"/>'),
@@ -2759,6 +2762,14 @@ SUP_CSS = r"""
 /* Sheet: the Superintendent. The first screen answers what it is, who does what, when it stops for you and what it never
    does, then the reference below it */
 .su .chead .lede{font-size:19px;line-height:1.45;max-width:60ch;color:var(--ink)}
+.suphat{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 18px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.suphat svg.ri{width:96px;height:96px}
+.suphat ol{list-style:none;margin:0;padding:0;display:flex;gap:5px}
+.suphat li{width:34px;height:30px;display:grid;place-items:center;border:2px solid var(--ink);font:700 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
+.suphat li.ok{border-color:var(--ok,#2F6B3A);color:var(--ok,#2F6B3A)}.suphat li.run{border-width:3px;color:var(--ink)}
+.suphat li.you{background:#FBB401;border-color:#101316;color:#101316}.suphat li.next{border-style:dashed;border-color:var(--ink-3);color:var(--ink-3)}
+.suphat figcaption{font:600 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:700px){.suphat{display:none}}
 .deal{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1.25fr) 72px minmax(0,1fr);align-items:stretch;margin:28px 0 0}
 .dl-box{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
 .dl-box>header{padding:10px 14px 9px;border-bottom:2px solid var(--ink)}
@@ -9665,7 +9676,10 @@ class Site:
                 f'<a href="{esc(src_url)}">Read the Superintendent&rsquo;s Playbook &#8599;</a></section></div>')
         body = (f'<main class="cl su" id="superintendent"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("superintendent.html")} · The Superintendent</span>'
                 '<h1>The Superintendent</h1><p class="lede">Give it a goal, and it runs your whole board toward it, job by job, by the full method. '
-                'It merges each job itself, and stops only for the calls that are yours.</p></div></div></header>'
+                'It merges each job itself, and stops only for the calls that are yours.</p></div>'
+                f'<figure class="suphat" aria-hidden="true">{ROLE_ICONS["superintendent"]}<ol>'
+                '<li class="ok">01</li><li class="ok">02</li><li class="ok">03</li><li class="run">04</li><li class="you">05</li><li class="next">06</li></ol>'
+                '<figcaption>One session &middot; the whole board</figcaption></figure></div></header>'
                 f'{deal}{glance}'
                 f'<section class="csec ref" id="ways"><span class="ref-l">The details</span><div class="csh"><h2>Four ways to work</h2><p>The same checks in every job. What changes is who gives the words.</p></div>{ways}</section>'
                 f'<section class="csec" id="steps">{route}</section>'

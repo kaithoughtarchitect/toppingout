@@ -110,7 +110,7 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/crew-dark.webp">
-  <img alt="The crew: the owner (you) says go and merge, or hands over a whole night; the master builder, one strong model, plans and builds with every check left to someone else; or split it: the foreman plans, writes work orders and checks every step, and the builder builds each work order test-first on a fast or cheap model; the inspectors, nine lens inspectors then a rival model family, find and never fix" src="assets/readme/crew-light.webp">
+  <img alt="The crew: the owner (you) says go and merge, or hands over a whole night; the master builder, one strong model, plans and builds with every check left to someone else; or split it: the foreman plans, writes work orders and checks every step, and the builder builds each work order test-first on a fast or cheap model; the inspectors, nine lens inspectors then a rival model family, find and never fix; and under a commission, the Superintendent, one session that is the foreman of every job on a board" src="assets/readme/crew-light.webp">
 </picture>
 
 <details>
