@@ -22,6 +22,7 @@ relates:
   - f-greploop
   - f-audit
   - f-night-shift
+  - f-commission
   - orca-pi-connect
   - pack-review
   - xreview
@@ -101,6 +102,10 @@ The method itself: `../README.md` → `../METHOD.md`. The whole flow as a pictur
 ## Several jobs in a row
 
 - [[f-night-shift]]: Run several jobs one after another without you: a shift boss opens a fresh foreman for each
+
+## A whole board under a commission
+
+- [[f-commission]]: Start a commission: one Superintendent runs the rest of a board toward a goal you set
 
 ## Between boards: the audit
 

@@ -32,6 +32,13 @@ At least 3 negative VPs.
 ## 5 · Proof plan
 Unit tests per task; the database proof (which disposable DB, and that it can fail first); the mutation probes (one per guard, written with the guard); base-vs-head at the end.
 
+## 5b · Rehearsal
+Every job chooses a level (`REHEARSAL.md` §2); level 0 is the proof plan above and costs nothing extra. `/f-signoff` refuses a close whose plan has this section without a level line.
+
+**Level:** <0 | 1 | 2 | 3> · **decided by:** <the question from `REHEARSAL.md` §2 that fits> · **set earlier by the charter or a plan:** <level, or none; going below it is the owner's word>
+**If level 0, why a deterministic check proves the whole requirement:** <reason>
+**Crew and kind of proof (level 1 and up):** <Superintendent + Builder | Foreman + Builder | Master Builder> · <retained implementation | clean rebuild | bounded check> (the rest of `templates/REHEARSAL-PLAN.md` goes in the job folder, with the behaviour contract, `templates/BEHAVIOUR-CONTRACT.md`)
+
 ## Plan check findings
 
 <f-plancheck writes its `**gate: plancheck**, …` line here, on its own line directly under this heading, unprefixed: request the gate explicitly, since a job PLAN isn't under `foreman/blueprints/ready/`> One read per plan; a second only on the owner's word (check first: `grep -nE '^\*{0,2}gate: plancheck'` on this file). Findings are copied here from f-plancheck's output by the foreman (`METHOD.md` §13, the transfer step). The decisions above are not rewritten: each finding's fate is recorded here.

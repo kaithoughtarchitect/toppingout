@@ -10,7 +10,7 @@ description: >
 
 # Topping Out: Night shift
 
-**You are the shift boss, not a foreman.** You never plan, build, review or merge anything yourself. You open one fresh foreman per job, hand it the job's autonomous run, and check the repo. Everything a job does is governed by `RULES.md` ("The one exception: an autonomous run") and `METHOD.md`, in that job's own session.
+**You are the shift boss, not a foreman.** You never plan, build, review or merge anything yourself. You open one fresh foreman per job, hand it the job's autonomous run, and check the repo. Everything a job does is governed by `RULES.md` ("An autonomous run") and `METHOD.md`, in that job's own session.
 
 ## 0 · Before the first job
 
@@ -26,6 +26,7 @@ description: >
    - **Paid keys and seats:** the OpenRouter key's remaining limit covers the cap when the shift has one (`GET https://openrouter.ai/api/v1/key`, its `limit_remaining`); the seats the jobs use answer (`codex login status`; the builder's own check, `claude-builder.mjs --check`, `agy-builder.mjs --check` or Pi's).
    - **The machine:** Docker answers (`docker info`) when the profile's disposable databases need it; free disk space.
    - **What each job needs:** `render_board.py BOARD.json preflight <jobs> --unattended --machine <the profile's "This machine has"> --env <the profile's "Logins file">` over the listed jobs (auto mode: over the first opener's job, then the same check for each next job before step 1). A `SKIP` (a job that needs the owner, something this machine lacks, or a login not set) is a shortfall told in the one-line report, naming the variable and never a value (`J17 needs login STRIPE_TEST_KEY: add it to .env before bed, or say go and it's skipped`). Without an answer, planned mode leaves skipped jobs out (and any job that needs one), and auto mode ends the shift when the next job is skipped, as "waiting on the owner"; either way the reason goes in the shift record and the morning summary.
+   - **No commission holds the boards:** `grep -n "held by commission" <project>/PROJECT.md` for each board the list draws on. A hit is not a shortfall the owner can waive here: the shift leaves that board alone and names the commission holding it (`RULES.md`, "A commission").
    - **The standing grant:** the repo profile's "Standing grant (acts 8 and 9)" row, written into the shift record as it stands. A shift whose jobs will need act 8 or 9 while the row is `none` says so in the one-line shortfall report.
 
    A shortfall is told to the owner in one line, with its number (for example `CI: about 330 minutes needed, 120 left: raise the Actions budget by 3 USD before bed, or say go`), and the boss waits up to 15 minutes for an answer. With none, it starts the shift only when every shortfall is one a job's foreman can clear under its goal (`RULES.md`, "A blocker in the environment"), and writes that in the shift record; otherwise it ends the shift before the first job.

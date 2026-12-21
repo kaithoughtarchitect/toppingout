@@ -42,7 +42,7 @@ Each triggered lens runs as a **fresh subagent** with no context from this job. 
 | Lens | Runs when |
 |---|---|
 | `lens-code` | always |
-| `lens-tests` | tests changed, or changed behaviour lacks a test |
+| `lens-tests` | tests changed, or changed behaviour lacks a test; and the plan's rehearsal level against the diff |
 | `lens-errors` | error handling, fallbacks, catches or partial-failure paths changed |
 | `lens-types` | types, schemas or invariants changed |
 | `lens-comments` | durable comments or documentation prose changed |

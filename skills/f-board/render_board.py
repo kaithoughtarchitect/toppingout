@@ -60,6 +60,9 @@ summaries), then run `render`.
   split takes --est "a=3,b=4" and --ticket "a=path,b=path"; on a v2 board --est and --ticket for every
   child and --rewire for every dependent are required.
   render_board.py BOARD.json set-next <job>
+  render_board.py BOARD.json commission --path <COMMISSION.json, relative to BOARD.json> | --clear
+                                     (a commission holds this board: the page shows it; --clear when it ends)
+  render_board.py BOARD.json serves  <job> --goals 1,2 | none   (the commission's goals a job moves)
   render_board.py BOARD.json summary <job> --text "..."   (what the job builds, in plain words; check warns on a summary of plan references only)
   render_board.py BOARD.json topout --report <path to the topping out report> [--quote "<the owner's words>"] [--head yes|partly|no]
   render_board.py BOARD.json report                    a topped-out board: print the mechanical part of the topping out
@@ -392,6 +395,8 @@ def validate(board):
     for f in ("eyebrow", "standfirst", "project_file"):
         if f in project and project[f] is not None and not isinstance(project[f], str):
             e.append(f"project.{f} must be a string")
+    if "commission" in project and not is_str(project["commission"]):
+        e.append("project.commission must be the path of the commission's COMMISSION.json, relative to BOARD.json")
     if project.get("mode") not in (None, "iteration"):
         e.append(f"project.mode must be 'iteration' when present, got {project.get('mode')!r}")
     if project.get("schedule") not in (None, 2) or type(project.get("schedule", 2)) is not int:
@@ -500,6 +505,8 @@ def validate(board):
         notes = b.get("notes", [])
         if not isinstance(notes, list) or not all(isinstance(n, str) for n in notes):
             e.append(f"job {bid}: notes must be a list of strings")
+        if "serves" in b and not (isinstance(b["serves"], list) and all(type(g) is int for g in b["serves"])):
+            e.append(f"job {bid}: serves must be a list of the commission's goal numbers")
         figs = b.get("figures", [])
         if not isinstance(figs, list) or len(figs) > 6 or not all(
                 isinstance(x, dict) and is_str(x.get("n")) and is_str(x.get("label")) and x.get("tone", "") in ("", "good", "warn") for x in figs):
@@ -1400,6 +1407,43 @@ def ev_rate(board, args):
     bump(board, None)
 
 
+def ev_commission(board, args):
+    """Point the board at the commission that holds it (Superintendent-Playbook.md, the first hour), or clear it."""
+    pos, vals, flags = parse(args, ("--path",), ("--clear",))
+    if pos:
+        raise Usage("commission takes no job")
+    if "--clear" in flags:
+        if "--path" in vals:
+            raise Usage("commission takes --path or --clear, not both")
+        board["project"].pop("commission", None)
+    else:
+        path = need(vals, "--path").strip().replace("\\", "/")
+        if path.startswith("/") or re.match(r"^[A-Za-z]:", path):
+            raise Usage(f"--path is relative to BOARD.json (it is committed with the board), got {path!r}")
+        if not path.endswith(".json"):
+            raise Usage(f"--path is the commission's COMMISSION.json, relative to BOARD.json, got {path!r}")
+        board["project"]["commission"] = path
+    bump(board, None)
+
+
+def ev_serves(board, args):
+    """The commission's goals a job moves, shown on its card and its row."""
+    pos, vals, _ = parse(args, ("--goals",))
+    b = job(board, one_job(pos, "serves"))
+    raw = need(vals, "--goals").strip()
+    if raw == "none":
+        b.pop("serves", None)
+    else:
+        try:
+            ids = [int(x) for x in raw.split(",") if x.strip()]
+        except ValueError:
+            raise Usage(f"--goals takes goal numbers (1,2) or none, got {raw!r}")
+        if not ids or any(i < 1 for i in ids):
+            raise Usage(f"--goals takes goal numbers from 1 (1,2) or none, got {raw!r}")
+        b["serves"] = sorted(set(ids))
+    bump(board, None)
+
+
 def ev_ask(board, args):
     """An open build job that waits on the owner before it starts: a change of plan elsewhere may have
     made its ticket stale (METHOD.md §10, the ripple check). 'decided' or 'covered' settles it."""
@@ -1455,7 +1499,8 @@ def ev_set_next(board, args):
 EVENTS = {"start": ev_start, "close": ev_close, "halt": ev_halt, "decided": ev_decided,
           "add": ev_add, "split": ev_split, "covered": ev_covered, "set-next": ev_set_next, "summary": ev_summary, "topout": ev_topout,
           "promote": ev_promote, "footprint-check": ev_footprint_check, "reserve": ev_reserve, "unreserve": ev_unreserve,
-          "requires": ev_requires, "footprint": ev_footprint, "rate": ev_rate, "ask": ev_ask}
+          "requires": ev_requires, "footprint": ev_footprint, "rate": ev_rate, "ask": ev_ask,
+          "commission": ev_commission, "serves": ev_serves}
 
 
 # ---------------------------------------------------------------- width and accuracy (read-only)
@@ -1725,7 +1770,7 @@ def fishbone(board, by_id):
             p.append(f'<line class="twl" x1="{px:.0f}" y1="{py:.0f}" x2="{px + 14:.0f}" y2="{py:.0f}"/>')
         cy = ty - 22 if up else ty + 2
         # the number plate: a done job carries a tick, the job in hand says so
-        plate = b["id"] + (" · now" if st == "in-progress" else " · decide" if st == "decision" else " · next" if isnext else " ✓" if st in DONE else "")
+        plate = b["id"] + (" · held" if held_now(b, st) else " · now" if st == "in-progress" else " · decide" if st == "decision" else " · next" if isnext else " ✓" if st in DONE else "")
         cw = max(36, 9 * len(plate) + 14)
         p.append(f'<rect class="chip" x="{tx - cw / 2:.0f}" y="{cy}" width="{cw}" height="22"/>')
         p.append(f'<text class="chipt" x="{tx:.0f}" y="{cy + 15.5}" text-anchor="middle">{esc(plate)}</text>')
@@ -1798,6 +1843,8 @@ def job_detail(i, b, by_id, nxt):
             ([f'missed {len(miss)}: {esc(", ".join(miss))}'] if miss else [])
             + ([f'unused: {esc(", ".join(unused))}'] if unused else [])) or "clean"))
     cells += [(k, esc(v)) for k, v in (("PR", b.get("pr")), ("Merge", b.get("merge"))) if v]
+    if _CV and _CV.goals_for(b["id"]):
+        cells.append(("Serves", esc(_CV.goals_for(b["id"]))))
     spec = "".join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in cells)
     flags = []
     if st == "decision" and b.get("decision"):
@@ -1814,7 +1861,7 @@ def job_detail(i, b, by_id, nxt):
     side = "".join(flags) or '<p class="flag none">Nothing recorded against this job.</p>'
     return (f'<article class="jobp{"" if flags else " solo"}" id="job-{esc(b["id"])}" data-i="{i}" data-state="{st}"><div class="jobmain">'
             f'<div class="jobhead"><span class="jn">{esc(b["id"])}</span><h3 class="jt">{esc(b["title"])}</h3>'
-            f'<span class="pill {st}">{"next · " if b["id"] in nxt else ""}{(" Lane " + esc(b["lane"]) + " · ") if b.get("lane") else ""}{esc(LABEL[st])}</span></div>'
+            f'<span class="pill {st}">{"next · " if b["id"] in nxt and not held_now(b, st) else ""}{(" Lane " + esc(b["lane"]) + " · ") if b.get("lane") else ""}{"held for you" if held_now(b, st) else esc(LABEL[st])}</span></div>'
             f'<dl class="spec">{spec}</dl>'
             f'<p class="jbody">{esc(b.get("summary") or "")}</p>{parts}{figs}{lesson}{ticket}</div>'
             f'<div class="jside"><div class="lbl">Notes and flags · {len(flags) or "none"}</div><div class="flags">{side}</div></div>'
@@ -1867,12 +1914,14 @@ def job_rows(jobs, by_id, nxt):
             dif = (f'<span class="dif" title="{esc(difficulty_text(b))}"><span class="pips" aria-hidden="true">{pips}</span>'
                    f'<b aria-hidden="true">{rating} · {band(rating)}</b><span class="vh">difficulty {rating} · {band(rating)}</span></span>')
         # the state plate speaks the rib plates' language; the full state is spoken for a screen reader
-        word = {"merged": "✓ merged", "resolved": "✓ decided", "in-progress": "now", "ready": "next" if isn else "ready",
-                "blocked": "blocked", "decision": "decide"}[st]
+        word = {"merged": "✓ merged", "resolved": "✓ decided", "in-progress": "held" if held_now(b, st) else "now",
+                "ready": "next" if isn else "ready", "blocked": "blocked", "decision": "decide"}[st]
+        long = "held for you" if held_now(b, st) else f'{"next, " if isn else ""}{LABEL[st]}'
+        serves = f'<span class="cm-serves">serves: {esc(_CV.goals_for(b["id"]))}</span>' if _CV and _CV.goals_for(b["id"]) else ""
         out.append(f'<li class="cr {st}{" isnext" if isn else ""}" data-job="{esc(b["id"])}"><span class="ck">{esc(b["id"])}</span>'
-                   f'<span class="cn">{esc(b["title"])}</span>'
-                   f'<span class="cs"><span class="pill {st}" title="{"next, " if isn else ""}{esc(LABEL[st])}">{word}'
-                   f'<span class="vh">: {"next, " if isn else ""}{esc(LABEL[st])}</span></span></span>'
+                   f'<span class="cn">{esc(b["title"])}{serves}</span>'
+                   f'<span class="cs"><span class="pill {st}" title="{esc(long)}">{word}'
+                   f'<span class="vh">: {esc(long)}</span></span></span>'
                    f'<span class="cb">{detail}</span><span class="cq">{run}</span><span class="cd">{dif}</span></li>')
     head = ('<div class="clh" aria-hidden="true"><span>No.</span><span>Job</span><span>State</span>'
             '<span>What stands in its way, or what it shipped</span><span>Needs to run</span><span>Difficulty</span></div>')
@@ -2386,10 +2435,45 @@ def builder_tally(jobs):
     return " · ".join(parts)
 
 
-def render(board, standalone=False):
+_CV = None   # the commission view of the page being rendered (commission_view.View), or None
+
+
+def commission_for(board_path, board):
+    """The commission a board names (project.commission), loaded for the page, or None."""
+    if not (board.get("project") or {}).get("commission"):
+        return None
+    import commission_view
+    return commission_view.load(board_path, board)
+
+
+def check_serves(old, new, cctx):
+    """A job's serves names goals the commission has, when the board names one that can be read."""
+    try:
+        known = {g["id"] for g in cctx["data"]["goals"]}
+    except (TypeError, KeyError):
+        return   # no commission, or one that can't be read: the page shows it in Needs you
+    before = {b["id"]: b.get("serves") for b in old["jobs"]}
+    for b in new["jobs"]:
+        missing = [i for i in (b.get("serves") or []) if i not in known]
+        if missing and b.get("serves") != before.get(b["id"]):
+            have = ", ".join(str(i) for i in sorted(known)) or "none yet"
+            raise Usage(f"--goals {','.join(str(i) for i in missing)}: the commission has no such goal (its goals: {have})")
+
+
+def held_now(b, st):
+    return bool(_CV) and st == "in-progress" and b["id"] in _CV.held
+
+
+def render(board, standalone=False, commission=None, now=None):
     """One page that answers, top to bottom: where is this going (the head), what needs the owner, what's
     happening now, how far along (the spine), each job (its card), every job (the list). Nothing is cut short
     except a rib's name on the drawing, whose full name is on its card and in the list."""
+    global _CV
+    cvm = None
+    _CV = None
+    if commission is not None:
+        import commission_view as cvm
+        _CV = cvm.View(commission, board, now)
     jobs, nset = board["jobs"], next_ids(board)
     by_id = {b["id"]: b for b in jobs}
     nxt = min(nset) if nset else None   # the one the page may open on; every next is marked
@@ -2408,34 +2492,43 @@ def render(board, standalone=False):
     segs = "".join(f'<i class="{shown_state(b, by_id)}{" isnext" if b["id"] in nset else ""}" title="{esc(b["id"])} · {esc(LABEL[shown_state(b, by_id)])}"></i>' for b in jobs)
     gauge = (f'<div class="gauge"><div class="gnum"><b>{done}</b><span>/ {len(jobs)} done</span></div>'
              f'<div class="gbar" aria-hidden="true">{segs}</div></div>')
-    status = "".join(f'<span class="s-{st}"><b>{count[st]}</b> {word}</span>' for st, word in
-                     (("in-progress", "in progress"), ("ready", "ready"), ("blocked", "blocked"), ("decision", "to decide")) if count[st])
+    held_n = sum(1 for b in jobs if held_now(b, shown_state(b, by_id)))
+    shown_n = dict(count, **{"in-progress": count["in-progress"] - held_n})
+    status = (f'<span class="s-in-progress"><b>{held_n}</b> held for you</span>' if held_n else "") + "".join(
+        f'<span class="s-{st}"><b>{shown_n[st]}</b> {word}</span>' for st, word in
+        (("in-progress", "in progress"), ("ready", "ready"), ("blocked", "blocked"), ("decision", "to decide")) if shown_n[st])
 
     # 1 · the head
     head = project["head"]
-    hs = [f'<div class="lbl">The head · what done means</div><p class="ht">{esc(head["outcome"])}</p>']
+    cm_on = bool(_CV) and not _CV.error
+    head_lbl = "This board's finish line · part of the commission's goal" if cm_on else "The head · what done means"
+    hs = [f'<div class="lbl">{head_lbl}</div><p class="ht">{esc(head["outcome"])}</p>']
     if head.get("test"):
         hs.append(f'<p class="hj"><b>Judged by</b>{esc(head["test"])}</p>')
     plesson = project.get("lesson")
     if plesson:
         hs.append(f'<p class="hr"><b>The project\'s rule</b>{esc(plesson["title"])}{(". " + esc(plesson["rule"])) if plesson.get("rule") else ""}</p>')
-    head_html = f'<section class="headsign" aria-label="The head">{"".join(hs)}</section>'
+    head_html = f'<section class="headsign{" cm-slim" if cm_on else ""}" aria-label="The head">{"".join(hs)}</section>'
 
     # 2 · what needs the owner
     alerts, owed = project.get("alerts") or [], project.get("owed") or []
     asks = [b for b in jobs if shown_state(b, by_id) == "decision"]
     items = ([f'<li class="need alert"><b>Alert</b><span>{esc(a)}</span></li>' for a in alerts]
-             + [f'<li class="need dec" data-job="{esc(b["id"])}"><b>Decide · {esc(b["id"])}</b><span><span class="nt">{esc(b["title"])}.</span> {esc(b.get("decision") or "")}</span></li>' for b in asks]
+             + [f'<li class="need dec" data-job="{esc(b["id"])}"><b>Decide · {esc(b["id"])}</b><span><span class="nt">{esc(b["title"])}.</span> {esc(b.get("decision") or "")}'
+                f'{cvm.unblocks(_CV, b["id"]) if _CV else ""}</span></li>' for b in asks]
              )
     owed_items = [f'<li class="need owed"><b>Owed</b><span>{esc(o)}</span></li>' for o in owed]
     # a job about to run (in progress, ready, or next) that needs the owner, a screen, a browser or a login set up first
     setup = [b for b in jobs if shown_state(b, by_id) not in DONE and (shown_state(b, by_id) in ("in-progress", "ready") or b["id"] in nset)
-             and any(attention(r) for r in b.get("requires", []))]
+             and any(attention(r) for r in b.get("requires", [])) and not held_now(b, shown_state(b, by_id))]
     items += [f'<li class="need setup" data-job="{esc(b["id"])}"><b>Set up · {esc(b["id"])}</b><span><span class="nt">{esc(b["title"])}.</span> '
               f'Before it runs: {tag_html([r for r in b["requires"] if attention(r)])}</span></li>' for b in setup]
     items += owed_items
-    n_need = len(asks) + len(owed) + len(setup)
-    needs_html = (f'<section class="box" aria-label="Needs you"><div class="lbl">Needs you <b>· {n_need or "nothing"}</b></div>'
+    cm_rows = cvm.needs_rows(_CV) if _CV else []
+    items = cm_rows + items
+    n_need = len(asks) + len(owed) + len(setup) + len(cm_rows)
+    needs_id = ' id="needs-you"' if _CV else ""
+    needs_html = (f'<section class="box"{needs_id} aria-label="Needs you"><div class="lbl">Needs you <b>· {n_need or "nothing"}</b></div>'
                   + (f'<ul class="needs">{"".join(items)}</ul>' if items else '<p class="calm">Nothing waits on you.</p>') + '</section>')
 
     # 3 · what's happening now
@@ -2465,8 +2558,9 @@ def render(board, standalone=False):
         run = True   # the lane rows say what's next
     elif run:
         meta = " · ".join(x for x in (run.get("run"), run.get("pr") and f'PR {run["pr"]}') if x)
-        now = (f'<div class="nowrow" data-job="{esc(run["id"])}"><span class="ck">{esc(run["id"])}</span><span class="nt">{esc(run["title"])}</span>'
-               f'<span class="nm">in progress{(" · " + esc(meta)) if meta else ""}</span>{prog(run)}</div>')
+        held = held_now(run, "in-progress")
+        now = (f'<div class="nowrow{" cm-wait" if held else ""}" data-job="{esc(run["id"])}"><span class="ck">{esc(run["id"])}</span><span class="nt">{esc(run["title"])}</span>'
+               f'<span class="nm">{"held for you" if held else "in progress"}{(" · " + esc(meta)) if meta else ""}</span>{prog(run)}</div>')
     elif board.get("topped_out"):
         t = board["topped_out"]
         now = f'<p class="stand">Topped out {esc(t["date"])} · {len(t.get("carried", []))} carried over.</p>'
@@ -2478,6 +2572,8 @@ def render(board, standalone=False):
     if project.get("standfirst"):
         now += f'<p class="stand">{esc(project["standfirst"])}</p>'
     now_html = f'<section class="box" aria-label="Now"><div class="lbl">Now</div>{now}</section>'
+    sup_html = cvm.banner(_CV, done, len(jobs)) if _CV else ""
+    detail_html = cvm.detail(_CV) if _CV else ""
 
     # 4 · the spine
     chips = "".join(f'<button type="button" class="jc {shown_state(b, by_id)}{" isnext" if b["id"] in nset else ""}" id="jc-{esc(b["id"])}" '
@@ -2525,21 +2621,22 @@ def render(board, standalone=False):
     icon = f'<link rel="icon" type="image/png" href="{logo}">' if logo else ""
     mark = f'<img class="mark" src="{logo}" alt="">' if logo else ""
     kick = (f'Topping Out · {"audit board" if project.get("audit") else "iteration board" if project.get("mode") == "iteration" else "project board"}'
+            f'{cvm.kick_tag() if _CV and not _CV.error else ""}'
             f'{(" · topped out " + esc(board["topped_out"]["date"])) if board.get("topped_out") else ""} · {esc(board["updated"])}')
     eyebrow = f'<span class="eyb">{esc(project["eyebrow"])}</span>' if project.get("eyebrow") else ""
     body = f"""<title>{esc(project["title"])}</title>{icon}<script>try{{var t=localStorage.getItem("foreman-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Martian+Mono:wght@400;500;600&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<style>{CSS}</style>
+<style>{CSS}{cvm.CSS if _CV else ""}</style>
 <div class="wrap">
 <header class="bar">
 <div class="kick">{mark}<span>{kick}</span>{eyebrow}<button type="button" class="theme-toggle" data-theme-toggle>Light</button></div>
 <div class="barrow"><h1>{esc(project["title"])}</h1><div class="hright">{gauge}<div class="status">{status}</div></div></div>
 </header>
-{head_html}
+{sup_html}{head_html}
 {needs_html}
 {now_html}
-{spine_html}
+{detail_html}{spine_html}
 {cards_html}
 {list_html}
 {foot_html}
@@ -2579,7 +2676,8 @@ def show(out, board, asked=False):
             import tempfile
             slug = re.sub(r"[^A-Za-z0-9_-]", "-", out.parent.name) or "board"
             target = Path(tempfile.gettempdir()) / f"topping-out-board-{slug}.html"
-            target.write_text(render(board, True), encoding="utf-8", newline="\n")
+            with open(target, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+                fh.write(render(board, True, commission_for(out.with_name("BOARD.json"), board)))
         if sys.platform.startswith("win"):
             os.startfile(str(target))
         else:
@@ -2597,7 +2695,8 @@ def write_atomic(pairs):
     try:
         for p, text in pairs:
             tmp = p.with_name(p.name + ".tmp")
-            tmp.write_text(text, encoding="utf-8", newline="\n")
+            with open(tmp, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+                fh.write(text)
             temps.append((tmp, p))
         for tmp, p in temps:
             os.replace(tmp, p)
@@ -2830,7 +2929,7 @@ def main(argv):
         _, _, flags = parse(args, (), ("--standalone",))
         standalone = "--standalone" in flags or bool(board.get("publish", {}).get("standalone"))
         first = not out.exists()
-        write_atomic([(out, render(board, standalone))])
+        write_atomic([(out, render(board, standalone, commission_for(path, board)))])
         print("wrote", out)
         if first:
             show(out, board)  # a new board's first page (e.g. /f-schedule's first render)
@@ -2840,7 +2939,9 @@ def main(argv):
     new = copy.deepcopy(board)
     EVENTS[cmd](new, args)
     validate(new)
-    page = render(new, bool(new.get("publish", {}).get("standalone")))
+    cctx = commission_for(path, new)
+    check_serves(board, new, cctx)
+    page = render(new, bool(new.get("publish", {}).get("standalone")), cctx)
     first = not out.exists()
     # BOARD.json is authoritative: commit it first. The page is derived: if writing it
     # fails, the event stands and `render` reconciles the page later (exit 4).

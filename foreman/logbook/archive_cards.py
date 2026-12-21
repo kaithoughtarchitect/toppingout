@@ -328,7 +328,8 @@ def cmd_archive(root: Path, args) -> int:
         "kept": sorted(card_id(lb, p) for p in kept),
     }
     tmp = adir / (MANIFEST_NAME + ".tmp")
-    tmp.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+        fh.write(json.dumps(manifest, indent=2) + "\n")
     os.replace(tmp, adir / MANIFEST_NAME)
     print(f"archive: manifest written ({len(files)} files){' - resuming an identical earlier attempt' if state == 'resume' else ''}")
 

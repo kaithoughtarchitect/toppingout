@@ -27,6 +27,7 @@ Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.htm
 | 🏗️ **The fix** | Run it like a building site. A master builder (or a foreman with a builder) builds, rival model families inspect, and you give the word. Every job's context lives in files, not in a chat. |
 | 🧠 **The memory** | Nothing lives in a chat. The board, the handover, each day's work-session folder and the Logbook carry every job's context, so each fresh session starts knowing it all. You manage none of it. |
 | 📋 **The proof** | Every claim needs a command, a commit or a test behind it. Every job ends with a record you can check. |
+| 🦺 **The Superintendent** | New: give one session a goal for a whole board. It runs each job by the method, merges each one, and checks in when it needs you. [A whole board, one goal](#the-superintendent-a-whole-board-toward-one-goal). |
 | ⚡ **The speed** | Optional: [Burst](#fast-tests-burst) runs a slow pytest suite on many rented machines at once. On one job, 9 min 23 s became 1 min 33 s, with the same failing tests. |
 
 ## What a finished job looks like
@@ -224,15 +225,28 @@ flowchart LR
   G -. "fixes, up to 3 rounds" .-> B
 ```
 
-## Three ways to run a job
+## Four ways to run the work
 
 | | How | You |
 |---|---|---|
 | 👤 **With you** | paste the job's opener into a fresh session | give each word yourself |
 | 🤖 **Autonomous run** | `/goal autonomous run: <opener path>, until done or stopped` | come back to a merged PR |
 | 🌙 **Night shift** | `/goal night shift: jobs 13, 17, until done or stopped` | read the morning report |
+| 🦺 **Commission** | `/f-commission <the goal>`, then paste the grant line it prints | answer its check-ins, and walk the result at the end |
 
-With an autonomous-run goal, a job runs to the merge without you (with the pane link carrying the pointers), inside the grants `RULES.md` ("The one exception") lists; it repairs what goes red and stops only on the conditions listed there. Any other standing goal grants nothing. A night shift runs several autonomous runs in a row, each in a fresh session, needs Orca, and ends at any stop. At the end of each job, a **🚧 YOUR CALL** card offers the three ways for the next one, each line ready to paste.
+With an autonomous-run goal, a job runs to the merge without you (with the pane link carrying the pointers), inside the grants `RULES.md` ("An autonomous run") lists; it repairs what goes red and stops only on the conditions listed there. Any other standing goal grants nothing. A night shift runs several autonomous runs in a row, each in a fresh session, needs Orca, and ends at any stop. A commission hands one session, the Superintendent, the rest of a board ([below](#the-superintendent-a-whole-board-toward-one-goal)). At the end of each job, a **🚧 YOUR CALL** card offers the four ways for the next one, each line ready to paste.
+
+## The Superintendent: a whole board toward one goal
+
+**Give one session a goal for the rest of a board. It runs each job as its foreman, merges each one itself, and checks in when it needs you.** You approve its charter, answer its check-ins, and walk the result at the end. New, and marked experimental.
+
+- **One line to start, at most four questions.** `/f-commission <the goal>` drafts the charter from your records and asks only what they can't answer: the measure, the budgets, when to check in, and anything you keep for yourself. Nothing starts until you paste the grant line it prints, `/goal commission: <charter> @ <commit>, until done or stopped`.
+- **The method in full, every job.** The site walk, the plan check, the builder, both inspections, Greptile and the ledger run as in any job. The Superintendent merges a job only after all of them pass, one at a time, and a job with a finding it would defer waits for you.
+- **It stops and asks** on a product decision, a security-class finding, half of either budget, no progress on a goal after the jobs the charter allows, or a board that has grown past its limit. It never tops out the board, changes the charter or spends past a budget.
+- **One session, nothing to paste.** Hooks for Claude Code, Codex and agy log your words, put the recovery back after each compaction, and refuse an order to the builder until the job record and the charter were read again. Each was tried on real sessions in a scratch repo; [the hooks' README](skills/f-commission/hooks/README.md) lists what was proved and what wasn't.
+- **Every job picks a rehearsal level now**, in any way of working: level 0 is the proof plan you already write; levels 1 to 3 rehearse on the real product when a wrong answer would only show in use (`REHEARSAL.md`).
+
+[The Superintendent on one sheet](https://toppingout.dev/superintendent.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
 
 ## Site rules
 
@@ -275,7 +289,7 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 
 ## What it is not
 
-- **Not autonomous by default.** You give the word for every push, PR, review round and merge. Autonomy comes only from an explicit grant: an autonomous run or a night shift, for the jobs it names (`RULES.md`, "The one exception").
+- **Not autonomous by default.** You give the word for every push, PR, review round and merge. Autonomy comes only from an explicit grant: an autonomous run or a night shift, for the jobs it names, or a commission, for the goal its charter sets (`RULES.md`, "An autonomous run" and "A commission").
 - **Not a guarantee.** Independent reviewers reduce failure modes; they don't promise correct code.
 - **Not tied to one builder.** Any agent that can read a file, run a shell and write a report can build (`Builder-Playbook.md`).
 
@@ -296,6 +310,7 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 | Nothing new starts until a closed job's end game is done | **a script the skills run:** `endgame.mjs` keeps a lock file (one per lane with two lanes); the planning skills and work order 1 run its `check` and stop while it exists | an agent that skips the `check` call isn't stopped |
 | The review is independent | **a script, when used:** `scripts/cross-review-dispatch.mjs` seats the reviewer on another vendor's CLI, in a separate process, from a brief (`/pack-review`) | the foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation |
 | The whole ask is done | **instruction plus a record:** the acceptance ledger lists every requirement and check with its evidence, and `/f-signoff` refuses unless every row is PASS. A change to the ask is recorded in the owner's own words (`METHOD.md` §2) | the ledger is written and checked by agents; a wrong PASS is caught only by the reviews or by you |
+| Under a commission, each order to the builder follows a fresh read of the job record and the charter | **a hook** in Claude Code, Codex or agy (`skills/f-commission/hooks/`), installed with the charter; the audit at each job close counts any send it didn't check | a hook that crashed, timed out or was never trusted lets the send through (the audit reports it); a read proves the text entered the session, not that it was weighed |
 | Builder names stay out of the records | **a script the foreman runs:** `skills/f-signoff/names-check.mjs` checks every staged record at the records push and exits non-zero on a hit | it runs only when the foreman calls it at the records push; it checks only the names in your names file, and skips allowed contexts and rendered board pages |
 
 </details>
@@ -309,6 +324,7 @@ Between jobs, type **`/f-setup`** in your project. It takes the newest Topping O
 | If you are... | Read |
 |---|---|
 | The owner | this README → `METHOD.md`, "The owner's loop" |
+| Running a commission | `Superintendent-Playbook.md` → `RULES.md`, "A commission" → `REHEARSAL.md` |
 | Setting it up | `SETUP.md` |
 | A new foreman | `RULES.md` → `METHOD.md` → `OVERRIDES.md` → `Foreman-Playbook.md` |
 | Running a builder | `Builder-Playbook.md` |
@@ -324,14 +340,16 @@ Between jobs, type **`/f-setup`** in your project. It takes the newest Topping O
 | `OVERRIDES.md` | where the method beats the bundled skills and agents |
 | `SETUP.md` | installing, requirements, the tested setup |
 | `Foreman-Playbook.md`, `Builder-Playbook.md` | how to do the foreman's part well, and how to run any builder |
+| `Superintendent-Playbook.md`, `REHEARSAL.md` | running a whole board under a commission; the rehearsal level every job picks |
 | `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md` | what changed, what's next, how to help |
 | `DESIGN.md` | the look every Topping Out page shares |
 | `flow.html` | the whole flow as one picture: 46 steps in seven stages |
-| `skills/`, `agents/` | the 31 skills and the review lenses and helpers they call |
+| `skills/`, `agents/` | the 32 skills and the review lenses and helpers they call |
 | `templates/`, `snippets/` | fill-in-the-blanks for every document the method writes, and code to copy |
 | `scripts/` | the review dispatcher, the voice scripts and the generators for the site, the wiki and these pictures |
 | `skills-wiki/` | the map of every skill and agent |
 | `examples/example-board/` | a made-up project board: open `board.html` |
+| `examples/example-commission/` | the same made-up board under a commission, with its charter and record |
 | `foreman/` | the Logbook, the blueprints index and the job templates |
 | `addons/deep-agents/` | optional: for an agent built on LangChain, LangGraph or Deep Agents |
 | `addons/burst/` | optional: a slow pytest suite on many rented machines, only on your yes |

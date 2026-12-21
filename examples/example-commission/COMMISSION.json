@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "slug": "shop-launch",
+  "name": "shop launch",
+  "charter": {
+    "path": "examples/example-commission/COMMISSION-CHARTER-shop-launch.md",
+    "commit": "723d7fb",
+    "approved": "2026-10-02"
+  },
+  "outcome": "A customer can find, pay for and get a book online: stock stays right, refunds follow the shop's rule, and an order reaches packing within a minute.",
+  "state": "working",
+  "granted": "2026-10-02T09:00:00+00:00",
+  "last_heard": "2026-10-12T14:02:00+00:00",
+  "quiet_after": 120,
+  "stall_after": 2,
+  "goals": [
+    {
+      "id": 1,
+      "name": "Find and keep books",
+      "how": "12 checks: search, sign-in, basket",
+      "unit": "checks",
+      "better": "higher",
+      "start": 3,
+      "target": 12,
+      "waits_on": [],
+      "history": [
+        {
+          "job": "03",
+          "value": 8,
+          "merged": true,
+          "evidence": "foreman/jobs/J3/exam.json",
+          "at": "2026-10-06T10:00:00+00:00",
+          "merged_at": "2026-10-06T11:00:00+00:00"
+        },
+        {
+          "job": "04",
+          "value": 12,
+          "merged": true,
+          "evidence": "foreman/jobs/J4/exam.json",
+          "at": "2026-10-08T10:00:00+00:00",
+          "merged_at": "2026-10-08T11:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Pay and refund",
+      "how": "22 checks on the real app",
+      "unit": "checks",
+      "better": "higher",
+      "start": 9,
+      "target": 22,
+      "waits_on": [
+        {
+          "job": "07",
+          "text": "4 refund checks wait on it"
+        }
+      ],
+      "history": [
+        {
+          "job": "05",
+          "value": 18,
+          "merged": false,
+          "evidence": "foreman/jobs/J5/exam.json",
+          "at": "2026-10-12T12:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Stock stays right",
+      "how": "40 stock changes, every one exact",
+      "unit": "changes",
+      "better": "higher",
+      "start": 31,
+      "target": 40,
+      "waits_on": [],
+      "history": []
+    },
+    {
+      "id": 4,
+      "name": "Packing in a minute",
+      "how": "the slowest of 50 test orders",
+      "unit": "s",
+      "better": "lower",
+      "start": 95,
+      "target": 60,
+      "waits_on": [],
+      "history": [
+        {
+          "job": "02",
+          "value": 71,
+          "merged": true,
+          "evidence": "foreman/jobs/J2/packing-times.json",
+          "at": "2026-10-04T10:00:00+00:00",
+          "merged_at": "2026-10-04T11:00:00+00:00"
+        },
+        {
+          "job": "03",
+          "value": 71,
+          "merged": true,
+          "evidence": "foreman/jobs/J3/packing-times.json",
+          "at": "2026-10-06T10:05:00+00:00",
+          "merged_at": "2026-10-06T11:00:00+00:00"
+        },
+        {
+          "job": "04",
+          "value": 71,
+          "merged": true,
+          "evidence": "foreman/jobs/J4/packing-times.json",
+          "at": "2026-10-08T10:05:00+00:00",
+          "merged_at": "2026-10-08T11:00:00+00:00"
+        }
+      ]
+    }
+  ],
+  "budgets": {
+    "extras": {
+      "limit": 40,
+      "spent": 12.4,
+      "reserved": 3,
+      "check_at": [
+        0.5,
+        0.75
+      ]
+    },
+    "testing": {
+      "limit": 60,
+      "spent": 23.1,
+      "reserved": 4.2,
+      "check_at": [
+        0.5,
+        0.75
+      ]
+    }
+  },
+  "jobs": [
+    {
+      "id": "11",
+      "event": "added",
+      "serves": [
+        4
+      ],
+      "why": "the delay can't be traced without each order's timeline",
+      "at": "2026-12-21T00:46:22+00:00"
+    }
+  ],
+  "merged": [
+    {
+      "job": "02",
+      "sha": "8b14d07",
+      "at": "2026-10-04T11:00:00+00:00"
+    },
+    {
+      "job": "03",
+      "sha": "c2e7f55",
+      "at": "2026-10-06T11:00:00+00:00"
+    },
+    {
+      "job": "04",
+      "sha": "a90b3c6",
+      "at": "2026-10-08T11:00:00+00:00"
+    }
+  ],
+  "waiting": [
+    {
+      "id": 1,
+      "kind": "held",
+      "at": "2026-12-21T00:46:22+00:00",
+      "job": "05",
+      "pr": {
+        "number": 41,
+        "url": null
+      },
+      "deferrals": [
+        "a declined card shows a generic message",
+        "the receipt email has no plain-text part"
+      ],
+      "answer_in": "the Superintendent's session",
+      "compact": "/compact keep the commission and job 06; drop job 05's detail"
+    },
+    {
+      "id": 2,
+      "kind": "call",
+      "at": "2026-12-21T00:46:22+00:00",
+      "topic": "Packing time",
+      "goal": 4,
+      "text": "An order still takes 71 s to reach packing, unchanged after jobs 03 and 04",
+      "recommendation": "do job 11, order history, next, so the delay can be traced before more tuning",
+      "answer_in": "the Superintendent's session",
+      "meanwhile": "Nothing else starts until 05 is merged."
+    }
+  ],
+  "next_wait": 3,
+  "health": {
+    "drift": [
+      {
+        "job": "05",
+        "text": "an order noted as sent when it was only prepared",
+        "at": "2026-12-21T00:46:22+00:00"
+      }
+    ],
+    "resets": 4,
+    "recovered": 4,
+    "restarts": 0,
+    "unguarded": 0,
+    "owner_words": 37
+  },
+  "closed": null
+}

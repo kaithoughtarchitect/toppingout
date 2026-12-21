@@ -64,7 +64,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
                            the records branch (never a rebase), check only records differ, push; then check CI on main
                            (gh run list -R <target repo> -b <main> -L 1): red is reported, never called green
 
-TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved, or the owner's words; METHOD.md §11b):
+TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved, or the owner's words; METHOD.md §11b; never under a commission, see below):
     first the board events (not locked): an in-progress build job: close <job> --pr ... --merge <M> [--no-next --reason "topping out"];
     a decision job: decided <job> --note "<the owner's decision>"; already merged or resolved: nothing; then
     render_board.py <project>/BOARD.json topout --report <day folder>/TOPPING-OUT-REPORT.md [--quote "<the owner's words>"]
@@ -111,6 +111,6 @@ Yes: `/f-close` still works.
 
 ## Connections
 
-- Leads to: f-audit, f-board, f-night-shift
+- Leads to: f-audit, f-board, f-commission, f-night-shift
 - Uses: spec-validator-fixer
 - Used by: f-setup

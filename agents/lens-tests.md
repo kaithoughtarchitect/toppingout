@@ -31,6 +31,8 @@ Flag: assertion-free tests, golden outputs copied from the implementation, over-
 
 Recommend the repo’s own shapes: a characterization test that pins current behavior before a controller refactor; deterministic tables through the pure core for thresholds, no snapshots. Spec the missing assert; full snippets only when tiny.
 
+**The rehearsal level.** When the job's plan has a `## 5b · Rehearsal` section (the caller names the plan, or find it in the job file), check the level against this diff: a change to what users see or hear, or to a consequential action, held at level 0 while no deterministic test here proves the whole requirement, is a gap (`REHEARSAL.md` §2). At level 1 and up, confirm the rehearsal evidence the acceptance ledger cites exists at this head.
+
 ## Excess tests (the other direction)
 
 A test earns its place when a plausible future break of behavior that matters makes it fail where no other test would. Tests the diff **adds or changes** that don't earn it are findings too, because every one is carried by every later run and every later edit. Report one only with all three:

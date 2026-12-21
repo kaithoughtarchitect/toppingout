@@ -47,6 +47,7 @@ RAW = {
     "foreman": ("raw/foreman-playbook.html", "Foreman-Playbook.html"),
     "builder": ("raw/builder-playbook.html", "Builder-Playbook.html"),
     "board": ("raw/board.html", "examples/example-board/board.html"),
+    "commission": ("raw/commission-board.html", "examples/example-commission/board.html"),
 }
 # the site plan: one sheet per page, in this order
 SHEETS = [
@@ -54,6 +55,7 @@ SHEETS = [
     ("start.html", "New here"),
     ("playbooks.html", "Who does what"),
     ("route.html", "Order of works"),
+    ("superintendent.html", "The Superintendent"),
     ("repo.html", "Your repo"),
     ("logbook.html", "Logbook"),
     ("skills.html", "Skills and agents"),
@@ -773,7 +775,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Shift handover and opener': 'Notes, a quiz and the next opener, ready to paste.',
     'Top out (when the head is reached)': 'Every job done: the board is frozen as the record, with a report and three to five next heads.',
     'Push the records': 'The records pushed.',
-    'How the next job runs': 'The 🚧 YOUR CALL card: an autonomous run, a night shift, or with you, ★ on the pick. Nothing starts until you paste one.'}
+    'How the next job runs': 'The 🚧 YOUR CALL card: with you, an autonomous run, a night shift or a commission, ★ on the pick. Nothing starts until you paste one.'}
 # words the flow does not mark but the method does: confirming the next job is the owner's (METHOD.md section 10, step 7a)
 ORDER_WORDS = {"Confirm the next job": "yes"}
 
@@ -932,10 +934,10 @@ ORDER_NOTES = {
 ORDER_TITLE = {"The plan and gate 1": "The job plan and gate 1", "Say go": "Start it: your /goal, or go"}
 # The Order of works' yes marks: every smaller step that carries the owner's word, and whether the /goal of an autonomous run
 # or a night shift can give that yes up front ("goal") or it is always the owner's own typed word ("word"): RULES.md, "Acts
-# that need the owner's exact word" and "The one exception: an autonomous run". The build checks every name against build_flow.py.
+# that need the owner's exact word" and "An autonomous run". The build checks every name against build_flow.py.
 ROUTE_YES = {
     "Approve the cut": ("word", "Writing the project and publishing the board each wait for your word. A /goal gives a yes for the jobs it names, never for cutting a board."),
-    "Say go": ("goal", "The /goal of an autonomous run or a night shift is the go, for the jobs it names."),
+    "Say go": ("goal", "The /goal of an autonomous run, a night shift or a commission is the go, for the jobs it covers."),
     "Open the PR": ("goal", "The /goal covers pushing the branch and opening the PR."),
     "Merge": ("goal", "The /goal covers the merge. What landed is still checked against what was reviewed."),
     "Clean up": ("word", "A ticket-tracker transition is never covered by a /goal."),
@@ -953,7 +955,7 @@ ROUTE_OUT = {"Shape the idea": "A brief", "Write the plan": "The blueprint", "Ch
              "Review the PR": "Reviewed fix commits", "Merge": "The merge", "Close": "The handover and the next opener"}
 # a smaller step done by another model family, named as the home page names them
 ROUTE_ROLE = {"Cold read of the blueprint": "others"}
-# RULES.md, "The one exception: an autonomous run": what the goal is the owner's word for, and "It never covers"
+# RULES.md, "An autonomous run": what the goal is the owner's word for, and "It never covers"
 ROUTE_COVERS = ["the go that starts the job", "the job's own survey answers, marked for you to review", "pushing the branch and opening the PR",
                 "Greptile rounds 1 to 3 and their repair pushes", "the walkthrough the ticket asks for", "the merge", "the records pushes",
                 "confirming the next job"]
@@ -1013,7 +1015,7 @@ GLOSSARY = [
     ("G1 to G6", "The standard gap checklist in every work order: cancellation, deadlines, fields reaching their destination, every error path tested, many-item cases, typed errors for bad input."),
     ("HEAD", "The latest commit on a branch. A work order names the exact one it starts from."),
     ("Head", "The product outcome a board builds to, for example \"checkout works end to end\". When it is reached, the board tops out and you pick the next head."),
-    ("/goal", "A standing goal typed into the session. Only an autonomous run or a night shift lets it stand in for your word; every check still runs."),
+    ("/goal", "A standing goal typed into the session. Only an autonomous run, a night shift or a commission lets it stand in for your word; every check still runs."),
     ("Cards in force", "The Logbook cards that apply to this job. The foreman lists them in its first reply."),
     ("Safety fact", "The one whole-system property the ticket must not break, proven by running the shipped code, or marked unproven."),
     ("Lens", "A review agent with one focus (code, errors, types and the rest). Several run inside the lens inspection."),
@@ -2072,7 +2074,11 @@ SK_FACTS = {
                       [("you", "One typed line in a fresh session: `/goal night shift`. Nothing else starts it."),
                        ("boss", "It opens a fresh foreman, or master builder, for each job, and does none of the job itself. It needs Orca.")],
                       ("The shift record", "`foreman/handovers/NIGHT-SHIFT-<date>.md`, ending in the morning summary"), False),
-    "f-audit": ([], "Between boards", [("you", "Say \"next head: audit\" after a topping out that offers it. Never in the middle of a board, and never under a night shift or an autonomous run."),
+    "f-commission": (["Start the shift", "Close"], "and every step between, for each job of the board",
+                     [("you", "Type `/f-commission <the goal>`. It drafts the charter with you, asks at most four questions, and nothing starts until you paste the grant line it prints."),
+                      ("sess", "One session, the Superintendent, then runs each job of the board as its foreman, merges it, and checks in when it needs you. Hooks carry it across compactions.")],
+                     ("A charter and its grant line", "`foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md` at a commit, its record `COMMISSION.json`, and `/goal commission: <charter> @ <commit>`"), True),
+    "f-audit": ([], "Between boards", [("you", "Say \"next head: audit\" after a topping out that offers it. Never in the middle of a board, and never under a night shift, an autonomous run or a commission."),
                                       ("sess", "A fresh foreman session runs it against main at one pinned commit. It asks you about seats and cost first."),
                                       ("others", "Finders from two model families, then a skeptic from the family that did not raise the finding.")],
                 ("A run record and an audit board", "`foreman/audits/AUDIT-<date>.md`, then a board of the findings you keep, one job per root cause"), True),
@@ -2150,13 +2156,13 @@ SK_NOSKILL = {
     "Merge": ("The foreman merges on your yes, then checks what landed.", "The master builder merges on your yes, then checks what landed."),
 }
 # The toolkit in zones: (chip, line with {n} for the count in words, the ids). The Logbook's zones are LG_TOOLS' own, with these lines.
-SK_TOOLKIT = [("Run", "{n} skills set a repo up and keep the work moving.", ["f-setup", "orca-pi-connect", "f-night-shift"]),
+SK_TOOLKIT = [("Run", "{n} skills set a repo up and keep the work moving.", ["f-setup", "orca-pi-connect", "f-night-shift", "f-commission"]),
               ("Decide", "{n} councils help settle a design choice, and only when you allow it.", ["model-council", "agent-council"]),
               ("Check", "{n} skills tell you where things stand, by eye or by ear.", ["f-status", "f-comply", "speak", "converse"]),
               ("Audit", "{n} skill audits the whole codebase between two boards, when you pick it.", ["f-audit"])]
 SK_MEMORY_LINE = {"Write": "{n} skills write cards.", "Read": "{n} skills read them.", "Keep": "{n} skills keep the Logbook small and true."}
 # drawn on the whole picture beside the steps, not inside two of them: it runs whole jobs
-SK_SPANS = {"f-night-shift"}
+SK_SPANS = {"f-night-shift", "f-commission"}
 NUM_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen"]
 
 SK_SHEET_CSS = r"""
@@ -3237,7 +3243,7 @@ PLAIN_ROLES = {
     "inspectors": (["Read the plan cold before any code: every model family but its author's", "Read every change after the build: up to nine fresh lens agents, one angle each, as the change calls for",
                     "Read it again from outside: a fresh session of a different model family", "Report findings, each with its evidence"],
                    ["Fix what they find, or edit the plan", "Decide what gets fixed: the foreman checks each finding, then accepts or rejects it"]),
-    "owner": (["Give the /goal line (one job, or a night shift), or say \"go\" live", "Paste the builder's pointers, unless the two sessions are linked",
+    "owner": (["Give the /goal line (one job, a night shift, or a commission's grant), or say \"go\" live", "Paste the builder's pointers, unless the two sessions are linked",
                "Read the morning report, or watch the PR live", "Give your word for each act that needs it, up front in the goal or live (the list is in `RULES.md`)"],
               ["Choose between technical options. The foreman decides on evidence and writes down what it turned down"]),
 }
@@ -3363,6 +3369,7 @@ PLAIN = {
         ("r", 'A general "yes" approves the goal, not each act', "it asks again for each act that needs your word"),
         ("r", "A standing goal isn't your word for each act", 'it stops at "ready for your word"'),
         ("r", "Except an autonomous run you started: that covers every step of that one job. What goes red is repaired; it stops only on the conditions in RULES.md", ""),
+        ("r", "Under a commission, one session, the Superintendent, is the foreman on every job of a board. It merges each job itself and never tops out the board; a foreman finding its board held by a commission starts no job on it", ""),
         ("r", "Explain plainly before asking for your word", "twice in one job the owner had to ask why"),
         ("r", "Say plainly when it is asking you to switch builders", ""),
         ("h", "How it reports"),
@@ -3456,8 +3463,8 @@ PLAIN = {
 }
 
 PLAIN_HASH = {
-    "i-job": "0dcd8cf8c3",
-    "i-reads": "0dcd8cf8c3",
+    "i-job": "d0427f069b",
+    "i-reads": "d0427f069b",
     "m-job": "01bdcc9b77",
     "m-steps": "f53b4afb06",
     "f-job": "b3cac87d49",
@@ -3468,7 +3475,7 @@ PLAIN_HASH = {
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",
     "f-the-end-game": "db4b494c3d",
-    "f-talking-to-the-owner": "00a4e454b9",
+    "f-talking-to-the-owner": "db67dec396",
     "f-tool-hygiene": "9f36e5fffc",
     "f-your-own-scorecard": "1aac6f628f",
     "b-job": "ffc33f1ee4",
@@ -4007,7 +4014,7 @@ FRONT = {
                      "Sessions renew for 14 days. A cold second opinion from the other model family agreed, and the pick stays inside the board's entry.",
                      "decided under the autonomous run, second opinion agreed",
                      ["★ Keep it", "Reverse it in a later job"]),
-    # the rules board (RULES.md, "The one exception" and "A night shift"; skills/f-night-shift): what ends a shift, what the line never covers
+    # the rules board (RULES.md, "An autonomous run" and "A night shift"; skills/f-night-shift): what ends a shift, what the line never covers
     "shift_stops": [
         "A security finding, or a critical one left unresolved",
         "The same failure still red after two repair rounds",
@@ -4138,7 +4145,7 @@ FRONT = {
         ("Why does it need my OK?",
          "A merge or a push leaves your machine. It waits for your yes.",
          "Give the yes up front, in one /goal line for the jobs it names and nothing else, or act by act as a job runs. Any other standing goal grants nothing. This is a rule the agents follow, not a technical lock.",
-         "`RULES.md`, \"Acts that need the owner's exact word\" and \"The one exception\"; `README.md`, \"What software enforces\"",
+         "`RULES.md`, \"Acts that need the owner's exact word\" and \"An autonomous run\"; `README.md`, \"What software enforces\"",
          ("What the line never covers", "#shift")),
         ("Isn't it slow and costly?",
          "More steps per job. Less of your time.",
@@ -4153,7 +4160,7 @@ FRONT = {
         ("What if it breaks at night?",
          "It repairs what goes red. What it can't repair ends the shift.",
          "The same failure still red after two repair rounds, a security finding, or spend reaching your cap: any stop in a job ends the shift. It says why in one line, and waits for you.",
-         "`RULES.md`, \"The one exception\" and \"A night shift\"",
+         "`RULES.md`, \"An autonomous run\" and \"A night shift\"",
          ("What ends the shift", "#shift")),
         ("What if the builder cuts corners?",
          "Its report is never taken on its word.",
@@ -4178,7 +4185,7 @@ FRONT = {
     # the drawing register on the home page: each sheet below sits in exactly one set of three or four, three or four
     # across, so no row is ever left with one card. (title, what the set is for, its sheets)
     "see_sets": [
-        ("Learn the method", "Who does what, in what order, and what the next job starts with.", ("playbooks.html", "route.html", "logbook.html")),
+        ("Learn the method", "Who does what, in what order, what the next job starts with, and one session for a whole board.", ("playbooks.html", "route.html", "logbook.html", "superintendent.html")),
         ("See it run", "Every skill and agent, and a made-up project's board.", ("skills.html", "atlas.html", "board.html")),
         ("Set it up", "What lands in your repo, the kit I use, a server of your own, and faster tests.", ("repo.html", "requirements.html", "cloud.html", "burst.html")),
     ],
@@ -4189,6 +4196,7 @@ FRONT = {
         ("route.html", "Order of works", "All 11 steps: who does each one, and where you say OK.", "", "route", "route.html"),
         ("repo.html", "Your repo", "Every folder it adds to your repo, and what makes it.", "", "repo", "repo.html"),
         ("logbook.html", "Logbook", "What one job learns, kept as a card for the next.", "", "logbook", "logbook.html"),
+        ("superintendent.html", "The Superintendent", "One session runs a whole board toward a goal you set, and checks in when it needs you.", "New", "superintendent", "superintendent.html"),
         ("skills.html", "Skills and agents", "{skills} skills and {agents} agents: what each does, and how to tell it worked.", "", "skills", "skills.html"),
         ("atlas.html", "Skill Atlas", "Every skill and agent on one map, with its links.", "", "atlas", "raw/atlas.html"),
         ("board.html", "Example board", "A made-up shop's eleven jobs: merged, in progress, blocked.", "Synthetic data", "board", "raw/board.html"),
@@ -4590,7 +4598,7 @@ def try_plate(label: str, line: str, cls: str = "", alt: str = "") -> str:
     return f'<div class="tplate{" " + cls if cls else ""}"><div class="tb"><i></i><i></i><i></i><span>{label}</span></div><q>{q}</q>{alt}</div>'
 
 
-# a newcomer's first goal is one job (README, "Autonomous run"; RULES.md, "The one exception"); the night shift line is the scene's
+# a newcomer's first goal is one job (README, "Autonomous run"; RULES.md, "An autonomous run"); the night shift line is the scene's
 ONE_GOAL = "/goal autonomous run: <opener path>, until done or stopped"
 
 
@@ -5010,7 +5018,7 @@ def crew_switch(label: str, key: str, opts) -> str:
 
 
 YES_SWITCH_HTML = ('<p class="y-up">One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, '
-                   'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it names. Any stop ends the run and waits for you.</p>'
+                   'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it names. Any stop ends the run and waits for you. <code>/goal commission</code> does the same for a whole board, inside a charter you approved: a stop holds that line of work and asks you.</p>'
                    '<p class="y-lv">You stay. At every <span class="ry ry-g lv"><i aria-hidden="true"></i></span> mark it stops and waits for your word: go, open the PR, merge.</p>')
 
 # The seats on the first tab, one card a role: (icon, hat colour, name, line, does, never heading, never, OUT docket or None, the link's words).
@@ -7728,7 +7736,8 @@ def share_tags(rel: str, title: str, description: str) -> str:
 SHARE_MARK = "<!--share-->"
 # a generated page in raw/ shares as the site page that frames it
 RAW_SHARE = {"raw/route.html": "route.html", "raw/atlas.html": "atlas.html", "raw/board.html": "board.html",
-             "raw/foreman-playbook.html": "playbooks.html", "raw/builder-playbook.html": "playbooks.html"}
+             "raw/foreman-playbook.html": "playbooks.html", "raw/builder-playbook.html": "playbooks.html",
+             "raw/commission-board.html": "superintendent.html"}
 
 
 def readme_lead() -> str:
@@ -8073,6 +8082,9 @@ ATLAS_LINKS = [
     ("f-shift", "f-dream", "next", "METHOD.md", "`/f-dream` fixes or retires stale cards", "The stale marks it writes on cards are what the dream fixes or retires."),
     ("f-signoff", "f-night-shift", "next", "skills/f-signoff/SKILL.md", "/goal night shift: jobs <id>", "Its last message offers a night shift as one way to run the next jobs."),
     ("f-signoff", "f-audit", "next", "skills/f-signoff/SKILL.md", "To run it, say: next head: audit", "At a topping out it counts the jobs merged since the last audit, and offers the audit when it is due."),
+    ("f-signoff", "f-commission", "next", "skills/f-signoff/SKILL.md", "📋 D: /f-commission <the goal, in one sentence>", "Its last message offers a commission as one way to run the rest of the board."),
+    ("f-schedule", "f-commission", "next", "skills/f-schedule/SKILL.md", "(`/f-commission <the outcome>`", "Its report names a commission as one way to run the new board."),
+    ("f-commission", "f-board", "tool", "skills/f-commission/SKILL.md", "`.claude/skills/f-commission/commission.py`", "Keeps the commission's record, which the board page shows."),
     ("f-setup", "f-sketch", "next", "skills/f-setup/SKILL.md", "`/f-sketch` for an idea", "Named as a way into the first job: an idea."),
     ("f-setup", "f-schedule", "next", "skills/f-setup/SKILL.md", "`/f-schedule` for a big plan", "Named as a way into the first job: a big plan."),
 ]
@@ -8673,7 +8685,7 @@ class Site:
             f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_COVERS)}</ul></div>'
             '<div class="rvgn"><h5><span class="ry ry-w"><i aria-hidden="true"></i></span>It never covers</h5>'
             f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_NEVER)}</ul></div></div>'
-            '<p class="rvnote">Only two goals give a yes up front: <code>/goal autonomous run</code> for one job and <code>/goal night shift</code> for several. '
+            '<p class="rvnote">Only three goals give a yes up front: <code>/goal autonomous run</code> for one job, <code>/goal night shift</code> for several, and <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board. '
             'Any other standing goal grants nothing. Every check still runs, and any stop ends the run and waits for you. '
             '<a href="index.html#shift">The night shift &rarr;</a></p></div>'
             '</section></div></div>')
@@ -8689,7 +8701,7 @@ class Site:
                 '<a href="playbooks.html#master-builder">Its steps &rarr;</a></p></div>'
                 '<div class="ropt">' + switch("Your yes", "yes", [("up", "Up front"), ("lv", "Live")])
                 + '<p class="y-up">One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, '
-                'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it names. Any stop ends the run and waits for you.</p>'
+                'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it names. Any stop ends the run and waits for you. <code>/goal commission</code> does the same for a whole board, inside a charter you approved: a stop holds that line of work and asks you.</p>'
                 '<p class="y-lv">You stay. At every <span class="ry ry-g lv"><i aria-hidden="true"></i></span> mark it stops and waits for your word: go, open the PR, merge.</p></div></div>'
                 f'<div class="tabs" role="tablist" aria-label="Stages">{tabb("overview", "The whole picture", f"All {len(steps)} steps", "route", True)}'
                 f'{tabb("once", "Once per head", stages[0][2], "plan", False)}{flow}'
@@ -9295,6 +9307,174 @@ class Site:
                          CLOUD_CSS + BURST_CSS, "burst.html", body, subs=[("#race", "One job, timed"), ("#where", "Where each run goes"), ("#upload", "What goes, what stays"),
                                                                        ("#agree", "What you agree to"), ("#steps", f"{word} steps"), ("#day", "Day to day"), ("#limits", "Limits")])
 
+    def superintendent(self) -> str:
+        """The Superintendent: one session runs a whole board under a commission. Three ways to work, the six steps of a
+        commission (every command copied from its source), what the grant covers and never covers (RULES.md, "A commission"),
+        when it checks in (the Playbook's triggers), the hooks per tool (as proved in their README), the rehearsal levels
+        every job picks (REHEARSAL.md section 2), and the example commission's board. Every fact is checked against its
+        source below, so the sheet can't drift from the method."""
+        repo = INSTALL["repo"]
+        src_url = f"https://github.com/{repo}/blob/main/Superintendent-Playbook.md"
+        flat = lambda *parts: " ".join((ROOT.joinpath(*parts)).read_text(encoding="utf-8").split())
+        rules, book, hooks = flat("RULES.md"), flat("Superintendent-Playbook.md"), flat("skills", "f-commission", "hooks", "README.md")
+        skill, reh, card = flat("skills", "f-commission", "SKILL.md"), flat("REHEARSAL.md"), flat("skills", "f-signoff", "SKILL.md")
+        hook_src = (ROOT / "skills" / "f-commission" / "hooks" / "hook.mjs").read_text(encoding="utf-8")
+        for fact, src, name in (
+                ("`/goal commission: <path to COMMISSION-CHARTER-<slug>.md> @ <commit sha>, until done or stopped`", rules, "RULES.md"),
+                ("**Only the owner's typed words grant it.**", rules, "RULES.md"), ("a difference is a stop", rules, "RULES.md"),
+                ("| Starting each next job, once the one before is merged, with the Superintendent as its Foreman | covered", rules, "RULES.md"),
+                ("| Greptile rounds 1 to 3 (act 10 covers only a fourth) | covered |", rules, "RULES.md"),
+                ("| **Act 1, second half: merging each job** | **covered**", rules, "RULES.md"),
+                ("| Board changes: adding, splitting and reordering jobs | covered, with the guards below |", rules, "RULES.md"),
+                ("| A force push; a fourth Greptile round | never |", rules, "RULES.md"),
+                ("| Board changes: removing jobs, merging jobs, topping out the board | never |", rules, "RULES.md"),
+                ("| Spend over either budget, or raising one | never |", rules, "RULES.md"), ("| Any change to the charter | never |", rules, "RULES.md"),
+                ("| A production deploy, a live customer account or real customer data | never:", rules, "RULES.md"),
+                ("Reaching a budget is a stop, not an end", rules, "RULES.md"),
+                ("| A product decision, or a change to an accepted ADR |", book, "Superintendent-Playbook.md"),
+                ("| A security-class finding |", book, "Superintendent-Playbook.md"),
+                ("| Half of either budget spent, then each further quarter |", book, "Superintendent-Playbook.md"),
+                ("| No measured progress on a goal after N jobs (the charter sets N) |", book, "Superintendent-Playbook.md"),
+                ("| The board grown by more than N jobs since the grant |", book, "Superintendent-Playbook.md"),
+                ("| A finding you would defer to a later job |", book, "Superintendent-Playbook.md"),
+                ("While waiting, continue granted work that does not depend on the answer", book, "Superintendent-Playbook.md"),
+                ("**the owner's walk** through the whole goal on the real product", book, "Superintendent-Playbook.md"),
+                ("**Without working hooks**", book, "Superintendent-Playbook.md"),
+                ("at most four questions", skill, "skills/f-commission/SKILL.md"), ("**Never type, paste or send the grant line yourself.**", skill, "skills/f-commission/SKILL.md"),
+                ("hold every merge for me", skill, "skills/f-commission/SKILL.md"),
+                ("D 🦺 Commission", card.replace("  ", " "), "skills/f-signoff/SKILL.md"),
+                ("| The grant line binds the session | yes | yes | yes |", hooks, "hooks/README.md"),
+                ("| The order guard refuses, then allows after both reads | yes (Read tool) | yes (`cat` in the shell) | yes (`read_file`) |", hooks, "hooks/README.md"),
+                ("Codex runs a project's hooks only once they are trusted.", hooks, "hooks/README.md"),
+                ("write each compaction into the conversation's transcript as a step of type `CHECKPOINT`", hooks, "hooks/README.md"),
+                ("If this went live and failed, would we only find out by using it?", reh, "REHEARSAL.md"),
+                ("**0 · normal checks**", reh, "REHEARSAL.md"), ("**1 · focused blind exam**", reh, "REHEARSAL.md"),
+                ("**2 · multi-turn rehearsal**", reh, "REHEARSAL.md"), ("**3 · design experiment**", reh, "REHEARSAL.md"),
+                ("A design experiment is never release evidence", reh, "REHEARSAL.md"), ("**Level 0 needs a reason:**", reh, "REHEARSAL.md"),
+                ("this session is the bound one", hook_src, "hooks/hook.mjs")):
+            assert fact in src, f"build_site: the Superintendent sheet relies on {fact!r}, {name} no longer has it"
+        tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>'
+
+        def toks(line):  # a command wraps between its words, never inside one
+            return re.sub(r"\S+", lambda m: f'<span class="tk">{esc(m.group())}</span>' if len(m.group()) <= 32 else esc(m.group()), line)
+
+        def plate(body, kind="pc", label="In a foreman session"):
+            return f'<div class="cplt"><span class="ctag {kind}">{label}</span><pre><code>{toks(body)}</code></pre></div>'
+        P = "<p>{}</p>".format
+        C = "<code>{}</code>".format
+        sub = lambda t: P(t).replace("<p>", '<p class="sub">')
+        grant = "/goal commission: <charter> @ <commit>, until done or stopped"
+        ways = ('<ul class="blist">'
+                '<li><b>With you</b><span>Paste the opener. You answer its questions and give each word: go, open the PR, merge. The default.</span></li>'
+                f'<li><b>Unattended</b><span>{C("/goal autonomous run")} for one job, {C("/goal night shift")} for a list. Each job runs to the merge, and any stop waits for you.</span></li>'
+                f'<li><b>A commission</b><span>{C("/f-commission &lt;the goal&gt;")}, then one grant line. One session, the Superintendent, runs the rest of the board toward the goal, '
+                'merges each job itself, adds or splits jobs within its charter, and checks in when it needs you. You walk the result at the end.</span></li></ul>')
+        steps = [
+            ("Draft the charter", "Charter", "Once the board exists. The job-close card offers it as option D.",
+             [P("Name the goal in one sentence:") + plate("/f-commission <the goal, in one sentence>"),
+              P("It reads your records first, then asks at most four questions: the measure, the budgets, the check-in triggers, "
+                f"and anything you want kept for yourself, such as {C('hold every merge for me')}.")],
+             "", P("The charter is committed, every decision in it quoting your words, and the hooks are installed for your tool.")),
+            ("Paste the grant line", "Grant", "It prints the line; you submit it. It counts only when you do, never when an agent types it.",
+             [plate(grant, "pc", "You type it")],
+             "", plate("asking: this session is the bound one", "file", "It prints") + sub("The hooks&rsquo; status check, run from the Superintendent&rsquo;s own shell.")),
+            ("The first hour", "First hour", "Before any job: the repository, the contract, and who controls what.",
+             [P("It checks the repository and reads the method, the rules and the charter at its commit. It finds who controls each open job, "
+                "proves the builder route and the hooks, and marks the board held.")],
+             "", P(f"{C('held by commission &lt;slug&gt;')} in the board&rsquo;s {C('PROJECT.md')}, and a recovery report with a source for every field.")),
+            ("Each job, by the method", "Each job", "It is the foreman of every job on the board, so nothing in a job is skipped.",
+             [P("The site walk, the plan with its rehearsal level, the plan check, the builder, both inspections, Greptile and the ledger. "
+                "Then it merges, one job at a time, and closes the job.")],
+             "", P("Each job merged with its records, and the board page shows the goal it moved.")),
+            ("Check-ins", "Check-ins", "One card: the decision, the evidence, a recommendation, and what carries on meanwhile.",
+             [P("A job with a finding it would defer to a later job is held before its merge, until you accept or send back each one. "
+                "While it waits, it carries on with work that doesn&rsquo;t depend on your answer.")],
+             "", P("Your answer is in the words log, and the held job merges as soon as you give it.")),
+            ("The close", "Close", "When the goal is met, at the charter&rsquo;s end date, or when you say stop.",
+             [P("The fixed measure, then your walk through the whole goal on the real product, then a check that a fresh session could pick up from the records alone.")],
+             "", P("The board&rsquo;s next head is yours to pick, as after any board. The Superintendent never tops out a board.")),
+        ]
+        n = len(steps)
+        strip = "".join(f'<li><a href="#s{i}"><b>{i:02d}</b><span>{esc(short)}</span></a></li>' for i, (_t, short, *_r) in enumerate(steps, 1))
+        steps_html = "".join(
+            f'<li class="cs" id="s{i}"><div class="cs-n"><b>{i:02d}</b><span>Step {i} of {n}</span></div>'
+            f'<div class="cs-b"><h3>{esc(title)}</h3><p>{lead}</p><ol class="cs-l">{"".join(f"<li>{x}</li>" for x in parts)}</ol>'
+            + (f'<p class="cwarn"><b>Careful</b><span>{warn}</span></p>' if warn else "") + '</div>'
+            f'<div class="cs-ok"><div class="cs-in"><h4><i>{tick}</i>Worked when</h4>{ok}</div></div></li>'
+            for i, (title, _short, lead, parts, warn, ok) in enumerate(steps, 1))
+        route = ('<div class="crh"><div class="crh-t"><h2>A commission, start to end <small>' + f'{n} steps' + '</small></h2></div>'
+                 '<div class="crh-k"><div><span class="lab">Key &middot; what each plate is</span><ul class="ckey">'
+                 '<li><span class="ctag pc">You type it</span>in a foreman session</li><li><span class="ctag file">It prints</span>what a step ends with</li></ul></div>'
+                 '<div><span class="lab">What is new</span><p class="crule"><b>One session across many jobs</b>, merging each one, and adding or splitting jobs within a charter. Every check inside a job is the one every job already runs.</p></div></div></div>'
+                 f'<ol class="cr-strip" aria-label="The {n} steps">{strip}</ol><ol class="csteps">{steps_html}</ol>')
+        acts = ('<div class="bup"><section class="go"><h3>Covered</h3><ul>'
+                '<li>Starting each next job, once the one before is merged.</li>'
+                '<li>The go after each site walk, and the survey&rsquo;s starred answers, each marked as decided under the commission.</li>'
+                '<li>Pushing the branch, opening the PR, and Greptile rounds 1 to 3.</li>'
+                '<li>The walkthrough the ticket asks for, within the spend cap.</li>'
+                '<li>Merging each job, only after every gate, both inspections, Greptile at 5/5 and the landing check.</li>'
+                '<li>Adding, splitting and reordering jobs, through the board tool, each with the gap it closes.</li>'
+                '<li>The records pushes.</li></ul>'
+                '<div class="bup-c"><p>The charter repeats the full table, and can only narrow it.</p></div></section>'
+                '<section class="no"><h3>Never</h3><ul>'
+                '<li>A force push, or a fourth Greptile round.</li>'
+                '<li>Removing or merging jobs, or topping out the board.</li>'
+                '<li>Spend over either budget, or raising one: reaching a budget is a stop, not an end.</li>'
+                '<li>Any change to the charter: that is a new commit and a new grant line, yours.</li>'
+                '<li>A production deploy, a live customer account or real customer data.</li></ul></section></div>'
+                f'<p class="cwarn"><b>Pinned</b><span>The grant names the charter&rsquo;s commit. Before using it, and after every compaction, '
+                'the Superintendent checks the file against that commit: a difference is a stop.</span></p>')
+        checkins = ('<ul class="ctips">'
+                    '<li><b>A product decision</b><p>Or a change to an accepted decision record. Product intent is yours.</p></li>'
+                    '<li><b>A security-class finding</b><p>The method already stops on one.</p></li>'
+                    '<li><b>Half of either budget</b><p>Then each further quarter, so you see the burn before it is gone.</p></li>'
+                    '<li><b>No progress on a goal</b><p>After the number of jobs the charter sets: the approach may be wrong, not the jobs.</p></li>'
+                    '<li><b>The board has grown</b><p>By more jobs than the charter allows since the grant. Scope growth is yours to accept.</p></li>'
+                    '<li><b>A finding it would defer</b><p>The job is held before its merge until you accept or send back each one.</p></li></ul>')
+        tools = ('<ul class="bag">'
+                 f'<li><b>Claude Code</b><p>Hooks in {C(".claude/settings.local.json")}. Proved: the binding, your words, recovery after a resume and after {C("/compact")}, '
+                 'the summary kept for the drift check, and the order guard.</p></li>'
+                 f'<li><b>Codex</b><p>Trust the hooks with {C("/hooks")} first: until then Codex skips them without a word. Proved: the binding, your words, recovery after a resume and after an automatic compaction, and the order guard.</p></li>'
+                 '<li><b>agy</b><p>No compaction event, so before each model call its hook looks for a new compaction in the conversation&rsquo;s transcript. '
+                 f'Proved: the binding, your words once per message, recovery after {C("/compact")}, and the order guard.</p></li>'
+                 '<li><b>Without hooks</b><p>Another tool still works, by hand: the Superintendent writes each of your messages to the words log itself, '
+                 'and after a compaction you paste the recovery prompt.</p></li></ul>')
+        levels = ('<ul class="blist">'
+                  '<li><b>0 &middot; normal checks</b><span>A deterministic check proves the whole requirement. The proof plan you already write, and it costs nothing extra; it needs a reason.</span></li>'
+                  '<li><b>1 &middot; focused blind exam</b><span>Plausible wording could hide a wrong reading, source or action: a blind exam on the product path, with neighbouring cases that need different behaviour.</span></li>'
+                  '<li><b>2 &middot; multi-turn rehearsal</b><span>Approval, time, identity, interruption or other systems change what is allowed: multi-turn cases across the services, with recorded state changes and controlled failures.</span></li>'
+                  '<li><b>3 &middot; design experiment</b><span>The architecture is still being chosen: a short, disposable experiment, then the chosen design is proved at level 1 or 2. Never release evidence.</span></li></ul>'
+                  '<p class="cwarn"><b>Every job</b><span>The deciding question: if this went live and failed, would we only find out by using it? If no, level 0. '
+                  f'Every plan records its level, with you, unattended or under a commission, and {C("/f-signoff")} refuses a close whose plan names none.</span></p>')
+        board = ('<div class="bwh-f"><p class="brule"><b>The board page shows the commission</b> while it holds the board: who runs it and since when, each goal from its start to its target, '
+                 'what needs you (first in Needs you), and the budgets. With no commission the page is exactly as before.</p>'
+                 '<div class="bwhy"><p>A made-up shop&rsquo;s commission, mid-way: one merge held for you, one call waiting.</p>'
+                 '<p><a href="raw/commission-board.html">Open the example commission&rsquo;s board &#8599;</a></p></div></div>')
+        foot = ('<div class="cfoot"><section class="cruns"><h2>Needs</h2>'
+                f'<ul class="os"><li>{brand_mark("claude", "#D97757")}Claude Code</li><li>{brand_mark("openai", "")}Codex</li><li>{brand_mark("gemini", "#4285F4")}agy</li></ul>'
+                '<p><b>A board, and the Superintendent in one of these tools</b>, the three its hooks are written for; another tool works by hand. The hooks install with the charter. The builder and the inspectors are the ones every job uses.</p>'
+                '<p>It is new and marked experimental: the Playbook says what hasn&rsquo;t been practised yet.</p></section>'
+                '<section class="cmore"><h2>The source</h2><p>This sheet follows the Superintendent&rsquo;s Playbook, the commission in the rules, and the hooks&rsquo; README.</p>'
+                f'<a href="{esc(src_url)}">Read the Superintendent&rsquo;s Playbook &#8599;</a></section></div>')
+        body = (f'<main class="cl su" id="superintendent"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("superintendent.html")} · The Superintendent</span>'
+                '<h1>The Superintendent</h1><p class="lede">Give one session a goal for a whole board. It runs each job as its foreman, by the method in full, '
+                'merges each job itself once every gate and review has passed, and checks in with one card when it needs you. '
+                'You approve its charter, answer its check-ins, and walk the result at the end.</p></div>'
+                '<ul class="cstat" aria-label="At a glance"><li><b>1</b><span>Line you paste<br>to start</span></li><li><b>4</b><span>Questions,<br>at most</span></li>'
+                '<li class="hv"><b>3</b><span>Tools with<br>its hooks</span></li></ul></div></header>'
+                f'<section class="csec" id="ways"><div class="csh"><h2>Three ways to work</h2><p>The same checks in every job. What changes is who gives the words.</p></div>{ways}</section>'
+                f'<section class="csec" id="steps">{route}</section>'
+                f'<section class="csec" id="acts"><div class="csh"><h2>What the grant covers</h2><p>From the rules, act by act.</p></div>{acts}</section>'
+                f'<section class="csec" id="checkin"><div class="csh"><h2>When it checks in</h2><p>It stops only that line of work, and asks.</p></div>{checkins}</section>'
+                f'<section class="csec" id="hooks"><div class="csh"><h2>One session, nothing to paste</h2><p>Hooks keep your words and put the recovery back after each compaction.</p></div>{tools}</section>'
+                f'<section class="csec" id="levels"><div class="csh"><h2>Rehearsal levels, for every job</h2><p>How much proof a job needs, picked in its plan.</p></div>{levels}</section>'
+                f'<section class="csec" id="board"><div class="csh"><h2>Follow it on the board</h2><p>Generated from the commission&rsquo;s record.</p></div>{board}</section>'
+                f'{foot}</div></main>' + self.foot())
+        return self.page("The Superintendent · Topping Out", "Give one session a goal for a whole board: it runs each job as its foreman, merges each one, and checks in when it needs you.",
+                         CLOUD_CSS + BURST_CSS, "superintendent.html", body,
+                         subs=[("#ways", "Three ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"), ("#checkin", "Check-ins"),
+                               ("#hooks", "The hooks"), ("#levels", "Rehearsal levels"), ("#board", "The board")])
+
     def board(self) -> str:
         fig = example_board_figures()
         c = fig["count"]
@@ -9403,7 +9583,7 @@ class Site:
                     f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_COVERS)}</ul></div>'
                     '<div class="rvgn"><h5><span class="ry ry-w"><i aria-hidden="true"></i></span>It never covers</h5>'
                     f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_NEVER)}</ul></div></div>'
-                    '<p class="rvnote">Only two goals give a yes up front: <code>/goal autonomous run</code> for one job and <code>/goal night shift</code> for several. '
+                    '<p class="rvnote">Only three goals give a yes up front: <code>/goal autonomous run</code> for one job, <code>/goal night shift</code> for several, and <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board. '
                     'Any other standing goal grants nothing. Every check still runs, and any stop ends the run and waits for you.</p>')
 
         def reads(author):
@@ -11370,7 +11550,7 @@ def main() -> int:
         text = (share_tags(frame, html.unescape(m.group(1)) + " · Topping Out", FRONT["description"]) if m else "") + text
         # a phone gets the page's own narrow layout, not a 980px desktop render
         head = THEME_HEAD + ("" if 'name="viewport"' in text else '<meta name="viewport" content="width=device-width,initial-scale=1">')
-        if raw == RAW["board"][0]:
+        if raw in (RAW["board"][0], RAW["commission"][0]):
             head = '<meta charset="utf-8">' + head   # first in the page, so a server that names no encoding can't garble the board
         if not text.lstrip().lower().startswith("<!doctype"):
             text = "<!doctype html>" + head + text
@@ -11393,6 +11573,7 @@ def main() -> int:
     write("requirements.html", site.requirements())
     write("cloud.html", site.cloud())
     write("burst.html", site.burst())
+    write("superintendent.html", site.superintendent())
     write("about.html", site.about())
     for pid in sorted(site.built):
         page, md = site.skill(pid)

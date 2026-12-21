@@ -8,7 +8,7 @@ description: >
   Findings are rated against the project's threat model and written to a run
   record. Use when the owner says "next head: audit" after a topping out, or
   runs /f-audit. Never in the middle of a board, never by itself, never under
-  a night shift or an autonomous run. Not for reviewing one job's branch
+  a night shift, an autonomous run or a commission. Not for reviewing one job's branch
   (f-inspect), not for checking a plan (f-plancheck), not for a ticket that
   asks for an audit document (that is a build job).
 ---
@@ -33,7 +33,7 @@ A whole-codebase audit that becomes its own board. It runs **between boards**, a
 1. **Only between boards.** Never while any board in these records has a job in progress or an end game owed (phase 0 refuses).
 2. **Only on the owner's pick.** At every topping out the foreman runs `audit-due.mjs`; when it prints `AUDIT DUE`, the candidate next heads carry one extra row, "Run the audit (<n> jobs since the last one)", and the owner starts it with **"next head: audit"** (`METHOD.md` §11b, `templates/NEXT-HEADS.md`). The audit is offered, never started by the foreman.
 3. **Due after 100 merged jobs** since the last audit (the repo profile's "Audit every" row). Jobs on audit boards don't count. With no audit yet, it is offered at the first topping out.
-4. **Attended only.** A night shift or an autonomous run never runs the audit itself: it stops and says so. Either can build the audit board's jobs afterwards, like any board's.
+4. **Attended only.** A night shift, an autonomous run or a commission never runs the audit itself: it stops and says so. Any of them can build the audit board's jobs afterwards, like any board's.
 
 At each job close `/f-signoff` runs the same count, and at one and a half times the threshold (150 at the default) the next-job card says `Audit overdue (<n> jobs): it is offered at this board's topping out.`
 

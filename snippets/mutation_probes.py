@@ -112,7 +112,8 @@ def apply(path: Path, old: str, new: str, *, delete: bool = False) -> None:
     text = path.read_text(encoding="utf-8")
     if text.count(old) != 1:
         raise SystemExit(f"INJECTION TARGET {'NOT FOUND' if old not in text else 'NOT UNIQUE'} in {path}:\n{old[:200]}")
-    path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+        fh.write(text.replace(old, new, 1))
     drop_bytecode(path)
 
 

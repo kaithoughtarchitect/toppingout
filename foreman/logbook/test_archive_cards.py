@@ -37,7 +37,8 @@ class ArchiveCardsTest(unittest.TestCase):
         for rel, text in {**CARDS, **TEMPLATES, **CORE}.items():
             p = self.lb / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(text, encoding="utf-8", newline="\n")
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+                fh.write(text)
         (self.lb / "archived").mkdir()
         self.keep = self.tmp / "keep.txt"
         self.keep.write_text("METHOD_20260101_ALPHA\n", encoding="utf-8")
@@ -213,7 +214,8 @@ class ArchiveCardsTest(unittest.TestCase):
         # logbook), so an unguarded restore would find a matching "archived copy" and write
         # it to <logbook>/../../ESCAPED.md, outside the logbook.
         planted = self.lb / "ESCAPED.md"
-        planted.write_text("escape\n", encoding="utf-8", newline="\n")
+        with open(planted, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+            fh.write("escape\n")
         beta = {"sha256": ac.sha256_of(planted), "size": planted.stat().st_size}
         drive = "C:/ESCAPED.md" if sys.platform == "win32" else "C:ESCAPED.md"
         for bad in ("..\\..\\ESCAPED.md", "entries\\..\\..\\..\\ESCAPED.md", "/ESCAPED.md",
@@ -234,8 +236,8 @@ class ArchiveCardsTest(unittest.TestCase):
 
     def test_keep_id_collision_refused(self):
         # BETA's frontmatter id equals ALPHA's filename id: ambiguous, never guessed.
-        self.live("entries/methods/METHOD_20260102_BETA.md").write_text(
-            "---\nid: METHOD_20260101_ALPHA\n---\nbeta\n", encoding="utf-8", newline="\n")
+        with open(self.live("entries/methods/METHOD_20260102_BETA.md"), "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+            fh.write("---\nid: METHOD_20260101_ALPHA\n---\nbeta\n")
         code, out = self.archive()
         self.assertEqual(code, 1, out)
         self.assertIn("names two cards", out)

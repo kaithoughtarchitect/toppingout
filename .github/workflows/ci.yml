@@ -53,6 +53,12 @@ jobs:
         run: node skills/f-inspect/loose-ends/loose-ends.test.mjs
       - name: Board renderer tests
         run: python skills/f-board/test_render_board.py
+      - name: Commission tool tests
+        run: python skills/f-commission/test_commission.py
+      - name: Superintendent hooks self-test
+        run: node skills/f-commission/hooks/hook.mjs --self-test
+      - name: Board page commission tests
+        run: python skills/f-board/test_commission_view.py
       - name: Job progress self-test
         run: node skills/f-board/progress.mjs --self-test
       - name: Board coordination branch tests (lanes)
@@ -74,4 +80,26 @@ jobs:
       - name: Topping Out Gaffer tests
         run: npx --yes tsx addons/gaffer/gaffer.test.ts
       - name: Snippet shell syntax
-        run: bash -n snippets/run-gates.sh && bash -n snippets/parallel_proof.sh && bash -n snippets/board_push.sh && bash -n snippets/board_pull.sh && bash -n snippets/land_tested.sh && bash -n addons/burst/burst-adapter.sh && bash -n addons/burst/prove-burst.sh
+        run: bash -n snippets/run-gates.sh && bash -n snippets/parallel_proof.sh && bash -n snippets/board_push.sh && bash -n snippets/board_pull.sh && bash -n snippets/land_tested.sh && bash -n addons/burst/burst-adapter.sh && bash -n addons/burst/prove-burst.sh && bash -n examples/example-commission/make-commission.sh
+  python-floor:
+    # The package says Python 3.9+ (SETUP.md); the checks above run 3.12, which accepts code older Pythons refuse
+    # (f-strings, write_text(newline=)). Every shipped Python file must compile here, and the Python suites pass.
+    # scripts/build_site.py runs only in the package's own site build, on 3.12; Burst needs 3.10+ (its README).
+    # 24.04, not ubuntu-latest: setup-python has no 3.9 build for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: Every shipped Python file compiles on 3.9
+        run: python -m compileall -q $(git ls-files '*.py' ':!scripts/build_site.py' ':!addons/burst/*')
+      - name: Python suites on 3.9
+        run: |
+          python skills/f-board/test_render_board.py
+          python skills/f-commission/test_commission.py
+          python skills/f-board/test_commission_view.py
+          python foreman/logbook/test_archive_cards.py
+          python foreman/logbook/test_rebuild_index.py
+          python snippets/test_import_scan.py
+          python snippets/test_run_times.py

@@ -46,7 +46,7 @@ Then the job's own inputs, named in the opener: the shift handover, the ticket, 
 | The target repo, the records repo, the day folder | the shift handover; measured by you |
 | The gates and runners | the repo profile (its gates, exact commands); the shift handover; `SETUP.md` §3 |
 | The Topping Out version | `node <package>/skills/f-setup/install.mjs --repo <repo> --pkg <package> --check` (read-only; the package from the receipt's `package:` line, or `scratch/topping-out-package`). An update is **reported, never applied mid-job**: one line in your first reply, `update available, upgrade between jobs with /f-setup (I'll remind you at the end of this job)`; the end game checks again and puts it on the next-job card. No package on this machine: "not checked" |
-| What needs the owner's word this job | `RULES.md` (the acts listed there; the Greptile rounds 1 to 3 come with the word that opens the PR) plus the ticket's own red lines; if the owner started an **autonomous run**, which of those its goal covers (`RULES.md`, "The one exception"), and the repo profile's Standing grant row (quote it; `none` means acts 8 and 9 still need the owner's word) |
+| What needs the owner's word this job | `RULES.md` (the acts listed there; the Greptile rounds 1 to 3 come with the word that opens the PR) plus the ticket's own red lines; if the owner started an **autonomous run**, which of those its goal covers (`RULES.md`, "An autonomous run"), and the repo profile's Standing grant row (quote it; `none` means acts 8 and 9 still need the owner's word) |
 
 Anything the opener, shift handover or ticket leave unclear: **measure it, or list it as an owed question.** Never assume.
 
@@ -65,7 +65,9 @@ Write the result into the card's front matter, one line replacing any earlier on
 
 The site walk includes its **outside grade** (§2 step 1a, `snippets/site_walk_grade.mjs`): after your own score, a model from the other family grades your cold answers; re-answer every point it lists; a blocking question it marks wrong or missing is re-read and re-answered before you go on (never a wait for the owner); `KEY-WRONG` items go to the dev report.
 
-In an **autonomous run** (the owner's `/goal autonomous run: <opener path>`, typed by the owner or by a night shift the owner started), the goal is the "go" and the survey's answers (`/f-survey` answers its own questions with its starred picks): carry on unless a question has no clear recommendation or the site walk found a scope-changing disagreement (`RULES.md`, "The one exception"). A plan over the repo profile's "Max work orders per job" may split this job at scoping, before work order 2 (`RULES.md`, "Its own job's split").
+In an **autonomous run** (the owner's `/goal autonomous run: <opener path>`, typed by the owner or by a night shift the owner started), the goal is the "go" and the survey's answers (`/f-survey` answers its own questions with its starred picks): carry on unless a question has no clear recommendation or the site walk found a scope-changing disagreement (`RULES.md`, "An autonomous run"). A plan over the repo profile's "Max work orders per job" may split this job at scoping, before work order 2 (`RULES.md`, "Its own job's split").
+
+**A held board.** If the job's board is `held by commission <slug>` (its `PROJECT.md`), only that commission's Superintendent runs its jobs: unless this session holds that commission's grant, stop before the site walk and tell the owner which commission holds it (`RULES.md`, "A commission").
 
 ## 5 · Keep these in front of you for the whole job
 

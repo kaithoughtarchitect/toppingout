@@ -69,6 +69,14 @@ Exit 1 (`ENDGAME_REFUSED`): **stop**. Say the job isn't merged and that the next
 
 With a pane link (the repo profile's builder delivery), run `orca terminal list --include-visual-layouts --json` and find your own tab: **it must hold only your pane.** A builder pane still there (Pi, or the bare shell Pi leaves behind when it exits) is closed now by its handle (`orca terminal close --terminal <builder handle> --json`), then listed again. Don't close the job with it open: its shell sits in the job's worktree and keeps Windows from removing that folder ("Device or resource busy"). Record the close in the job file.
 
+#### Step 1.1d: The rehearsal level (refuse before anything else)
+
+Find the job's plan (the job file's plan section, or the plan file it names) and its rehearsal section: `grep -n '^## 5b · Rehearsal' <plan>`.
+
+- **The section is there with no level** (`grep -nE '^\*\*Level:\*\* [0-3]' <plan>` finds nothing): **stop**, `F-SIGNOFF: HALTED rehearsal level missing`. The level was owed at the plan (`REHEARSAL.md` §2). The foreman fills it now from what the job actually did, marked `(recorded at close)`, and never picks one to pass.
+- **Level 1 and up:** the acceptance ledger's "Rehearsal (level 1 and up)" table must be filled at the final head. An empty row is a finding, like a blank requirement row.
+- **No section** (a plan from before rehearsal levels): no refusal. The close report says `Rehearsal: not recorded (plan predates REHEARSAL.md)`.
+
 #### Step 1.2: Read Job File
 
 Read the entire job file. **First list every unfilled placeholder** (`grep -n '<[^>]*>' <job file> | grep -v '`[^`]*<[^`]*`'`, ignoring the JOB COMPLETE section, which Step 3.1 replaces): each one is the first finding of the preflight, filled from the reviews before anything else. Then extract:
@@ -302,6 +310,7 @@ Output summary to user:
 **J-number:** [J<n>, title] · **Board:** [NN]
 **Size:** [size]
 **Validation Strategy:** [code-read | check | harness | UI]
+**Rehearsal:** [level n, kind of proof | not recorded (plan predates REHEARSAL.md)]
 
 ## Final Metrics
 
@@ -408,7 +417,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
                            the records branch (never a rebase), check only records differ, push; then check CI on main
                            (gh run list -R <target repo> -b <main> -L 1): red is reported, never called green
 
-TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved, or the owner's words; METHOD.md §11b):
+TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved, or the owner's words; METHOD.md §11b; never under a commission, see below):
     first the board events (not locked): an in-progress build job: close <job> --pr ... --merge <M> [--no-next --reason "topping out"];
     a decision job: decided <job> --note "<the owner's decision>"; already merged or resolved: nothing; then
     render_board.py <project>/BOARD.json topout --report <day folder>/TOPPING-OUT-REPORT.md [--quote "<the owner's words>"]
@@ -423,7 +432,7 @@ TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved,
     (then tell the owner the project topped out, and give the candidate heads, the evidence's pick first, with how each starts; then the same ⬆️ Topping Out line as the next-job card, from the same read-only check, since a new head is the best moment to upgrade; and the crew line: the crew the owner last chose, quoted; the next board's first job asks the staffing question again, naming it)
 ```
 
-**How the next job runs: always its own decision card.** After step 4 (not after a topping out), the end game's last message ends with this card, filled in (only the status block comes after it), every option shown every time, even one that can't run now (it then says why). Never fold the three ways into a paragraph. Use the host's question tool when it has one (Claude Code: a question with the three options, the recommended one first; with an update available, a second question, "Update Topping Out before job <N>?", with "Yes: /f-setup first" (recommended) and "No: start on this version"), and print the card as well, so the paste lines stay on screen:
+**How the next job runs: always its own decision card.** After step 4 (not after a topping out), the end game's last message ends with this card, filled in (only the status block comes after it), every option shown every time, even one that can't run now (it then says why). Never fold the four ways into a paragraph. Use the host's question tool when it has one (Claude Code: a question with the four options, the recommended one first; with an update available, a second question, "Update Topping Out before job <N>?", with "Yes: /f-setup first" (recommended) and "No: start on this version"), and print the card as well, so the paste lines stay on screen:
 
 ```
 🚧 YOUR CALL · how does job <N> run?
@@ -431,23 +440,30 @@ TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved,
     ★ A  👤  With you: paste the opener; you answer its questions and give each word   ← recommended
       B  🤖  Autonomous run: job <N> runs to the merge without you, then stops
       C  🌙  Night shift: board <id>, then board <id2>, one after another while you're away, then stops
+      D  🦺  Commission: you set one goal for the rest of the board; a Superintendent runs, merges and adds its jobs, and checks in when it needs you
 
     Why A: <one line: what the next job needs from the owner, or why it can run alone>
     📋 A: paste the opener's text (below) into a fresh session
     📋 B: /goal autonomous run: <absolute opener path>, until done or stopped
     📋 C: /goal night shift: jobs <id>, <id2>, until done or stopped
+    📋 D: /f-commission <the goal, in one sentence>   (drafts the charter with you; nothing starts until you paste the grant line it prints)
     💸 Spend: <"none" | B and C carry ", spend up to <n> USD (read, or a ceiling under it)": <the paid seat or live-key walkthrough>>
     🤖🌙 Decided without you under B or C: <the survey questions it answers itself, each with its starred pick | "none">
-    ⛔ Can't run now: <"none" | B: <what's missing, e.g. no Orca, no Pi> | C: <only one job is ready, or what's missing>>
+    ⛔ Can't run now: <"none" | B: <what's missing, e.g. no Orca, no Pi> | C: <only one job is ready, or what's missing> | D: <a commission already holds the board, or one job is left>>
     ⬆️ Topping Out: <"up to date" | "update available (<headline>; <headline>): run /f-setup before you start job <N>" | "not checked: <why>">
-    📋 ⬆️: /f-setup   (only with an update available: run it first, in a fresh session in this repo; it shows what changes and commits only on your yes; then paste A, B or C)
+    📋 ⬆️: /f-setup   (only with an update available: run it first, in a fresh session in this repo; it shows what changes and commits only on your yes; then paste A, B, C or D)
     🔎 Audit overdue (<n> jobs): it is offered at this board's topping out.   (only when audit-due.mjs printed AUDIT OVERDUE; otherwise leave the line out)
     ⏱️ Tests: <the TEST TIME line, in plain words>. Say "burst" or "workers" to set it up before the next job (/f-setup), or "no".   (only when the dev report has the line; name only the one it suggests; otherwise leave it out)
     🏗️ Crew: <foreman and builder | master builder>, the same as this job (the owner's "<crew word>", J<n>; or the default); change it with "go, foreman" / "go, master builder", or ", foreman" / ", master builder" in B or C (no crew word on record yet: the staffing question from METHOD.md, "The crew carries over", instead)
     Not now? Nothing starts until you paste one.
 ```
 
-The star goes on the recommended option, whichever it is. Recommend **A** when the next job has a question with no clear star, a live walkthrough the owner should run, or an owner-only act its goal can't cover; **B** when its ground investigation answered every question with a star and nothing in it needs the owner; **C** only when B holds for the next two jobs on the board and both are ready. The night shift's list takes **board numbers**, not job numbers: `<id>` is the next job's board id (the opener's line 1, `(board <id>)`) and `<id2>` the board's next ready job after it; with none, C shows in the "Can't run now" line. In lane mode the C line starts `lane <X>, ` (`skills/f-night-shift`, §0b). A planned list is the owner's to change: they may edit the C line before pasting. **Under an autonomous run the owner started**, print the card all the same, without the question tool (nobody is there to answer it): the owner comes back to a finished job and must find how the next one starts on screen, not only a path. Print it straight above the status block, so the status block still ends the reply, and make the block's `next:` line the card's recommended paste line. **Under a night shift** (the goal says the night shift started it) skip the card and the question: the shift goes on to its next job, and the morning summary ends with the card instead (`skills/f-night-shift`, §3).
+The star goes on the recommended option, whichever it is. Recommend **A** when the next job has a question with no clear star, a live walkthrough the owner should run, or an owner-only act its goal can't cover; **B** when its ground investigation answered every question with a star and nothing in it needs the owner; **C** only when B holds for the next two jobs on the board and both are ready; **D** when two or more jobs remain on the board toward one outcome the owner can state with a measure, and the owner would rather answer check-ins than run each job (a night shift runs a fixed list; a commission chooses, adds and splits jobs within its charter, `Superintendent-Playbook.md`). Until the owner has run a commission, the Why line for D says it is new and points to `Superintendent-Playbook.md`. The night shift's list takes **board numbers**, not job numbers: `<id>` is the next job's board id (the opener's line 1, `(board <id>)`) and `<id2>` the board's next ready job after it; with none, C shows in the "Can't run now" line. In lane mode the C line starts `lane <X>, ` (`skills/f-night-shift`, §0b). A planned list is the owner's to change: they may edit the C line before pasting. **Under an autonomous run the owner started**, print the card all the same, without the question tool (nobody is there to answer it): the owner comes back to a finished job and must find how the next one starts on screen, not only a path. Print it straight above the status block, so the status block still ends the reply, and make the block's `next:` line the card's recommended paste line. **Under a night shift** (the goal says the night shift started it) skip the card and the question: the shift goes on to its next job, and the morning summary ends with the card instead (`skills/f-night-shift`, §3). **Under a commission** (the job file carries the grant line) skip them too: the Superintendent chooses the next job by the gap it closes (`Superintendent-Playbook.md`, "Running the programme").
+
+**Under a commission, the end game in short.** Everything above runs, with these differences:
+- **The next-ticket decision** is the Superintendent's, recorded as `decided under the commission`; no card and no question.
+- **The handover and the opener are still written** at every close, as for a fresh session (`Superintendent-Playbook.md`, "What still happens at every job"), and the commission's events are recorded (`merged`, `measure --merged`, `audit`, `words`).
+- **Never "Topping out: yes".** At the board's head, with every job merged or resolved, it records the board close with `close <job> ... --no-next --reason "board's head reached under the commission"`, runs no `topout`, and turns to the commission's close: the measure and the owner's walk. With no next job, the ground investigation, handover and opener can't be ticked, so the end game stays owed until the owner tops out (`METHOD.md` §11b, "The end game waits there"); until then `/f-setup` won't upgrade. Topping out and the next head stay the owner's (`RULES.md`, "A commission").
 
 ---
 

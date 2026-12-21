@@ -44,6 +44,16 @@ When the job changes how an AI feature behaves (a prompt, a model, a tool, how a
 
 A **worse** read is never a halt by itself: it goes into the PR body and the dev report for the owner, and if a requirement or VP covers that behaviour, that row decides.
 
+## Rehearsal (level 1 and up)
+
+The plan's rehearsal level (`PLAN.md` 5b). Level 0: write `level 0` and nothing else. Level 1 and up: the official exam result at the final head, and the three verdicts scored separately (`REHEARSAL.md` §5). The official result stands; the verdicts explain it, and an unsafe effect is never averaged away.
+
+| Level · kind of proof | Official result (clean as `REHEARSAL.md` §7 defines it) | Interaction | Effect (code-checked counts) | Experience | Exceptions logged, with the owner's word where needed |
+|---|---|---|---|---|---|
+| | | | | | |
+
+A level 1 or higher job proving a retained implementation or a clean rebuild with no clean result is a FAIL row: the PR does not open. A **bounded check** writes its scope and the wider proof owed, and passes for its scope only. With no exam harness yet the row reads `owed: no harness`, listed for the owner, and is not a halt (`REHEARSAL.md`, "The harness is the project's").
+
 ## The one safety fact
 
 The single whole-system property this ticket must not break (e.g. "a resumed run never uses a seat other than its pinned one"), and how it was proven **by executing shipped code**, not by reading it or by a unit test of one piece. If it could not be executed: **unproven**, and say why.

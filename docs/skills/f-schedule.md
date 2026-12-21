@@ -72,4 +72,5 @@ Yes: `/f-decompose` still works.
 ## Connections
 
 - Comes after: f-plancheck
+- Leads to: f-commission
 - Uses: simplicity-critic, f-board

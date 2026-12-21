@@ -130,6 +130,6 @@ Only unstarted jobs are re-cut, plus the running job's own split at scoping (abo
 
 ## Report
 
-The project folder, job counts by state, the first `next`, the board link (once published), and every gap or disagreement still open.
+The project folder, job counts by state, the first `next`, the board link (once published), and every gap or disagreement still open. Then the ways the board can run: job by job from the first job's opener, or, when the project has one outcome you can measure, as a **commission** (`/f-commission <the outcome>`: a Superintendent runs, merges and adds the board's jobs and checks in when it needs the owner; `Superintendent-Playbook.md`).
 
 End with the 5-line status block (`templates/J-STATUS.md`).

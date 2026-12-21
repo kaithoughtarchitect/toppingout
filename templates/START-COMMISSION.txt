@@ -1,0 +1,12 @@
+Start a commission for this goal: <one sentence>.
+
+You have no /f-commission skill here, so do its steps by hand:
+1. Read the records first: the board(s), the blueprint, PROJECT.md, the tickets' acceptance lines, the repo profile and past dev reports. Check no other commission holds the board ("held by commission" in PROJECT.md).
+2. Ask me at most four questions in one message, each with your recommendation and its evidence: the goals and how each is measured (baseline, target, test); the spend cap and the rehearsal budget, total and per job; the two check-in numbers (no progress after N jobs, board grown by N jobs; suggest 3 and 3); anything in the closed table of acts I want to keep. Skip anything my sentence or the files already answer.
+3. Write the charter from templates/COMMISSION-CHARTER.md at foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md, quoting my words for every decision. Show me a short summary and the path; change it until I say it is right.
+4. Commit the charter in the records repo, by explicit path, subject line only. Do not push. (The board is marked as held only once I use the grant.)
+5. Start the record, as /f-commission's step 4.3 does: python .claude/skills/f-commission/commission.py foreman/commissions/<slug>/COMMISSION.json init ..., then goal for each goal and budget extras / budget testing. Commit it by explicit path.
+6. Install the hooks for the tool you run in: node .claude/skills/f-commission/hooks/hook.mjs install --tool claude|codex|agy --records . --apply (Codex: tell me to trust them with /hooks). In another tool, say the manual fallback applies.
+7. Print the grant line with the charter's commit (git log -1 --format=%h -- <charter path>), alone, ready for me to paste as a message of its own:
+   /goal commission: <charter path> @ <commit>, until done or stopped
+Never type or send the grant line yourself: it counts only when I submit it.

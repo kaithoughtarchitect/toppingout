@@ -23,7 +23,8 @@ class ImportScanTest(unittest.TestCase):
         for rel, text in files.items():
             p = self.root / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(text, encoding="utf-8", newline="\n")
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) needs Python 3.10
+                fh.write(text)
 
     def scan(self, *targets, roots=()):
         return [p.relative_to(self.root).as_posix() for p in import_scan.scan(self.root, list(roots), list(targets))]

@@ -38,7 +38,7 @@ const fail = (msg) => { console.error(`f-setup: ${msg}`); process.exit(2); };
 const SCRIPTS = new Set(["scripts/cross-review-dispatch.mjs", "scripts/speak.ts", "scripts/speak-setup.ts", "scripts/bootstrap-env.ts"]);
 const SKIP = /(^|\/)(\.git|__pycache__|scratch|node_modules)(\/|$)|\.(pyc|tmp|part)$|(^|\/)(\.DS_Store|Thumbs\.db|[a-z-]*-pick\.json)$/;
 const LOGBOOK_DATA = /^foreman\/logbook\/(logbook_index\.md|logbook_links\.md|entries\/(?!.*-TEMPLATE\.md$)|archived\/|sessions\/)/; // card templates stay installable
-const DIRS = ["foreman/jobs", "foreman/completed-jobs", "foreman/ideas", "foreman/projects", "foreman/handovers", "foreman/audits", "foreman/blueprints/ready", "foreman/blueprints/deferred"];
+const DIRS = ["foreman/jobs", "foreman/completed-jobs", "foreman/ideas", "foreman/projects", "foreman/handovers", "foreman/audits", "foreman/blueprints/ready", "foreman/blueprints/deferred", "foreman/commissions"];
 
 export const ADDONS = new Set(["burst", "deep-agents"]);
 const PROGRESS_IGNORE = "foreman/projects/*/progress.js";

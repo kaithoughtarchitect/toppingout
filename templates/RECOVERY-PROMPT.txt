@@ -1,0 +1,9 @@
+Context recovery. You were compacted or restarted: treat any summary as a lead, not as memory.
+
+1. Read: the latest unit line in the active job record (the commission record, foreman/commissions/<slug>/COMMISSION-RECORD-<slug>.md, before work order 1 creates the job file), the grant line copied there, and the charter at its granted commit, the active job record and its plan in force. (These reads are what the order guard checks before your next pointer.) Open the package files, the project contract and the rules only where the unit line or a gap needs them.
+2. Check the charter against its granted commit (git diff --quiet <sha> -- <path>). A difference is a stop: tell the owner.
+3. Check the owner's words: compare the owner's words log since that unit line with the owner's messages still visible in this session, its compaction summary included. Record any that is missing, verbatim, now, and say so in the report.
+4. Reconcile with live state by command: git status, worktree list, the Builder's pane and stop log, running processes, the PR and CI, both budgets, any external effect marked uncertain.
+5. Give the recovery report (templates/RECOVERY-REPORT.md). Every field cites its source (a command's output from this turn, or file:line). A field you cannot source says "unverified", and nothing that depends on it runs until it is verified.
+6. Compare it with the last unit line and the saved summary. Write each mismatch as a "drift:" line in the job record.
+7. Continue from the last verified point. Keep the grant, the reserved acts, the rehearsal level and every acceptance criterion exactly as recorded. Where the grant does not cover the next action, name the act it needs and wait for the owner's go.

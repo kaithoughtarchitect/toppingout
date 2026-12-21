@@ -1,6 +1,6 @@
 # Topping Out skills and agents
 
-31 skills and 16 agents. Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked.
+32 skills and 16 agents. Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked.
 
 ## The order of works
 
@@ -34,6 +34,7 @@
 - [f-setup](skills/f-setup.md): Install the method into a repo or upgrade it, write the repo profile, and prove the install.
 - [orca-pi-connect](skills/orca-pi-connect.md): Link the foreman to a Pi, Claude Code or agy builder in the Orca pane beside it, and know when it finishes.
 - [f-night-shift](skills/f-night-shift.md): Run several jobs one after another without you: a shift boss opens a fresh foreman for each.
+- [f-commission](skills/f-commission.md): Start a commission: one Superintendent runs the rest of a board toward a goal you set.
 - [model-council](skills/model-council.md): Ask a panel of AI models, each answering on its own, to help settle a design choice.
 - [agent-council](skills/agent-council.md): Ask AI agents that can read the code to help settle a design choice.
 - [f-status](skills/f-status.md): Tell you in plain words where things stand and what's next.

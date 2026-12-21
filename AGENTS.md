@@ -4,7 +4,7 @@ For coding agents that open this repository. Humans: start with `README.md`.
 
 ## What this is
 
-Topping Out is a method and a set of skills for running AI coding agents one ticket at a time, for hours, without drifting. A **foreman** session plans each job and never writes product code; a **builder**, on whatever model the owner picks for the job, does the work; **inspectors** (one from another model family) review it; the **owner** gives the word for merges, pushes and other reserved acts. When the owner picks it, a **master builder** plans and builds a job in one session instead, with every review still done by someone else (`METHOD.md`, "MASTER BUILDER"). Every job starts a fresh session from files and ends with a record of what was asked, built, tested and found.
+Topping Out is a method and a set of skills for running AI coding agents one ticket at a time, for hours, without drifting. A **foreman** session plans each job and never writes product code; a **builder**, on whatever model the owner picks for the job, does the work; **inspectors** (one from another model family) review it; the **owner** gives the word for merges, pushes and other reserved acts. When the owner picks it, a **master builder** plans and builds a job in one session instead, with every review still done by someone else (`METHOD.md`, "MASTER BUILDER"). Every job starts a fresh session from files and ends with a record of what was asked, built, tested and found. A **Superintendent** is the one departure: under a written commission it runs a whole board in one session, as each job's foreman, with hooks carrying it across compactions (`Superintendent-Playbook.md`).
 
 ## If the user wants to use Topping Out in their own project
 
@@ -20,6 +20,7 @@ Don't copy files by hand. In the repo that will hold the user's records, read `s
 |---|---|
 | `README.md` | what it is and how a job runs, from the owner's side |
 | `METHOD.md` | the process the foreman follows, step by step |
+| `Superintendent-Playbook.md`, `REHEARSAL.md` | running a whole board under a commission; the rehearsal level every job picks |
 | `RULES.md` | the acts that need the owner's word, and the exceptions |
 | `SETUP.md` | installing, requirements, the tested setup |
 | `skills/` | the skills (`f-` for foreman), each with a `SKILL.md` |
