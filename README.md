@@ -27,6 +27,7 @@ Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.htm
 | 🏗️ **The fix** | Run it like a building site. A master builder (or a foreman with a builder) builds, rival model families inspect, and you give the word. Every job's context lives in files, not in a chat. |
 | 🧠 **The memory** | Nothing lives in a chat. The board, the handover, each day's work-session folder and the Logbook carry every job's context, so each fresh session starts knowing it all. You manage none of it. |
 | 📋 **The proof** | Every claim needs a command, a commit or a test behind it. Every job ends with a record you can check. |
+| 🎭 **The rehearsal** | Reviews check the code against the plan; a rehearsal checks what the product does in the situations a user will meet, before the merge. Every job picks a level, 0 to 3, and level 0 costs nothing extra. [Proof that matches the risk](#rehearsal-proof-that-matches-the-risk). |
 | 🦺 **The Superintendent** | Give it a goal, and it runs your whole board toward it. It merges each job itself, and stops only for the calls that are yours. [A whole board, one goal](#the-superintendent-a-whole-board-toward-one-goal). |
 | ⚡ **The speed** | Optional: [Burst](#fast-tests-burst) runs a slow pytest suite on many rented machines at once. On one job, 9 min 23 s became 1 min 33 s, with the same failing tests. |
 
@@ -133,12 +134,12 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/floors-dark.webp">
-  <img alt="One job, floor by floor: G, the site walk, then your go; 1, the plan, read cold by rival model families; 2, the frame, built test-first and checked on disk after each step; 3, inspection by nine lens inspectors and an independent inspector from another family; 4, proof, with tests before and after, mutation probes and the acceptance ledger; 5, the pull request with CI and up to three Greptile rounds, then your merge; top, topped out, lessons saved and the next job proposed" src="assets/readme/floors-light.webp">
+  <img alt="One job, floor by floor: G, the site walk, then your go; 1, the plan, read cold by rival model families; 2, the frame, built test-first and checked on disk after each step; 3, inspection by nine lens inspectors and an independent inspector from another family; 4, proof, with tests before and after, mutation probes, the rehearsal the plan picked and the acceptance ledger; 5, the pull request with CI and up to three Greptile rounds, then your merge; top, topped out, lessons saved and the next job proposed" src="assets/readme/floors-light.webp">
 </picture>
 
 1. Give the foreman a ticket: a tracker link, or a short `TICKET-<nn>-<slug>.md` (`/f-survey` turns an idea into one).
 2. It walks the site, then asks for your **"go"**.
-3. It writes work orders and the pane link passes each pointer to the builder (or you paste it), until the build, the two inspections and the acceptance ledger are done. A master builder builds it itself.
+3. It writes work orders and the pane link passes each pointer to the builder (or you paste it), until the build, the rehearsal the plan picked, the two inspections and the acceptance ledger are done. A master builder builds it itself.
 4. On your word ("open the PR") it opens the PR and runs up to three Greptile review rounds on it. You say **"merge"** when the evidence satisfies you.
 5. It closes the job, saves the lessons, and proposes the next ticket for you to confirm.
 
@@ -177,6 +178,35 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
 A master builder job runs the same checks in one session, without the work orders (`METHOD.md`, "MASTER BUILDER").
 
 </details>
+
+## Rehearsal: proof that matches the risk
+
+**Reviews check the code against the plan. A rehearsal checks what the product does in the situations a user will meet, before the merge.** Every job picks a level in its plan, and level 0 costs nothing extra.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/rehearsal-dark.webp">
+  <img alt="Rehearsal, proof that matches the risk. The deciding question: if this went live and failed, would we only find out by using it? No: level 0, normal checks, when a deterministic check proves the whole requirement. Yes: level 1, a focused blind exam, when plausible wording could hide a wrong reading, source or action; level 2, a multi-turn rehearsal, when approval, time, identity, interruption or other systems change what is allowed; level 3, a design experiment, when the architecture is still being chosen. In the pilot, the first build passed the plan check, the lens inspectors, the cross-family review and Greptile, then failed the owner's live walk; built by rehearsal, the same feature passed two clean runs in a row on blind exams" src="assets/readme/rehearsal-light.webp">
+</picture>
+
+**Why it is built in.** In the pilot the method comes from, a feature passed the plan check, the lens inspectors, the cross-family review and Greptile, and then failed the owner's live walk. Built by rehearsal, the same feature passed two clean runs in a row on blind exams. Reviews still earn their place: a rules read of rehearsal code found a privacy leak and slow text scans that sixteen exam runs never hit. That pilot is the evidence so far: four rehearsals, three in a separate harness and one on the real app. Running one on the real app with a foreman and builder, or under a Superintendent, is still proposed.
+
+The deciding question: **if this went live and failed, would we only find out by using it?** No: level 0. Yes: the level whose question fits.
+
+| Level | Pick it when | What runs |
+|---|---|---|
+| **0 · normal checks** | a deterministic check proves the whole requirement | the proof plan you already write, plus any required real-model, browser or cutover checks; it costs nothing extra, and it needs a reason |
+| **1 · focused blind exam** | plausible wording could hide a wrong reading, source or action | a blind exam on the product path, with neighbouring cases that need different behaviour |
+| **2 · multi-turn rehearsal** | approval, time, identity, interruption or other systems change what is allowed | multi-turn cases across the services, with recorded state changes, controlled failures and the required live checks |
+| **3 · design experiment** | the architecture is still being chosen | a short, disposable experiment with a fixed starting point and scoring contract; the chosen design is then proved in the real app at level 1 or 2. Never release evidence |
+
+- **The level is checked:** dropping below the plan's level is your word; the plan check and the lens inspection ask whether it should have been higher; `/f-signoff` refuses a close whose plan has the rehearsal section but no level.
+- **Three verdicts, never averaged:** interaction, effect and experience. The right sentence with the wrong database change is a failure.
+- **Blind exams:** fictional worlds with planted traps, written by another model family. The run sees only the public part, and the key stays sealed.
+- **What it needs:** levels 1 to 3 run in an exam harness your project builds, usually as the first job of a commission; the package ships none. Until it exists, the ledger records the rehearsal as owed and lists it for you; that doesn't halt the job.
+- **What it spends:** exams make paid model calls. With you there, on your word. In an autonomous run or a night shift, only if the goal names the spend; without it the job stops before the exams. Under a commission, from the charter's rehearsal budget.
+- **Honest status:** choosing a level is adopted in Topping Out; its effect is not measured yet.
+
+[Rehearsal on one sheet](https://toppingout.dev/rehearsal.html) · [REHEARSAL.md](REHEARSAL.md)
 
 ## Two ways to staff a job: foreman and builder, or a master builder
 
@@ -277,7 +307,6 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 It also stops for a redesign call, a rehearsal exception, and every stop an autonomous run has. The full list: `RULES.md`, "A commission".
 
 - **One session, nothing to paste.** Hooks for Claude Code, Codex and agy keep your words and put the recovery back after each compaction. [What they proved, and what they didn't](skills/f-commission/hooks/README.md).
-- **Every job picks a rehearsal level**, 0 to 3, in any way of working. Level 0 is the proof plan you already write (`REHEARSAL.md`).
 - **Marked experimental:** [the Playbook](Superintendent-Playbook.md) says what hasn't been practised yet.
 
 [The Superintendent on one sheet](https://toppingout.dev/superintendent.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
@@ -346,6 +375,7 @@ Between jobs, type **`/f-setup`** in your project. It takes the newest Topping O
 |---|---|
 | The owner | this README → `METHOD.md`, "The owner's loop" |
 | Running a commission | `Superintendent-Playbook.md` → `RULES.md`, "A commission" → `REHEARSAL.md` |
+| Choosing a job's rehearsal level | `REHEARSAL.md` → `templates/REHEARSAL-PLAN.md` |
 | Setting it up | `SETUP.md` |
 | A new foreman | `RULES.md` → `METHOD.md` → `OVERRIDES.md` → `Foreman-Playbook.md` |
 | Running a builder | `Builder-Playbook.md` |

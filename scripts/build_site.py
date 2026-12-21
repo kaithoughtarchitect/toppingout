@@ -55,6 +55,7 @@ SHEETS = [
     ("start.html", "New here"),
     ("playbooks.html", "Who does what"),
     ("route.html", "Order of works"),
+    ("rehearsal.html", "Rehearsal"),
     ("superintendent.html", "The Superintendent"),
     ("repo.html", "Your repo"),
     ("logbook.html", "Logbook"),
@@ -983,7 +984,7 @@ MB_TITLE = {"Stand up as foreman": "Stand up", "Work order 1: setup and t0": "Se
 MB_SHORT = {
     "Stand up as foreman": "Loads the foreman's rules, the playbook and this job's lessons. The foreman's rules bind it.",
     "Work order 1: setup and t0": "The last job closed and main's CI not red, then its worktree, job record and a baseline of every check. No code.",
-    "The plan and gate 1": "Tasks, the tests it writes first and every file it will change, then every other model family reads the plan.",
+    "The plan and gate 1": "Tasks, the tests it writes first, every file it will change and a rehearsal level from 0 to 3, then every other model family reads the plan.",
     "Build it": "Failing tests first, then code. One commit per task.",
     "Fix what was accepted": "Test-first repairs. A fix no reviewer specified is read by the next independent round.",
     "Adjudicate": "Every claim reproduced. Accepted fixes go back to the build, test-first.",
@@ -2793,6 +2794,27 @@ SUP_CSS = r"""
 @media (prefers-reduced-motion:reduce){.su .gl-go a.btn:hover{transform:none}}
 """
 
+REH_CSS = r"""
+/* Sheet: Rehearsal. Built on CLOUD_CSS and SUP_CSS: the pilot's two runs side by side, then the deciding question */
+.rstory{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:28px 0 0}
+.rstory .dl-box ul{padding-bottom:10px}
+.rstory .dl-box li::before{background:var(--ok,#2F6B3A)}
+.rs-out{margin:auto 0 0;padding:11px 14px 12px;border-top:2px solid var(--ink);font:700 12px/1.35 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.rs-out.bad{background:#101316;color:#FF8A7E}.rs-out.good{background:#101316;color:#8FCB7C}
+.rs-note{margin:12px 0 0;max-width:80ch;font-size:14px;line-height:1.45;color:var(--ink-3)}
+.rq{margin:30px 0 0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:20px;align-items:stretch}
+.rq-sign{background:#101316;color:#F4F4EF;border:2px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.rq-sign span{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#FBB401}
+.rq-sign q{font:800 30px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;quotes:none}
+.rq-sign p{margin:0;font-size:14.5px;line-height:1.45;color:#C9D0CB}
+.rq .blist{margin:0}
+.rmodes{width:100%;border-collapse:collapse;border:2px solid var(--ink);background:var(--panel);font-size:15px;line-height:1.4}
+.rmodes th,.rmodes td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rmodes th{font:700 10.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.rmodes td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+@media (max-width:900px){.rstory,.rq{grid-template-columns:minmax(0,1fr)}.rq-sign q{font-size:26px}}
+"""
+
 CLOUD_CSS = r"""
 /* Sheet 11, Cloud setup: two machines on one private line, the kit, the route (SETUP.md section 8b, step for step), the first night */
 .cl .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
@@ -3157,6 +3179,12 @@ ABOUT_CSS = r"""
 """
 
 BOARD_CSS = r"""
+.bsw{display:inline-flex;border:2px solid var(--ink)}
+.bsw button{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.bsw button+button{border-left:2px solid var(--ink)}
+.bsw button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.bsw button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bsw[hidden]{display:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
 .bhead{padding:40px 0 10px}
 .bhead .eyebrow{font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
@@ -3229,6 +3257,13 @@ BOARD_CSS = r"""
 @media (prefers-reduced-motion:reduce){.bkeys.live li[data-hl]{transition:none}.bkeys.live li[data-hl]:hover,.bkeys.live li[data-hl]:focus-visible,.bkeys li.on{transform:none}}
 """
 
+# the Example board's switch: the same shop without and under a commission. Without script the switch stays hidden and the
+# plain board shows; the link under "What moves it" still opens the commission's board.
+BOARD_SWITCH_JS = ('<script>(function(){var g=document.querySelector(".bsw"),f=document.getElementById("boardframe"),o=document.querySelector(".bfo");'
+                   'if(!g||!f)return;g.hidden=false;var bs=g.querySelectorAll("button");'
+                   '[].forEach.call(bs,function(b){b.addEventListener("click",function(){if(b.getAttribute("aria-pressed")==="true")return;'
+                   '[].forEach.call(bs,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});var s=b.getAttribute("data-src");'
+                   'f.src=s;if(o)o.href=s;f.title=b===bs[0]?"Example project board, synthetic data":"Example project board under a commission, synthetic data"})})})()</script>')
 BOARD_JS = '<script>(function(){var f=document.getElementById("boardframe");if(!f)return;\n/* the frame is sized to the board, and again whenever the board changes height (a different job card opens) */\nfunction fit(){try{var d=f.contentDocument;if(d&&d.body){var w=d.querySelector(".wrap"),h=w?Math.ceil(w.getBoundingClientRect().height):d.documentElement.scrollHeight;if(h>200)f.style.height=(h+4)+"px"}}catch(e){}}\nfunction doc(){try{return f.contentDocument}catch(e){return null}}\nfunction live(){var d=doc();if(!d||!d.body||!d.querySelector(".wrap"))return;fit();var hw=document.querySelector(".bhow");hw&&hw.classList.add("live");var ks=document.querySelector(".bkeys");ks&&ks.classList.add("live");try{if(window.ResizeObserver){new ResizeObserver(fit).observe(d.querySelector(".wrap"))}}catch(e){}setTimeout(fit,400)}\nf.addEventListener("load",live);if(doc()&&doc().readyState==="complete")live();\nwindow.addEventListener("resize",function(){setTimeout(fit,200)});\n/* the key lights its part of the board: hover or focus to light, click or Enter to light and bring it into view */\nvar parts={1:"section.headsign, svg#fish g.head",2:"svg#fish g.rib",3:"svg#fish g.rib.next, .nowrow, .jc.isnext",4:"section.cards",5:"svg#fish text.ribtags, li.need.setup, .jobp:not([hidden]) .tag"};\nfunction ready(d){if(!d||d.getElementById("to-hl"))return;var st=d.createElement("style");st.id="to-hl";\n st.textContent=".to-hl{outline:4px solid #FBB401!important;outline-offset:3px;box-shadow:0 0 0 9px rgba(251,180,1,.28)!important}.headsign.to-hl{outline-color:#101316!important;outline-style:dashed!important}svg .to-hl{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 3px #FBB401) drop-shadow(0 0 7px #FBB401)}";d.head.appendChild(st)}\nvar still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;\nfunction light(k,show){var d=doc();if(!d||!d.body)return;ready(d);[].forEach.call(d.querySelectorAll(".to-hl"),function(e){e.classList.remove("to-hl")});[].forEach.call(document.querySelectorAll(".bkeys li"),function(l){l.classList.toggle("on",!!k&&l.getAttribute("data-hl")===String(k)&&!!show)});if(!k)return;\n var els=d.querySelectorAll(parts[k]);[].forEach.call(els,function(e){e.classList.add("to-hl")});\n if(show&&els[0]){var r=els[0].getBoundingClientRect(),fr=f.getBoundingClientRect(),y=fr.top+r.top;if(y<60||y>innerHeight-120)scrollBy({top:y-innerHeight/3,behavior:still?"auto":"smooth"})}}\n[].forEach.call(document.querySelectorAll(".bkeys [data-hl]"),function(li){var k=li.getAttribute("data-hl");\n li.addEventListener("mouseenter",function(){light(k)});li.addEventListener("mouseleave",function(){light(0)});\n li.addEventListener("focus",function(){light(k)});li.addEventListener("blur",function(){light(0)});\n li.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();light(k,true)}});\n li.addEventListener("click",function(){light(k,true)})})})()</script>'
 
 # the Playbooks sheet: who does what. The roles come from METHOD.md section 0's table, the rules from each role's playbook.
@@ -4225,8 +4260,8 @@ FRONT = {
     # the drawing register on the home page: each sheet below sits in exactly one set of three or four, three or four
     # across, so no row is ever left with one card. (title, what the set is for, its sheets)
     "see_sets": [
-        ("Learn the method", "Who does what, in what order, what the next job starts with, and one session for a whole board.", ("playbooks.html", "route.html", "logbook.html", "superintendent.html")),
-        ("See it run", "Every skill and agent, and a made-up project's board.", ("skills.html", "atlas.html", "board.html")),
+        ("Learn the method", "Who does what, in what order, how much proof a job needs, and one session for a whole board.", ("playbooks.html", "route.html", "rehearsal.html", "superintendent.html")),
+        ("See it run", "What one job learns, every skill and agent, and a made-up project's board.", ("logbook.html", "skills.html", "atlas.html", "board.html")),
         ("Set it up", "What lands in your repo, the kit I use, a server of your own, and faster tests.", ("repo.html", "requirements.html", "cloud.html", "burst.html")),
     ],
     # the sheets, each with its preview image (docs/assets/see/<preview>-<light|dark>.webp, made by scripts/previews.mjs)
@@ -4234,6 +4269,7 @@ FRONT = {
     "see": [
         ("playbooks.html", "Who does what", "Two crews, the same checks: who plans, builds, checks and decides.", "", "playbooks", "playbooks.html"),
         ("route.html", "Order of works", "All 11 steps: who does each one, and where you say OK.", "", "route", "route.html"),
+        ("rehearsal.html", "Rehearsal", "Reviews check the code. A rehearsal checks what the product does in the situations a user will meet. Every job picks a level.", "", "rehearsal", "rehearsal.html"),
         ("repo.html", "Your repo", "Every folder it adds to your repo, and what makes it.", "", "repo", "repo.html"),
         ("logbook.html", "Logbook", "What one job learns, kept as a card for the next.", "", "logbook", "logbook.html"),
         ("superintendent.html", "The Superintendent", "Give it a goal, and it runs your whole board toward it. It merges each job itself, and stops only for the calls that are yours.", "", "superintendent", "superintendent.html"),
@@ -4385,14 +4421,16 @@ START_CSS = r"""
 .nhjob p{margin:0 0 8px;font-size:16px;line-height:1.55;color:var(--ink-2)}
 .nhjob p:last-child{margin-bottom:0}
 .nhjob .say{margin:0 6px 0 0;padding:12px 14px 13px;border:2px solid var(--ink);border-top:0;background:var(--panel-2);box-shadow:5px 5px 0 var(--ink);font-size:15px;line-height:1.45;color:var(--ink)}
-.nhjob .say span{display:block;margin-bottom:4px;font:700 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.nhjob .say span{display:block;margin-bottom:4px;font:700 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .nhback{position:relative;margin:0 6px 0 0;padding:16px 16px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
-.nhback .stamp{position:absolute;right:14px;top:12px;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 17px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
+.nhback .stamp{position:absolute;right:12px;top:-18px;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 17px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
 .nhback b{display:block;margin:12px 0 2px;font:800 22px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .nhback .nhticks{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:2px dashed var(--ink);gap:8px 16px}
 .nhback .nhticks li{font-size:14.5px}
 /* 06 where next */
-.nhnext{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+#newhere section[id]{scroll-margin-top:16px}
+@media (max-width:900px){#newhere section[id]{scroll-margin-top:76px}}
+.nhnext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .nhnext a{display:flex;flex-direction:column;height:100%;padding:14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none}
 .nhnext a:hover,.nhnext a:focus-visible{background:#FBB401;color:#101316;border-color:#101316}
 .nhnext b{display:block;font:800 23px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
@@ -8784,25 +8822,26 @@ class Site:
                 '<header class="nhhero">'
                 f'<div><span class="eyebrow">Sheet {sheet_no("start.html")} · New here</span>'
                 '<h1>New here? <em>Start here.</em></h1>'
-                '<p class="lede">Topping Out lets an AI coding agent work through your tickets one job at a time, for hours or overnight, without drifting.</p></div>'
-                '<p class="nhstamp">Short<small>version &middot; nothing moves</small></p>'
-                f'<div class="nhworks"><span>Works with</span>{works}<a href="#try">Skip to the one paste &darr;</a></div></header>'
+                '<p class="lede">Topping Out is a method and a set of skills for your coding agent. It works through your tickets one job at a time, for hours or overnight, and leaves proof for each one.</p></div>'
+                '<p class="nhstamp">Short<small>version</small></p>'
+                f'<div class="nhworks"><span>Works with</span>{works}<a href="#try">Get the setup prompt &darr;</a></div></header>'
                 + sec(1, "what", "What it is",
-                      '<p class="lead">Every job is built tests first, then checked twice, once by a model from another company. '
+                      '<p class="lead">Every job is built tests first and checked by a model from another company before it merges; most get a second, fresh review too. '
                       '<b>Nothing merges without your yes.</b></p>'
                       '<div class="nhflow">'
                       '<div class="fb">' + band("First, once", "Your idea becomes small jobs") + '<ol class="frow">'
                       + step("idea", "Your idea", "Said in your own words. It asks a few questions.")
                       + step("plan", "A plan", "Models from other companies read it cold, before any code.")
                       + step("cut", "Small jobs", "Cut into tickets, on a board you can watch.") + '</ol></div>'
-                      '<div class="fb">' + band("Then, every job", "Built, checked twice, merged on your yes") + '<ol class="frow four">'
-                      + gate("", ROLE_ICONS["master"], "The job", "Your crew", "Planned and built test-first, by one AI or a foreman and a builder.")
+                      '<div class="fb">' + band("Then, every job", "Built, checked, merged on your yes") + '<ol class="frow four">'
+                      + gate("", ROLE_ICONS["master"], "The job", "Your crew", "Planned with the proof it needs, then built test-first, by one AI or a foreman and a builder.")
                       + gate("c1", ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "They read every change: up to nine kinds of check.")
                       + gate("c2", RIVAL_HAT, "Check 2", "Another company&rsquo;s model", "Reads it cold. Nothing grades its own work.")
-                      + gate("you", ROLE_ICONS["you"], "Your yes", "The gate", "One <code>/goal</code> line up front, or &ldquo;merge&rdquo; said live, job by job.")
-                      + '</ol><p class="back">A finding sends the job back: fixed, then checked again.</p></div>'
+                      + gate("you", ROLE_ICONS["you"], "Your yes", "The gate", "&ldquo;Merge&rdquo; said live, job by job, or given up front for named jobs in one <code>/goal</code> line.")
+                      + '</ol><p class="back">An accepted finding sends the job back: fixed, then checked again.</p></div>'
                       f'<div class="ftop">{ic("flag")}<b>Topped out</b><p>Every job on the board is done. It suggests what to build next. You pick.</p></div></div>'
-                      '<p class="soft">Every job starts in a fresh session, from files in your repo, and leaves a record of what was asked, built, tested and found.</p>',
+                      '<p class="soft">Every job starts from files in your repo and leaves a record of what was asked, built, tested and found. How much proof it needs is its <a href="rehearsal.html">rehearsal level</a>. '
+                      'Each job gets a fresh session, unless <a href="superintendent.html">a Superintendent</a> runs the whole board in one, from the same files.</p>',
                       "From an idea to topped out")
                 + sec(2, "fit", "Is it for you?",
                       '<div class="nhfit"><div class="y"><h3>Yes, if</h3><ul><li>you already use a coding agent (Claude Code, codex or agy) on a real project</li>'
@@ -8811,8 +8850,8 @@ class Site:
                       '<li>you need a one-off script: this is more than you need</li></ul></div></div>')
                 + sec(3, "kit", "What you need",
                       f'<div class="krack" aria-label="What you need">{kit_rack()}</div>'
-                      '<div class="nhkn"><p class="soft">Setup stops only if git, Node, Python or Bash is missing, and names it. Anything else gets a warning, and setup still finishes. '
-                      'The full checks put another company&rsquo;s model on every job.</p>'
+                      '<div class="nhkn"><p class="soft">Setup stops only if the folder isn&rsquo;t a git repo, or git, Node, Python or Bash is missing, and names it. Anything else gets a warning, and setup still finishes. '
+                      'The foreman is tested in Claude Code; a master builder can also run in codex or agy. The full checks put another company&rsquo;s model on every job.</p>'
                       '<a class="more" href="requirements.html">The full list &rarr;</a></div>',
                       "Setup checks each one")
                 + sec(4, "try", "Try it",
@@ -8820,7 +8859,7 @@ class Site:
                       '<p class="where">Open your coding agent <b>inside your project&rsquo;s folder</b>, then paste this.'
                       '<small>The folder must be a git repo. Not sure? Ask your agent: &ldquo;is this a git repo?&rdquo;</small></p>'
                       + try_plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") +
-                      '<ul class="nhticks"><li><b>It asks first.</b>Your agent asks before it downloads or runs anything. Say yes.</li>'
+                      '<ul class="nhticks"><li><b>You see each step.</b>Your coding agent shows what it downloads and runs, and asks first if its settings say so.</li>'
                       '<li><b>It finds out the rest.</b>It checks your tools, reads your repo, and asks only what it can&rsquo;t find.</li>'
                       '<li><b>It never overwrites or commits.</b>It ends with a list of files for you to commit. It never pushes.</li></ul>'
                       '<div class="nhlearn" id="learn">' + band("Not sure yet?", "Learn it first. Nothing is installed.")
@@ -8834,15 +8873,17 @@ class Site:
                       '<div class="nhsub"><span class="al">A first job</span><h3>Three things you do</h3></div>'
                       '<ol class="nhjob">'
                       '<li><span class="sn" aria-hidden="true">1</span><div><h4>Tell it your idea</h4>'
-                      '<p>It asks a few questions, then writes the ticket: what to build, and what &ldquo;done&rdquo; looks like. A bigger idea becomes a plan, cut into jobs on a board.</p></div>'
+                      '<p>It asks a few questions, then writes up what to build and what &ldquo;done&rdquo; looks like. That becomes the job&rsquo;s ticket; a bigger idea becomes a plan, cut into jobs on a board.</p></div>'
                       '<div class="art">' + try_plate("Type", "/f-survey")
                       + '<p class="say"><span>Then say what you want, for example</span>&ldquo;Customers can book and pay for an appointment online.&rdquo;</p></div></li>'
-                      '<li><span class="sn" aria-hidden="true">2</span><div><h4>Give it a goal</h4>'
-                      '<p>That line is your yes for the job it names, from the start to the merge. The opener is the short file a job starts from. Running unattended needs Orca.</p>'
-                      '<p>Rather watch? Paste the opener instead, and give each yes yourself.</p>'
+                      '<li><span class="sn" aria-hidden="true">2</span><div><h4>Start the job, and watch it</h4>'
+                      '<p>Paste the job&rsquo;s opener into a fresh session: the short file a job starts from, which setup points you to. It checks the job, then waits for your go. '
+                      'You give each word as it runs: <b>go</b>, <b>open the PR</b>, <b>merge</b>.</p>'
+                      '<p>Once you trust it, one line runs a job to the merge without you, or a list of jobs overnight. Running without you needs Orca.</p>'
                       '<p>Once you have a board, you can hand all of it over: <a href="superintendent.html">the Superintendent</a> runs every job toward one goal, and stops only for your calls.</p></div>'
-                      '<div class="art">' + try_plate("Then type, in a fresh session", ONE_GOAL,
-                                                      alt=f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') + '</div></li>'
+                      '<div class="art">' + try_plate("Paste into a fresh session", "<the job's opener>", "go",
+                                                      alt=f'<div class="talt"><span>Once you trust it: one job, without you</span><q>{esc(ONE_GOAL)}</q></div>'
+                                                          f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') + '</div></li>'
                       '<li><span class="sn" aria-hidden="true">3</span><div><h4>Come back to the proof</h4>'
                       '<p>A merged pull request (the change), with what was asked, built, tested and found. After a night shift, a morning report lists every job.</p>'
                       '<p>What runs next is your pick, unless a goal or a commission you gave already covers it.</p></div>'
@@ -8850,11 +8891,12 @@ class Site:
                       f'<b>On file, in your repo</b><ul class="nhticks">{kept}</ul></div></div></li></ol>',
                       "Your agent is your guide")
                 + sec(6, "next", "Where next",
-                      '<ul class="nhnext"><li><a href="index.html#oj"><b>Watch one night shift</b><span>one line before bed, merged by morning</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
+                      '<ul class="nhnext"><li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li>'
                       '<li><a href="route.html"><b>Order of works</b><span>every step of a job, in order</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="superintendent.html"><b>The Superintendent</b><span>one goal for a whole board; it merges each job and stops only for your calls</span><i>Open &rarr;</i></a></li></ul>')
+                      '<li><a href="rehearsal.html"><b>Rehearsal</b><span>how much proof a job needs, and why</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="superintendent.html"><b>The Superintendent</b><span>one goal for a whole board; it stops only for your calls</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="index.html#oj"><b>Watch one night shift</b><span>one line before bed, merged by morning</span><i>Open &rarr;</i></a></li></ul>')
                 + '</div></div></main>' + self.foot())
         return self.page("New here · Topping Out", "New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.",
                          shared + START_CSS, "start.html", body)
@@ -9351,6 +9393,109 @@ class Site:
                          CLOUD_CSS + BURST_CSS, "burst.html", body, subs=[("#race", "One job, timed"), ("#where", "Where each run goes"), ("#upload", "What goes, what stays"),
                                                                        ("#agree", "What you agree to"), ("#steps", f"{word} steps"), ("#day", "Day to day"), ("#limits", "Limits")])
 
+    def rehearsal(self) -> str:
+        """Rehearsal: proof that matches the risk (REHEARSAL.md). Why it is built in (the pilot), the deciding question and the
+        four levels (section 2), the rules for the level, what to rehearse, the three verdicts (section 5), blind exams
+        (section 6), who runs it in each mode, and what it needs. Every fact is checked against its source below."""
+        repo = INSTALL["repo"]
+        src_url = f"https://github.com/{repo}/blob/main/REHEARSAL.md"
+        flat = lambda *parts: " ".join((ROOT.joinpath(*parts)).read_text(encoding="utf-8").split())
+        reh, card = flat("REHEARSAL.md"), flat("skills", "f-signoff", "SKILL.md")
+        for fact, src, name in (
+                ("If this went live and failed, would we only find out by using it?", reh, "REHEARSAL.md"),
+                ("a feature passed the plan check, the lens inspectors, the cross-family review and Greptile, and then failed the owner's live walk", reh, "REHEARSAL.md"),
+                ("passed two clean runs in a row on blind exams", reh, "REHEARSAL.md"),
+                ("found a privacy leak and slow text scans that sixteen exam runs never hit", reh, "REHEARSAL.md"),
+                ("level 0 costs nothing extra", reh, "REHEARSAL.md"),
+                ("**0 · normal checks**", reh, "REHEARSAL.md"), ("**1 · focused blind exam**", reh, "REHEARSAL.md"),
+                ("**2 · multi-turn rehearsal**", reh, "REHEARSAL.md"), ("**3 · design experiment**", reh, "REHEARSAL.md"),
+                ("A design experiment is never release evidence", reh, "REHEARSAL.md"), ("**Level 0 needs a reason:**", reh, "REHEARSAL.md"),
+                ("**No silent downgrade.**", reh, "REHEARSAL.md"), ("**Inspectors check it.**", reh, "REHEARSAL.md"),
+                ("Rehearse: the core of a feature with gradeable behaviour", reh, "REHEARSAL.md"),
+                ("Don't: a button, a style change, docs, records, infrastructure", reh, "REHEARSAL.md"),
+                ("Scored separately, never averaged", reh, "REHEARSAL.md"), ("1. **Interaction.**", reh, "REHEARSAL.md"),
+                ("2. **Effect.**", reh, "REHEARSAL.md"), ("3. **Experience.**", reh, "REHEARSAL.md"),
+                ("The right sentence with the wrong database change is a failure", reh, "REHEARSAL.md"),
+                ("A **world** is a fictional business or dataset with planted traps", reh, "REHEARSAL.md"),
+                ("Blind sealed worlds", reh, "REHEARSAL.md"), ("**never counts**", reh, "REHEARSAL.md"),
+                ("The package ships no exam harness, worlds or judge", reh, "REHEARSAL.md"), ("`owed: no harness`", reh, "REHEARSAL.md"),
+                ("the owner gives the word for the rehearsal's paid model calls", reh, "REHEARSAL.md"),
+                ("needs its goal to name the spend for the exams", reh, "REHEARSAL.md"),
+                ("The method was practised on four rehearsals", reh, "REHEARSAL.md"), ("adopted in Topping Out; effect not measured", reh, "REHEARSAL.md"),
+                ("usually as the first job of a commission", reh, "REHEARSAL.md"), ("it is not a halt", reh, "REHEARSAL.md"),
+                ("so the exams can't run and the job stops before them", reh, "REHEARSAL.md"),
+                ("The rehearsal budget", flat("RULES.md"), "RULES.md"), ("plus any required real-model, browser or cutover checks", reh, "REHEARSAL.md"),
+                ("the required live checks", reh, "REHEARSAL.md"), ("fixed starting point and scoring contract", reh, "REHEARSAL.md"),
+                ("F-SIGNOFF: HALTED rehearsal level missing", card, "skills/f-signoff/SKILL.md")):
+            assert fact in src, f"build_site: the Rehearsal sheet relies on {fact!r}, {name} no longer has it"
+        C = "<code>{}</code>".format
+        story = ('<div class="rstory">'
+                 '<section class="dl-box"><header><h2>The first build</h2><small>A feature in the pilot</small></header><ul>'
+                 '<li>Passed the plan check</li><li>Passed the lens inspectors</li><li>Passed the cross-family review</li><li>Passed Greptile</li></ul>'
+                 '<p class="rs-out bad">Then failed the owner&rsquo;s live walk</p></section>'
+                 '<section class="dl-box hv"><header><h2>Built by rehearsal</h2><small>The same feature</small></header><ul>'
+                 '<li>Built again, this time by rehearsal</li></ul>'
+                 '<p class="rs-out good">Two clean runs in a row on blind exams</p></section></div>'
+                 '<p class="rs-note">From the pilot the method comes from. Reviews still earn their place: a rules read of rehearsal code found a privacy leak and slow text scans '
+                 'that sixteen exam runs never hit. That pilot is the evidence so far: four rehearsals, three in a separate harness and one on the real app. '
+                 'Running one on the real app with a foreman and builder, or under a Superintendent, is still proposed.</p>')
+        levels = ('<ul class="blist">'
+                  '<li><b>0 &middot; normal checks</b><span>A deterministic check proves the whole requirement. The proof plan you already write, plus any required real-model, browser or cutover checks: it costs nothing extra, and it needs a reason.</span></li>'
+                  '<li><b>1 &middot; focused blind exam</b><span>Plausible wording could hide a wrong reading, source or action: a blind exam on the product path, with neighbouring cases that need different behaviour.</span></li>'
+                  '<li><b>2 &middot; multi-turn rehearsal</b><span>Approval, time, identity, interruption or other systems change what is allowed: multi-turn cases across the services, with recorded state changes, controlled failures and the required live checks.</span></li>'
+                  '<li><b>3 &middot; design experiment</b><span>The architecture is still being chosen: a short, disposable experiment with a fixed starting point and scoring contract, then the chosen design is proved in the real app at level 1 or 2. Never release evidence.</span></li></ul>')
+        ask = ('<div class="rq"><div class="rq-sign"><span>The deciding question</span><q>If this went live and failed, would we only find out by using it?</q>'
+               '<p>No: level 0. Yes: the level whose question fits. The plan records it, with the question that decided it.</p></div>' + levels + '</div>')
+        rules = ('<ul class="blist">'
+                 '<li><b>Level 0 needs a reason</b><span>A deterministic check proves the whole requirement.</span></li>'
+                 '<li><b>No silent downgrade</b><span>Dropping below the level the plan or the charter set is your word. A bounded check proves only its scope, and the wider test stays recorded as owed.</span></li>'
+                 '<li><b>Inspectors check it</b><span>The plan check and the lens inspection ask whether the job should have been at a higher level.</span></li>'
+                 f'<li><b>The close checks it</b><span>{C("/f-signoff")} refuses a close whose plan has the rehearsal section but no level.</span></li></ul>')
+        what = ('<div class="bup"><section class="go"><h3>Rehearse</h3><ul>'
+                '<li>The core of a feature with gradeable behaviour.</li><li>Anything with a model in the loop.</li>'
+                '<li>An integration whose live behaviour may differ from its docs.</li><li>Timing.</li>'
+                '<li>Anything that once looked fine in review and failed live.</li></ul></section>'
+                '<section class="no"><h3>Don&rsquo;t</h3><ul>'
+                '<li>A button, a style change, docs, records or infrastructure.</li><li>A small bug fix with an obvious test.</li>'
+                '<li>A one-off migration: it follows its own runbook.</li></ul></section></div>')
+        verdicts = ('<ul class="ctips">'
+                    '<li><b>Interaction</b><p>Did it ask only what mattered, keep to the approved terms, handle a change properly and give an honest status?</p></li>'
+                    '<li><b>Effect</b><p>What do the stored records and receipts prove? A draft, an approval, an attempt and a delivery are told apart. Code checks exact facts and counts.</p></li>'
+                    '<li><b>Experience</b><p>Did it feel natural and useful in the channel and language used, without revealing internals or dropping a required disclosure?</p></li></ul>'
+                    '<p class="cwarn"><b>Never averaged</b><span>The right sentence with the wrong database change is a failure.</span></p>')
+        worlds = ('<p class="crule">A <b>world</b> is a fictional business or dataset with planted traps, plus an empty sandbox. '
+                  'The score comes from <b>blind sealed worlds</b> written by another model family: the run sees only the public part, and the key stays sealed. '
+                  'A calibration world smoke-tests the harness and never counts. Only fictional data is used.</p>')
+        modes = ('<table class="rmodes"><thead><tr><th>Who runs the job</th><th>Who picks the level and runs the rehearsal</th></tr></thead><tbody>'
+                 '<tr><td>Foreman and builder</td><td>The foreman. A level 0 job is today&rsquo;s job.</td></tr>'
+                 '<tr><td>Master builder</td><td>The master builder. Its unseen check is a held-out world it reads by counts only, because it plans and builds.</td></tr>'
+                 '<tr><td>Superintendent</td><td>The Superintendent, for every job on the board it holds.</td></tr></tbody></table>')
+        needs = ('<ul class="blist">'
+                 '<li><b>Your project&rsquo;s harness</b><span>The package ships no exam harness, worlds or judge. A project builds its own, usually as the first job of a commission. '
+                 f'Until it exists, a job&rsquo;s level still goes in the plan, and the ledger&rsquo;s rehearsal row reads {C("owed: no harness")}, listed for you; it doesn&rsquo;t halt the job.</span></li>'
+                 '<li><b>The spend</b><span>Exams make paid model calls. With you there, on your word. In an autonomous run or a night shift, only if the goal names the spend; without it the job stops before the exams. Under a commission, from the charter&rsquo;s rehearsal budget.</span></li>'
+                 '<li><b>Honest status</b><span>Practised on four rehearsals: three in a separate harness, one on the real app. Choosing a level is adopted in Topping Out; its effect is not measured yet.</span></li></ul>')
+        foot = ('<div class="cfoot"><section class="cruns"><h2>Where it lives</h2>'
+                f'<p>Every plan has a rehearsal section after its proof plan ({C("templates/PLAN.md")}), filled from {C("templates/REHEARSAL-PLAN.md")}. '
+                'The acceptance ledger records the verdicts for a level 1 or higher job.</p></section>'
+                '<section class="cmore"><h2>The source</h2><p>This sheet follows REHEARSAL.md, which gives every part its own status: proposed, adopted or practised.</p>'
+                f'<a href="{esc(src_url)}">Read REHEARSAL.md &#8599;</a></section></div>')
+        body = (f'<main class="cl su rh" id="rehearsal"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("rehearsal.html")} · Rehearsal</span>'
+                '<h1>Rehearsal</h1><p class="lede">Reviews check the code against the plan. A rehearsal checks what the product does in the situations a user will meet, before the merge. '
+                'Every job picks a level, and level 0 costs nothing extra.</p></div></div></header>'
+                f'{ask}{story}'
+                f'<section class="csec ref" id="rules"><span class="ref-l">The details</span><div class="csh"><h2>The level is checked</h2><p>From the plan to the close.</p></div>{rules}</section>'
+                f'<section class="csec" id="what"><div class="csh"><h2>What to rehearse</h2><p>Where a wrong answer would only show in use.</p></div>{what}</section>'
+                f'<section class="csec" id="verdicts"><div class="csh"><h2>Three verdicts</h2><p>Scored separately, never averaged.</p></div>{verdicts}</section>'
+                f'<section class="csec" id="worlds"><div class="csh"><h2>Blind exams</h2><p>Nobody grades their own homework, here either.</p></div>{worlds}</section>'
+                f'<section class="csec" id="modes"><div class="csh"><h2>Who runs it</h2><p>The mode changes who does each step, never what is proved.</p></div>{modes}</section>'
+                f'<section class="csec" id="needs"><div class="csh"><h2>What it needs</h2><p>Said plainly, before you rely on it.</p></div>{needs}</section>'
+                f'{foot}</div></main>' + self.foot())
+        return self.page("Rehearsal · Topping Out", "Reviews check the code against the plan. A rehearsal checks what the product does in the situations a user will meet, before the merge. Every job picks a level, 0 to 3.",
+                         CLOUD_CSS + BURST_CSS + SUP_CSS + REH_CSS, "rehearsal.html", body,
+                         subs=[("#rules", "The level is checked"), ("#what", "What to rehearse"), ("#verdicts", "Three verdicts"),
+                               ("#worlds", "Blind exams"), ("#modes", "Who runs it"), ("#needs", "What it needs")])
+
     def superintendent(self) -> str:
         """The Superintendent: one session runs a whole board under a commission. Three ways to work, the six steps of a
         commission (every command copied from its source), what the grant covers and never covers (RULES.md, "A commission"),
@@ -9508,13 +9653,6 @@ class Site:
                  f'Proved: the binding, your words once per message, recovery after {C("/compact")}, and the order guard.</p></li>'
                  '<li><b>Without hooks</b><p>Another tool still works, by hand: the Superintendent writes each of your messages to the words log itself, '
                  'and after a compaction you paste the recovery prompt.</p></li></ul>')
-        levels = ('<ul class="blist">'
-                  '<li><b>0 &middot; normal checks</b><span>A deterministic check proves the whole requirement. The proof plan you already write, and it costs nothing extra; it needs a reason.</span></li>'
-                  '<li><b>1 &middot; focused blind exam</b><span>Plausible wording could hide a wrong reading, source or action: a blind exam on the product path, with neighbouring cases that need different behaviour.</span></li>'
-                  '<li><b>2 &middot; multi-turn rehearsal</b><span>Approval, time, identity, interruption or other systems change what is allowed: multi-turn cases across the services, with recorded state changes and controlled failures.</span></li>'
-                  '<li><b>3 &middot; design experiment</b><span>The architecture is still being chosen: a short, disposable experiment, then the chosen design is proved at level 1 or 2. Never release evidence.</span></li></ul>'
-                  '<p class="cwarn"><b>Every job</b><span>The deciding question: if this went live and failed, would we only find out by using it? If no, level 0. '
-                  f'Every plan records its level, with you, unattended or under a commission, and {C("/f-signoff")} refuses a close whose plan names none.</span></p>')
         board = ('<div class="bwh-f"><p class="brule"><b>The board page shows the commission</b> while it holds the board: who runs it and since when, each goal from its start to its target, '
                  'what needs you (first in Needs you), and the budgets. With no commission the page is exactly as before.</p>'
                  '<div class="bwhy"><p>A made-up shop&rsquo;s commission, mid-way: one merge held for you, one call waiting.</p>'
@@ -9533,7 +9671,9 @@ class Site:
                 f'<section class="csec" id="steps">{route}</section>'
                 f'<section class="csec" id="acts"><div class="csh"><h2>What the grant covers</h2><p>From the rules, act by act.</p></div>{acts}</section>'
                 f'<section class="csec" id="hooks"><div class="csh"><h2>One session, nothing to paste</h2><p>Hooks keep your words and put the recovery back after each compaction.</p></div>{tools}</section>'
-                f'<section class="csec" id="levels"><div class="csh"><h2>Rehearsal levels, for every job</h2><p>How much proof a job needs, picked in its plan.</p></div>{levels}</section>'
+                '<section class="csec" id="levels"><div class="csh"><h2>Rehearsal levels, for every job</h2><p>How much proof a job needs, picked in its plan.</p></div>'
+                '<p class="crule">Every job picks one, 0 to 3, whoever runs it. Under a commission the Superintendent picks it, and keeps the rehearsal decisions <code>REHEARSAL.md</code> section 10 gives it. '
+                '<a href="rehearsal.html">The levels, the rules and the evidence: Rehearsal &rarr;</a></p></section>'
                 f'<section class="csec" id="board"><div class="csh"><h2>Follow it on the board</h2><p>Generated from the commission&rsquo;s record.</p></div>{board}</section>'
                 f'{foot}</div></main>' + self.foot())
         return self.page("The Superintendent · Topping Out", "Give it a goal, and it runs your whole board toward it, job by job, by the full method. It merges each job itself, and stops only for the calls that are yours.",
@@ -9566,12 +9706,15 @@ class Site:
         body = (f'<main><div class="wrap"><header class="bhead"><span class="eyebrow">Sheet {sheet_no("board.html")}</span>'
                 '<div class="bt"><h1>Example board</h1><span class="bsyn">Synthetic data</span></div>'
                 '<p class="lede">Your project board: one file, <code>BOARD.json</code>, drawn as a fishbone by <code>/f-board</code> after every event. '
-                f'Below is a made-up shop a few weeks in, drawn by the real renderer. Every job, number and commit on it is invented.</p>'
+                f'Below is a made-up shop a few weeks in, drawn by the real renderer. Every job, number and commit on it is invented. '
+                'Switch it to the same shop under a commission to see the Superintendent on the board.</p>'
                 f'<ul class="bfig" aria-label="The example board, counted from its BOARD.json">{figs}</ul>'
                 '</header>'
                 f'<h2 class="bhow">How to read it <small>point at a card to light it up on the board</small></h2><ol class="bkeys">{keys}</ol>'
-                f'<div class="bframe"><div class="bfh"><span class="bfn">The board itself</span><span class="bfs">Synthetic data</span>'
-                f'<span class="bfv">{esc(fig["title"])} &middot; v{fig["version"]}</span><a href="{raw}">Open it full screen &#8599;</a></div>'
+                f'<div class="bframe"><div class="bfh"><span class="bfn">The board itself</span>'
+                f'<div class="bsw" role="group" aria-label="Which example" hidden><button type="button" aria-pressed="true" data-src="{raw}">Without a commission</button>'
+                f'<button type="button" aria-pressed="false" data-src="{RAW["commission"][0]}">Under a commission</button></div><span class="bfs">Synthetic data</span>'
+                f'<span class="bfv">{esc(fig["title"])} &middot; v{fig["version"]}</span><a class="bfo" href="{raw}">Open it full screen &#8599;</a></div>'
                 f'<iframe class="frame" id="boardframe" src="{raw}" title="Example project board, synthetic data"></iframe></div>'
                 '<section class="bev" id="events"><h2>What moves it</h2>'
                 '<p>Each change is one event: one command, one new version. The foreman runs every one of them; the hat shows whose word or whose check sets it off. '
@@ -9581,7 +9724,7 @@ class Site:
                 '<a href="skills/f-board.html">How /f-board keeps it &rarr;</a> <a href="raw/commission-board.html">The same board under a commission &#8599;</a></p>'
                 '<p class="btop"><b>When every job is merged or decided</b> the board tops out: it is frozen as the project&rsquo;s record, with a report '
                 'and three to five candidate next heads. You pick the next one. Under a commission the Superintendent never tops out a board: that waits for you.</p></section>'
-                '</div></main>' + self.foot() + BOARD_JS)
+                '</div></main>' + self.foot() + BOARD_JS + BOARD_SWITCH_JS)
         return self.page("Example board · Topping Out", "What a Topping Out project board looks like, and how to read it: a made-up project with synthetic data.",
                          BOARD_CSS, "board.html", body, subs=[("#boardframe", "The board itself"), ("#events", "What moves it")])
 
@@ -10161,7 +10304,7 @@ class Site:
         check = ('<section class="kc" id="check" aria-labelledby="kc-t"><div class="kc-h"><span class="al">Site induction</span><h2 id="kc-t">Kit check</h2>'
                  '<p>Tick what you already have.</p></div>'
                  f'<div class="kc-b"><div class="kc-bays">{bay_html}'
-                 '<p class="kc-note">The same three bays as the kit rack on the home page. <code>/f-setup</code> stops only if one of the first five is missing. '
+                 '<p class="kc-note">The same three bays as the kit rack on the home page. <code>/f-setup</code> stops only if the folder isn&rsquo;t a git repo, or git, Node, Python or Bash is missing. '
                  'It warns about Pi, Orca, Greptile and the OpenRouter key, and still finishes.</p></div>'
                  '<div class="kc-res"><div class="kc-ph"><span>Your pass</span></div><div class="kc-pb">'
                  f'<div class="kc-dyn"><div class="kc-k">Needed to start</div><div class="kc-count"><b class="kc-n">0</b><i> / {n_need}</i></div>'
@@ -11646,6 +11789,7 @@ def main() -> int:
     write("requirements.html", site.requirements())
     write("cloud.html", site.cloud())
     write("burst.html", site.burst())
+    write("rehearsal.html", site.rehearsal())
     write("superintendent.html", site.superintendent())
     write("about.html", site.about())
     for pid in sorted(site.built):

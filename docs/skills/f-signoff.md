@@ -27,7 +27,7 @@ Committing or pushing (the owner's word).
 ## It's working if
 
 - On a build job that isn't merged, it refuses and points to the PR instead.
-- Every row of the acceptance ledger is PASS. A row that isn't stops the close: there is no "close anyway".
+- Every requirement and verification row of the acceptance ledger is PASS. One that isn't stops the close: there is no "close anyway". A rehearsal row may read owed, listed for you.
 - It shows a drift audit, planned but not built against built but not planned. An empty table is the normal result.
 - The job file has moved to `foreman/completed-jobs/<YYYY-MM>/` and is gone from `foreman/jobs/`.
 - The last line reads `F-SIGNOFF: SIGNED OFF <archive path>`, followed by the end-game checklist.

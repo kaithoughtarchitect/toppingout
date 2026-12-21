@@ -10,6 +10,7 @@ Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/topping
 - [New here](https://toppingout.dev/start.html): New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.
 - [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the two crews, what the foreman, the builder, the master builder, the inspectors and you each do and never do, and the playbook each role follows.
 - [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, who does each one with either crew, and where you say OK.
+- [Rehearsal](https://toppingout.dev/rehearsal.html): Reviews check the code against the plan. A rehearsal checks what the product does in the situations a user will meet, before the merge. Every job picks a level, 0 to 3.
 - [The Superintendent](https://toppingout.dev/superintendent.html): Give it a goal, and it runs your whole board toward it, job by job, by the full method. It merges each job itself, and stops only for the calls that are yours.
 - [Your repo](https://toppingout.dev/repo.html): Every folder and file Topping Out adds to your repo, who writes each one and at which step of a job, and what stays out: your product code.
 - [Logbook](https://toppingout.dev/logbook.html): The Logbook: the three kinds of card, their life from a job's close to a firm rule, the skills that read and write them, and its files.

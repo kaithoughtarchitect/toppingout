@@ -139,7 +139,7 @@ def crew_page():
 FLOORS = [  # (floor label, what happens, the owner's word on this floor or "")
     ("Top", "<b>Topped out.</b> Lessons saved as cards, the board updated, the next job proposed in a fresh session.", ""),
     ("5", "<b>Pull request.</b> CI runs the whole suite; Greptile reviews up to three rounds, each finding fixed and re-checked.", "merge"),
-    ("4", "<b>Proof.</b> Tests before and after, mutation probes, and the acceptance ledger: every requirement PASS.", ""),
+    ("4", "<b>Proof.</b> Tests before and after, mutation probes, the rehearsal the plan picked, and the acceptance ledger: every requirement PASS.", ""),
     ("3", "<b>Inspection.</b> Nine lens inspectors, then an independent inspector from another model family.", ""),
     ("2", "<b>Frame.</b> Built test-first, one commit per task, each step checked on disk.", ""),
     ("1", "<b>Plan.</b> Written by the master builder (or the foreman), read cold by rival model families before any code.", ""),
@@ -148,6 +148,10 @@ FLOORS = [  # (floor label, what happens, the owner's word on this floor or "")
 
 
 def floors_page():
+    steps = (ROOT / "README.md").read_text(encoding="utf-8")
+    steps = steps[steps.index("## One job, from your side"):]
+    if "the rehearsal the plan picked" not in steps[:steps.index("\n## ")]:
+        raise SystemExit("readme_images: floor 4 says the rehearsal the plan picked, README \"One job, from your side\" doesn't")
     rows = "".join(
         f'<div class="fl{" top" if n == "Top" else ""}"><span class="n disp">{n}</span><p>{d}</p>'
         f'{f"<span class=q>&ldquo;{w}&rdquo;</span>" if w else ""}</div>' for n, d, w in FLOORS)
@@ -368,9 +372,52 @@ def superintendent_page():
 </div>"""
 
 
+# ---------------------------------------------------------------- 9 · rehearsal: the deciding question, the four levels, the pilot
+def rehearsal_page():
+    """Proof that matches the risk. Every sentence the picture shows is in README "Rehearsal" word for word (its alt text aside),
+    so a claim can't be drawn that the prose doesn't make."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    sec = text[text.index("## Rehearsal: proof that matches the risk"):]
+    sec = re.sub(r"<picture>.*?</picture>", "", sec[:sec.index("\n## ")], flags=re.S)
+    levels = [("0", "Normal checks", "A deterministic check proves the whole requirement", "no"),
+              ("1", "Focused blind exam", "Plausible wording could hide a wrong reading, source or action", ""),
+              ("2", "Multi-turn rehearsal", "Approval, time, identity, interruption or other systems change what is allowed", ""),
+              ("3", "Design experiment", "The architecture is still being chosen", "")]
+    first = "passed the plan check, the lens inspectors, the cross-family review and Greptile"
+    for fact in ["if this went live and failed, would we only find out by using it?", first, "failed the owner's live walk",
+                 "passed two clean runs in a row on blind exams"] + [t for _n, t, _d, _k in levels] + [d for _n, _t, d, _k in levels]:
+        if fact.lower() not in sec.lower():
+            raise SystemExit(f"readme_images: the Rehearsal picture says {fact!r}, README \"Rehearsal\" doesn't")
+    tiles = "".join(f'<div class="lv{" zero" if k else ""}"><span class="n disp">{n}</span><b class="disp">{t}</b><span>{d}</span></div>' for n, t, d, k in levels)
+    return f"""<style>
+.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 16px}}.top h1{{margin:0;font-size:44px;line-height:1}}
+.q{{background:#101316;color:#F4F4EF;border:2px solid var(--ink);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:20px 26px}}
+.q .lb{{display:block;font:700 12px/1 "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#FBB401;margin-bottom:10px}}
+.q b{{display:block;font-size:40px;line-height:1.02;text-wrap:balance}}
+.yn{{display:flex;flex-direction:column;gap:8px;font:700 14px/1 "Martian Mono",monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}}
+.yn span{{border:2px solid #F4F4EF;padding:9px 12px}}.yn span:last-child{{border-color:#FBB401;color:#FBB401}}
+.lvs{{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--ink);border-top:0;background:var(--panel)}}
+.lv{{padding:16px 18px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}}.lv:last-child{{border-right:0}}
+.lv .n{{font-size:46px;line-height:.9;color:#FBB401;-webkit-text-stroke:1.5px var(--ink)}}.lv.zero .n{{color:var(--panel)}}
+.lv b{{font-size:26px;line-height:1}}.lv span:last-child{{color:var(--ink2);font-size:15.5px}}
+.pilot{{display:grid;grid-template-columns:auto 1fr 1fr;margin-top:16px;border:2px solid var(--ink);background:var(--panel)}}
+.pilot>div{{padding:14px 18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px}}.pilot>div:first-child{{border-left:0;justify-content:center}}
+.pilot .k{{font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}}
+.pilot b{{font-size:17px}}.pilot .bad{{color:var(--stamp)}}.pilot .good{{color:var(--ok)}}
+</style>
+<div class="top"><h1 class="disp">Rehearsal</h1><span class="lbl">Proof that matches the risk</span></div>
+<div class="stripe"></div>
+<div class="q"><div><span class="lb">The deciding question</span><b class="disp">If this went live and failed, would we only find out by using it?</b></div>
+<div class="yn"><span>No &rarr; level 0</span><span>Yes &rarr; 1 to 3</span></div></div>
+<div class="lvs">{tiles}</div>
+<div class="pilot"><div><span class="k">In the pilot</span></div>
+<div><span class="k">The first build</span><b>Passed the plan check, the lens inspectors, the cross-family review and Greptile, then <span class="bad">failed the owner&rsquo;s live walk</span></b></div>
+<div><span class="k">Built by rehearsal</span><b>The same feature passed <span class="good">two clean runs in a row on blind exams</span></b></div></div>"""
+
+
 PAGES = {"receipt": receipt_page, "crew": crew_page, "floors": floors_page, "update": update_page,
          "memory": memory_page, "cycle": cycle_page, "burst": burst_page,
-         "superintendent": superintendent_page}
+         "superintendent": superintendent_page, "rehearsal": rehearsal_page}
 
 
 def chrome():

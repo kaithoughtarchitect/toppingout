@@ -32,6 +32,7 @@ const SHOTS = [
   ["cloud", "cloud.html", 286, 14, ""],
   ["burst", "burst.html", 286, 14, ""],
   ["superintendent", "superintendent.html", 286, 14, ""],
+  ["rehearsal", "rehearsal.html", 286, 14, ""],
 ];
 const W = 560, H = 900, SCALE = 1.5;
 const only = process.argv.slice(2);
