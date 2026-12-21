@@ -2754,6 +2754,45 @@ def example_board_figures() -> dict:
             "next": (nxt["id"], nxt["title"], rb.LABEL[rb.shown_state(nxt, by_id)]) if nxt else None}
 
 
+SUP_CSS = r"""
+/* Sheet: the Superintendent. The first screen answers what it is, who does what, when it stops for you and what it never
+   does, then the reference below it */
+.su .chead .lede{font-size:19px;line-height:1.45;max-width:60ch;color:var(--ink)}
+.deal{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1.25fr) 72px minmax(0,1fr);align-items:stretch;margin:28px 0 0}
+.dl-box{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
+.dl-box>header{padding:10px 14px 9px;border-bottom:2px solid var(--ink)}
+.dl-box h2{margin:0;font:800 27px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.dl-box small{display:block;margin-top:5px;font:600 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.dl-box.hv>header{background:#FBB401;color:#101316;border-bottom-color:#101316}.dl-box.hv small{color:#30363B}
+.dl-box ul{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:8px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.dl-box li{position:relative;padding-left:16px}.dl-box li::before{content:"";position:absolute;left:0;top:.48em;width:7px;height:7px;background:var(--ink)}
+.dl-go{position:relative;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.dl-go::before{content:"";position:absolute;left:0;right:8px;top:50%;border-top:2px solid var(--ink)}
+.dl-go::after{content:"";position:absolute;right:0;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
+.dl-go span{position:relative;padding:2px 4px;background:var(--ground);font:600 9.5px/1.35 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);text-align:center}
+.glance{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:28px 0 0}
+.glance section{border:2px solid var(--ink);background:var(--panel);min-width:0}
+.glance h2{margin:0;padding:10px 14px 9px;border-bottom:2px solid var(--ink);font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+.gl-no h2{background:#101316;color:#F4F4EF}
+.glance ul{list-style:none;margin:0;padding:12px 14px 8px;display:grid;gap:7px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.glance li{position:relative;padding-left:20px}.glance li b{color:var(--ink);font-weight:600}
+.gl-stop li::before{content:"";position:absolute;left:1px;top:.4em;width:9px;height:9px;border:2px solid var(--ink);border-radius:50%}
+.gl-no li::before{content:"\00D7";position:absolute;left:0;top:-.08em;font:800 19px/1 "Public Sans",sans-serif;color:#C42B1C}
+:root[data-theme="dark"] .gl-no li::before{color:#FF6B5B}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gl-no li::before{color:#FF6B5B}}
+.glance p{margin:0;padding:0 14px 12px;font-size:13.5px;line-height:1.4;color:var(--ink-3)}
+.gl-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:24px 0 0}
+.su .gl-go a.btn{padding:12px 15px;background:#101316;color:#FBB401;border:2px solid var(--ink);box-shadow:3px 3px 0 #FBB401;text-decoration:none;font:700 12px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.su .gl-go a.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #FBB401}
+.gl-go span{max-width:60ch;font-size:14px;line-height:1.45;color:var(--ink-3)}
+.su .csec.ref{margin-top:64px;padding-top:18px;border-top:2px dashed var(--line)}
+.su .ref-l{display:block;margin:0 0 10px;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:900px){.deal{grid-template-columns:minmax(0,1fr)}.dl-go{height:46px}
+ .dl-go::before{left:50%;right:auto;top:0;bottom:9px;border-top:0;border-left:2px solid var(--ink)}
+ .dl-go::after{left:50%;right:auto;top:auto;bottom:0;margin:0 0 0 -5px;border:6px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+ .dl-go span{margin-bottom:6px}.glance{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.su .gl-go a.btn:hover{transform:none}}
+"""
+
 CLOUD_CSS = r"""
 /* Sheet 11, Cloud setup: two machines on one private line, the kit, the route (SETUP.md section 8b, step for step), the first night */
 .cl .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
@@ -9369,6 +9408,39 @@ class Site:
                 f'<li><b>Unattended</b><span>{C("/goal autonomous run")} for one job, {C("/goal night shift")} for a list. Each job runs to the merge, and any stop waits for you.</span></li>'
                 f'<li><b>A commission</b><span>{C("/f-commission &lt;the goal&gt;")}, then one grant line. One session, the Superintendent, runs the rest of the board toward the goal, '
                 'merges each job itself, adds or splits jobs within its charter, and checks in when it needs you. You walk the result at the end.</span></li></ul>')
+        deal = ('<div class="deal">'
+                '<section class="dl-box"><header><h2>You start it</h2><small>Once</small></header><ul>'
+                f'<li>Name the goal: {C("/f-commission &lt;the goal&gt;")}</li>'
+                '<li>Answer at most four questions: the measure, the budgets, when to check in, and what you keep for yourself</li>'
+                '<li>Paste the one grant line it prints</li></ul></section>'
+                '<div class="dl-go" aria-hidden="true"><span>One line</span></div>'
+                '<section class="dl-box hv"><header><h2>It runs the board</h2><small>One session, until done or stopped</small></header><ul>'
+                '<li>Every job by the full method: site walk, plan, plan check, builder, both inspections, Greptile</li>'
+                '<li>Merges each job itself, once all of them pass</li>'
+                '<li>Adds or splits jobs within the charter</li>'
+                '<li>Hooks carry it across compactions in Claude Code, Codex and agy</li></ul></section>'
+                '<div class="dl-go" aria-hidden="true"><span>It asks</span></div>'
+                '<section class="dl-box"><header><h2>You finish it</h2><small>When asked, and at the end</small></header><ul>'
+                '<li>Answer each check-in: one card, with the evidence and a recommendation</li>'
+                '<li>Walk the whole goal on the real product</li>'
+                '<li>Pick the board&rsquo;s next head</li></ul></section></div>')
+        glance = ('<div class="glance">'
+                  '<section class="gl-stop"><h2>It stops and asks you</h2><ul>'
+                  '<li><b>A product decision</b>, or a change to an accepted decision record</li>'
+                  '<li><b>A security-class finding</b></li>'
+                  '<li><b>Half of either budget</b> spent, then each further quarter</li>'
+                  '<li><b>No progress on a goal</b> after the number of jobs the charter sets</li>'
+                  '<li><b>The board grown</b> by more jobs than the charter allows</li>'
+                  '<li><b>A finding it would defer</b>: that job&rsquo;s merge waits for your answer</li></ul>'
+                  '<p>It stops only that line of work, and carries on with what doesn&rsquo;t depend on your answer.</p></section>'
+                  '<section class="gl-no"><h2>It never</h2><ul>'
+                  '<li><b>Deploys to production</b>, or touches a live customer account or real customer data</li>'
+                  '<li><b>Spends past a budget</b>, or raises one: a reached budget is a stop</li>'
+                  '<li><b>Changes its charter</b>: a change is yours, with a new grant line</li>'
+                  '<li><b>Removes or merges jobs</b>, or tops out the board</li>'
+                  '<li><b>Force-pushes</b>, or runs a fourth Greptile round</li></ul></section></div>'
+                  '<p class="gl-go"><a class="btn" href="raw/commission-board.html">Open the example board &#8599;</a>'
+                  '<span>A made-up shop, mid-way through a commission. New and marked experimental: it needs a board, and Claude Code, Codex or agy; another tool works by hand.</span></p>')
         steps = [
             ("Draft the charter", "Charter", "Once the board exists. The job-close card offers it as option D.",
              [P("Name the goal in one sentence:") + plate("/f-commission <the goal, in one sentence>"),
@@ -9403,9 +9475,7 @@ class Site:
             f'<div class="cs-ok"><div class="cs-in"><h4><i>{tick}</i>Worked when</h4>{ok}</div></div></li>'
             for i, (title, _short, lead, parts, warn, ok) in enumerate(steps, 1))
         route = ('<div class="crh"><div class="crh-t"><h2>A commission, start to end <small>' + f'{n} steps' + '</small></h2></div>'
-                 '<div class="crh-k"><div><span class="lab">Key &middot; what each plate is</span><ul class="ckey">'
-                 '<li><span class="ctag pc">You type it</span>in a foreman session</li><li><span class="ctag file">It prints</span>what a step ends with</li></ul></div>'
-                 '<div><span class="lab">What is new</span><p class="crule"><b>One session across many jobs</b>, merging each one, and adding or splitting jobs within a charter. Every check inside a job is the one every job already runs.</p></div></div></div>'
+                 '</div>'
                  f'<ol class="cr-strip" aria-label="The {n} steps">{strip}</ol><ol class="csteps">{steps_html}</ol>')
         acts = ('<div class="bup"><section class="go"><h3>Covered</h3><ul>'
                 '<li>Starting each next job, once the one before is merged.</li>'
@@ -9424,13 +9494,6 @@ class Site:
                 '<li>A production deploy, a live customer account or real customer data.</li></ul></section></div>'
                 f'<p class="cwarn"><b>Pinned</b><span>The grant names the charter&rsquo;s commit. Before using it, and after every compaction, '
                 'the Superintendent checks the file against that commit: a difference is a stop.</span></p>')
-        checkins = ('<ul class="ctips">'
-                    '<li><b>A product decision</b><p>Or a change to an accepted decision record. Product intent is yours.</p></li>'
-                    '<li><b>A security-class finding</b><p>The method already stops on one.</p></li>'
-                    '<li><b>Half of either budget</b><p>Then each further quarter, so you see the burn before it is gone.</p></li>'
-                    '<li><b>No progress on a goal</b><p>After the number of jobs the charter sets: the approach may be wrong, not the jobs.</p></li>'
-                    '<li><b>The board has grown</b><p>By more jobs than the charter allows since the grant. Scope growth is yours to accept.</p></li>'
-                    '<li><b>A finding it would defer</b><p>The job is held before its merge until you accept or send back each one.</p></li></ul>')
         tools = ('<ul class="bag">'
                  f'<li><b>Claude Code</b><p>Hooks in {C(".claude/settings.local.json")}. Proved: the binding, your words, recovery after a resume and after {C("/compact")}, '
                  'the summary kept for the drift check, and the order guard.</p></li>'
@@ -9457,22 +9520,19 @@ class Site:
                 '<section class="cmore"><h2>The source</h2><p>This sheet follows the Superintendent&rsquo;s Playbook, the commission in the rules, and the hooks&rsquo; README.</p>'
                 f'<a href="{esc(src_url)}">Read the Superintendent&rsquo;s Playbook &#8599;</a></section></div>')
         body = (f'<main class="cl su" id="superintendent"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("superintendent.html")} · The Superintendent</span>'
-                '<h1>The Superintendent</h1><p class="lede">Give one session a goal for a whole board. It runs each job as its foreman, by the method in full, '
-                'merges each job itself once every gate and review has passed, and checks in with one card when it needs you. '
-                'You approve its charter, answer its check-ins, and walk the result at the end.</p></div>'
-                '<ul class="cstat" aria-label="At a glance"><li><b>1</b><span>Line you paste<br>to start</span></li><li><b>4</b><span>Questions,<br>at most</span></li>'
-                '<li class="hv"><b>3</b><span>Tools with<br>its hooks</span></li></ul></div></header>'
-                f'<section class="csec" id="ways"><div class="csh"><h2>Three ways to work</h2><p>The same checks in every job. What changes is who gives the words.</p></div>{ways}</section>'
+                '<h1>The Superintendent</h1><p class="lede">Give it a goal, and it runs your whole board toward it, job by job, by the full method. '
+                'It merges each job itself, and stops only for the calls that are yours.</p></div></div></header>'
+                f'{deal}{glance}'
+                f'<section class="csec ref" id="ways"><span class="ref-l">The details</span><div class="csh"><h2>Three ways to work</h2><p>The same checks in every job. What changes is who gives the words.</p></div>{ways}</section>'
                 f'<section class="csec" id="steps">{route}</section>'
                 f'<section class="csec" id="acts"><div class="csh"><h2>What the grant covers</h2><p>From the rules, act by act.</p></div>{acts}</section>'
-                f'<section class="csec" id="checkin"><div class="csh"><h2>When it checks in</h2><p>It stops only that line of work, and asks.</p></div>{checkins}</section>'
                 f'<section class="csec" id="hooks"><div class="csh"><h2>One session, nothing to paste</h2><p>Hooks keep your words and put the recovery back after each compaction.</p></div>{tools}</section>'
                 f'<section class="csec" id="levels"><div class="csh"><h2>Rehearsal levels, for every job</h2><p>How much proof a job needs, picked in its plan.</p></div>{levels}</section>'
                 f'<section class="csec" id="board"><div class="csh"><h2>Follow it on the board</h2><p>Generated from the commission&rsquo;s record.</p></div>{board}</section>'
                 f'{foot}</div></main>' + self.foot())
         return self.page("The Superintendent · Topping Out", "Give one session a goal for a whole board: it runs each job as its foreman, merges each one, and checks in when it needs you.",
-                         CLOUD_CSS + BURST_CSS, "superintendent.html", body,
-                         subs=[("#ways", "Three ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"), ("#checkin", "Check-ins"),
+                         CLOUD_CSS + BURST_CSS + SUP_CSS, "superintendent.html", body,
+                         subs=[("#ways", "Three ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"),
                                ("#hooks", "The hooks"), ("#levels", "Rehearsal levels"), ("#board", "The board")])
 
     def board(self) -> str:
