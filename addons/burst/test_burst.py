@@ -189,6 +189,55 @@ class Files(Tmp):
         with self.assertRaisesRegex(RuntimeError, "refusing to send db.sqlite"):
             bf.pack(m, ["db.sqlite"], settings(), {})
 
+    def test_a_file_a_test_names_goes_though_its_folder_is_skipped_and_only_that_file(self):
+        test = ("import os\nfrom pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n\ndef test_reads():\n"
+                "    for name in ('index.html', 'card.css'):\n        assert (ROOT / f'foreman/designs/page/{name}').read_text()\n"
+                "    assert (ROOT / 'foreman' / 'designs' / 'joined.svg').is_file()\n    assert Path('foreman/designs/' + 'added.txt').is_file()\n"
+                "    assert os.path.exists(os.path.join(ROOT, 'foreman', 'designs', 'os-joined.js'))\n    assert Path('scratch/whole.txt').is_file()\n")
+        beside = "from pathlib import Path\n\ndef test_reads():\n    assert (Path(__file__).parent / '../../foreman/designs/beside.md').is_file()\n"
+        named = {"foreman/designs/page/index.html", "foreman/designs/page/card.css", "foreman/designs/joined.svg", "foreman/designs/added.txt",
+                 "foreman/designs/os-joined.js", "foreman/designs/beside.md", "scratch/whole.txt"}
+        others = {"foreman/designs/page/unnamed.css", "foreman/designs/other/big.html", "scratch/unnamed.txt", "foreman/jobs/a.md"}
+        root = self.repo({**{f: "x\n" for f in named | others}, "tests/test_design.py": test, "tests/unit/test_beside.py": beside, "conftest.py": "P = 'foreman/jobs/a.md'\n"})
+        m = bf.collect(root, settings())
+        self.assertEqual(set(m.named), named | {"foreman/jobs/a.md"})          # a conftest.py counts as a test file
+        self.assertLessEqual(named, set(m.files))
+        self.assertEqual({m.left_out.get(f) for f in others - {"foreman/jobs/a.md"}}, {"skip"})     # never the folder around a named file
+        with tarfile.open(fileobj=io.BytesIO(bf.pack(m, m.files, settings(), {})), mode="r:gz") as tf:
+            self.assertLessEqual(named, set(tf.getnames()))
+        with self.assertRaisesRegex(RuntimeError, "refusing to send scratch/unnamed.txt: skip"):
+            bf.pack(m, ["scratch/unnamed.txt"], settings(), {})
+
+    def test_a_test_never_brings_a_secret_local_data_or_what_the_owner_keeps_home(self):
+        stays = {".env": "secret", "foreman/.env": "secret", "foreman/server.pem": "secret", "foreman/auth.json": "secret", "foreman/prod.env": "secret",
+                 "foreman/.secrets/t.txt": "secret", "foreman/dump.sqlite": "local data", "foreman/clip.mp4": "local data",
+                 "foreman/__pycache__/x.pyc": "cache", "foreman/closed/x.md": "never_upload", "private/x.md": "never_upload"}
+        test = f"NAMES = {[*stays, 'foreman/ok.md']!r}\nP = ROOT / 'foreman' / '.env'\nQ = f'foreman/{{NAME}}'\nNAME = 'server.pem'\n"
+        root = self.repo({**{f: "K=1\n" for f in stays}, "foreman/ok.md": "x\n", "tests/test_names.py": test})
+        s = settings(never_upload=["foreman/closed/", "private/"])
+        m = bf.collect(root, s)
+        self.assertEqual(set(m.named), {"foreman/ok.md"})
+        self.assertEqual({f: m.left_out.get(f) for f in stays}, stays)
+        self.assertEqual(set(m.files), {"foreman/ok.md", "tests/test_names.py"})
+        for f in stays:
+            with self.assertRaisesRegex(RuntimeError, f"refusing to send {f}"):
+                bf.pack(m, [f], s, {})
+
+    def test_only_test_files_that_are_sent_name_files_and_a_run_time_name_is_not_guessed(self):
+        listing = ("import os\nfrom names import NAME\n\ndef test_all():\n    for name in os.listdir('foreman/designs'):\n"
+                   "        open(f'foreman/designs/{name}').close()\n    open('foreman/designs/' + NAME).close()\n"
+                   "    assert 'see [the page](foreman/designs/c.html) for more'\n")
+        root = self.repo({**{f"foreman/designs/{n}.html": "x\n" for n in "abcde"}, "src/app.py": "P = 'foreman/designs/a.html'\n",
+                          "tests/names.py": "NAME = 'b.html'\n", "tests/test_listing.py": listing,
+                          "tests/test_broken.py": "P = 'foreman/designs/d.html'\ndef broken(:\n",
+                          "foreman/tests/test_record.py": "P = 'foreman/designs/e.html'\n"})
+        m = bf.collect(root, settings())
+        self.assertEqual((set(m.named), [f for f in m.files if f.startswith("foreman/")]), (set(), []))
+        m = bf.collect(root, settings(skip=["foreman/d*"]))                    # now foreman/tests/ is sent, so its test names a file
+        self.assertEqual(set(m.named), {"foreman/designs/e.html"})
+        self.put("repo/tests/test_more.py", "P = 'foreman/designs/a.html'\n")       # a test file git doesn't hold yet counts too
+        self.assertEqual(set(bf.collect(root, settings(skip=["foreman/d*"])).named), {"foreman/designs/a.html", "foreman/designs/e.html"})
+
     def test_settings_are_strict(self):
         for bad in ({"machinez": 2}, {"machines": 0}, {"machines": "25"}, {"skip": "foreman/"}, {"env": {"MY_API_KEY": "x"}}, {"env": {"A B": "x"}},
                     {"project": "My Shop"}, {"install": ["a\nb"]}, {"keep_local_env": ["x;y"]}, {"slow_paths": ["../other"]},
@@ -329,6 +378,22 @@ class Report(unittest.TestCase):
         bp.check_whole(parts, False)
         self.assertEqual(bp.exit_code(parts), 5)
         self.assertIn("no tests ran", bp.report(parts, 5, 1, 1, "h").splitlines()[-1])
+
+    def test_a_missing_file_that_skip_kept_here_is_named(self):
+        text = ("E   FileNotFoundError: [Errno 2] No such file or directory: '/work/foreman/designs/index.html'\n"
+                "E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/work_run/scratch/gate.txt'\n"
+                "E   FileNotFoundError: [Errno 2] No such file or directory: 'foreman/relative.css'\n"
+                "E   FileNotFoundError: [Errno 2] No such file or directory: '/work/src/missing.py'\n"
+                "E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-0/t0/scratch/x.json'\n"
+                "E   FileNotFoundError: [Errno 2] No such file or directory: '/work/foreman/.env'\n=== 1 failed, 1 passed in 0.50s ===")
+        parts = [part(1, 1, ["a", "b"], text=text)]
+        left = bp.left_here(parts, settings())
+        self.assertEqual(left, ["foreman/designs/index.html", "foreman/relative.css", "scratch/gate.txt"])
+        self.assertEqual(bp.left_here([part(1, 1, ["a"], text="No such file or directory: 'jobs/a.md'")], settings(), "foreman"), ["foreman/jobs/a.md"])
+        out = bp.report(parts, 1, 3, 9, "h", left)
+        self.assertIn('"skip" keeps on this machine, so the error happens only in the cloud', out)
+        self.assertTrue(out.endswith("===== 1 failed, 1 passed in 3.00s =====\n"), out)       # pytest's closing line stays last
+        self.assertNotIn("only in the cloud", bp.report(parts, 1, 3, 9, "h"))
 
     def test_a_test_no_machine_ran_is_never_a_pass(self):
         for parts in ([part(1, 0, ["a"]), part(2, 0, ["c"])], [part(1, 0, ["a", "b"]), part(2, 0, ["b"])],

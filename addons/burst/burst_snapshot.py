@@ -146,6 +146,8 @@ def show_files(root: Path, s: Settings, everything: bool) -> int:
     untracked = sorted(set(m.files) - m.tracked)
     if untracked:
         print(f"of these, {len(untracked)} aren't in git yet: " + ", ".join(untracked[:10]) + (" ..." if len(untracked) > 10 else ""))
+    if m.named:
+        print(f"of these, {len(m.named)} are in a skipped folder and go because a test names them: " + ", ".join(sorted(m.named)[:10]) + (" ..." if len(m.named) > 10 else ""))
     print("stays on this machine: everything git ignores, and:")
     why: dict = {}
     for f, reason in m.left_out.items():

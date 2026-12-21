@@ -15,6 +15,7 @@ What changed for a project that upgrades, newest first. `/f-setup` shows the ent
 - **`SETUP.md`'s repo tree lists a commission's files** (`foreman/commissions/<slug>/`: the charter, its record, your words) and the Superintendent's hooks for each tool; it no longer says the package ships no hooks.
 - **`OVERRIDES.md`:** under a commission the Superintendent is the foreman; a finding it would defer holds that job's merge for you; `plan-validator` and `lens-tests` check the plan's rehearsal level.
 - **The README** gives the Superintendent and rehearsal a section and a picture each, puts the four ways to run the work in one table, and corrects site rule 6: a grant never covers messages.
+- **Burst sends the files a test reads, even under a skipped folder.** A test that opened a file under a folder Burst leaves out failed only in the cloud. Burst now reads the test files and sends the existing files they name, when the skip list was the only reason the file stayed home; secrets and `never_upload` still never go. A cloud run that fails on a missing left-out file now says so (`addons/burst/README.md`).
 
 ## 2026-12-16
 

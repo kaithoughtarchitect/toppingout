@@ -5,17 +5,21 @@ Three rules decide every file, in this order:
   2. never, unless "allow_data" names it: databases, dumps and media (local data more often than test data)
   3. the owner's two lists: "never_upload" (never), and "skip" (left out to keep the upload small: by default the
      records, foreman/, work-sessions/ and scratch/; except a text
-     file that a page under docs/ links to, so a test that checks the docs' links still passes)
+     file that a page under docs/ links to, so a test that checks the docs' links still passes; and except a file
+     that a test names, so a test that reads it finds it in the cloud too: see tests_name)
 These rules go by name and place. None reads a file's text, so a key typed inside a code file would go along.
 In a git repo only tracked files and untracked files git doesn't ignore are looked at, so an ignored file never goes.
 """
 from __future__ import annotations
 
+import ast
+import bisect
 import fnmatch
 import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import stat
 import subprocess
@@ -49,6 +53,8 @@ DATA_EXTS = (
 )
 LINKED_EXTS = {".csv", ".json", ".md", ".mjs", ".py", ".sh", ".sql", ".toml", ".ts", ".txt", ".yaml", ".yml"}
 LINK = re.compile(r"\]\(([^)\s]+)")
+PATH_CALLS = {"Path", "PurePath", "PurePosixPath", "join", "joinpath"}     # calls that join their arguments into a path
+MAX_NAMED = 300                         # a longer text in a test is prose, not a path
 # text in the exact format of a real key, for the owner to look at before the yes (the rules above go by name, not
 # text). Each pattern's group is the random part: a test's made-up key ("sk-CANARY-...") is neither long nor random enough.
 KEY_SHAPES = tuple(re.compile(p) for p in (
@@ -266,9 +272,10 @@ class Manifest:
     is_git: bool
     files: dict                                         # path -> file mode
     left_out: dict                                      # path -> why
-    linked: frozenset                                   # files under "skip" that go along because a docs page links to them
+    linked: frozenset                                   # files under "skip" that go along: a docs page links to them, or a test names them
     tracked: frozenset
     to_lf: frozenset                                    # text this Windows checkout holds with CRLF and git stores with LF
+    named: frozenset = frozenset()                      # the ones of "linked" that a test names
 
     def content(self, rel: str) -> bytes:
         """The bytes to send: what a Linux checkout would hold, or a script from a Windows one couldn't even start."""
@@ -329,6 +336,96 @@ def docs_links(root: Path, paths: set) -> set:
     return found
 
 
+def _path_parts(node: ast.AST) -> list:
+    """A path as a test writes it, in parts: the text that is written out, and None for each part worked out at run time."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    if isinstance(node, ast.JoinedStr):                 # f"docs/{name}"
+        return [v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else None for v in node.values]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Div, ast.Add)):     # ROOT / "docs" / name, "docs/" + name
+        return [*_path_parts(node.left), *(["/"] if isinstance(node.op, ast.Div) else []), *_path_parts(node.right)]
+    if isinstance(node, ast.Call) and node.args and not node.keywords:              # os.path.join(ROOT, "docs", name), Path("docs", name)
+        f = node.func
+        name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else ""
+        if name in PATH_CALLS and not (isinstance(f, ast.Attribute) and isinstance(f.value, ast.Constant)):     # never ", ".join(...)
+            parts = _path_parts(f.value) if name == "joinpath" and isinstance(f, ast.Attribute) else []
+            for arg in node.args:
+                parts += (["/"] if parts else []) + _path_parts(arg)
+            return parts
+    return [None]
+
+
+def _shape(parts: list) -> tuple:
+    """Those parts with written-out neighbours joined and a start worked out at run time (ROOT / ...) dropped; () when it can't be a path."""
+    out: list = []
+    for part in parts:
+        if part is not None and out and out[-1] is not None:
+            out[-1] += part
+        elif part is not None or (out and out[-1] is not None):
+            out.append(part)
+    if out:
+        out[0] = clean(out[0]).lstrip("/")
+        out = [re.sub(r"/+", "/", p.replace("\\", "/")) if p else p for p in out if p != ""]
+    text = "".join(p for p in out if p)
+    return tuple(out) if out and out[0] and "\n" not in text and len(text) <= MAX_NAMED else ()
+
+
+def names_in(source: str) -> tuple:
+    """(every short text a test file holds, every path shape it builds). Raises what ast.parse raises."""
+    texts, shapes = set(), set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if node.value and "\n" not in node.value and len(node.value) <= MAX_NAMED:
+                texts.add(node.value.replace("\\", "/").strip("/"))
+        elif not isinstance(node, (ast.JoinedStr, ast.BinOp, ast.Call)):
+            continue
+        shape = _shape(_path_parts(node))
+        if shape:
+            shapes.add(shape)
+    return texts, shapes
+
+
+def tests_name(root: Path, paths: Iterable[str], s: Settings) -> set:
+    """Files under "skip" that a test names, so a test that reads one finds it in the cloud too.
+
+    A test names a file when its source writes the path out, from the repo's root or from the test's own folder: as one
+    text ("records/a/b.html"), or joined (ROOT / "records" / "b.html", os.path.join, Path, "+"). A part worked out at
+    run time (f"records/a/{name}", folder / name) counts only when the whole path is a file here and each such part is a
+    text of that same test file. Only test files that are sent themselves are read. Only the named files go, never
+    the folder around them, and "skip" is the only rule this beats: a secret, local data or never_upload stays here.
+    """
+    paths = list(paths)
+    may = sorted(p for p in paths if refusal(p, s) == "skip")
+    if not may:
+        return set()
+    known, found = set(may), set()
+    plain = all(p.endswith("/") and not re.search(r"[*?\[]", p) for p in s.skip)
+    words = [clean(p).rstrip("/").rsplit("/", 1)[-1].lower() for p in s.skip]      # a path into a skipped folder spells the folder's name
+    for rel in paths:
+        name = rel.rsplit("/", 1)[-1]
+        if not rel.endswith(".py") or not (name == "conftest.py" or any(fnmatch.fnmatch(name, p) for p in s.test_files)) or refusal(rel, s):
+            continue
+        try:
+            source = (root / rel).read_text(encoding="utf-8", errors="ignore")
+            if plain and not any(w in source.lower() for w in words):
+                continue
+            texts, shapes = names_in(source)
+        except (OSError, SyntaxError, ValueError, RecursionError):      # a file Python can't read names nothing
+            continue
+        for shape in shapes:
+            if None not in shape:
+                found |= {p for p in (posixpath.normpath(shape[0]), posixpath.normpath(posixpath.join(posixpath.dirname(rel), shape[0]))) if p in known}
+                continue
+            whole = re.compile("".join("(.+)" if p is None else re.escape(p) for p in shape))
+            at = bisect.bisect_left(may, shape[0])
+            while at < len(may) and may[at].startswith(shape[0]):
+                hit = whole.fullmatch(may[at])
+                if hit and all(g.strip("/") in texts for g in hit.groups()):
+                    found.add(may[at])
+                at += 1
+    return found
+
+
 def link_target_ok(root: Path, path: Path, s: Settings) -> bool:
     """A link may go only when it leads to a file inside the repo that could go by itself."""
     try:
@@ -359,7 +456,8 @@ def collect(cwd: Path, s: Settings) -> Manifest:
         paths = sorted(set(_git_paths(root, "ls-files", "-co", "--exclude-standard", "-z")) - set(_git_paths(root, "ls-files", "-d", "-z")))
     else:
         paths = _plain_paths(root)
-    linked = docs_links(root, set(paths))
+    named = tests_name(root, paths, s)
+    linked = docs_links(root, set(paths)) | named
     files, left = {}, {}
     for rel in paths:
         why = refusal(rel, s, linked) or folder_link(root, rel, s, linked)
@@ -375,7 +473,8 @@ def collect(cwd: Path, s: Settings) -> Manifest:
         files[rel] = modes.get(rel, 0o755 if runs else 0o644)
     if not is_git and sum((root / r).stat().st_size for r in files) > MAX_PLAIN_BYTES:
         raise BurstError(f"{root} isn't a git repo and is too big for a fixture: Burst sends a git repo")
-    return Manifest(root, is_git, files, left, frozenset(linked & set(files)), frozenset(modes), _crlf_only_here(root) if is_git else frozenset())
+    return Manifest(root, is_git, files, left, frozenset(linked & set(files)), frozenset(modes), _crlf_only_here(root) if is_git else frozenset(),
+                    frozenset(named & set(files)))
 
 
 def digests(m: Manifest) -> dict:

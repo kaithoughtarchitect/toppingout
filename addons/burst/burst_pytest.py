@@ -29,9 +29,9 @@ from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from burst_cloud import (META_DIR, Fleet, Payload, active_snapshot, client, env_prefix, package_check, payload_for, prepare,  # noqa: E402
+from burst_cloud import (META_DIR, RUN, WORK, Fleet, Payload, active_snapshot, client, env_prefix, package_check, payload_for, prepare,  # noqa: E402
                          say, snapshot_meta, stop_on_signal, write_whole)
-from burst_files import CACHE_PARTS, SETTINGS, BurstError, Settings, find_root, listed, load_settings, plain_output, read_text, require_yes, section  # noqa: E402
+from burst_files import CACHE_PARTS, SETTINGS, BurstError, Settings, clean, find_root, listed, load_settings, plain_output, read_text, refusal, require_yes, section  # noqa: E402
 
 DONE, CLOUD_FAILED, LOCAL = 0, 75, 76
 FEW = 4                                 # fewer test files than this: starting machines costs more than it saves
@@ -359,7 +359,24 @@ def counted(p: Part) -> dict:
     return out
 
 
-def report(parts: Sequence[Part], code: int, wall: float, machine_s: float, head: str) -> str:
+MISSING = re.compile(r"No such file or directory: '([^'\n]+)'")
+
+
+def left_here(parts: Sequence[Part], s: Settings, sub: str = "") -> list:
+    """The files a cloud run didn't find because "skip" kept them on this machine: that failure is the upload's, not the code's."""
+    found = set()
+    for raw in MISSING.findall("\n".join(p.output for p in parts)):
+        path = raw.replace("\\", "/")
+        inside = next((path[len(d) + 1:] for d in (WORK, RUN) if path.startswith(d + "/")), None)
+        if inside is None and path.startswith("/"):
+            continue                                    # a temp folder, or somewhere else on the machine
+        rel = clean(inside if inside is not None else f"{sub}/{path}" if sub else path)
+        if refusal(rel, s) == "skip":
+            found.add(rel)
+    return sorted(found)
+
+
+def report(parts: Sequence[Part], code: int, wall: float, machine_s: float, head: str, left: Sequence[str] = ()) -> str:
     """One output for the whole run. It ends with pytest's own closing line, so every reader of a pytest output reads it right."""
     lines, totals = [head], {}
     for p in sorted(parts, key=lambda x: x.number):
@@ -369,6 +386,9 @@ def report(parts: Sequence[Part], code: int, wall: float, machine_s: float, head
         for word, n in counted(p).items():
             totals[word] = totals.get(word, 0) + n
         lines += [f"===== PART {p.number} of {len(parts)} (exit {p.exit_code}) =====", text]
+    if left:
+        lines.append("[burst] these missing files are in a folder \"skip\" keeps on this machine, so the error happens only in the cloud "
+                     "(write the file's path out in the test and it is sent, or take the folder out of \"skip\"): " + ", ".join(left))
     lines.append(f"===== BURST SUMMARY: {len(parts)} machines, {machine_s:.0f}s of machine time =====")
     body = ", ".join(f"{totals[w]} {'error' if w == 'errors' and totals[w] == 1 else w}"
                      for w in ("failed", "passed", "skipped", "xfailed", "xpassed", "errors") if totals.get(w)) or "no tests ran"
@@ -426,7 +446,7 @@ async def burst(args: argparse.Namespace, s: Settings, pytest_args: Sequence[str
             fresh.update(d.ran.get("times", {}))
         write_whole(state / ".burst-times.json", json.dumps(fresh, sort_keys=True))
     head = f"[burst] {parts} machines x {s.workers} workers, {p.sent} file(s) sent, snapshot {s.snapshot}"
-    return report(done, code, wall, fleet.seconds, head), code
+    return report(done, code, wall, fleet.seconds, head, left_here(done, s, p.sub)), code
 
 
 async def guarded(args: argparse.Namespace, s: Settings, pytest_args: Sequence[str]) -> tuple:

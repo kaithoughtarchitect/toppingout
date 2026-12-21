@@ -47,8 +47,12 @@ A run only counts when every machine finished and the parts add up to the whole 
 - Secrets, tracked or not: `.env` files and names ending in `.env`, such as `prod.env` (except examples: `.env.example`, `prod.env.sample`), keys and certificates, `auth.json`, cloud credentials.
 - Local databases, media and caches. A test that needs a small fixture database: name it in `allow_data`.
 - Links that lead out of the repo or to any of these.
-- Your job records (`foreman/`, `work-sessions/`, `scratch/`), except a page that your `docs/` link to. On one project the day folders were 914 MB of the 980.
+- Your job records (`foreman/`, `work-sessions/`, `scratch/`) and any other folder in `skip`, with two exceptions: a page that your `docs/` link to, and a file that a test names (below). On one project the day folders were 914 MB of the 980.
 - Anything you list in `never_upload`.
+
+**A file a test names goes, even from a skipped folder,** so a test that reads it passes in the cloud as it does here. A test names a file when a test file or `conftest.py` that is itself sent writes the path out, from the repo's root or from the test's own folder: as one text (`"foreman/designs/page.html"`), or joined (`ROOT / "foreman" / "designs" / "page.html"`, `os.path.join`, `+`). A part worked out when the test runs (`f"foreman/designs/{name}"`) counts only when the whole path is a file in the repo and each such part is a text in that same test file, as in `for name in ("page.html", "card.css")`. Only those files go, never the folder around them, and `skip` is the only rule this gets past: a secret, a local database or anything in `never_upload` stays here whatever a test names. `files` lists them.
+
+Not found this way: a name read at run time (a folder listing, a glob, an environment variable), a name kept in another file or in a `%` or `.format` text, and a file that only the code under test opens. Such a test fails in the cloud with a `FileNotFoundError`, and the run's output then says, above its summary, which missing files `skip` kept on this machine, so nobody takes it for a fault in the code. Write the path out in the test, or take the folder out of `skip`.
 
 **These rules go by a file's name and place, not its text.** A key typed inside a code file would go along. `files` names any file holding text shaped like a known kind of key (it never prints the text), but it can't know every kind: read the list before you say yes, and keep keys in `.env`.
 

@@ -9325,6 +9325,7 @@ class Site:
         upload = ('<div class="bup"><section class="go"><h3>Goes</h3><ul>'
                   '<li>Your repo&rsquo;s files, tracked or not, except those under Never goes.</li>'
                   f'<li>A page your {C("docs/")} link to, even inside your job records.</li>'
+                  '<li>A file a test names, even inside a skipped folder, so the test passes in the cloud as it does here.</li>'
                   f'<li>A small fixture database a test needs, once you name it in {C("allow_data")}.</li>'
                   '</ul>'
                   f'<div class="bup-c"><p>Both lists, sending nothing:</p>{files_cmd}</div></section>'
@@ -9340,7 +9341,8 @@ class Site:
                   '<p class="cwarn"><b>Careful</b><span>These rules go by a file&rsquo;s name and place, not its text. A key typed inside a code file would go along. '
                   f'{C("files")} names any file holding text shaped like a known kind of key, but it can&rsquo;t know every kind: read the list before you say yes, '
                   f'and keep keys in {C(".env")}.</span></p>')
-        for fact in ("such as `prod.env` (except examples: `.env.example`", "except a page that your `docs/` link to"):
+        for fact in ("such as `prod.env` (except examples: `.env.example`", "a page that your `docs/` link to, and a file that a test names",
+                     "A file a test names goes, even from a skipped folder"):
             assert fact in flat, f"build_site: the Burst sheet says {fact!r}, addons/burst/README.md no longer does"
         agree = ('<ul class="bag">'
                  f'<li><b>Your code leaves this machine</b><p>It is uploaded to Daytona, which rents the machines. They start in Daytona&rsquo;s EU region; '
