@@ -748,7 +748,7 @@ ORDER_SHORT = {'Bring the idea': 'What you want built, in your words.',
     'Mark it started': 'In progress on the board.',
     'Work order 1: setup and t0': 'Worktree, job record, a baseline of every check. No code.',
     'Scoping': 'Every design fork settled, with what was rejected.',
-    'The plan and gate 1': 'Tasks and tests that must fail first, then a cold read.',
+    'The plan and gate 1': 'Tasks, tests that must fail first and a rehearsal level from 0 to 3, then a cold read.',
     'Write the work order': 'One outcome, exact commands, a pinned commit.',
     'Pass the pointer': 'One line to the builder, by hand or over the pane link.',
     'Build it': 'Failing tests first, then code. One commit, a report, stop.',
@@ -2733,7 +2733,7 @@ BOARD_EVENTS = [
     ("close", "foreman", "The merge is verified", "The job is merged and the next job is named. Ready and blocked are worked out again."),
     ("halt", "foreman", "A job stops", "It goes back to open to retry later, or waits on a decision, with the question written on it."),
     ("decided", "you", "You decide", "A decision job is resolved, and the jobs that waited on it can go ready."),
-    ("add", "foreman", "Work turns up a new job", "A new job, with the jobs it really needs. Under a goal, adding one waits for your word. Ids are never reused."),
+    ("add", "foreman", "Work turns up a new job", "A new job, with the jobs it really needs. Under an autonomous run or a night shift, adding one waits for your word; a commission's grant covers it, within its charter. Ids are never reused."),
     ("topout", "you", "The head is reached", "Every job merged or decided: the board is frozen as the project's record. With jobs left, only on your own words."),
 ]
 
@@ -3283,7 +3283,8 @@ PLAIN_ROLES = {
                     "Read it again from outside: a fresh session of a different model family", "Report findings, each with its evidence"],
                    ["Fix what they find, or edit the plan", "Decide what gets fixed: the foreman checks each finding, then accepts or rejects it"]),
     "owner": (["Give the /goal line (one job, a night shift, or a commission's grant), or say \"go\" live", "Paste the builder's pointers, unless the two sessions are linked",
-               "Read the morning report, or watch the PR live", "Give your word for each act that needs it, up front in the goal or live (the list is in `RULES.md`)"],
+               "Read the morning report, or watch the PR live", "Give your word for each act that needs it, up front in the goal or live (the list is in `RULES.md`)",
+               "Under a commission, answer its check-ins, and walk the result at the end"],
               ["Choose between technical options. The foreman decides on evidence and writes down what it turned down"]),
 }
 
@@ -3999,7 +4000,7 @@ FRONT_SUBS = [("#access", "Install"), ("#pillars", "Why Topping Out"), ("#route"
 
 FRONT = {
     "title": "Topping Out",
-    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket and the builder you choose codes it, or one master builder does both; another model family reviews it.",
+    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket and the builder you choose codes it, or one master builder does both; another model family reviews it. Or one session, the Superintendent, runs a whole board toward a goal.",
     "board_kicker": "A software factory methodology",
     # the owner's pick (2026-11-26): "Get the proof." replaces "Hire a foreman." as the hi-vis line, since a master builder job has no foreman
     "headline": ["Stop babysitting agents.", "Get the proof."],
@@ -4183,8 +4184,8 @@ FRONT = {
          ("Order of works", "#route")),
         ("Why does it need my OK?",
          "A merge or a push leaves your machine. It waits for your yes.",
-         "Give the yes up front, in one /goal line for the jobs it names and nothing else, or act by act as a job runs. Any other standing goal grants nothing. This is a rule the agents follow, not a technical lock.",
-         "`RULES.md`, \"Acts that need the owner's exact word\" and \"An autonomous run\"; `README.md`, \"What software enforces\"",
+         "Give the yes up front, in one /goal line for the jobs it names and nothing else, or in a commission's grant line for a whole board, or act by act as a job runs. Any other standing goal grants nothing. This is a rule the agents follow, not a technical lock.",
+         "`RULES.md`, \"Acts that need the owner's exact word\", \"An autonomous run\" and \"A commission\"; `README.md`, \"What software enforces\"",
          ("What the line never covers", "#shift")),
         ("Isn't it slow and costly?",
          "More steps per job. Less of your time.",
@@ -4235,7 +4236,7 @@ FRONT = {
         ("route.html", "Order of works", "All 11 steps: who does each one, and where you say OK.", "", "route", "route.html"),
         ("repo.html", "Your repo", "Every folder it adds to your repo, and what makes it.", "", "repo", "repo.html"),
         ("logbook.html", "Logbook", "What one job learns, kept as a card for the next.", "", "logbook", "logbook.html"),
-        ("superintendent.html", "The Superintendent", "One session runs a whole board toward a goal you set, and checks in when it needs you.", "New", "superintendent", "superintendent.html"),
+        ("superintendent.html", "The Superintendent", "Give it a goal, and it runs your whole board toward it. It merges each job itself, and stops only for the calls that are yours.", "", "superintendent", "superintendent.html"),
         ("skills.html", "Skills and agents", "{skills} skills and {agents} agents: what each does, and how to tell it worked.", "", "skills", "skills.html"),
         ("atlas.html", "Skill Atlas", "Every skill and agent on one map, with its links.", "", "atlas", "raw/atlas.html"),
         ("board.html", "Example board", "A made-up shop's eleven jobs: merged, in progress, blocked.", "Synthetic data", "board", "raw/board.html"),
@@ -4391,7 +4392,7 @@ START_CSS = r"""
 .nhback .nhticks{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:2px dashed var(--ink);gap:8px 16px}
 .nhback .nhticks li{font-size:14.5px}
 /* 06 where next */
-.nhnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.nhnext{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .nhnext a{display:flex;flex-direction:column;height:100%;padding:14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none}
 .nhnext a:hover,.nhnext a:focus-visible{background:#FBB401;color:#101316;border-color:#101316}
 .nhnext b{display:block;font:800 23px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
@@ -6773,6 +6774,7 @@ FRONT_CSS = r"""
 .tsteps li>.tplate,.tsteps li>.tcap{grid-column:1/-1;margin:0;min-width:0}
 .tsteps li>.tplate{align-self:stretch}
 .tsteps .tcap{align-self:start;display:flex;flex-direction:column;gap:8px}
+.tsteps .tcap code{white-space:nowrap}
 .tsteps p{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
 .tplate{display:flex;flex-direction:column;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#101316;margin-right:5px!important}
 .tplate.go{box-shadow:6px 6px 0 #FBB401}
@@ -7785,7 +7787,8 @@ def readme_lead() -> str:
     m = re.search(r"^\*\*(.+?)\*\*\s*\n\s*\n([^\n]+)", text, re.M)
     if not m:
         raise SystemExit("build_site: README.md no longer opens with a bold lead and an evidence line (llms.txt reads them)")
-    return m.group(1).strip() + " " + m.group(2).strip()
+    plain = lambda t: re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t.strip())   # a Markdown link keeps only its words
+    return plain(m.group(1)) + " " + plain(m.group(2))
 
 
 def site_json_ld() -> str:
@@ -8725,7 +8728,7 @@ class Site:
             '<div class="rvgn"><h5><span class="ry ry-w"><i aria-hidden="true"></i></span>It never covers</h5>'
             f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_NEVER)}</ul></div></div>'
             '<p class="rvnote">Only three goals give a yes up front: <code>/goal autonomous run</code> for one job, <code>/goal night shift</code> for several, and <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board. '
-            'Any other standing goal grants nothing. Every check still runs, and any stop ends the run and waits for you. '
+            'Any other standing goal grants nothing. Every check still runs, and any stop ends a run or a night shift and waits for you; under a commission it holds that line of work. '
             '<a href="index.html#shift">The night shift &rarr;</a></p></div>'
             '</section></div></div>')
         words_pane = ('<div class="pane full" data-role="words" role="tabpanel" aria-label="Words used" hidden><div class="reader">'
@@ -8836,12 +8839,13 @@ class Site:
                       + '<p class="say"><span>Then say what you want, for example</span>&ldquo;Customers can book and pay for an appointment online.&rdquo;</p></div></li>'
                       '<li><span class="sn" aria-hidden="true">2</span><div><h4>Give it a goal</h4>'
                       '<p>That line is your yes for the job it names, from the start to the merge. The opener is the short file a job starts from. Running unattended needs Orca.</p>'
-                      '<p>Rather watch? Paste the opener instead, and give each yes yourself.</p></div>'
+                      '<p>Rather watch? Paste the opener instead, and give each yes yourself.</p>'
+                      '<p>Once you have a board, you can hand all of it over: <a href="superintendent.html">the Superintendent</a> runs every job toward one goal, and stops only for your calls.</p></div>'
                       '<div class="art">' + try_plate("Then type, in a fresh session", ONE_GOAL,
                                                       alt=f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') + '</div></li>'
                       '<li><span class="sn" aria-hidden="true">3</span><div><h4>Come back to the proof</h4>'
                       '<p>A merged pull request (the change), with what was asked, built, tested and found. After a night shift, a morning report lists every job.</p>'
-                      '<p>What runs next is always your pick.</p></div>'
+                      '<p>What runs next is your pick, unless a goal or a commission you gave already covers it.</p></div>'
                       '<div class="art"><div class="nhback"><span class="al">What a finished job leaves</span><em class="stamp">Merged</em>'
                       f'<b>On file, in your repo</b><ul class="nhticks">{kept}</ul></div></div></li></ol>',
                       "Your agent is your guide")
@@ -8849,7 +8853,8 @@ class Site:
                       '<ul class="nhnext"><li><a href="index.html#oj"><b>Watch one night shift</b><span>one line before bed, merged by morning</span><i>Open &rarr;</i></a></li>'
                       '<li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
                       '<li><a href="route.html"><b>Order of works</b><span>every step of a job, in order</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li></ul>')
+                      '<li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li>'
+                      '<li><a href="superintendent.html"><b>The Superintendent</b><span>one goal for a whole board; it merges each job and stops only for your calls</span><i>Open &rarr;</i></a></li></ul>')
                 + '</div></div></main>' + self.foot())
         return self.page("New here · Topping Out", "New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.",
                          shared + START_CSS, "start.html", body)
@@ -9405,14 +9410,15 @@ class Site:
         grant = "/goal commission: <charter> @ <commit>, until done or stopped"
         ways = ('<ul class="blist">'
                 '<li><b>With you</b><span>Paste the opener. You answer its questions and give each word: go, open the PR, merge. The default.</span></li>'
-                f'<li><b>Unattended</b><span>{C("/goal autonomous run")} for one job, {C("/goal night shift")} for a list. Each job runs to the merge, and any stop waits for you.</span></li>'
+                f'<li><b>Autonomous run</b><span>{C("/goal autonomous run")}: one job runs to the merge without you, and any stop waits for you.</span></li>'
+                f'<li><b>Night shift</b><span>{C("/goal night shift")}: a list of jobs, one after another, each in a fresh session. It ends at any stop.</span></li>'
                 f'<li><b>A commission</b><span>{C("/f-commission &lt;the goal&gt;")}, then one grant line. One session, the Superintendent, runs the rest of the board toward the goal, '
                 'merges each job itself, adds or splits jobs within its charter, and checks in when it needs you. You walk the result at the end.</span></li></ul>')
         deal = ('<div class="deal">'
                 '<section class="dl-box"><header><h2>You start it</h2><small>Once</small></header><ul>'
                 f'<li>Name the goal: {C("/f-commission &lt;the goal&gt;")}</li>'
                 '<li>Answer at most four questions: the measure, the budgets, when to check in, and what you keep for yourself</li>'
-                '<li>Paste the one grant line it prints</li></ul></section>'
+                '<li>Review the charter it drafts, then paste the one grant line it prints</li></ul></section>'
                 '<div class="dl-go" aria-hidden="true"><span>One line</span></div>'
                 '<section class="dl-box hv"><header><h2>It runs the board</h2><small>One session, until done or stopped</small></header><ul>'
                 '<li>Every job by the full method: site walk, plan, plan check, builder, both inspections, Greptile</li>'
@@ -9425,22 +9431,22 @@ class Site:
                 '<li>Walk the whole goal on the real product</li>'
                 '<li>Pick the board&rsquo;s next head</li></ul></section></div>')
         glance = ('<div class="glance">'
-                  '<section class="gl-stop"><h2>It stops and asks you</h2><ul>'
+                  '<section class="gl-stop" id="checkin"><h2>It stops and asks you</h2><ul>'
                   '<li><b>A product decision</b>, or a change to an accepted decision record</li>'
                   '<li><b>A security-class finding</b></li>'
                   '<li><b>Half of either budget</b> spent, then each further quarter</li>'
                   '<li><b>No progress on a goal</b> after the number of jobs the charter sets</li>'
                   '<li><b>The board grown</b> by more jobs than the charter allows</li>'
                   '<li><b>A finding it would defer</b>: that job&rsquo;s merge waits for your answer</li></ul>'
-                  '<p>It stops only that line of work, and carries on with what doesn&rsquo;t depend on your answer.</p></section>'
+                  '<p>Also a redesign call, a rehearsal exception, and every stop an autonomous run has (<code>RULES.md</code>, &ldquo;A commission&rdquo;). It stops only that line of work, and carries on with what doesn&rsquo;t depend on your answer.</p></section>'
                   '<section class="gl-no"><h2>It never</h2><ul>'
                   '<li><b>Deploys to production</b>, or touches a live customer account or real customer data</li>'
                   '<li><b>Spends past a budget</b>, or raises one: a reached budget is a stop</li>'
                   '<li><b>Changes its charter</b>: a change is yours, with a new grant line</li>'
-                  '<li><b>Removes or merges jobs</b>, or tops out the board</li>'
+                  '<li><b>Removes jobs</b> or combines two into one, or tops out the board</li>'
                   '<li><b>Force-pushes</b>, or runs a fourth Greptile round</li></ul></section></div>'
                   '<p class="gl-go"><a class="btn" href="raw/commission-board.html">Open the example board &#8599;</a>'
-                  '<span>A made-up shop, mid-way through a commission. New and marked experimental: it needs a board, and Claude Code, Codex or agy; another tool works by hand.</span></p>')
+                  '<span>A made-up shop, mid-way through a commission. It needs a board, and Claude Code, Codex or agy; another tool works by hand.</span></p>')
         steps = [
             ("Draft the charter", "Charter", "Once the board exists. The job-close card offers it as option D.",
              [P("Name the goal in one sentence:") + plate("/f-commission <the goal, in one sentence>"),
@@ -9516,23 +9522,23 @@ class Site:
         foot = ('<div class="cfoot"><section class="cruns"><h2>Needs</h2>'
                 f'<ul class="os"><li>{brand_mark("claude", "#D97757")}Claude Code</li><li>{brand_mark("openai", "")}Codex</li><li>{brand_mark("gemini", "#4285F4")}agy</li></ul>'
                 '<p><b>A board, and the Superintendent in one of these tools</b>, the three its hooks are written for; another tool works by hand. The hooks install with the charter. The builder and the inspectors are the ones every job uses.</p>'
-                '<p>It is new and marked experimental: the Playbook says what hasn&rsquo;t been practised yet.</p></section>'
+                '<p>It is marked experimental: the Playbook says what hasn&rsquo;t been practised yet.</p></section>'
                 '<section class="cmore"><h2>The source</h2><p>This sheet follows the Superintendent&rsquo;s Playbook, the commission in the rules, and the hooks&rsquo; README.</p>'
                 f'<a href="{esc(src_url)}">Read the Superintendent&rsquo;s Playbook &#8599;</a></section></div>')
         body = (f'<main class="cl su" id="superintendent"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("superintendent.html")} · The Superintendent</span>'
                 '<h1>The Superintendent</h1><p class="lede">Give it a goal, and it runs your whole board toward it, job by job, by the full method. '
                 'It merges each job itself, and stops only for the calls that are yours.</p></div></div></header>'
                 f'{deal}{glance}'
-                f'<section class="csec ref" id="ways"><span class="ref-l">The details</span><div class="csh"><h2>Three ways to work</h2><p>The same checks in every job. What changes is who gives the words.</p></div>{ways}</section>'
+                f'<section class="csec ref" id="ways"><span class="ref-l">The details</span><div class="csh"><h2>Four ways to work</h2><p>The same checks in every job. What changes is who gives the words.</p></div>{ways}</section>'
                 f'<section class="csec" id="steps">{route}</section>'
                 f'<section class="csec" id="acts"><div class="csh"><h2>What the grant covers</h2><p>From the rules, act by act.</p></div>{acts}</section>'
                 f'<section class="csec" id="hooks"><div class="csh"><h2>One session, nothing to paste</h2><p>Hooks keep your words and put the recovery back after each compaction.</p></div>{tools}</section>'
                 f'<section class="csec" id="levels"><div class="csh"><h2>Rehearsal levels, for every job</h2><p>How much proof a job needs, picked in its plan.</p></div>{levels}</section>'
                 f'<section class="csec" id="board"><div class="csh"><h2>Follow it on the board</h2><p>Generated from the commission&rsquo;s record.</p></div>{board}</section>'
                 f'{foot}</div></main>' + self.foot())
-        return self.page("The Superintendent · Topping Out", "Give one session a goal for a whole board: it runs each job as its foreman, merges each one, and checks in when it needs you.",
+        return self.page("The Superintendent · Topping Out", "Give it a goal, and it runs your whole board toward it, job by job, by the full method. It merges each job itself, and stops only for the calls that are yours.",
                          CLOUD_CSS + BURST_CSS + SUP_CSS, "superintendent.html", body,
-                         subs=[("#ways", "Three ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"),
+                         subs=[("#ways", "Four ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"),
                                ("#hooks", "The hooks"), ("#levels", "Rehearsal levels"), ("#board", "The board")])
 
     def board(self) -> str:
@@ -9572,9 +9578,9 @@ class Site:
                 'Ready and blocked are never typed in: the renderer works them out from what each job needs.</p>'
                 f'<ol class="bevs">{events}</ol>'
                 '<p class="bkeep"><span class="bsign"><b>Rule</b><span>Nobody edits it by hand: every change is an event, and bumps the version.</span></span>'
-                '<a href="skills/f-board.html">How /f-board keeps it &rarr;</a></p>'
+                '<a href="skills/f-board.html">How /f-board keeps it &rarr;</a> <a href="raw/commission-board.html">The same board under a commission &#8599;</a></p>'
                 '<p class="btop"><b>When every job is merged or decided</b> the board tops out: it is frozen as the project&rsquo;s record, with a report '
-                'and three to five candidate next heads. You pick the next one.</p></section>'
+                'and three to five candidate next heads. You pick the next one. Under a commission the Superintendent never tops out a board: that waits for you.</p></section>'
                 '</div></main>' + self.foot() + BOARD_JS)
         return self.page("Example board · Topping Out", "What a Topping Out project board looks like, and how to read it: a made-up project with synthetic data.",
                          BOARD_CSS, "board.html", body, subs=[("#boardframe", "The board itself"), ("#events", "What moves it")])
@@ -9644,7 +9650,7 @@ class Site:
                     '<div class="rvgn"><h5><span class="ry ry-w"><i aria-hidden="true"></i></span>It never covers</h5>'
                     f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_NEVER)}</ul></div></div>'
                     '<p class="rvnote">Only three goals give a yes up front: <code>/goal autonomous run</code> for one job, <code>/goal night shift</code> for several, and <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board. '
-                    'Any other standing goal grants nothing. Every check still runs, and any stop ends the run and waits for you.</p>')
+                    'Any other standing goal grants nothing. Every check still runs, and any stop ends a run or a night shift and waits for you; under a commission it holds that line of work.</p>')
 
         def reads(author):
             cells = [("others", "#B98AE0", "Before any code", "Plan check", f"Every model family but {author} reads the plan cold."),
@@ -9778,7 +9784,7 @@ class Site:
         crew_tab = (f'<button type="button" class="tab o" role="tab" id="crews" data-rtab="overview" aria-selected="true">{crews_ic}'
                     '<span><b>Two crews</b><span>Everyone, on one page</span></span></button>')
         body = (f'<main id="roles" data-desk data-crew="fb" data-yes="up" data-host="0"><div class="wrap"><header class="rhead2"><span class="eyebrow">Sheet {sheet_no("playbooks.html")} · Playbooks</span><h1>Who does what</h1>'
-                '<p class="lede">Two crews can build a job: a foreman with a builder, or a master builder. Either way, inspectors check the work, and nothing merges without your word.</p></header>'
+                '<p class="lede">Two crews can build a job: a foreman with a builder, or a master builder. Either way, inspectors check the work, and nothing merges without your word. Or hand a whole board to one session, <a href="superintendent.html">the Superintendent</a>: it is the foreman on every job, and merges each one under your grant.</p></header>'
                 f'<div class="tabs" role="tablist" aria-label="Crews and roles">{crew_tab}{tabb("f", "foreman", "Foreman", "Plans, writes, reviews")}'
                 f'{tabb("b", "builder", "Builder", "Builds what is written")}{tabb("m", "master", "Master builder", "Plans and builds")}'
                 f'{tabb("i", "inspectors", "Inspectors", "Find, never fix")}{tabb("y", "you", "You", "Give the word")}</div>'
@@ -9897,6 +9903,8 @@ class Site:
                 ph.add("setup")
             for k in at.get(n["id"], []):
                 ph.add("head" if k <= once else "job")
+            if "/f-commission" in n["who"]:  # written once per commission (skills/f-commission)
+                ph.add("head")
             if n["who"] and not ph:  # a skill of the planning stage, or of every job
                 ph.add("head" if re.search(r"/f-(sketch|blueprint|plancheck|schedule)", n["who"]) else "job")
             return ph
@@ -9936,6 +9944,8 @@ class Site:
             ph = ph_of[n["id"]]
             ks = at.get(n["id"], [])
             out = ('<span class="rpsu">Setup</span>' if "setup" in ph else "") + "".join(step_chip(k) for k in ks)
+            if not out and "/f-commission" in n["who"]:
+                return '<span class="rpwn">Once per commission</span>'
             if not out and n["who"] and not n["who"].startswith("/"):
                 out = f'<span class="rpwn">{esc(cap(n["who"]))}</span>'
             return out or ('<span class="rpwn">' + ("Every job" if "job" in ph else "Once per head") + "</span>" if ph else "")
@@ -9950,15 +9960,15 @@ class Site:
             return out
         cols = '<div class="rpcols" aria-hidden="true"><span>Path</span><span>Holds</span><span>Written by</span><span>When</span></div>'
 
-        def block(key, hint, body="", extra_cls=""):
+        def block(key, hint, body="", extra_cls="", ph=None):
             n = next(x for x in nodes if x["depth"] == 1 and x["name"].startswith(key))
             rows = "".join(r for c in kids[n["id"]] for r in row(by_id[c], 0))
             cls = ""
             if not rows and not body:  # a place with no rows of its own counts as one
-                cls = " " + tally({"setup", "head", "job"})
+                cls = " " + tally(ph or {"setup", "head", "job"})
             sub = inline(cap(n["desc"])) if n["desc"] and not kids[n["id"]] and not body else hint
             meta = "".join(step_chip(k) for k in at.get(n["id"], []))
-            return (f'<section class="rpb{cls}{extra_cls}" id="r{n["id"]}" tabindex="-1"><header class="rpbh">{ico(True, "rpbi")}<div><h5>{esc(n["name"]) if not body else "Deep Agents add-on"}</h5>'
+            return (f'<section class="rpb{cls}{extra_cls}" id="r{n["id"]}" tabindex="-1"><header class="rpbh">{ico(n["dir"] or bool(body), "rpbi")}<div><h5>{esc(n["name"]) if not body else "Deep Agents add-on"}</h5>'
                     f'<p>{sub}</p></div>' + (f'<span class="rpq">{meta}</span>' if meta else "") + '</header>'
                     + (cols + f'<ul class="rpl">{rows}{body}</ul>' if rows or body else "") + '</section>')
 
@@ -9996,9 +10006,11 @@ class Site:
                 + block("work-sessions/", "One folder per working day. A job that runs over two days has files in both.") + '</div>'
                 + zone("On the side", "Working files kept out of git, and one optional add-on.")
                 + f'<div class="rpg2">{block("scratch/", "")}{block(".claude/skills/deep/", "Only on your yes, for a product that is an AI agent on LangChain, LangGraph or Deep Agents.", deep_rows)}</div></div>'
+                + zone("Under a commission", "Its hooks, for the tool it runs in. The Claude Code ones are in .claude/ above.")
+                + f'<div class="rpg2">{block(".codex/hooks.json", "", ph={"head"})}{block(".agents/hooks.json", "", ph={"head"})}</div></div>'
                 + zone("Also", "Named by the method, and written only when the line says.")
                 + f'<section class="rpb">{cols}<ul class="rpl">{also}</ul></section></div>')
-        if counts["all"] != len([n for n in nodes if n["depth"] > 1]) + 1 + len(deep) + len(REPO_ALSO):
+        if counts["all"] != len([n for n in nodes if n["depth"] > 1]) + 3 + len(deep) + len(REPO_ALSO):  # scratch/ and the two hook files are rows of their own
             raise SystemExit("build_site: Your repo's row count does not add up to the tree, the add-on's parts and the extra files")
 
         legend = "".join(f"<li>{crewman(r)}</li>" for r in CREW_NAME)
@@ -10654,7 +10666,8 @@ class Site:
                    '<li><span class="tn">2</span><span class="tt">Give it a goal</span>'
                    + plate("Then type, in a fresh session", one_goal, alt=f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') +
                    '<div class="tcap"><p>That line is your yes for the one job it names, from the start to the merge. The opener is the short file a job starts from. '
-                   'No ticket yet? <code>/f-survey</code> turns an idea into one.</p></div></li></ol>'
+                   'No ticket yet? <code>/f-survey</code> turns an idea into one.</p>'
+                   '<p>Or, once you have a board, all of it toward one goal: <code>/f-commission &lt;the goal&gt;</code>. <a href="superintendent.html">The Superintendent</a> runs every job, merges each one itself, and stops only for the calls that are yours.</p></div></li></ol>'
                    f'<div class="tfoot"><div class="krack" aria-label="What you need">{kit_rack()}</div>'
                    '<p class="tlinks"><a class="kneed" href="requirements.html">What you need &rarr;</a>'
                    f'<a class="kgh" href="https://github.com/{esc(repo)}" rel="noopener" target="_blank">{brand_mark("github", "")}<span>github.com/{esc(repo)}&nbsp;&#8599;</span></a><small>Open source, MIT</small></p></div></div></div>'
@@ -10769,7 +10782,7 @@ class Site:
             + '<p class="ordfb">The foreman plans, writes each work order and checks every change. It never writes product code. The builder builds.</p>'
             '<p class="ordmb">One session plans the job and builds it. Every review is still done by someone else.</p></div>'
             '<div class="ordopt">' + osw("Your yes", "yes", [("up", "Up front"), ("lv", "Live")])
-            + '<p class="ordup"><i aria-hidden="true"></i>One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, is your yes at every mark, for the jobs it names. Any stop ends the run and waits for you.</p>'
+            + '<p class="ordup"><i aria-hidden="true"></i>One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, is your yes at every mark, for the jobs it names. Any stop ends the run and waits for you. <code>/goal commission</code> does the same for a whole board, inside a charter you approved: a stop holds that line of work and asks you.</p>'
             '<p class="ordlv"><i aria-hidden="true"></i>You stay. At every mark it stops and waits for your word: go, open the PR, merge.</p></div></div>'
             f'<div class="ordloop"><ol class="ordl">{"".join(loop)}</ol>{chevs}'
             '<span class="ordret">Next ticket: a fresh session, started from files</span></div></div>'

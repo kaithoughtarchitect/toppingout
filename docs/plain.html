@@ -34,7 +34,8 @@ h1 span{box-shadow:inset 0 -.26em 0 var(--hv)}
 :root:not([data-theme="light"]) h1 span{color:inherit}
 .lede{font-size:20px;line-height:1.5;margin:0 0 32px;max-width:34em}
 /* the two goal lines */
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.modes .mode:nth-child(3){grid-column:1/-1}
 .mode{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--drop);padding:18px 18px 16px;min-width:0}
 .mode h2{margin:0 0 2px;font-size:21px;line-height:1.2;letter-spacing:0}
 .mode .for{margin:0 0 12px;font-size:15px;color:var(--mute)}
@@ -97,12 +98,18 @@ footer a{overflow-wrap:anywhere}
       <code class="cmd">/goal night shift: jobs 11, 12, 13, until done or stopped</code>
       <p class="say">Autonomous runs in a row, each in a fresh session. You read the morning report.</p>
     </div>
+    <div class="mode">
+      <h2>Commission</h2>
+      <p class="for">A whole board, toward one goal</p>
+      <code class="cmd">/f-commission &lt;the goal&gt;</code>
+      <p class="say">Then you paste the grant line it prints. One session, the Superintendent, runs every job by the full method, merges each one itself, and stops only for the calls that are yours.</p>
+    </div>
   </div>
 </div>
 
 <section>
   <h2>What that one line is</h2>
-  <p>You type it in a fresh session. It is your yes for the jobs it names and for nothing else. Both ways run through Orca.</p>
+  <p>You type it in a fresh session. It is your yes for the jobs it names and for nothing else. Both run through Orca, and the rows below are theirs. A commission's grant line is its own: it covers what its charter lists, for the board it holds (<code>RULES.md</code>, "A commission").</p>
   <dl class="rows">
     <div><dt>It covers</dt><dd>The go, pushing the job's branch, opening the pull request, up to three review rounds, the merge, and pushing the job's records.</dd></div>
     <div><dt>It never covers</dt><dd>Messages to anyone, ticket-tracker changes, a force push, or starting the next job. Migrations and files outside the ticket need a standing grant you write yourself.</dd></div>
@@ -120,7 +127,7 @@ footer a{overflow-wrap:anywhere}
     <div><dt>Foreman</dt><dd>Plans each job and checks every step. Never writes product code.</dd></div>
     <div><dt>Builder</dt><dd>Does the coding, on whatever model you pick.</dd></div>
     <div><dt>Inspectors</dt><dd>Review the finished change. One is from another model family.</dd></div>
-    <div><dt>You, the owner</dt><dd>Merges and pushes wait for your word, or for your goal line.</dd></div>
+    <div><dt>You, the owner</dt><dd>Merges and pushes wait for your word, your goal line, or a commission's grant.</dd></div>
     <div><dt>Or a master builder</dt><dd>One strong model plans and builds the job in one session. Every review is still done by someone else.</dd></div>
   </dl>
 </section>
@@ -167,7 +174,8 @@ footer a{overflow-wrap:anywhere}
   <h2>Go deeper</h2>
   <ul class="more">
     <li><a href="https://github.com/kaithoughtarchitect/toppingout#readme">README</a><span>the overview, on GitHub</span></li>
-    <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/RULES.md">RULES.md</a><span>exactly what a goal line covers, under "An autonomous run"</span></li>
+    <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/RULES.md">RULES.md</a><span>exactly what a goal line covers, under "An autonomous run" and "A commission"</span></li>
+    <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/Superintendent-Playbook.md">Superintendent-Playbook.md</a><span>running a whole board under a commission</span></li>
     <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/METHOD.md">METHOD.md</a><span>the process, step by step</span></li>
     <li><a href="https://github.com/kaithoughtarchitect/toppingout/blob/main/SETUP.md">SETUP.md</a><span>installing, and running on a Linux server</span></li>
     <li><a href="index.html">The full site</a><span>every sheet, the board, the Skill Atlas</span></li>

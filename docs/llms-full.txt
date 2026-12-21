@@ -1,6 +1,6 @@
 # Topping Out: every skill and agent page
 
-> Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep.
+> Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
 
 ---
@@ -1420,6 +1420,7 @@ Cutting a plan into jobs (f-schedule).
 - Ready and blocked are worked out by the tool, never stored, and only one job is in progress at a time.
 - The tool refuses bad data or an impossible event, such as starting a blocked job, closing without `--next` when a job becomes eligible, or a merged job without its SHA.
 - A close is recorded only after the merge was checked in the repository, never on a report's word.
+- Under a commission, the page shows it: who runs it, each goal from start to target, what needs you first, and the budgets. Each job can name the goals it serves (`serves`).
 - `board.html` is regenerated from `BOARD.json` and never edited by hand.
 - With no board link yet, it renders locally and asks you before the first publish; after that it republishes to the same private link.
 - The builder is never named on the board.
@@ -1619,7 +1620,7 @@ Source: `skills/f-commission/SKILL.md`
 
 ## On site
 
-Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. New and experimental: Superintendent-Playbook.md.
+Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. Experimental: Superintendent-Playbook.md.
 
 ## Say it
 
@@ -1675,7 +1676,7 @@ Yes: `/f-commission --amend <slug>`, for a raised budget, a changed goal or trig
 
 ### Is it ready to rely on?
 
-It is new and marked experimental. The method under it is the one every job already runs. What is new: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.
+It is marked experimental. The method under it is the one every job already runs. What it adds: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.
 
 ## Connections
 
@@ -2153,6 +2154,7 @@ One job (that is "/goal autonomous run: <opener>"), and never inside a job's own
 
 - It copies your exact /goal words into the shift record before doing anything else.
 - It refuses to start unless main matches the remote, the last job's end game is finished and no job worktree is open.
+- It leaves a board held by a commission alone, and names the commission holding it.
 - It never plans, builds, reviews or merges: each job runs in its own fresh foreman session.
 - It decides a job is done from the repo (merged, end game clear, next opener written), never from what the chat says.
 - The first stop ends the whole shift, with the foreman's stop line quoted in the shift record.
@@ -2219,6 +2221,7 @@ After a plan is written and before it's split into jobs; also on a job's own pla
 - Before picking seats, it prints who wrote the plan and which model family is excluded, so no seat comes from the author's own family.
 - On an attended run, it opens a one-shot picker in your browser and posts the picker's link in chat; nothing is dispatched until you have picked 1 to 5 seats.
 - Each seat gets the ticket's own words and checks every decision against them as well as against the code.
+- A plan with a Rehearsal section must name its level, 0 to 3, and the question that decided it.
 - It reports the findings of the mechanical checks (paths, `file:line` citations, CLI flags, measurements, the Done-when block) as findings, without fixing them.
 - It writes `findings.md` in a fresh scratch folder: one block per defect, each with where, which seats raised it, the evidence, and an empty Disposition line.
 - Findings that change what is built sit in their own section, marked DO NOT ACT and left for your decision, with no suggested fix, and the report shows each of them to you in full.
@@ -2294,6 +2297,7 @@ Writing the plan (f-blueprint), not for planning one ticket's job (the foreman's
 - On a plan without the `gate: plancheck` line, it stops and tells you to run `/f-plancheck` first. A findings row with a blank fate stops it too.
 - Before writing anything, it shows you the head, the job table, the decision jobs, any unmapped verification points or tasks, any disagreements, and the job it recommends first.
 - It writes nothing until you say "go" for the project.
+- Its report names the ways the new board can run, a commission among them when the project has one outcome you can measure.
 - The proposal ends with its own card, **🚧 YOUR CALL · one lane or two for this head?**, after the width report and with ★ on the recommended option. It shows even when two lanes aren't set up, and then says what setting them up takes; no answer means one lane.
 - Research and owner decisions are their own jobs, never hidden inside another: a question that ends in your answer is a decision job; research that produces a file is a build job and goes through a PR.
 - Every verification point is carried by at least one job, and every plan task maps to a job or to "not carried, on purpose" with its reason.
@@ -2500,6 +2504,7 @@ The builder's side (the builder gets work orders, never this skill), not for cut
 - It reads the method files in full: `README.md`, `RULES.md` with its "Foreman rules" section, `METHOD.md`, `OVERRIDES.md`, `Foreman-Playbook.md` and `Builder-Playbook.md`, then the job's own handover and ticket.
 - Its first reply confirms the job's facts: the ticket and project, whether the builder has a pre-flight, the delivery, the repos and day folder, the gates, and what needs your word this job (and, if you started an autonomous run, which of those acts its goal covers).
 - Anything unclear is measured or listed as an owed question, not assumed.
+- On a board held by a commission, it stops before the site walk unless this session holds that commission's grant, and names the commission.
 - It lists the Logbook cards in force for the job's area, CRITICAL and HIGH first.
 - It runs the site walk, including the outside grade (a model from the other family grades its cold answers), then stops and waits for your "go".
 - Every reply ends with the 5-line status block.
@@ -2569,7 +2574,9 @@ Committing or pushing (the owner's word).
 - The job file has moved to `foreman/completed-jobs/<YYYY-MM>/` and is gone from `foreman/jobs/`.
 - The last line reads `F-SIGNOFF: SIGNED OFF <archive path>`, followed by the end-game checklist.
 - It staged, committed and pushed nothing, and the blueprint is untouched.
-- When the end game is done, its last message ends with the card **🚧 YOUR CALL · how does job <N> run?**: with you, an autonomous run or a night shift, ★ on the recommended one, each with its line to paste. Under a goal, and after a topping out, there is no card.
+- When the end game is done, its last message ends with the card **🚧 YOUR CALL · how does job <N> run?**: with you, an autonomous run, a night shift or a commission, ★ on the recommended one, each with its line to paste. After a topping out there is no card, and none under a commission (below).
+- A plan with a Rehearsal section but no level is refused before anything else (`HALTED rehearsal level missing`); an older plan without the section is noted, not refused.
+- Under a commission there is no card: the Superintendent decides the next job, and at the board's head it never tops out; the commission's close follows instead.
 
 ## How every close ends
 
@@ -2843,7 +2850,7 @@ The site walk (the machine check at the start of a job, METHOD §2). Not for wri
 - Anything the code or the evidence can answer sits under "Settled by the foreman", with the evidence named, not as a question to you.
 - No question in a round depends on another question still open in the same round.
 - It stops asking once another answer would only tune implementation detail.
-- It ends with one self-contained commission block: in scope, out of scope, acceptance criteria, decisions with their reasons, the likely size (QUICK, STANDARD or FULL) and the exact next action (`/f-blueprint <topic>`, or park it).
+- It ends with one self-contained brief: in scope, out of scope, acceptance criteria, decisions with their reasons, the likely size (QUICK, STANDARD or FULL) and the exact next action (`/f-blueprint <topic>`, or park it).
 - It created no job, plan, code or commit along the way.
 
 ## What a round looks like

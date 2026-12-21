@@ -38,4 +38,4 @@ Yes: `/f-commission --amend <slug>`, for a raised budget, a changed goal or trig
 
 ### Is it ready to rely on?
 
-It is new and marked experimental. The method under it is the one every job already runs. What is new: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.
+It is marked experimental. The method under it is the one every job already runs. What it adds: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.

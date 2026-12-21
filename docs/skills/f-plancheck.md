@@ -20,6 +20,7 @@ After a plan is written and before it's split into jobs; also on a job's own pla
 - Before picking seats, it prints who wrote the plan and which model family is excluded, so no seat comes from the author's own family.
 - On an attended run, it opens a one-shot picker in your browser and posts the picker's link in chat; nothing is dispatched until you have picked 1 to 5 seats.
 - Each seat gets the ticket's own words and checks every decision against them as well as against the code.
+- A plan with a Rehearsal section must name its level, 0 to 3, and the question that decided it.
 - It reports the findings of the mechanical checks (paths, `file:line` citations, CLI flags, measurements, the Done-when block) as findings, without fixing them.
 - It writes `findings.md` in a fresh scratch folder: one block per defect, each with where, which seats raised it, the evidence, and an empty Disposition line.
 - Findings that change what is built sit in their own section, marked DO NOT ACT and left for your decision, with no suggested fix, and the report shows each of them to you in full.

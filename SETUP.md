@@ -82,12 +82,15 @@ Everything below is created by the install (§1) or by a step of the method; the
 your-repo/
 ├── .claude/
 │   ├── skills/                    the 32 skills (see the skills pages)          install
-│   └── agents/                    the 16 agents (see the skills pages)          install
+│   ├── agents/                    the 16 agents (see the skills pages)          install
+│   └── settings.local.json        the Superintendent's hooks, when it runs in Claude Code (this machine's, git-ignored)   /f-commission
+├── .codex/hooks.json              the Superintendent's hooks, when it runs in Codex (trust them with /hooks)   /f-commission
+├── .agents/hooks.json             the Superintendent's hooks, when it runs in agy   /f-commission
 ├── scripts/
 │   ├── cross-review-dispatch.mjs  sends the independent review to another AI company's session   install
 │   └── speak.ts, speak-setup.ts, bootstrap-env.ts   the voice add-on (optional)   install
 ├── foreman/                       everything the method owns
-│   ├── method/                    the method itself: METHOD.md, RULES.md, the two playbooks, templates/ (every document the method writes)   install
+│   ├── method/                    the method itself: METHOD.md, RULES.md, the playbooks, REHEARSAL.md, templates/ (every document the method writes)   install
 │   ├── REPO-PROFILE-<product>.md  your gates, shell, test adapter, remotes      you, at setup
 │   ├── test-adapter.sh            how this repo's tests are run and read        you, at setup
 │   ├── ideas/                     IDEA-<date>_<slug>.md                        /f-sketch
@@ -105,6 +108,7 @@ your-repo/
 │   ├── completed-jobs/<YYYY-MM>/  closed jobs, filed by month                  /f-signoff
 │   ├── handovers/                 AGENT-HANDOFF-<date>-job-<N>-<slug>.md, its site-walk answer key, and OPENER-JOB-<N>.txt (the next session's opener)   end of each job with a next job
 │   ├── audits/                    AUDIT-<date>.md, one run record per whole-codebase audit, and RULINGS.md, what the owner ruled is not a finding   /f-audit
+│   ├── commissions/<slug>/        one per commission: COMMISSION-CHARTER-<slug>.md, COMMISSION.json (its record), OWNER-WORDS.md (your words, logged)   /f-commission
 │   ├── logbook/                   lessons that outlive a job                   /f-card, /f-signoff
 │   │   ├── logbook_index.md       the card catalogue: every live card, its type and topic, the counts   updated with every card
 │   │   ├── logbook_links.md       how cards relate: one supersedes, refines or contradicts another     updated with every card
@@ -179,7 +183,7 @@ Without it, or with another pane host, hand-carry the one-line pointers: the met
 
 ## 5 · Optional guard hooks
 
-Topping Out ships no hooks. If your tool supports them (Claude Code's PreToolUse hooks, for example), a migration guard is worth adding. The principle: **migrations and schema files can't be edited until the owner types an exact phrase.**
+Topping Out ships one set of hooks, the Superintendent's (`skills/f-commission/hooks/`), installed only with a commission. Beyond those, if your tool supports hooks (Claude Code's PreToolUse hooks, for example), a migration guard is worth adding. The principle: **migrations and schema files can't be edited until the owner types an exact phrase.**
 
 ## 6 · Projects and the board
 

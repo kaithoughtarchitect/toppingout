@@ -320,8 +320,57 @@ def burst_page():
 <div class="ax">{ticks}</div></div><div class="fs">{f}</div></div>"""
 
 
+# ---------------------------------------------------------------- 8 · the Superintendent: you start it, it runs the board, you finish it
+def superintendent_page():
+    """A commission from the owner's side. Each phrase must be in README "The Superintendent" word for word."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    sec = text[text.index("## The Superintendent"):]
+    sec = sec[:sec.index("\n## ")]
+    sec = re.sub(r"<picture>.*?</picture>", "", sec, flags=re.S)   # the picture's own alt text proves nothing
+    for fact in ("/f-commission <the goal>", "at most four questions", "review the charter it drafts, then paste the one grant line it prints", "merges each job itself",
+                 "every job by the full method", "walk the whole goal on the real product", "answer each check-in",
+                 "keep your words and put the recovery back after each compaction",
+                 "site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself", "one card, with the evidence and a recommendation"):
+        if fact.lower() not in sec.lower():
+            raise SystemExit(f"readme_images: the Superintendent picture says {fact!r}, README \"The Superintendent\" doesn't")
+    jobs = [("01", "merged", "ok"), ("02", "merged", "ok"), ("03", "merged", "ok"), ("04", "building", "run"),
+            ("05", "waits for you", "you"), ("06", "next", "next")]
+    tiles = "".join(f'<div class="j {k}"><b class="disp">{n}</b><span>{"&#10003; " if k == "ok" else ""}{w}</span></div>' for n, w, k in jobs)
+    return f"""<style>
+.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 16px}}.top h1{{margin:0;font-size:44px;line-height:1}}
+.row{{display:grid;grid-template-columns:1fr 46px 1.55fr 46px 1fr;align-items:stretch}}
+.st{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}}
+.st header{{padding:14px 18px 12px;border-bottom:2px solid var(--ink)}}
+.st .k{{display:block;font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}}
+.st b.h{{display:block;font-size:34px;line-height:.95}}
+.st.you header{{background:#FBB401;color:#101316;border-bottom-color:#101316}}.st.you .k{{color:#30363B}}
+.st .bd{{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink2);font-size:16px;line-height:1.4}}
+.st code{{align-self:flex-start;font:700 14px/1.2 "Martian Mono",monospace;white-space:nowrap;background:#101316;color:#FBB401;padding:9px 11px}}
+.ar{{display:flex;align-items:center;justify-content:center}}
+.jobs{{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}}
+.j{{border:2px solid var(--ink);padding:7px 6px 8px;display:flex;flex-direction:column;gap:3px;min-height:74px}}
+.j b{{font-size:24px;line-height:1}}.j span{{font:600 11px/1.25 "Martian Mono",monospace;letter-spacing:.02em;color:var(--ink2)}}
+.j.ok{{border-color:var(--ok)}}.j.ok b,.j.ok span{{color:var(--ok)}}
+.j.run{{border-width:3px}}
+.j.you{{background:#FBB401;border-color:#101316}}.j.you b,.j.you span{{color:#101316}}
+.j.next{{border-style:dashed;border-color:var(--ink3)}}.j.next b,.j.next span{{color:var(--ink3)}}
+</style>
+<div class="top"><h1 class="disp">The Superintendent</h1><span class="lbl">One goal, a whole board</span></div>
+<div class="row">
+<div class="st you"><header><span class="k">1 &middot; You start it</span><b class="disp h">Name the goal</b></header>
+<div class="bd"><code>/f-commission &lt;the goal&gt;</code><span>At most four questions. You review the charter it drafts, then paste the one grant line it prints.</span></div></div>
+<div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" stroke="var(--ink)" stroke-width="6"/></svg></div>
+<div class="st"><header><span class="k">2 &middot; It runs the board</span><b class="disp h">Every job, by the full method</b></header>
+<div class="bd"><div class="jobs">{tiles}</div><span>Site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself.</span></div></div>
+<div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" stroke="var(--ink)" stroke-width="6"/></svg></div>
+<div class="st you"><header><span class="k">3 &middot; You finish it</span><b class="disp h">Answer, then walk</b></header>
+<div class="bd"><span>Answer each check-in: one card, with the evidence and a recommendation.</span><span>Walk the whole goal on the real product.</span></div></div>
+</div>"""
+
+
 PAGES = {"receipt": receipt_page, "crew": crew_page, "floors": floors_page, "update": update_page,
-         "memory": memory_page, "cycle": cycle_page, "burst": burst_page}
+         "memory": memory_page, "cycle": cycle_page, "burst": burst_page,
+         "superintendent": superintendent_page}
 
 
 def chrome():

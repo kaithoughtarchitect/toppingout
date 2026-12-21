@@ -229,7 +229,7 @@ def banner(view, done, total):
     act = (f'<div class="sup-act"><b>{n} thing{"s" if n != 1 else ""} need{"" if n != 1 else "s"} you</b>{"".join(acts)}</div>' if acts else "")
     return (f'<section class="sup" aria-labelledby="sup-t"><div class="sup-in">'
             f'<div class="sup-head"><h2 class="sup-t" id="sup-t">{title}</h2><span class="sup-state">{pill}</span>{heard_html}</div>'
-            f'<p class="sup-what">Runs this board\'s jobs for you: plans, builds, checks and merges each one. You make the calls only you can make.</p>'
+            f'<p class="sup-what">Runs this board\'s jobs for you: plans each one, directs the builder, checks the work and merges it. You make the calls only you can make.</p>'
             f'<dl class="sup-goal"><dt>Goal</dt><dd>{esc(d["outcome"])}</dd></dl>'
             f'<ul class="sup-goals" aria-label="Goals">{chips}</ul>'
             f'<p class="sup-meta">{meta}</p></div>{act}</section>')

@@ -32,6 +32,7 @@ One job (that is "/goal autonomous run: <opener>"), and never inside a job's own
 
 - It copies your exact /goal words into the shift record before doing anything else.
 - It refuses to start unless main matches the remote, the last job's end game is finished and no job worktree is open.
+- It leaves a board held by a commission alone, and names the commission holding it.
 - It never plans, builds, reviews or merges: each job runs in its own fresh foreman session.
 - It decides a job is done from the repo (merged, end game clear, next opener written), never from what the chat says.
 - The first stop ends the whole shift, with the foreman's stop line quoted in the shift record.

@@ -4,6 +4,7 @@
 - Ready and blocked are worked out by the tool, never stored, and only one job is in progress at a time.
 - The tool refuses bad data or an impossible event, such as starting a blocked job, closing without `--next` when a job becomes eligible, or a merged job without its SHA.
 - A close is recorded only after the merge was checked in the repository, never on a report's word.
+- Under a commission, the page shows it: who runs it, each goal from start to target, what needs you first, and the budgets. Each job can name the goals it serves (`serves`).
 - `board.html` is regenerated from `BOARD.json` and never edited by hand.
 - With no board link yet, it renders locally and asks you before the first publish; after that it republishes to the same private link.
 - The builder is never named on the board.

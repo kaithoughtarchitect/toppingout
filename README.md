@@ -17,7 +17,7 @@
 
 **Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence.**
 
-Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep.
+Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
 Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.html).
 
@@ -27,7 +27,7 @@ Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.htm
 | 🏗️ **The fix** | Run it like a building site. A master builder (or a foreman with a builder) builds, rival model families inspect, and you give the word. Every job's context lives in files, not in a chat. |
 | 🧠 **The memory** | Nothing lives in a chat. The board, the handover, each day's work-session folder and the Logbook carry every job's context, so each fresh session starts knowing it all. You manage none of it. |
 | 📋 **The proof** | Every claim needs a command, a commit or a test behind it. Every job ends with a record you can check. |
-| 🦺 **The Superintendent** | New: give one session a goal for a whole board. It runs each job by the method, merges each one, and checks in when it needs you. [A whole board, one goal](#the-superintendent-a-whole-board-toward-one-goal). |
+| 🦺 **The Superintendent** | Give it a goal, and it runs your whole board toward it. It merges each job itself, and stops only for the calls that are yours. [A whole board, one goal](#the-superintendent-a-whole-board-toward-one-goal). |
 | ⚡ **The speed** | Optional: [Burst](#fast-tests-burst) runs a slow pytest suite on many rented machines at once. On one job, 9 min 23 s became 1 min 33 s, with the same failing tests. |
 
 ## What a finished job looks like
@@ -225,39 +225,6 @@ flowchart LR
   G -. "fixes, up to 3 rounds" .-> B
 ```
 
-## Four ways to run the work
-
-| | How | You |
-|---|---|---|
-| 👤 **With you** | paste the job's opener into a fresh session | give each word yourself |
-| 🤖 **Autonomous run** | `/goal autonomous run: <opener path>, until done or stopped` | come back to a merged PR |
-| 🌙 **Night shift** | `/goal night shift: jobs 13, 17, until done or stopped` | read the morning report |
-| 🦺 **Commission** | `/f-commission <the goal>`, then paste the grant line it prints | answer its check-ins, and walk the result at the end |
-
-With an autonomous-run goal, a job runs to the merge without you (with the pane link carrying the pointers), inside the grants `RULES.md` ("An autonomous run") lists; it repairs what goes red and stops only on the conditions listed there. Any other standing goal grants nothing. A night shift runs several autonomous runs in a row, each in a fresh session, needs Orca, and ends at any stop. A commission hands one session, the Superintendent, the rest of a board ([below](#the-superintendent-a-whole-board-toward-one-goal)). At the end of each job, a **🚧 YOUR CALL** card offers the four ways for the next one, each line ready to paste.
-
-## The Superintendent: a whole board toward one goal
-
-**Give one session a goal for the rest of a board. It runs each job as its foreman, merges each one itself, and checks in when it needs you.** You approve its charter, answer its check-ins, and walk the result at the end. New, and marked experimental.
-
-- **One line to start, at most four questions.** `/f-commission <the goal>` drafts the charter from your records and asks only what they can't answer: the measure, the budgets, when to check in, and anything you keep for yourself. Nothing starts until you paste the grant line it prints, `/goal commission: <charter> @ <commit>, until done or stopped`.
-- **The method in full, every job.** The site walk, the plan check, the builder, both inspections, Greptile and the ledger run as in any job. The Superintendent merges a job only after all of them pass, one at a time, and a job with a finding it would defer waits for you.
-- **It stops and asks** on a product decision, a security-class finding, half of either budget, no progress on a goal after the jobs the charter allows, or a board that has grown past its limit. It never tops out the board, changes the charter or spends past a budget.
-- **One session, nothing to paste.** Hooks for Claude Code, Codex and agy log your words, put the recovery back after each compaction, and refuse an order to the builder until the job record and the charter were read again. Each was tried on real sessions in a scratch repo; [the hooks' README](skills/f-commission/hooks/README.md) lists what was proved and what wasn't.
-- **Every job picks a rehearsal level now**, in any way of working: level 0 is the proof plan you already write; levels 1 to 3 rehearse on the real product when a wrong answer would only show in use (`REHEARSAL.md`).
-
-[The Superintendent on one sheet](https://toppingout.dev/superintendent.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
-
-## Site rules
-
-1. One ticket, one job, one branch, one PR.
-2. Whoever builds never inspects their own work; a foreman never writes product code.
-3. Everything goes through files, never pasted text.
-4. Disk before words: the foreman checks the commits before it reads the report.
-5. A claim without evidence counts as not done.
-6. Merges, pushes, messages and migrations wait for your typed word (`RULES.md`).
-7. No agent marks its own homework.
-
 ## Heads, boards and topping out
 
 <picture>
@@ -270,6 +237,60 @@ With an autonomous-run goal, a job runs to the merge without you (with the pane 
 Every project's jobs, drawn as a fishbone toward its head (`examples/example-board/board.html`). Solid is merged, yellow is in progress or next, dotted is blocked. The icons say what a job needs to run: 🌐 a browser, 👤 you, 🖥️ a screen, 🔑 a login (by name, never the password). "Needs you" lists what to set up before tonight's jobs.
 
 **Topping out.** When a board reaches its head (every job merged or resolved), the end game freezes it as the project's record, writes what was built and what's carried over, and offers three to five candidate next heads. You pick one, whenever you're ready, and the cycle starts again on a new board (`METHOD.md` §11b). Once 100 jobs have merged since the last one, it also offers a whole-codebase audit as an extra head: say "next head: audit", and what you keep of its findings becomes its own board (`/f-audit`). It never runs by itself, and never in the middle of a board.
+
+## Four ways to run the work
+
+| | It runs | How | You |
+|---|---|---|---|
+| 👤 **With you** | one job, step by step | paste the job's opener into a fresh session | give each word yourself |
+| 🤖 **Autonomous run** | one job, to the merge | `/goal autonomous run: <opener path>, until done or stopped` | come back to a merged PR |
+| 🌙 **Night shift** | a list of jobs, each in a fresh session | `/goal night shift: jobs 13, 17, until done or stopped` | read the morning report |
+| 🦺 **Commission** | the rest of a board, toward one goal ([below](#the-superintendent-a-whole-board-toward-one-goal)) | `/f-commission <the goal>`, then paste the grant line it prints | answer its check-ins, and walk the result at the end |
+
+- **What each grants is in `RULES.md`:** "An autonomous run" for a run or a night shift, "A commission" for a commission. Any other standing goal grants nothing.
+- **Unattended, it repairs what goes red** and stops only on the conditions listed there. A night shift ends at any stop.
+- **Running without you needs Orca:** its pane link carries each pointer to the builder (`SETUP.md` §4). With you, you can carry them by hand.
+- **At the end of each job,** a **🚧 YOUR CALL** card offers the four ways for the next one, each line ready to paste (not after a topping out, and not under a commission, where the Superintendent picks the next job).
+
+## The Superintendent: a whole board toward one goal
+
+**Give it a goal, and it runs your whole board toward it, job by job, by the full method. It merges each job itself, and stops only for the calls that are yours.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/superintendent-dark.webp">
+  <img alt="The Superintendent, one goal for a whole board: 1, you start it, with /f-commission and the goal: at most four questions, then you review the charter it drafts and paste the one grant line it prints; 2, it runs the board, every job by the full method: site walk, plan, plan check, builder, both inspections and Greptile, with jobs 01 to 03 merged, 04 building, 05 waiting for you and 06 next, each merged by the Superintendent itself; 3, you finish it: answer each check-in, then walk the whole goal on the real product" src="assets/readme/superintendent-light.webp">
+</picture>
+
+- **Start:** `/f-commission <the goal>` asks at most four questions (the measure, the budgets, when to check in, what you keep for yourself, such as every merge). You review the charter it drafts, then paste the one grant line it prints.
+- **Run:** every job by the full method: site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself, once all of them pass.
+- **Finish:** answer each check-in (one card, with the evidence and a recommendation), then walk the whole goal on the real product.
+
+| 🛑 It stops and asks you | ⛔ It never |
+|---|---|
+| a product decision, or a change to an accepted decision record | deploys to production, or touches a live customer account or real customer data |
+| a security-class finding | spends past a budget, or raises one: a reached budget is a stop |
+| half of either budget spent, then each further quarter | changes its charter: a change is yours, with a new grant line |
+| no progress on a goal after the number of jobs the charter sets | removes jobs or combines two into one, or tops out the board |
+| the board grown by more jobs than the charter allows | force-pushes, or runs a fourth Greptile round |
+| a finding it would defer: that job's merge waits for your answer | |
+
+It also stops for a redesign call, a rehearsal exception, and every stop an autonomous run has. The full list: `RULES.md`, "A commission".
+
+- **One session, nothing to paste.** Hooks for Claude Code, Codex and agy keep your words and put the recovery back after each compaction. [What they proved, and what they didn't](skills/f-commission/hooks/README.md).
+- **Every job picks a rehearsal level**, 0 to 3, in any way of working. Level 0 is the proof plan you already write (`REHEARSAL.md`).
+- **Marked experimental:** [the Playbook](Superintendent-Playbook.md) says what hasn't been practised yet.
+
+[The Superintendent on one sheet](https://toppingout.dev/superintendent.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
+
+## Site rules
+
+1. One ticket, one job, one branch, one PR.
+2. Whoever builds never inspects their own work; a foreman never writes product code.
+3. Everything goes through files, never pasted text.
+4. Disk before words: the foreman checks the commits before it reads the report.
+5. A claim without evidence counts as not done.
+6. Merges and pushes wait for your typed word, or a grant you typed. Messages always wait for your word; migrations, for your word or a standing grant you wrote (`RULES.md`).
+7. No agent marks its own homework.
 
 ## Fast tests: Burst
 
@@ -295,7 +316,7 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 
 ## What software enforces, and what is only instructed
 
-🔒 **Locked by a script:** the end-game lock, the merge-on-main check, the reviewer seated on another vendor's CLI (when used), the names check on records, the voice add-on's refusal of a bare "merge".
+🔒 **Locked by a script:** the end-game lock, the merge-on-main check, the reviewer seated on another vendor's CLI (when used), the names check on records, the voice add-on's refusal of a bare "merge", and under a commission, the order guard (a hook in Claude Code, Codex or agy, while its hooks run).
 
 📋 **Site rule (the agents follow it):** waiting for your word (plus your tool's own permission prompts), and the acceptance ledger's PASS rows.
 

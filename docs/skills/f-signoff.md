@@ -32,7 +32,9 @@ Committing or pushing (the owner's word).
 - The job file has moved to `foreman/completed-jobs/<YYYY-MM>/` and is gone from `foreman/jobs/`.
 - The last line reads `F-SIGNOFF: SIGNED OFF <archive path>`, followed by the end-game checklist.
 - It staged, committed and pushed nothing, and the blueprint is untouched.
-- When the end game is done, its last message ends with the card **🚧 YOUR CALL · how does job <N> run?**: with you, an autonomous run or a night shift, ★ on the recommended one, each with its line to paste. Under a goal, and after a topping out, there is no card.
+- When the end game is done, its last message ends with the card **🚧 YOUR CALL · how does job <N> run?**: with you, an autonomous run, a night shift or a commission, ★ on the recommended one, each with its line to paste. After a topping out there is no card, and none under a commission (below).
+- A plan with a Rehearsal section but no level is refused before anything else (`HALTED rehearsal level missing`); an older plan without the section is noted, not refused.
+- Under a commission there is no card: the Superintendent decides the next job, and at the board's head it never tops out; the commission's close follows instead.
 
 ## How every close ends
 

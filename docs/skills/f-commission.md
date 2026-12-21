@@ -9,7 +9,7 @@ Source: `skills/f-commission/SKILL.md`
 
 ## On site
 
-Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. New and experimental: Superintendent-Playbook.md.
+Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. Experimental: Superintendent-Playbook.md.
 
 ## Say it
 
@@ -65,7 +65,7 @@ Yes: `/f-commission --amend <slug>`, for a raised budget, a changed goal or trig
 
 ### Is it ready to rely on?
 
-It is new and marked experimental. The method under it is the one every job already runs. What is new: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.
+It is marked experimental. The method under it is the one every job already runs. What it adds: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.
 
 ## Connections
 
