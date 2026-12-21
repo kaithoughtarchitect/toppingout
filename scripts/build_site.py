@@ -4524,13 +4524,13 @@ def one_job_steps() -> list:
 # changes so its pattern no longer matches, so a tile can never show a number the README doesn't.
 RECEIPT_TILES = [
     # in the order the job ran: plan check, the two inspections, the tests, the probes, Greptile, the spend
-    ("plan check", r"^(\d+) findings.*?(\d+) applied", "{0}", "plan-check findings, {1} applied before building"),
-    ("inspect 1", r"(\d+) fixes", "{0}", "fixes from the lens inspection, all accepted"),
-    ("inspect 2", r"(no) findings", "0", "findings from another model family&rsquo;s review"),
-    ("tests", r"(\d+) -> (\d+) passing", "{1}", "tests passing (from {0}), nothing newly red"),
-    ("probes", r"(\d+) of (\d+) mutation", "{0}/{1}", "mutation probes caught"),
-    ("review", r"Greptile (\d+/\d+)", "{0}", "Greptile review score"),
-    ("spend", r"([\d.]+) USD in paid calls, against a ([\d.]+) USD cap", "${0}", "in paid calls, of a ${1} cap"),
+    ("plan check", r"^(\d+) findings.*?(\d+) applied", "{0}", "<strong>plan-check findings,</strong> {1}&nbsp;applied before building"),
+    ("inspect 1", r"(\d+) fixes", "{0}", "<strong>fixes</strong> from lens inspectors, all accepted"),
+    ("inspect 2", r"(no) findings", "0", "<strong>findings</strong> from another model family&rsquo;s review"),
+    ("tests", r"(\d+) -> (\d+) passing", "{1}", "<strong>tests passing</strong> (up from&nbsp;{0}), none newly red"),
+    ("probes", r"(\d+) of (\d+) mutation", "{0}/{1}", "<strong>mutation probes</strong> caught"),
+    ("review", r"Greptile (\d+/\d+)", "{0}", "<strong>Greptile</strong> review score"),
+    ("spend", r"at most ([\d.]+) USD in paid calls, against a ([\d.]+) USD cap", "${0}", "<strong>at most</strong> in paid calls (${1}&nbsp;cap)"),
 ]
 # the rows the tiles don't already say, in one strip under them
 RECEIPT_STRIP = ("ticket", "build", "merge")
@@ -4558,14 +4558,14 @@ def receipt_html() -> str:
     # then a tear-off stub with README's record row as one ticked box per thing kept on file
     detail = "".join(f'<div class="r-{esc(k)}"><dt>{esc(k)}</dt><dd>{esc(rows[k])}</dd></div>' for k in RECEIPT_STRIP if k in rows)
     kept = "".join(f'<li>{esc(x.strip())}</li>' for x in rows.get("record", "").split(",") if x.strip())
-    return ('<div class="rcpt" aria-labelledby="rcpt-h"><div class="punch" aria-hidden="true"></div>'
-            '<div class="rcpt-hd"><div><span class="al">The proof &middot; one real job</span>'
-            '<h2 id="rcpt-h">What one finished job handed over</h2>'
-            '<p>Run on its own from ticket to merge. The project&rsquo;s name and feature are left out.</p></div>'
+    return ('<section class="rcpt" aria-labelledby="rcpt-h"><div class="punch" aria-hidden="true"></div>'
+            '<div class="rcpt-hd"><span class="al">The proof &middot; one real job</span>'
+            '<h2 id="rcpt-h">What the crew handed over</h2>'
+            '<p>Run on its own from ticket to merge. The project&rsquo;s name and feature are left out.</p>'
             '<em class="rstamp">Merged</em></div>'
             f'<ul class="rtiles">{"".join(tiles)}</ul>'
             f'<div class="rfoot"><dl class="rrows">{detail}</dl>'
-            f'<div class="rstub"><b id="rcpt-kept">On file</b><ul aria-labelledby="rcpt-kept">{kept}</ul></div></div></div>')
+            f'<div class="rstub"><b id="rcpt-kept">On file</b><ul aria-labelledby="rcpt-kept">{kept}</ul></div></div></section>')
 
 
 def shift_html() -> str:
@@ -6362,27 +6362,40 @@ FRONT_CSS = r"""
 }
 .board .sub{margin:16px 0 0;max-width:44ch;font-size:16px;line-height:1.45;color:var(--ink-3)}
 .board .bb{display:block}
-.cstrip{padding:22px 26px 26px}
 .bbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
 .bbh .al{background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
 .bbh b{font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
 .bbh a{margin-left:auto;font:600 12px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:4px}
 .bbh a:hover,.bbh a:focus-visible{background:var(--hivis);color:#101316}
+/* The receipt and crew share a left edge and heading. Size their grids to the space beside the site plan. */
+.rcpt,.cstrip{container-type:inline-size;--edge:28px;padding-inline:var(--edge)}
+.rcpt-hd,.cstrip .bbh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 20px;margin:0 0 16px}
+.rcpt-hd .al,.cstrip .al{justify-self:start}
+.rcpt-hd h2,.cstrip h2{grid-column:1;margin:0;font:800 clamp(23px,8.5cqw,34px)/1.2 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;text-wrap:balance}
+.cstrip{padding-block:22px 28px}
+.cstrip .bbh a{grid-column:2;grid-row:2;padding:6px 0}
 .cs-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
-.cs-g>li{display:flex;flex-direction:column;min-width:0;border:2px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
-.cs-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 14px 7px;border-bottom:2px solid var(--ink);font:700 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-.cs-l i{font-style:normal;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--ink-3)}
-.cs-alt{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-.cs-c{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px;align-content:start;align-items:center;padding:14px 14px 16px;min-width:0}
+.cs-g>li{min-width:0;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
+.cs-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:10px 14px;border-bottom:2px solid var(--ink);background:var(--ground);font:700 11.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.cs-l i{font:500 13px/1.15 "Public Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink-2)}
+.cs-alt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:0}
+.cs-c{display:grid;grid-template-columns:minmax(0,1fr);gap:9px 10px;align-content:start;align-items:center;padding:12px 14px 15px;min-width:0}
 .cs-c .hats{display:flex;gap:2px}
-.cs-c .ri{width:40px;height:40px;display:block}
-.cs-c b{font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
-.cs-c p{grid-column:1/-1;margin:2px 0 0;font:400 13.5px/1.45 "Public Sans",system-ui,sans-serif;color:var(--ink-2)}
+.cs-c .ri{width:44px;height:44px;display:block}
+.cs-c b{font:800 min(2.5cqw,24px)/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);text-wrap:balance}
+.cs-c p{grid-column:1/-1;align-self:start;margin:0;font-size:14.5px;line-height:1.45;color:var(--ink-2);text-wrap:balance}
 .cs-or{position:relative;display:grid;place-items:center;width:34px}
-.cs-or::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--ink-3)}
-.cs-or span{position:relative;background:#101316;color:#FBB401;font:800 15px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:6px 7px 5px;transform:rotate(-4deg)}
-.cs-g>.you{background:var(--hivis);border-color:#101316;box-shadow:5px 5px 0 var(--ink)}
-.cs-g>.you .cs-l{border-color:#101316;color:#101316}.cs-g>.you b,.cs-g>.you p{color:#101316}
+.cs-or::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 1px);border-left:2px dashed var(--ink-3)}
+.cs-or span{position:relative;background:#101316;color:var(--hivis);outline:1px solid var(--ink);font:800 16px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.06em;width:30px;text-align:center;padding:6px 0 5px;transform:rotate(-4deg)}
+.cs-g>.you .cs-l,.cs-g>.you .ri{background:var(--hivis);color:#101316}
+.cs-g>.you .ri{border:2px solid #101316;padding:2px}
+/* Keep descriptions level even when a role name wraps. At tablet widths the hat and name share a row. */
+@container (width > 560px){
+ .cs-g{--seat-rows:3}
+ .cs-g>li{display:grid;grid-template-columns:minmax(0,1fr);grid-row:span calc(1 + var(--seat-rows));grid-template-rows:subgrid;row-gap:0}
+ .cs-alt,.cs-c{grid-template-rows:subgrid;grid-row:span var(--seat-rows)}
+ .cs-or{grid-row:span var(--seat-rows)}
+}
 .access{border-top:3px solid var(--ink);padding:22px 26px 24px;display:flex;flex-direction:column;gap:10px}
 .access p{margin:0;color:var(--ink-2);font-size:14.5px}
 .access .then{margin-top:6px}
@@ -7169,7 +7182,7 @@ FRONT_CSS = r"""
 @media (max-width:1100px){.closer .cl{grid-template-columns:minmax(0,1fr)}.closer .cldo{padding-bottom:26px}}
 @media (max-width:720px){.closer .cl{padding:22px 16px 0}.closer .clh{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:22px}.closer .clh>.mark{height:52px}
  .closer .clst small{margin-left:0;flex-basis:100%}.closer .clgnd{padding:22px 16px 14px}.closer .rebuild{margin-left:0}}
-@media (max-width:1100px){.carry{grid-template-columns:repeat(2,minmax(0,1fr))}.clock{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.cs-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cs-g>li:first-child{grid-column:1/-1}.cs-c{grid-template-columns:auto minmax(0,1fr)}.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.inst{grid-template-columns:1fr}}
+@media (max-width:1100px){.carry{grid-template-columns:repeat(2,minmax(0,1fr))}.clock{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.inst{grid-template-columns:1fr}}
 @media (max-width:720px){
  .wrap{padding:0 16px}
  .board{margin-top:16px}
@@ -7179,7 +7192,8 @@ FRONT_CSS = r"""
  .jhc{margin:2px 0 14px}
  .board .bh .mark{display:none}
  .board .bh .mark{height:44px;width:auto}
- .cstrip{padding:18px 16px 22px}
+ .rcpt,.cstrip{--edge:16px}
+ .cstrip{padding-block:18px 22px}
  .access{padding:18px 16px}
  .sec{padding-top:48px}
  .carry{grid-template-columns:1fr}
@@ -7194,33 +7208,35 @@ FRONT_CSS = r"""
 }
 /* the proof, after "Watch one job": one real job's receipt as a work docket. Figures first as tiles, then the ledger, compact */
 .rcpt{border-bottom:3px solid var(--ink);background:var(--panel)}
-.rcpt .punch{height:14px;background:radial-gradient(circle at 12px 7px,var(--ground) 0 3.5px,transparent 4px) 0 0/24px 14px repeat-x;border-bottom:1px dashed var(--line)}
+.rcpt .punch{height:14px;margin-inline:calc(-1 * var(--edge));background:radial-gradient(circle,var(--ground) 3px,var(--line) 3.5px 4px,transparent 4.5px) 0 0/24px 14px round no-repeat;border-bottom:1px dashed var(--line)}
 .rcpt .al,.nx-rep .al{align-self:flex-start;display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
-.rcpt-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:20px 28px 4px}
-.rcpt-hd h2{margin:12px 0 6px;font:800 clamp(26px,2.6vw,34px)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.rcpt-hd p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
-.rcpt-hd .rstamp{margin-top:10px;font-size:22px}
-.rtiles{list-style:none;margin:16px 28px 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:2px solid var(--ink)}
-.rtiles li{padding:14px 12px 13px;background:var(--panel);display:flex;flex-direction:column;gap:7px;min-width:0}
-.rtiles li:nth-child(3){background:#FBB401}.rtiles li:nth-child(3) b,.rtiles li:nth-child(3) span{color:#101316}
-.rtiles b{font:800 36px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rtiles span{font-size:12.5px;line-height:1.35;color:var(--ink-3);min-height:2.7em}
-.rfoot{margin:0 28px 22px;border:2px solid var(--ink);border-top:0}
-.rrows{margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
-.rrows>div{grid-column:span 2;padding:11px 12px 12px;background:var(--panel);min-width:0}
+.rcpt-hd{padding-top:20px}
+.rcpt-hd p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink-2);text-wrap:balance}
+.rcpt-hd .rstamp{grid-column:2;grid-row:1/4;margin-right:3px;font-size:26px}
+/* Give the longer plan caption room and carry the column lines through the detail rows. */
+.rtiles,.rrows{margin:0;display:grid;grid-template-columns:1.25fr repeat(4,1fr) repeat(2,.9fr);gap:1px;background:var(--line)}
+.rtiles{list-style:none;padding:0;border:2px solid var(--ink)}
+.rtiles li{padding:14px 12px 15px;background:var(--panel);display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+/* Keep fallback digits close to the stencil's width while the web fonts load. */
+.rtiles b{font:800 40px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;font-size-adjust:ch-width .47;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtiles li:nth-child(3) b{background:var(--hivis);color:#101316;padding-inline:.24em}
+.rtiles span{font-size:13.5px;line-height:1.4;color:var(--ink-2);text-wrap:balance}
+.rtiles strong{display:inline-block;color:var(--ink);font-weight:600}
+.rfoot{margin-bottom:22px;border:2px solid var(--ink);border-top:0}
+.rrows>div{grid-column:span 2;padding:13px 12px 14px;background:var(--panel);min-width:0}
 .rrows>.r-build{grid-column:span 3}
-.rrows dt{font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.rrows dd{margin:7px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2);text-wrap:balance}
-.rrows>.r-merge dd,.rstub li{position:relative;padding-left:21px}
-.rrows>.r-merge dd::before,.rstub li::before{content:"";position:absolute;left:0;top:.2em;width:9px;height:9px;border:2px solid var(--ink)}
-.rrows>.r-merge dd::after,.rstub li::after{content:"";position:absolute;left:4px;top:-.05em;width:5px;height:11px;border:solid var(--run);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
-.rstub{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 1px;align-items:baseline;border-top:2px dashed var(--ink)}
+.rrows dt,.rstub b{font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.rrows dd{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink-2);text-wrap:balance}
+.rrows>.r-merge dd,.rstub li{position:relative;padding-left:22px}
+.rrows>.r-merge dd::before,.rstub li::before{content:"";position:absolute;left:0;top:.22em;width:10px;height:10px;border:2px solid var(--run)}
+.rrows>.r-merge dd::after,.rstub li::after{content:"";position:absolute;left:5px;top:0;width:5px;height:11px;border:solid var(--run);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+.rstub{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 1px;align-items:baseline;border-top:2px dashed var(--ink);background:var(--ground)}
 .rstub::before,.rstub::after{content:"";position:absolute;top:-9px;width:9px;height:16px}
 .rstub::before{left:-2px;background:radial-gradient(circle at 0 50%,var(--panel) 0 5px,var(--ink) 5.5px 7px,transparent 7.5px)}
 .rstub::after{right:-2px;background:radial-gradient(circle at 100% 50%,var(--panel) 0 5px,var(--ink) 5.5px 7px,transparent 7.5px)}
-.rstub b{padding:13px 12px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.rstub ul{grid-column:span 6;list-style:none;margin:0;padding:11px 12px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-size:13px;line-height:1.45;color:var(--ink-2)}
-.rstamp{flex:none;font-style:normal;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
+.rstub b{padding:13px 12px}
+.rstub ul{grid-column:span 6;list-style:none;margin:0;padding:13px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.rstamp{transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
 /* the try-it strip */
 .access .bbh{margin-bottom:6px}
 .tsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:10px 34px}
@@ -7269,21 +7285,52 @@ FRONT_CSS = r"""
 .tlinks small{font:500 11px/1.3 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
 @media (max-width:1100px){.tsteps{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:24px}.tsteps li{grid-row:auto;grid-template-rows:none;row-gap:10px}
  .tfoot{grid-template-columns:minmax(0,1fr)}.krack{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kbay.need{grid-column:1/-1}.access .tlinks{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:8px 22px}}
-@media (max-width:760px){.cs-g{grid-template-columns:minmax(0,1fr)}.cs-g>li,.cs-g>.you{box-shadow:4px 4px 0 var(--ink)}.tplate q,.tplate.go q{font-size:13px;padding:12px 12px 14px}.tplate .talt span{padding:10px 12px 0}.tplate .talt q{font-size:12px;padding:5px 12px 12px}}
-@media (max-width:520px){.cs-alt{grid-template-columns:minmax(0,1fr)}.cs-or{width:auto;height:30px}.cs-or::before{top:50%;bottom:auto;left:0;right:0;border-left:0;border-top:2px dashed var(--ink-3)}.bbh a{margin-left:0}.tneed{grid-template-columns:minmax(0,1fr);gap:2px}.tneed dd{margin-bottom:8px}}
-@media (max-width:1300px){.rstub b{grid-column:span 2}.rstub ul{grid-column:span 5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:1100px){.rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}.rtiles li:last-child{grid-column:span 2}.rrows{grid-template-columns:1fr}.rrows>div,.rrows>.r-build{grid-column:auto;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 12px}.rrows dd{margin:0}.rstub{grid-template-columns:76px minmax(0,1fr);gap:0 10px;padding:0 12px}.rstub b{grid-column:auto;padding:0}.rstub ul{grid-column:auto;padding:10px 0 11px}}
-@media (max-width:720px){
- .rcpt-hd{padding:16px 16px 2px;gap:10px;flex-direction:column}
- .rcpt-hd .rstamp{font-size:16px;margin:2px 0 0 4px}
- .rtiles{margin:14px 16px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.tplate q,.tplate.go q{font-size:13px;padding:12px 12px 14px}.tplate .talt span{padding:10px 12px 0}.tplate .talt q{font-size:12px;padding:5px 12px 12px}}
+@media (max-width:520px){.bbh a{margin-left:0}.tneed{grid-template-columns:minmax(0,1fr);gap:2px}.tneed dd{margin-bottom:8px}}
+@container (max-width:880px){
+ .rtiles,.rrows{grid-template-columns:repeat(4,minmax(0,1fr))}
  .rtiles li:last-child{grid-column:span 2}
- .rtiles li{padding:12px 10px}
- .rtiles b{font-size:32px}
- .rfoot{margin:0 16px 16px}
- .rrows>div,.rrows>.r-build{padding:9px 10px}
- .rstub{grid-template-columns:1fr;padding:11px 10px 12px;gap:9px}
- .rstub ul{padding:0;gap:7px 10px}
+ .rrows>div{grid-column:auto}.rrows>.r-build{grid-column:span 2}
+ .rstub{grid-template-columns:76px minmax(0,1fr);gap:0 10px;padding:0 12px}
+ .rstub b{padding:0}.rstub ul{grid-column:auto;padding:12px 0}
+ .cs-g{--seat-rows:2;grid-template-columns:repeat(2,minmax(0,1fr))}.cs-g>li:first-child{grid-column:1/-1}
+ .cs-c{grid-template-columns:minmax(0,1fr) auto}.cs-c b{grid-area:1/1;font-size:24px}
+}
+@container (max-width:760px){
+ .rstub ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rcpt-hd p{grid-column:1/-1}
+ .rcpt-hd .rstamp{grid-row:1/3;font-size:22px}
+}
+@container (max-width:680px){
+ .rrows{grid-template-columns:1fr}
+ .rrows>div,.rrows>.r-build{grid-column:auto;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px}
+ .rrows dd{margin:0}
+ .cs-c .ri{width:38px;height:38px}.cs-c b{font-size:20px}
+}
+@container (max-width:560px){
+ .rcpt-hd,.cstrip .bbh{column-gap:10px;margin-bottom:14px}
+ .rcpt-hd{padding-top:16px}
+ .rcpt-hd .rstamp,.cstrip .bbh a{grid-row:1}
+ .rcpt-hd .rstamp{font-size:18px;padding-inline:7px}
+ .rcpt-hd h2,.cstrip h2{grid-column:1/-1}
+ .rcpt .al{align-self:center;font-size:10px;line-height:1.3;letter-spacing:.06em;padding:7px 8px;text-wrap:balance}
+ .rtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rtiles li{padding:12px 10px;gap:6px}
+ .rtiles li:last-child{flex-direction:row;align-items:center;gap:14px}
+ .rtiles b{font-size:36px}
+ .rfoot{margin-bottom:18px}
+ .rrows>div,.rrows>.r-build{grid-template-columns:66px minmax(0,1fr);padding:10px}
+ .rstub{grid-template-columns:1fr;padding:12px 10px;gap:10px}
+ .rstub ul{padding:0;column-gap:14px;font-size:13.5px;text-wrap:balance}
+ .cs-g,.cs-alt{grid-template-columns:minmax(0,1fr)}
+ .cs-c{padding:10px 14px 14px;gap:4px 8px}
+ .cs-c b{font-size:clamp(18px,7cqw,24px)}
+ .cs-or{width:auto;height:30px}
+ .cs-or::before{top:calc(50% - 1px);bottom:auto;left:0;right:0;border-left:0;border-top:2px dashed var(--ink-3)}
+}
+@container (max-width:300px){
+ .rcpt-hd .rstamp{font-size:16px}.rcpt .al{padding-inline:6px}
+ .rstub ul{grid-template-columns:1fr}
 }
 """
 
@@ -11513,12 +11560,12 @@ class Site:
         def seat(k: str, icons: str) -> str:
             return f'<div class="cs-c">{icons}<b>{esc(role[k][0])}</b><p>{esc(role[k][1])}</p></div>'
 
-        crew = ('<div class="cstrip"><div class="bbh"><span class="al">The crew</span><b>Three seats on every job</b><a href="playbooks.html">Who does what &rarr;</a></div><ul class="cs-g">'
-                '<li><span class="cs-l">Builds it <i>one crew or the other, your pick per job</i></span><div class="cs-alt">'
+        crew = ('<section class="cstrip" aria-labelledby="crew-h"><div class="bbh"><span class="al">The crew</span><h2 id="crew-h">Three seats on every job</h2><a href="playbooks.html">Who does what &rarr;</a></div><ul class="cs-g">'
+                '<li><span class="cs-l">Builds it <i>Pick one per job</i></span><div class="cs-alt">'
                 + seat("master", ROLE_ICONS["master"]) + '<span class="cs-or"><span>or</span></span>'
                 + seat("foreman", f'<span class="hats">{ROLE_ICONS["foreman"]}{ROLE_ICONS["builder"]}</span>') + '</div></li>'
                 '<li><span class="cs-l">Checks it</span>' + seat("inspectors", ROLE_ICONS["inspectors"]) + '</li>'
-                '<li class="you"><span class="cs-l">Gives the word</span>' + seat("you", ROLE_ICONS["you"]) + '</li></ul></div>')
+                '<li class="you"><span class="cs-l">Gives the word</span>' + seat("you", ROLE_ICONS["you"]) + '</li></ul></section>')
 
         plate, one_goal = try_plate, ONE_GOAL
         repo = INSTALL["repo"]
