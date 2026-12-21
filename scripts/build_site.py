@@ -4616,67 +4616,57 @@ def shift_html() -> str:
 OJ_JOBS = (11, 12, 13)
 OJ_GOAL = f"/goal night shift: jobs {', '.join(map(str, OJ_JOBS))}, until done or stopped"
 OJ_CAPS = [
-    ("22:00", "One line before bed."),
-    ("22:00", "That line is your yes for the jobs it names."),
-    ("22:05", f"Job {OJ_JOBS[0]} is planned and built, tests first."),
-    ("23:20", "Fresh reviewers check every change."),
-    ("23:40", "Then a model from another company reads it cold."),
-    ("23:45", "It finds one thing. The job goes back."),
-    ("00:10", "Fixed, then checked again."),
-    ("00:30", "Your line covers the merge. A floor goes on."),
-    ("02:40", f"Job {OJ_JOBS[1]} starts in a fresh session. Same checks, same yes."),
-    ("05:10", f"Then job {OJ_JOBS[2]}."),
-    ("07:00", "Morning report: every job merged. It tops out."),
-    ("07:00", "It suggests what to build next. You pick."),
+    ("22:00", "One line before bed", "You say yes to merging only the jobs you name."),
+    ("22:05", f"Job {OJ_JOBS[0]}, tests first", "One AI plans and builds it. Or a foreman plans and a builder codes."),
+    ("23:20", "The first check", "Fresh reviewers check every change."),
+    ("23:40", "The second check", "A model from another company reads the work cold."),
+    ("23:45", "One finding", f"The gate stays shut. Job {OJ_JOBS[0]} goes back for a fix."),
+    ("00:10", "Back through both gates", "The crew fixes the problem. Both checks run again."),
+    ("00:30", "Cleared to merge", "Your /goal covers the merge. Up goes a floor."),
+    ("02:40", f"Job {OJ_JOBS[1]} starts fresh", "A new session, the same checks and the same approval."),
+    ("03:20", f"Job {OJ_JOBS[1]} merges", "The second floor of the night goes on."),
+    ("05:10", f"Job {OJ_JOBS[2]} starts fresh", "The last job gets its own session and both checks."),
+    ("05:50", f"Job {OJ_JOBS[2]} merges", "That’s the last job on your list."),
+    ("07:00", "Morning report", "All three jobs merged. The building tops out."),
 ]
 
 
 def one_job_frames() -> list:
-    """The night as frames: [ms it holds, caption, the slab's station (0 the job, 1-3 the gates, 4 the building), 1 when in
-    the building column, the floor it lands on (2 to 4: floor 1 is job 10, built before the night), state classes]. The job
-    number is the floor plus OJ_JOBS[0] - 2, and the classes n2 to n4 mean that floor is on. Each frame names every state it
-    shows, so any frame can be drawn on its own. Job 11 is followed closely (gate 2 finds one thing and sends it back); jobs
-    12 and 13 go through the same gates quickly."""
-    f = []
-    add = lambda ms, cap, at, job, flags: f.append([ms, cap, at, 1 if at == 4 else 0, job, flags])
-    add(2800, 0, 0, 2, "t0 a3 hid")
-    add(2200, 1, 0, 2, "ty a3 hid")
-    add(1400, 2, 0, 2, "ty a0")
-    s = "ty bt"
-    add(800, 2, 0, 2, s + " a0")
-    add(750, 3, 1, 2, s + " a1 rd")
-    s += " p1 d1"
-    add(1200, 3, 1, 2, s + " a1")
-    add(2000, 4, 2, 2, s + " a2 rd")
-    add(1500, 5, 2, 2, s + " a2 f2 red")
-    add(900, 5, 0, 2, s + " a0 f2 red")
-    s += " fx"
-    add(1000, 6, 0, 2, s + " a0 f2")
-    add(800, 6, 2, 2, s + " a2 f2 rd")
-    s += " x2 p2 d2"
-    add(1200, 6, 2, 2, s + " a2")
-    add(750, 7, 3, 2, s + " a3 rd")
-    s += " d3"
-    add(950, 7, 3, 2, s + " a3 pm")
-    add(600, 7, 4, 2, s + " ab")
-    add(700, 7, 4, 2, s + " ab dn")
-    add(700, 7, 0, 2, s + " ab n2 hid")
-    done = "ty bt p1 fx x2 p2"
-    for job, cap, floors in ((3, 8, "n2"), (4, 9, "n2 n3")):
-        b = f"{done} {floors} fast"
-        add(560, cap, 0, job, b + " a0")
-        add(360, cap, 1, job, b + " a1")
-        add(360, cap, 2, job, b + " a2 d1")
-        add(360, cap, 3, job, b + " a3 d1 d2 pm")
-        add(360, cap, 4, job, b + " ab d1 d2 d3")
-        add(430, cap, 4, job, b + " ab d1 d2 d3 dn")
-        add(520, cap, 0, job, b + f" ab d1 d2 d3 n{job} hid")
-    m = done + " n2 n3 n4 d1 d2 d3 hid am top ab"
-    add(2900, 10, 0, 4, m)
-    add(1200, 11, 0, 4, m + " ch")
-    add(3400, 11, 0, 4, m + " ch pk")
-    add(380, 11, 0, 4, m + " ch pk rst")
-    return f
+    """Hold time, caption, job index, station and what the viewer sees there.
+    Follow the first job through a repair, then speed up the other two."""
+    frames = []
+
+    def hold(ms, caption, station, state="work"):
+        frames.append([ms, caption, index, station, state])
+
+    for index, (work, merge) in enumerate(((1, 6), (7, 8), (9, 10))):
+        if index == 0:
+            hold(3200, 0, 0, "start")
+            hold(2800, work, 0, "build")
+            hold(1950, 2, 1)
+            hold(850, 2, 1, "passed")
+            hold(2500, 3, 2)
+            hold(1600, 4, 2, "found")
+            hold(1100, 4, 0, "back")
+            hold(1600, 5, 0, "fix")
+            hold(950, 5, 1)
+            hold(550, 5, 1, "passed")
+            hold(1050, 5, 2)
+            hold(700, 5, 2, "passed")
+        else:
+            hold(850, work, 0, "build")
+            for gate in (1, 2):
+                hold(500, work, gate)
+                hold(300, work, gate, "passed")
+
+        # Wait at the last gate, hitch the load, lift clear, travel and set it down.
+        for state, slow, fast in (("work", 800, 400), ("hitch", 700, 370), ("lift", 550, 350),
+                                  ("carry", 650, 400), ("lower", 500, 300), ("land", 850, 530)):
+            hold(fast if index else slow, merge, 3, state)
+
+    hold(2250, 11, 3, "dawn")
+    hold(5100, 11, 3, "pick")
+    return frames
 
 
 def try_plate(label: str, line: str, cls: str = "", alt: str = "") -> str:
@@ -4709,10 +4699,8 @@ RIVAL_HAT = _hat("#C38BD9", '<circle cx="35" cy="38" r="6" fill="#EFE3F5" stroke
 
 
 def one_job_html() -> str:
-    """"Watch one night shift" as one scene. One /goal line before bed is the owner's yes for the jobs it names; each job goes
-    through three gates (fresh reviewers, another company's model, that yes), lands on the building as a floor, and in the
-    morning the building tops out and asks what's next. Without JavaScript, or with reduced motion, it shows the finished
-    morning; ONE_JOB_JS plays one_job_frames() by setting state classes and moving the slab."""
+    """One line authorises three jobs. Each travels through two checks and the
+    owner's gate. The drawing starts with the completed tower for the still view."""
     one_job_steps()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     rules = (ROOT / "RULES.md").read_text(encoding="utf-8")
@@ -4722,72 +4710,308 @@ def one_job_html() -> str:
         for must in musts:
             if must not in src:
                 raise SystemExit(f"build_site: {name} no longer says {must!r}: re-check the night-shift scene (one_job_html)")
-    other = RIVAL_HAT
-    # the building, drawn 1:1 in the scene's own pixels so the travelling slab can land on it: ground at y=244, 24px floors
-    floor = lambda k, extra: (f'<g class="off{extra}" data-f="{k}"><rect x="39" y="{221 - 24 * k}" width="82" height="24" stroke="currentColor" stroke-width="2"/>'
-                              f'<text x="80" y="{236.5 - 24 * k}">Job {OJ_JOBS[0] - 1 + k}</text></g>')
-    zig = "M134 16" + "".join(f"L{146 if k % 2 else 134} {16 + 19 * k}" for k in range(1, 13))
-    bld = ('<svg class="ofbs" viewBox="0 0 160 250" width="160" height="250" aria-hidden="true">'
-           '<g stroke="currentColor" fill="none" stroke-width="2"><path d="M134 16V244M146 16V244"/>'
-           f'<path d="{zig}" stroke-width="1.3" opacity=".55"/><path d="M6 16H158" stroke-width="3"/>'
-           '<path d="M140 3V16M140 3L34 16M140 3L158 16" stroke-width="1.3"/>'
-           '<rect x="149" y="17.5" width="9" height="12" fill="currentColor"/><rect x="73" y="13" width="14" height="6" fill="currentColor"/>'
-           '<path d="M2 245H158" stroke-width="3"/><path d="M10 246l-5 4M24 246l-5 4M38 246l-5 4M122 246l-5 4M136 246l-5 4M150 246l-5 4" stroke-width="1.3" opacity=".55"/></g>'
-           '<g class="ofmoon"><circle cx="20" cy="124" r="8" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/>'
-           '<circle cx="24.5" cy="120.5" r="6.5" fill="var(--panel-2)"/><path d="M9 100h.1M30 104h.1M14 146h.1M112 62h.1M52 84h.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></g>'
-           '<g class="ofsun"><circle cx="20" cy="124" r="7" fill="#FBB401" stroke="#101316" stroke-width="1.8"/>'
-           '<path d="M20 111v3M20 134v3M7 124h3M30 124h3M10.8 114.8l2.1 2.1M27.1 131.1l2.1 2.1M10.8 133.2l2.1-2.1M27.1 116.9l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g>'
-           + "".join(f'<rect class="ofgh" x="39" y="{221 - 24 * k}" width="82" height="24"/>' for k in (1, 2, 3))
-           + floor(0, " old") + "".join(floor(k, " t") for k in (1, 2, 3))
-           + '<g class="oftopg"><rect x="31" y="141" width="98" height="7" fill="#F4F4EF" stroke="#101316" stroke-width="2"/>'
-           '<path d="M80 141V111" stroke="currentColor" stroke-width="2.4"/><path d="M80 112h20l-5 7 5 7H80Z" fill="#E0442F" stroke="#101316" stroke-width="1.8"/></g></svg>')
-    door = '<span class="ofd" aria-hidden="true"><i></i></span>'
-    card = lambda k, icon, title, who, text, row, gate=True: (
-        f'<li class="ofx o{k}{" og" if gate else ""}"><div class="ofh">{icon}<div><b>{title}</b><small>{who}</small></div></div>'
-        f'<p>{text}</p><div class="ofr">{row}</div>{door if gate else ""}</li>')
-    caps = "".join(f'<span class="c{k}"><b>{clk}</b><span>{esc(text)}</span></span>' for k, (clk, text) in enumerate(OJ_CAPS))
+    # Reuse the same steelwork in both views. The deck is the local baseline for
+    # a gate, a load and a floor, so the load can become a floor without a jump.
+    parts = """<svg class="ofparts" width="0" height="0"><defs>
+<linearGradient id="oj-window" x2="0" y2="1">
+ <stop stop-color="#FFF8D6"/><stop offset="1" stop-color="#FFB44F"/>
+</linearGradient>
+<linearGradient id="oj-steel" x2="0" y2="1">
+ <stop stop-color="#E6EFF7"/><stop offset=".18" stop-color="#A7BDD5"/><stop offset="1" stop-color="#617892"/>
+</linearGradient>
+<linearGradient id="oj-beam" x2="0" y2="1">
+ <stop stop-color="#FFFAD8" stop-opacity=".45"/><stop offset="1" stop-color="#FFCE68" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="oj-halo">
+ <stop stop-color="#FFF8D6"/><stop offset=".23" stop-color="#FFF2BC" stop-opacity=".55"/>
+ <stop offset="1" stop-color="#FFD885" stop-opacity="0"/>
+</radialGradient>
+<pattern id="oj-brace" width="24" height="16" patternUnits="userSpaceOnUse">
+ <path d="M-1 16L12 1L25 16" stroke="#A66317" stroke-width="4" fill="none"/>
+ <path d="M-1 15L12 0L25 15" stroke="#FFCC32" stroke-width="2.6" fill="none"/>
+</pattern>
+<pattern id="oj-belt" width="20" height="14" patternUnits="userSpaceOnUse">
+ <circle cx="10" cy="7" r="6" fill="#546275"/><circle cx="10" cy="8" r="4" fill="#293448"/>
+ <circle cx="10" cy="7" r="1.7" fill="#8294A7"/>
+</pattern>
+<pattern id="oj-hatch" width="16" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-31)">
+ <path d="M0 0h8v10H0z" fill="#FBB401"/>
+</pattern>
+<g id="oj-hook">
+ <path d="M-2 -350V-36M2 -350V-36" stroke="#101316" stroke-width="1.6"/>
+ <path d="M-1 -350V-36" stroke="#CBD6DE" stroke-width=".8"/>
+ <path d="M-6 -38H6V-30L2 -26H-2L-6 -30Z" fill="#FBB401" stroke="#101316" stroke-width="1.8"/>
+ <path d="M-5 -34H5M0 -27v4c-6 7 6 8 4 2" fill="none" stroke="#101316" stroke-width="2.6"/>
+ <path d="M-44 0L0 -19L44 0" fill="none" stroke="#101316" stroke-width="4"/>
+ <path d="M-44 0L0 -19L44 0" fill="none" stroke="#FBB401" stroke-width="2.5"/>
+ <path d="M-50 -3h12v5h-12zM38 -3h12v5H38z" fill="#242F3C"/>
+</g>
+<g id="oj-slab" stroke="#101316" stroke-width="2">
+ <path d="M-63 -36L-55 -43H54L63 -36V-4L59 0H-59L-63 -4Z" fill="#A5650F"/>
+ <path d="M-63 -36L-55 -43H54L63 -36Z" fill="#FFE18A"/>
+ <path d="M-63 -36H63V-5H-63Z" fill="currentColor"/>
+ <path d="M-62 -34H62" stroke="#FFF" opacity=".48"/>
+ <path d="M-50 -34v28M50 -34v28" opacity=".5"/>
+ <path d="M-57 -29h1m-1 17h1M56 -29h1m-1 17h1" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="oj-storey" stroke="#101316" stroke-width="2">
+ <path fill="url(#oj-steel)" d="M-61 -38H61V-2H-61Z"/>
+ <path d="M-55 -31h110v23h-110z" fill="var(--glass,url(#oj-window))"/>
+ <path d="M-56 -32h112v5H-56Z" opacity=".14" stroke="none"/>
+ <path d="M-44 -31v23M44 -31v23"/>
+ <path d="M-33 -32h66v25h-66z" fill="var(--plate,#FBB401)"/>
+ <path d="M-65 -5h130v5h-130z" fill="#B5CCE0"/>
+ <path d="M-64 -4H64" stroke="#F2F7FC"/>
+</g>
+<g id="oj-flag">
+ <path d="M-67 0l9 -9H58l9 9v5H-67z" fill="url(#oj-steel)" stroke="#101316" stroke-width="2"/>
+ <path d="M-66 1H66" stroke="#FFF" stroke-width="3"/>
+ <path d="M-8 -8h16v6H-8zM-2 -46h4v41H-2z" fill="#101316"/>
+ <path d="M1 -45C15 -51 24 -36 43 -44v22C24 -14 15 -29 1 -23Z" fill="#FBB401" stroke="#101316" stroke-width="2.5"/>
+ <path d="M12 -36l6 6 12 -9" fill="none" stroke="#101316" stroke-width="4"/>
+</g>
+<path id="oj-cloud" d="M0 0l40 -3 25 -5 19 1 11 3 35 1 24 3zm42 4h65l-22 2H46z"/>
+</defs></svg>"""
+
+    def skyline(width, deck, phone):
+        # The far roofs disappear into the haze. Just a few offices are still lit.
+        layers = []
+        for row, (base, step) in enumerate(((115, 29), (83, 41), (44, 54))):
+            blocks = []
+            x = -17
+            while x < width:
+                seed = (x * 37 + row * 73) % 97
+                w = step + seed % 16
+                y = deck - base - seed % 40
+                if x < .55 * width:
+                    y += 86 if phone else 25
+                blocks.append(f'M{x} {deck}V{y}h{w}V{deck}Z')
+                if seed % 3:
+                    blocks.append(f'M{x + 6} {y}v-6h{w // 3}v6Z')
+                if seed % 5 == 0:
+                    blocks.append(f'M{x + 9} {y}v-25h2v25Z')
+                x += w + seed % 8
+            layers.append(f'<path d="{"".join(blocks)}"/>')
+        lights = "".join(f'M{x} {deck - 68 - (x * 31 % 37)}h4m4 0h3m-11 7h3'
+                         for x in range(int(.63 * width), width, 27))
+        stars = "".join(f'M{(i * 193) % width} {7 + (i * i * 31) % (deck - 100)}h.2' for i in range(width // 9) if (i * 193) % width > width * .56)
+        return (f'<path class="ofstars" d="{stars}"/><g class="ofclouds">'
+                f'<use href="#oj-cloud" x="{width - 195}" y="{deck - 179}"/>'
+                f'<use href="#oj-cloud" x="{width - 530}" y="{deck - 144}"/></g><g class="ofcity">{"".join(layers)}</g>'
+                f'<path class="oflights" d="{lights}"/>')
+
+    def bay(k, label, x, deck, sx, sy):
+        # The shutter hangs from the right end of its sign. The workshop is open.
+        shutter = """<g class="ofbar">
+ <path d="M68 -58h12V-3H68Z" fill="#192130" stroke="#101316" stroke-width="2"/>
+ <path d="M69 -46l10 -9v8l-10 9zm0 15l10 -9v8l-10 9zm0 15l10 -9v8l-10 9z" fill="var(--signal)"/>
+ <path d="M66 -5h16v5H66z" fill="#101316"/>
+</g>""" if k else ""
+        return f"""<g transform="translate({x} {deck}) scale({sx} {sy})" class="ofbay">
+ <path d="M-75 0V-72H72V0" fill="none" stroke="#101824" stroke-width="7"/>
+ <path d="M-74 0V-72H71V0" fill="none" stroke="#63768A" stroke-width="2"/>
+ <path d="M-74 -34l25 -25M71 -34L46 -59" stroke="#415169" stroke-width="4"/>
+ <path d="M-68 0V-54H66V0Z" fill="#091325" fill-opacity=".72"/>
+ <ellipse cx="0" cy="-47" rx="93" ry="80" fill="url(#oj-halo)" class="ofpool"/>
+ <path class="ofbeam" d="M-48 -57h96L75 0H-75Z" fill="url(#oj-beam)"/>
+ <path class="ofarrows" d="M-16 -32l10 10 -10 10M1 -32l10 10 -10 10" stroke="#B1C9E6" stroke-width="5" fill="none"/>
+ <g class="ofpass">
+  <path d="M-39 -23l6 6 11 -12" fill="none" stroke="currentColor" stroke-width="4"/>
+  <text x="12" y="-16">{'Built' if k == 0 else 'Yes' if k == 3 else 'Pass'}</text>
+ </g>
+{shutter}
+ <path d="M-82 -58v-30l6 -6H76l6 6v30Z" class="ofsign" stroke="#0A111D" stroke-width="3"/>
+ <path d="M-74 -92H74" stroke="#FFF" stroke-opacity=".28" stroke-width="2"/>
+ <path d="M-75 -86h1m-1 20h1" stroke="#93A7B9" stroke-width="3" stroke-linecap="round"/>
+ <text x="-9" y="-67" class="ofname">{label}</text>
+ <path d="M49 -86h26v23H49z" fill="#080F1D" stroke="#3B4654" stroke-width="2"/>
+ <circle cx="62" cy="-74.5" r="18" fill="var(--signal)" class="ofglow"/>
+ <circle cx="62" cy="-74.5" r="8" fill="var(--signal)"/>
+ <path class="ofcross" d="M57 -79l10 10m0 -10l-10 10" stroke="#101316" stroke-width="3"/>
+ <path d="M-37 -56h74" stroke="var(--signal)" stroke-width="3"/>
+</g>"""
+
+    def crane(x, y, tip, width, base, size):
+        arm, right = round((tip - x) / size), round((width - x - 5) / size)
+        mast = round((base - y) / size)
+        zig = "".join(f'L{9 if i % 2 else -9} {i * 15}' for i in range(1, mast // 15 + 1))
+        return f"""<g transform="translate({x} {y}) scale({size})">
+ <path d="M-10 0H10V{mast}H-10Z" fill="#452F21" fill-opacity=".4" stroke="#AF650A" stroke-width="5"/>
+ <path d="M-9 0{zig}M-10 {mast}V0M10 0V{mast}" stroke="#FBB401" stroke-width="3" fill="none"/>
+ <path d="M-13 0L-2 -37H2L13 0Z" fill="none" stroke="#FBB401" stroke-width="4"/>
+ <path d="M{arm + 8} 1L0 -37L{right - 6} 1M-118 0L0 -37" fill="none" stroke="#384452" stroke-width="2"/>
+ <path d="M{arm} 0H{right}V16H{arm}Z" fill="url(#oj-brace)"/>
+ <path d="M{arm} 0H{right}M{arm} 16H{right}" stroke="#FBB401" stroke-width="4"/>
+ <path d="M{arm} -1H{right}" stroke="#FFDF70" stroke-width="1.5"/>
+ <path d="M{right - 24} 2h24v29h-24z" fill="#576475" stroke="#101316" stroke-width="2"/>
+ <path d="M{right - 20} 6h16M{right - 20} 10h16" stroke="#92A5BA" stroke-width="2"/>
+ <path d="M-35 -4h51v25h-51Z" fill="#FBB401" stroke="#A66317" stroke-width="2"/>
+ <path d="M-39 8h26v23h-26z" fill="#223446" stroke="#101316" stroke-width="2"/>
+ <path d="M-36 11h10v12h-10zM-23 11h7v12h-7z" fill="#91BEDC"/>
+ <path d="M-16 {mast}v-12h32v12" fill="#283749" stroke="#101316" stroke-width="2"/>
+ <circle cy="-38" r="12" fill="#E0442F" opacity=".18"/><circle cy="-38" r="7" fill="#FF725C" opacity=".27"/><circle cy="-38" r="3" fill="#FF725C"/>
+</g>"""
+
+    def scene(phone):
+        # On a phone the tower stands above the track, within reach of the last stop.
+        if phone:
+            name, width, deck, sx, sy = "small", 360, 335, .52, .65
+            first, step, tower, base, size = 45, 90, 267, 230, .72
+            mast, boom, tip = 334, 36, 200
+        else:
+            name, width, deck, sx, sy = "wide", 960, 282, 1, 1
+            first, step, tower, base, size = 88, 172, 802, 282, 1
+            mast, boom, tip = 913, 54, 562
+
+        height = deck + 31
+        rail = width if phone else 704
+        line = "".join(bay(i, label, first + step * i, deck, sx, sy)
+                       for i, label in enumerate(("Build", "Review", "Cold read", "Merge")))
+        # The red arrow ends over the workshop. Leave room for the tally on a phone.
+        turn = 246 if phone else 144
+        end = 266 if phone else 178
+        start = first + 2 * step - (33 if phone else 0)
+        floors = []
+        for i, job in enumerate((OJ_JOBS[0] - 1, *OJ_JOBS)):
+            floors.append(f'<g transform="translate(0 {-38 * i})">'
+                          '<path class="ofoutline" d="M-61 -38H61V0H-61Z"/>'
+                          f'<g class="oflevel floor{i}"><use href="#oj-storey"/>'
+                          f'<text y="-14">Job {job}</text></g></g>')
+        # All moving parts use coordinates in this drawing, even when it scales.
+        coords = (f'--first:{first}px;--step:{step}px;--deck:{deck}px;--base:{base}px;'
+                  f'--tower:{tower}px;--bay-x:{sx};--bay-y:{sy};--size:{size};--boom:{boom + 17 * size}px')
+        return f"""<svg class="ofsite {name}" viewBox="0 0 {width} {height}" style="{coords}">
+<clipPath id="oj-line-{name}"><rect y="{boom + 16 * size}" width="{width}" height="{height}"/></clipPath>
+{skyline(width, base, phone)}
+{crane(mast, boom, tip, width, base, size)}
+<path d="M0 {base}H{width}V{height}H0Z" fill="#101824"/>
+<path d="M0 {base}H{width}" stroke="#8296A8" stroke-width="2"/>
+<g transform="translate({tower} {base}) scale({size})" class="ofbuilding">
+ {''.join(floors)}
+ <g class="offlag" transform="translate(0 -152)"><use href="#oj-flag"/></g>
+ <path d="M-79 0H79V30H-79Z" fill="#101824" stroke="#080F1D" stroke-width="2"/>
+ <path d="M-78 2H78" stroke="#8495AB" stroke-width="2"/>
+ <text class="ofcount" y="21">{len(OJ_JOBS)}/{len(OJ_JOBS)} merged</text>
+</g>
+<g class="ofreturn" fill="none" stroke="#FF796D" stroke-width="{4 if phone else 5}">
+ <path d="M{start} {end}V{turn}H{first}V{end - 3}" pathLength="1"/>
+ <path d="M{first - 10} {end - 12}l10 10 10 -10"/>
+</g>
+{line}
+<g transform="translate(0 {deck})">
+ <path d="M0 0H{rail}v31H0Z" fill="#101824"/>
+ <path d="M0 0H{rail}v14H0Z" fill="url(#oj-belt)"/>
+ <path d="M0 1H{rail}M0 15H{rail}" stroke="#98A7B3" stroke-width="2"/>
+ <path d="M0 17H{rail}v14H0Z" fill="#101316"/>
+ <path d="M0 18h38v10H0ZM{rail - 38} 18h38v10h-38Z" fill="url(#oj-hatch)"/>
+ <path d="M44 23H{rail - 44}" stroke="#435065" stroke-width="2"/>
+</g>
+<g class="oftraveller">
+ <use href="#oj-slab"/><text class="ofnumber" y="-13">Job {OJ_JOBS[0]}</text>
+ <path class="ofscan" d="M0 -43V-4" stroke="#FFF" stroke-width="2.5"/>
+</g>
+<g clip-path="url(#oj-line-{name})"><g class="ofhook"><use href="#oj-hook"/></g></g>
+<g class="oftrolley">
+ <path d="M-15 -9H15V4H-15Z" fill="#101316"/>
+ <path d="M-12 -7H12V-1H-12Z" fill="#FBB401"/>
+</g>
+</svg>"""
+
+    # The summary also gives a sighted reader the whole story in the still view.
     jobs = re.search(r"jobs [\d, ]*\d", OJ_GOAL).group(0)
-    return ('<div class="oj" id="oj"><div class="ojk"><b>Watch one night shift</b>'
-            '<span>One line before bed. Built by one AI, checked by another company&rsquo;s, merged on the yes you gave up front.</span></div>'
-            f'<p class="ofgo"><b>You, before bed</b><code>{esc(OJ_GOAL)}</code></p>'
-            '<div class="ofs"><ol class="ofl">'
-            + card(0, ROLE_ICONS["master"], "The job", "Your crew", "Planned and built test-first, by one AI or a foreman and a builder.",
-                   '<span class="ofst ofbt">Built</span><span class="ofm offx">1 fix</span>', gate=False)
-            + card(1, ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "Fresh reviewers read every change, up to nine kinds of check.",
-                   '<span class="ofst ofp">Pass</span>')
-            + card(2, other, "Check 2", "Another company&rsquo;s model", "Reads it cold. One finding: sent back, fixed, checked again.",
-                   '<span class="ofm offd">1 finding</span><span class="ofst ofp">Pass</span>')
-            + card(3, ROLE_ICONS["you"], "Your yes", "Gate", "Nothing merges without it. That one line gave it, up front.",
-                   f'<span class="ofpm"><b>/goal</b><span>{esc(jobs)}</span></span>')
-            + '</ol>'
-            f'<div class="ob">{bld}<i class="ofcb" aria-hidden="true"></i><b class="oftop">Topped out</b>'
-            '<div class="ofnx"><div class="oftl" aria-hidden="true"><span></span><b></b></div>'
-            '<div class="ofnc"><span>What&rsquo;s next? <b>You pick.</b></span><ul class="ofchips" aria-label="Suggested next goals">'
-            '<li>A</li><li class="pick">B</li><li>C</li></ul></div></div></div>'
-            f'<div class="ofcw"><p class="ofcap" aria-hidden="true">{caps}</p>'
-            '<button class="ofpp" type="button" hidden>Pause</button>'
-            f'<div class="ofpips" aria-hidden="true">{"<i></i>" * len(OJ_CAPS)}</div>'
-            '<p class="ofsum">One line before bed is your yes for the jobs it names. Each job is built test-first, checked by fresh '
-            'reviewers, then read cold by a model from another company; a finding sends it back to be fixed. Each merged job adds a '
-            'floor. When every job is done it tops out and suggests what to build next. You pick.</p></div>'
-            f'<span class="oftk" aria-hidden="true">Job {OJ_JOBS[0]}</span></div>'
+    goal = esc(OJ_GOAL).replace(jobs, f'<b>{jobs}</b>')
+    clock, title, detail = OJ_CAPS[-1]
+    return ('<section class="oj" id="oj" aria-labelledby="oj-title">'
+            '<div class="ofhead"><h2 id="oj-title">Watch one night shift</h2>'
+            '<span>A fresh session for each job. A floor for each merge.</span>'
+            '<button type="button" class="ofpp" hidden>Play</button></div>'
+            '<div class="ofshow">'
+            f'<p class="ofcmd"><code>{goal}</code><span>Your yes</span></p>'
+            '<div class="ofsky" aria-hidden="true">'
+            '<div class="ofsun"></div><div class="ofmoon"></div>'
+            + parts + scene(False) + scene(True) +
+            f'<div class="ofcap" aria-hidden="true"><b>{clock}</b><strong>{esc(title)}</strong><span>{esc(detail)}</span>'
+            '<div class="ofnext">The report suggests what’s next. <b>You pick.</b></div></div>'
+            '</div></div>'
+            '<p class="ofsum">One line before bed approves the jobs it names, through merge. Each starts in a fresh session. '
+            'One AI plans and builds it, or a foreman and a builder split the work. Tests come first. Fresh reviewers check every change. '
+            'A model from another company reads it cold. A finding sends the job back for a fix and another check. Each merge adds a floor. '
+            'Here the building tops out. The morning report says all three jobs merged and suggests what to build next. You pick.</p>'
             '<p class="offoot">An example night. The line covers only the jobs it names, and any stop in a job ends the shift and '
             'waits for you. For a single job, one <code>/goal autonomous run</code> line does the same. Or stay and say &ldquo;merge&rdquo; '
-            'yourself, job by job. <a href="#shift">The night shift &darr;</a></p></div>'
-            + ONE_JOB_JS.replace("__T__", json.dumps(one_job_frames(), separators=(",", ":"))).replace("__J__", str(OJ_JOBS[0] - 2)))
+            'yourself, job by job. <a href="#shift">The night shift &darr;</a></p></section>'
+            + ONE_JOB_JS.replace("__T__", json.dumps(one_job_frames(), separators=(",", ":")))
+            .replace("__C__", json.dumps(OJ_CAPS)).replace("__J__", json.dumps(OJ_JOBS)))
 
 
-# plays one_job_frames() in a loop while the scene is on screen and the tab is showing; the button pauses and plays it. With
-# reduced motion it stays on the finished scene until the visitor presses Play. No JavaScript keeps the finished scene.
-ONE_JOB_JS = r"""<script>(function(){var r=document.getElementById("oj");if(!r||!window.IntersectionObserver)return;
-var T=__T__,tk=r.querySelector(".oftk"),bt=r.querySelector(".ofpp"),tm=0,vis=false,begun=false,n=0,run=!matchMedia("(prefers-reduced-motion:reduce)").matches;
-function show(){var x=T[n];r.className="oj js play "+x[5];r.setAttribute("data-cap",x[1]);r.style.setProperty("--i",x[2]);r.style.setProperty("--b",x[3]);r.style.setProperty("--k",x[4]);r.style.setProperty("--j",x[4]+__J__);tk.textContent="Job "+(x[4]+__J__);
-tm=setTimeout(function(){n=(n+1)%T.length;show()},x[0])}
-function sync(){clearTimeout(tm);var go=run&&vis&&!document.hidden;if(go){begun=true;show()}else if(begun)r.classList.add("pz");
-bt.textContent=run?"Pause":"Play";bt.setAttribute("aria-label",run?"Pause the animation":"Play the animation")}
-if(run){r.className="oj js play hid";r.setAttribute("data-cap","0")}else r.classList.add("js");
-bt.hidden=false;bt.onclick=function(){run=!run;sync()};document.addEventListener("visibilitychange",sync);sync();
-new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v===vis)return;vis=v;if(v&&run)n=0;sync()},{threshold:.15}).observe(r)})()</script>"""
+# Only the holds need a timer. Pause the drawing too, including a load between stations.
+ONE_JOB_JS = r"""<script>(function(){
+var r=document.getElementById("oj");
+if(!r||!window.IntersectionObserver)return;
+var frames=__T__,caps=__C__,jobs=__J__,reduce=matchMedia("(prefers-reduced-motion: reduce)");
+var button=r.querySelector(".ofpp"),caption=r.querySelector(".ofcap"),bays=r.querySelectorAll(".ofbay");
+var numbers=r.querySelectorAll(".ofnumber"),counts=r.querySelectorAll(".ofcount");
+var n=0,left=0,timer=0,until,visible=false,playing,frozen=[];
+function draw(){
+ var f=frames[n],cap=caps[f[1]],job=f[2],stop=f[3],stage=f[4];
+ var morning=stage==="dawn"||stage==="pick",landed=stage==="land"||morning;
+ var merged=job+(landed?1:0),moving=stage==="lift"||stage==="carry"||stage==="lower";
+ left=f[0];
+ r.className="oj ofplay of-"+stage+(job?" of-fast":"")+(morning?" of-morning":"")+(moving?" of-lifting":"");
+ r.style.setProperty("--stop",landed||stage==="start"?-1:stop);
+ r.style.setProperty("--floor",job+1);
+ r.setAttribute("data-merged",merged);
+ if(caption.dataset.index!==String(f[1])){
+  caption.dataset.index=f[1];
+  for(var i=0;i<cap.length;i++)caption.children[i].textContent=cap[i];
+ }
+ numbers.forEach(function(t){t.textContent="Job "+jobs[job]});
+ counts.forEach(function(t){t.textContent=merged+"/"+jobs.length+" merged"});
+ bays.forEach(function(el,i){
+  var at=i%4,pass=at<stop||(at===stop&&(stage==="passed"||stage==="hitch"||moving||landed));
+  var fail=at===2&&(stage==="found"||stage==="back");
+  el.classList.toggle("clear",pass||(stage==="back"&&at===1));
+  el.classList.toggle("blocked",fail);
+  el.classList.toggle("active",at===stop&&(stage==="build"||stage==="work"||stage==="fix"));
+ });
+}
+function schedule(){
+ until=performance.now()+left;
+ timer=setTimeout(function(){n=(n+1)%frames.length;draw();schedule()},left)
+}
+function sync(){
+ r.classList.toggle("still",!playing&&reduce.matches&&n===frames.length-1);
+ button.textContent=playing?"Pause":"Play";
+ button.setAttribute("aria-label",button.textContent+" the night shift animation");
+ if(playing&&visible&&!document.hidden){
+  if(timer)return;
+  frozen.forEach(function(a){if(a.playState==="paused")a.play()});frozen=[];
+  schedule()
+ }else if(timer){
+  clearTimeout(timer);timer=0;left=Math.max(0,until-performance.now());
+  if(r.getAnimations)frozen=r.getAnimations({subtree:true}).filter(function(a){return a.playState==="running"});
+  frozen.forEach(function(a){a.pause()})
+ }
+}
+function mode(){
+ playing=!reduce.matches;n=playing?0:frames.length-1;
+ if(timer){clearTimeout(timer);timer=0}
+ frozen.forEach(function(a){a.cancel()});frozen=[];
+ draw();sync()
+}
+button.hidden=false;
+button.onclick=function(){
+ playing=!playing;
+ if(playing&&reduce.matches&&n===frames.length-1){n=0;draw()}
+ sync()
+};
+document.addEventListener("visibilitychange",sync);
+reduce.addEventListener("change",mode);
+mode();
+new IntersectionObserver(function(entries){
+ var e=entries[entries.length-1];visible=e.isIntersecting&&e.intersectionRatio>=.15;sync()
+},{threshold:.15}).observe(r.querySelector(".ofshow"))
+})()</script>"""
 
 
 def addon_parts() -> list:
@@ -5928,6 +6152,177 @@ body{overflow:hidden}
 """
 
 FRONT_CSS = r"""
+/* Watch one night shift. Keep the scene in the front page sheet so it leaves other pages and their previews alone.
+   The still view is the morning report. */
+.oj{padding:24px 28px 20px;border-bottom:3px solid var(--ink);container-type:inline-size;
+ --mono:"Martian Mono",ui-monospace,monospace;--display:"Big Shoulders Display","Arial Narrow",sans-serif;
+ --gold:#FBB401;--night:#101316;--pass:#8FE5AC;--fail:#FF796D}
+.ofhead{display:flex;align-items:center;gap:8px 18px;margin:0 0 16px}
+.ofhead h2{margin:0;font:800 clamp(27px,4cqw,38px)/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.ofhead h2::before{content:"";display:inline-block;width:.8em;height:.77em;margin-right:.32em;transform:skewX(-19deg);
+ background:repeating-linear-gradient(90deg,var(--gold) 0 .19em,transparent .19em .295em)}
+.ofhead span{text-wrap:balance;color:var(--ink-2);font-size:clamp(14px,1.7cqw,16px);line-height:1.35}
+.ofpp{display:flex;align-items:center;justify-content:center;gap:9px;margin-left:auto;width:99px;height:40px;padding:0;flex:none;
+ font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--panel);
+ border:2px solid currentColor;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.ofpp[hidden]{display:none}
+.ofpp::before{content:"";height:0;width:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:none}
+.ofpp[aria-label^="Pause"]::before{height:12px;width:3px;border:solid currentColor;border-width:0 4px}
+.ofpp:hover{background:var(--gold);color:var(--night)}.ofpp:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.ofpp:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ofshow{border:3px solid var(--ink);background:var(--night);box-shadow:4px 4px 0 var(--gold)}
+.ofcmd{display:flex;align-items:baseline;gap:12px;margin:0;padding:14px 20px;border-bottom:1px solid #485263}
+.ofcmd::before{content:">";font:700 17px/1 var(--mono);color:var(--gold)}
+.ofcmd code{background:none;color:#F4F4EF;padding:0;font:500 clamp(12px,1.6cqw,15px)/1.5 var(--mono)}
+.ofcmd b{color:var(--gold);font-weight:700;white-space:nowrap}
+.ofcmd span{flex:none;margin-left:auto;font:700 11px/1 var(--mono);letter-spacing:.07em;color:var(--gold);text-transform:uppercase}
+.oj.of-hitch .ofcmd b{color:#101316;background:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.ofcmd span::before{content:"";display:inline-block;width:10px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-3px) rotate(-45deg);margin-right:8px}
+.ofsum,.offoot{margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.oj.ofplay:not(.still) .ofsum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.offoot code{font:500 13px/1.4 var(--mono);background:var(--panel-2);padding:1px 5px}
+.offoot a{color:var(--ink);text-decoration-color:var(--brand);text-underline-offset:3px;white-space:nowrap}
+
+/* A clear patch of sky for the clock and the current step. */
+.ofsky{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 54% 17%,#92C2FF3D,transparent 11%),linear-gradient(#071127,#172F5B 46%,#776697 73%,#EB9964)}
+.ofsky::before{content:"";position:absolute;inset:0;background:linear-gradient(156deg,#FFF2CE 16%,#FFCB9E 44%,#FA8A73 65%,#8D8FC5 89%)}
+.ofparts{position:absolute;overflow:hidden}
+.ofsun,.ofmoon{position:absolute;left:51.5%;top:10%;width:4.6%;aspect-ratio:1;border-radius:50%}
+.ofsun{background:#FFF9D1;box-shadow:0 0 35px 14px #FFE391;top:24%}
+.ofmoon{background:#FFF8DF;mask:radial-gradient(circle at 78% 24%,transparent 46%,black 48%);transform:rotate(-12deg)}
+.ofclouds{fill:#FFF7F0;opacity:.5}
+.ofsite{position:relative;width:100%;height:auto;display:block;overflow:visible}
+.ofsite.small{display:none}
+.ofsite text{font:700 16px var(--mono);text-anchor:middle;text-transform:uppercase;fill:currentColor}
+.ofcap{position:absolute;top:9%;left:2.7%;width:48%;color:#101316;display:flex;align-items:center;flex-wrap:wrap;gap:9px 13px}
+.ofcap>b{background:#101316;color:var(--gold);font:700 clamp(13px,1.85cqw,18px)/1 var(--mono);padding:.43em .54em;letter-spacing:.02em}
+.ofcap strong{text-wrap:balance;font:800 3.65cqw/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.ofcap span{width:100%;font-size:clamp(13px,1.83cqw,17px);line-height:1.4;font-weight:500;max-width:46ch;text-wrap:pretty}
+.ofnext{display:flex;align-items:center;font-size:clamp(12.5px,1.75cqw,17px);font-weight:500;color:#101316}
+.ofnext b{display:inline-block;white-space:nowrap;margin-left:10px;padding:4px 8px;transform:rotate(-4deg);background:var(--gold);box-shadow:3px 3px 0 #101316;border:2px solid #101316;color:#101316;font:800 1.3em/1 var(--display);text-transform:uppercase}
+.ofstars{stroke:#DEECFF;stroke-width:1.7;stroke-linecap:round;opacity:.68}
+.ofcity{fill:#786079}.ofcity :first-child{opacity:.42}.ofcity :last-child{fill:#443D56}
+.oflights{stroke:#FFDF91;stroke-width:3}
+.oflevel text{fill:#101316;font-size:14px}
+.oflevel.floor0{--plate:#B5C4D5;--glass:#3E566D}
+.ofoutline{fill:#213957;fill-opacity:.48;stroke:#9BB8D6;stroke-width:1.6;stroke-dasharray:5 5}
+.ofbuilding .ofcount{font-size:15px;color:var(--pass)}
+.ofbay{--signal:var(--pass);--sign:#193139;color:var(--pass)}
+.ofsign{fill:var(--sign)}
+.ofsite .ofname{font:800 26px var(--display);letter-spacing:.025em}
+.ofsite .ofpass text{font-size:17px}
+.ofglow{opacity:.14}.ofcross,.ofpool,.ofreturn,.ofbeam,.ofarrows,.ofbar,.oftraveller,.ofscan,.ofmoon,.ofstars{opacity:0}
+.oftraveller{color:var(--gold)}
+.ofsite .ofnumber{font:800 23px var(--mono);letter-spacing:-.04em;fill:#101316}
+
+/* Green lifts the shutter. A finding keeps the second gate shut. */
+.oj.ofplay:not(.of-morning) .ofsky::before,.oj.ofplay:not(.of-morning) .ofsun,.oj.ofplay:not(.of-morning) .offlag{opacity:0}
+.oj.ofplay:not(.of-pick) .ofnext{display:none}
+.oj.ofplay:not(.of-morning) .ofcity{fill:#21365F}.oj.ofplay:not(.of-morning) .ofcity :last-child{fill:#101E37}
+.oj.ofplay:not(.of-morning) .oflights{opacity:.8}.oj.ofplay:not(.of-morning) .ofclouds{opacity:.09}
+.oj.ofplay:not(.of-morning) .ofmoon{opacity:1}.oj.ofplay:not(.of-morning) .ofstars{opacity:.7}
+.oj.ofplay:not(.of-morning) .ofcap{color:#F8F9F6}
+.oj.ofplay:not(.of-morning) .ofcap>b{color:#101316;background:var(--gold)}
+.oj.ofplay:not(.of-morning) .ofcount{color:#F4F4EF}
+.oj.ofplay .ofbay:not(.clear){--signal:#93A4B8;--sign:#243347;color:#D2DDEB}
+.oj.ofplay .ofbay.active{--signal:var(--gold);--sign:var(--gold);color:#101316}
+.ofbay.blocked .ofcross{opacity:1}
+.oj.ofplay .ofbay.blocked{--signal:var(--fail);--sign:var(--fail);color:#101316}
+.oj.ofplay .ofbay:not(.clear) .ofpass,.oj.of-back .ofbay .ofpass,.oj.ofplay .ofbay:not(.active,.blocked) .ofglow{opacity:0}
+.oj.ofplay .ofbay:not(.clear,.active,.blocked) .ofarrows{opacity:.38}
+.oj.ofplay .ofbay.active .ofpool{opacity:.38}
+.oj.ofplay .ofbay.active .ofbeam,.oj.ofplay .ofbar{opacity:1}
+.ofbar{transform-origin:0 -58px;transform:scaleY(.04)}
+.oj.ofplay .ofbay:not(.clear) .ofbar{transform:scaleY(1)}
+.oj.ofplay .ofbay.clear .ofpass{transition:opacity .15s .32s}
+.oj.ofplay.of-fast .ofbay.clear .ofpass{transition-delay:.18s}
+.oj:is(.of-back,.of-found) .ofreturn{opacity:1}
+.oj.of-found .ofreturn path:first-child{stroke-dasharray:1;animation:ofreverse .57s ease-out both}
+.oj.of-found .ofreturn path:last-child{animation:ofprint .2s .48s both}
+.oj.of-back .ofbay .ofarrows{opacity:0}
+@keyframes ofreverse{from{stroke-dashoffset:1}}
+.oj.ofplay .ofbar{transition:transform .32s cubic-bezier(.5,0,.2,1)}
+.oj.ofplay.of-fast .ofbar{transition-duration:.19s}
+
+/* The hook and the load share one position from hitch to release. */
+.ofsite{--pickup:calc(var(--first) + 3 * var(--step));--x:calc(var(--first) + var(--stop,0) * var(--step));
+ --y:var(--deck);--sx:var(--bay-x);--sy:var(--bay-y);--hook-x:var(--pickup);--hook-y:calc(var(--boom) + 45px * var(--size));
+ --travel:.49s;--ease:cubic-bezier(.45,0,.22,1)}
+.oftraveller{transform:translate(var(--x),var(--y)) scale(var(--sx),var(--sy))}
+.ofhook{transform:translate(var(--hook-x),var(--hook-y)) scale(var(--sx))}
+.oftrolley{transform:translate(var(--hook-x),var(--boom)) scale(var(--size))}
+.oj.ofplay .oftraveller,.oj.ofplay .ofhook,.oj.ofplay .oftrolley{transition:transform var(--travel) var(--ease)}
+.oj.ofplay.of-fast .ofsite{--travel:.27s}
+.oj.ofplay:is(.of-hitch,.of-lifting) .ofsite{--hook-x:var(--x);--hook-y:calc(var(--y) - 43px * var(--sy))}
+.oj.ofplay.of-lifting .ofsite{--y:calc(var(--base) - 130px * var(--size));--sx:var(--size);--sy:var(--size)}
+.oj.of-lift .ofsite.small{--x:calc(var(--pickup) - 5px)}
+.oj.ofplay:is(.of-carry,.of-lower) .ofsite{--x:var(--tower)}
+.oj.ofplay.of-lower .ofsite{--y:calc(var(--base) - 38px * var(--floor) * var(--size));--travel:.42s}
+.oj.ofplay.of-lower.of-fast .ofsite{--travel:.26s}
+.oj.ofplay:not(.of-morning,.of-start,.of-land) .oftraveller{opacity:1}
+.oj.ofplay:is(.of-start,.of-land,.of-morning) .oftraveller{transition:none}
+.oj.ofplay:is(.of-back,.of-found) .oftraveller{color:var(--fail)}
+.oj.ofplay.of-back .ofsite{--travel:.83s}
+.oj.ofplay[data-merged="0"] .floor1,.oj.ofplay:is([data-merged="0"],[data-merged="1"]) .floor2,
+.oj.ofplay:not([data-merged="3"]) .floor3{opacity:0}
+.oj.of-morning .ofsky::before{transition:opacity .85s}
+.oj.of-morning .ofcity,.oj.of-morning .ofcity>path{transition:fill .85s}
+.oj.of-morning .ofcap{transition:color .65s}
+.oj.ofplay.of-morning .ofsun{animation:ofrise 1.3s ease-out both}
+.oj.ofplay.of-morning .offlag{animation:ofplant .56s .7s ease-out both;transform-origin:0 -152px}
+.oj.ofplay.of-pick .ofnext b{animation:ofprint .36s .2s ease-out both}
+.oj.ofplay.of-found .oftraveller{animation:ofhalt .35s ease-out}
+.oj:is(.of-build,.of-fix):not(.of-fast) .ofscan{animation:ofread 1.05s .45s ease-in-out}
+.oj.of-work:not(.of-fast) .ofscan{animation:ofread .9s .4s ease-in-out reverse}
+@keyframes ofrise{from{transform:translateY(45px);opacity:0}}
+@keyframes ofplant{from{scale:1 .1;opacity:0}to{scale:1 1;opacity:1}}
+@keyframes ofprint{from{translate:0 7px;opacity:0}}
+@keyframes ofhalt{20%{translate:-6px}50%{translate:3px}80%{translate:-1px}}
+@keyframes ofread{0%{transform:translateX(-57px);opacity:0}18%,80%{opacity:.82}100%{transform:translateX(57px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.oj *{animation:none!important}.oj .ofsky::before{transition:none!important}}
+
+@media (max-width:640px){.oj{padding:18px 14px}}
+@container (max-width:735px){
+ .ofhead{display:grid;grid-template-columns:1fr auto;gap:7px 10px}
+ .ofhead span{grid-row:2;grid-column:1/-1}
+ .ofpp{grid-column:2;grid-row:1}
+ .ofcmd{padding:11px 14px}.ofcmd span{display:none}
+ .ofcap{gap:6px 9px}
+}
+@container (max-width:639px){
+ .ofsite.wide{display:none}.ofsite.small{display:block}
+ .ofcap{top:5%;bottom:28.5%;left:5%;gap:2cqw;width:52%;align-items:flex-start;flex-flow:column nowrap}
+ .ofcap>b{font-size:clamp(12px,4cqw,19px)}
+ .ofcap strong{font-size:min(7cqw,39px);line-height:1.04}
+ .ofcap span,.ofnext{display:block;font-size:clamp(12px,4.15cqw,20px);line-height:1.32;text-wrap:pretty}
+ .ofmoon,.ofsun{left:39%;top:4.2%;width:9%}
+ .ofcity{mask-image:linear-gradient(90deg,transparent 5%,#0002 50%,#000 69%)}
+ .ofsite.small .ofpass text{font-size:20px}
+ .ofsite.small .ofname{font-size:28px;letter-spacing:0}
+ .ofsite.small .ofcount{font-size:16px}
+ .ofsite.small .ofnumber{font-size:24px}
+ .ofhead span{font-size:clamp(13px,4cqw,15px)}
+ .ofnext b{position:absolute;bottom:0;left:0;margin:0;font-size:min(5.5cqw,28px)}
+ .ofcmd{gap:7px;align-items:baseline}
+ .ofcmd code{font-size:clamp(11px,3.45cqw,14px)}
+ .ofshow{box-shadow:3px 3px 0 var(--gold)}
+ .ofsum,.offoot{font-size:13px}
+}
+@container (max-width:419px){
+ .ofhead{margin-bottom:12px}
+ .ofhead h2{font-size:min(8cqw,30px)}
+ .ofhead h2::before{display:none}
+ .ofpp{gap:6px;width:78px;font-size:10px;height:40px}
+ .ofcmd{padding:10px}
+}
+@container (max-width:304px){
+ .ofhead h2{font-size:7.7cqw}
+ .ofhead span{font-size:12px}
+ .ofpp{width:68px}
+ .ofcap{gap:1.4cqw}
+ .ofcap span,.ofnext{line-height:1.23}
+}
+
 .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
 /* the site board: the sign at a building site's gate, saying who runs the site */
 .board{margin-top:32px;border:3px solid var(--ink);background:var(--panel)}
