@@ -29,7 +29,7 @@ Interpreters = code for composing tools and controlling what returns to the mode
 ## Install and wire
 
 ```bash
-pip install -U "deepagents[quickjs]"   # extra pins langchain-quickjs>=0.3.12 (0.7.40 METADATA); docs say >=0.3.0; Python >=3.11
+pip install -U "deepagents[quickjs]"   # extra pins langchain-quickjs>=0.4.3 (0.7.54 METADATA); docs say >=0.3.0; Python >=3.11
 ```
 
 ```python
