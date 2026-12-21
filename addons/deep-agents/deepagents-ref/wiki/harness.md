@@ -6,17 +6,17 @@ status: code
 product: all
 keywords: deep agents harness, agent harness, create_agent, middleware stack, built-in tools, virtual filesystem, StateBackend, write_todos missing, planning removed, execute tool, install deepagents, pip install deepagents, task tool, prompt caching, LangGraph graph
 read_when: Read when starting with Deep Agents, asking what is on or off by default, or wondering why write_todos or execute is missing.
-updated: 2026-12-02
-sources_hash: 19e1fbbbc5a0
+updated: 2026-12-21
+sources_hash: 0e99f8ff0295
 ---
 
 # The Deep Agents harness
 
-`deepagents` (PyPI, MIT, v0.7.40) is an opinionated "agent harness": LangChain's `create_agent` tool-calling loop plus a pre-assembled middleware stack (virtual filesystem, subagents, summarization, prompt caching, tool-call repair), compiled as a LangGraph graph. Reach for it when a task is long-horizon, multi-step, produces artifacts, or needs isolated delegation; drop to `create_agent` or raw LangGraph when you want less (see [[products]]).
+`deepagents` (PyPI, MIT, v0.7.54) is an opinionated "agent harness": LangChain's `create_agent` tool-calling loop plus a pre-assembled middleware stack (virtual filesystem, subagents, summarization, prompt caching, tool-call repair), compiled as a LangGraph graph. Reach for it when a task is long-horizon, multi-step, produces artifacts, or needs isolated delegation; drop to `create_agent` or raw LangGraph when you want less (see [[products]]).
 
 ## Quick reference
 
-- `deepagents` 0.7.40 = `create_agent` loop + fixed middleware stack, compiled as a LangGraph `CompiledStateGraph`; entry point is `create_deep_agent(...)`.
+- `deepagents` 0.7.54 = `create_agent` loop + fixed middleware stack, compiled as a LangGraph `CompiledStateGraph`; entry point is `create_deep_agent(...)`.
 - Python >=3.11; `pip install deepagents` (extras `[aws]`, `[quickjs]`, `[video]`); OpenAI etc. need their own integration package.
 - On by default: file tools (`ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep`, `delete`), `task` + `general-purpose` subagent, summarization, tool-call repair, prompt caching, refusal-as-error (0.7.33+).
 - Opt-in only: `write_todos` (add `TodoListMiddleware()`), skills (`skills=`), memory (`memory=`), HITL (`interrupt_on=`), async subagents, JS interpreter.
@@ -100,9 +100,9 @@ Provider-native server tools can be passed as dicts in `tools=` (quickstart): `{
 ## Related products
 
 - **Deep Agents Code (`dcode`)**: pre-built terminal coding agent on this SDK ([[dcode]]).
-- **Managed Deep Agents**: LangSmith-hosted runtime; owns backend/store/checkpointer ([[managed]]).
+- **LangSmith Managed Agents** (called Managed Deep Agents until the December 2026 docs): LangSmith-hosted runtime; owns backend/store/checkpointer ([[managed]]).
 - JS/TS port: `deepagentsjs` (separate library; not covered here).
-- Production path: LangSmith Agent Server / `langgraph build` ([[production]], [[persistence]]); streaming via `stream_events(version="v3")` with `stream.subagents` ([[streaming]]).
+- Production path: LangSmith Agent Server / `langgraph build` ([[production]], [[persistence]]); streaming via `stream(..., subgraphs=True, version="v2")`; `stream_events(version="v3")` is deprecated ([[streaming]]).
 
 ## Gotchas
 
@@ -110,7 +110,7 @@ Provider-native server tools can be passed as dicts in `tools=` (quickstart): `{
 - `execute` is removed from the model-visible tools when the backend is not a sandbox; if the model calls it anyway, it gets an error `ToolMessage`. The `create_deep_agent` docstring only mentions the error path.
 - `FilesystemMiddleware` raises `NotImplementedError` if `permissions=` is combined with an execution-capable backend unless every permission path is scoped to a `CompositeBackend` route (execute cannot be permission-checked).
 - Default `StateBackend` files live in graph state: without a checkpointer they vanish after the run; they are never shared across threads.
-- Prompt caching is automatic only for Anthropic (and Bedrock/Fireworks when `langchain-aws` / `langchain-fireworks` are installed); other providers get no caching. Since 0.7.37 the Bedrock/Fireworks import check is cached for the life of the process, so installing one of those packages later needs a restart ([[middleware]]). The Anthropic entry is a lazy stand-in (`_LazyAnthropicPromptCachingMiddleware`, 0.7.32+) that imports the real middleware on the first `ChatAnthropic` request.
+- Prompt caching is automatic only for Anthropic (`ChatAnthropic`), for Bedrock/Fireworks when `langchain-aws` / `langchain-fireworks` are installed, and since 0.7.50 for Claude through the LangSmith LLM Gateway (`langsmith:anthropic/...`, needs `langchain-openai`); other providers get no caching. Since 0.7.37 the Bedrock/Fireworks import check is cached for the life of the process, so installing one of those packages later needs a restart ([[middleware]]). The Anthropic entry is a lazy stand-in (`_LazyAnthropicPromptCachingMiddleware`, 0.7.32+) that imports the real middleware on the first `ChatAnthropic` request.
 - Since 0.7.33 a model refusal raises `ModelRefusalError` from `invoke` instead of ending the run as an answer ([[middleware]]).
 - `model=None` still works (defaults to `ChatAnthropic(model_name="claude-sonnet-4-6")`) but is deprecated since 0.5.3, removal in 1.0.0.
 
@@ -119,7 +119,7 @@ Provider-native server tools can be passed as dicts in `tools=` (quickstart): `{
 - `../sources/docs/oss/python/deepagents/overview.md`
 - `../sources/docs/oss/python/deepagents/quickstart.md`
 - `../sources/docs/github/deepagents-README.md`
-- `../sources/package/deepagents-0.7.44.dist-info/METADATA`
+- `../sources/package/deepagents-0.7.54.dist-info/METADATA`
 - `../sources/package/deepagents/graph.py`
 - `../sources/package/deepagents/middleware/filesystem.py`
 - `../sources/package/deepagents/middleware/_prompt_caching.py`

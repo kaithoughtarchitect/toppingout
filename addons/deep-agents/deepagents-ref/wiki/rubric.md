@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: rubric, RubricMiddleware, LLM-as-judge, grader, grading loop, self-check, verify output, needs_revision, max_iterations, quality gate, evaluate before finish, definition of done, on_evaluation
 read_when: Read when you need the agent to check its own output against criteria before finishing, or when a grader loop will not stop.
-updated: 2026-11-19
-sources_hash: 454d584bdd9c
+updated: 2026-12-21
+sources_hash: 70423b358010
 ---
 
 # Rubric grading (RubricMiddleware, LLM-as-judge loop)
@@ -79,13 +79,13 @@ RubricMiddleware(*, model, system_prompt=None, tools=None, grader_middleware=Non
 
 - `RubricEvaluation` fields: `grading_run_id`, `iteration` (0-based), `result`, `explanation`, `criteria`, `unverified`.
 - `on_evaluation(ev)` is called after every pass, including errors. Exceptions it raises are logged and swallowed, so don't use it for control flow.
-- Stream events on the custom channel are `rubric_evaluation_start` (`type`, `grading_run_id`, `iteration`) and `rubric_evaluation_end` (adds `result`, `explanation`, `criteria`, `unverified`). Read them with `agent.stream_events(..., version="v3", transformers=[CustomTransformer])` and iterate `stream.custom` (`from langgraph.stream import CustomTransformer`) ([[streaming]]).
+- Stream events on the custom channel are `rubric_evaluation_start` (`type`, `grading_run_id`, `iteration`) and `rubric_evaluation_end` (adds `result`, `explanation`, `criteria`, `unverified`). Read them with `for chunk in agent.stream(..., stream_mode="custom", version="v2")`, where `chunk["data"]` is the event (docs of 2026-12-21; the older `stream_events(version="v3", transformers=[CustomTransformer])` route is deprecated) ([[streaming]]).
 - Private state: `_rubric_status`, `_rubric_iterations`, `_rubric_evaluations`, `_current_grading_run_id`, `_active_rubric`, `_rubric_criteria`. These are `PrivateStateAttr`, so they are omitted from the I/O schema. Read them with `agent.get_state(config).values` on a checkpointed thread ([[persistence]]).
 - Only `rubric` is public input.
 
 ## Persistence
 
-- One `invoke`/`stream_events` call runs the loop to a terminal verdict.
+- One `invoke`/`stream` call runs the loop to a terminal verdict.
 - With a checkpointer and the same `thread_id`, the `rubric` stays in state for later turns (sticky) until you pass a new one. A same-rubric call after a terminal verdict starts a fresh run with a fresh budget.
 - `KeyboardInterrupt` and `CancelledError` propagate. On a checkpointed thread, the next same-rubric call resumes the in-flight run.
 

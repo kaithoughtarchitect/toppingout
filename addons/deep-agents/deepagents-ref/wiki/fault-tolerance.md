@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: fault tolerance, retry, ModelRetryMiddleware, ToolRetryMiddleware, ModelFallbackMiddleware, ModelCallLimitMiddleware, ToolCallLimitMiddleware, ModelRefusalMiddleware, ModelRefusalError, model refusal, rate_limiter, 429, resilience, error handling, timeout, fallback model
 read_when: Read when adding retries, fallback models, call limits or rate limiting, when errors kill a run or a subagent, or when a model refusal raises.
-updated: 2026-11-19
-sources_hash: 5f0a2cec42b9
+updated: 2026-12-21
+sources_hash: 3d458679039a
 ---
 
 # Fault tolerance
@@ -87,13 +87,14 @@ agent = create_deep_agent(
 
 ## Where user middleware lands (code)
 
-- `_apply_custom_middleware`: a user middleware whose `.name` matches a built-in (e.g. `SummarizationMiddleware`) replaces it in place. Otherwise it is inserted after the core stack (Filesystem, SubAgent, the private `_ParentNotifierMiddleware`, Summarization, PatchToolCalls, AsyncSubAgent) and before the harness-profile / Skills / prompt-caching / `MemoryMiddleware` / `HumanInTheLoopMiddleware` / `UnsupportedContentMiddleware` / `ModelRefusalMiddleware` tail (order re-checked on 0.7.40 `graph.py`, unchanged from 0.7.39; [[middleware]] has the full list).
+- `_apply_custom_middleware`: a user middleware whose `.name` matches a built-in (e.g. `SummarizationMiddleware`) replaces it in place. Otherwise it is inserted after the core stack (Filesystem, SubAgent, the private `_ParentNotifierMiddleware`, Summarization, PatchToolCalls, AsyncSubAgent) and before the harness-profile / Skills / prompt-caching / `MemoryMiddleware` / `HumanInTheLoopMiddleware` / `UnsupportedContentMiddleware` / `ModelRefusalMiddleware` tail (order re-checked on 0.7.40 `graph.py` and captured again on 0.7.54; [[middleware]] has the full list).
 - Replacing a built-in `FilesystemMiddleware` this way (since 0.7.31): an unconfigured replacement inherits the agent's `permissions`; one with different non-empty `permissions` raises `ValueError`.
 - Declarative (`mode="isolated"`, the default) subagents get only their spec's `middleware`. Forked subagents (`mode="fork"`, experimental) inherit the parent `middleware` list. The auto-added general-purpose subagent inherits only user middleware whose name overrides one of its default slots, so a new `ModelRetryMiddleware` is **not** inherited by it. `CompiledSubAgent` runnables keep whatever they were built with.
 - `create_agent` rejects two middleware with the same `.name`, so you cannot add two `ModelRetryMiddleware` instances with different settings to one stack.
 
 ## Gotchas
 
+- Order of the error handler and the tool retry: since 0.7.54 `create_deep_agent`'s docstring carries its own example (`ModelRetryMiddleware`, then `ToolErrorMiddleware(on_tool_error)`, then `ToolRetryMiddleware(..., on_failure="error")`) and says to put `ToolErrorMiddleware` **before** `ToolRetryMiddleware` and set `on_failure="error"`, so the handler sees any exception the retry lets through (`../sources/package/deepagents/graph.py`, read, not run). `ToolRetryMiddleware`'s default is `on_failure="continue"` (langchain 1.7.1 signature), which turns the last failure into an error message itself. The example above puts the handler last, so it sees each exception first and only the ones it returns `None` for reach the retry; both orders work, they differ in who answers after the last retry.
 - A user `ModelFallbackMiddleware` in a subagent's spec `middleware` lands before that child's built-in `ModelRefusalMiddleware`, so it also retries refusals there; without it the refusal ends the child and comes back as the refusal notice.
 - Top-level `middleware=[...]` protects only the main agent loop. Subagent model calls get no retries, fallback or limits unless you put the middleware in each `SubAgent["middleware"]`. The GP subagent cannot receive them this way; to cover it, override it by declaring a subagent named `general-purpose` ([[subagents]]).
 - Doc snippets reference `ToolCallRequest` without importing it; in the handler just annotate loosely or import it from LangChain's agent middleware types.

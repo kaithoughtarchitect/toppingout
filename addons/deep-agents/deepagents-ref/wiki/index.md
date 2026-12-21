@@ -6,7 +6,7 @@ status: code
 product: all
 keywords: index, map, table of contents, where to start, catalog
 read_when: Read after the constitution to pick the one page for your question.
-updated: 2026-12-02
+updated: 2026-12-21
 ---
 
 # Map
@@ -21,22 +21,22 @@ One line per page, keywords in italics. Can't pick? Search [[lookup]] for your t
   _rules, must know, mental model, core rules, gotchas, deepagents basics_
 - [[decisions]] — which piece to reach for: product, backend, memory vs skills, subagent kind
   _decision, which to use, choose, SDK vs dcode vs managed, StateBackend vs StoreBackend, sandbox vs interpreter, subagent vs skill, tradeoff, recommendation, default choice, when to use_
-- [[anti]] — stale doc examples and wrong mental models, with the 0.7.44 reality
+- [[anti]] — stale doc examples and wrong mental models, with the 0.7.54 reality
   _anti-patterns, wrong mental model, stale docs, doesn't work, TypeError, StoreBackend namespace, backend lambda, write_todos missing, virtual_mode, task args, pre-0.7 docs, common mistakes, breaking changes_
 - [[lookup]] — term, class, function or parameter → the page that explains it (generated symbol table)
   _lookup, find, where is, glossary, symbol, import, class, function, parameter, synonym_
 - [[gaps]] — what this folder does not cover, with the live URL for each — check before answering from memory (docs only)
   _not found, missing, not covered, evals, integration test, token usage, cost tracking, tracing, observability, MCP auth, OAuth, checkpointer classes, PostgresSaver, SqliteSaver, TodoListMiddleware params, LangGraph, create_agent_
-- [[versions]] — 0.7.44 deps and extras, 0.7.0 breaking changes, public API map
+- [[versions]] — 0.7.54 deps and extras, 0.7.0 breaking changes, public API map
   _deepagents version, changelog, breaking changes, 0.7.0, upgrade, migration, dependencies, extras, public API, __all__, deprecated, BASE_AGENT_PROMPT, virtual_mode, write_file overwrite, TodoListMiddleware removed, what changed_
 - [[sources]] — raw docs + vendored package; ground-truth order; refresh rule (docs only)
-  _sources, raw docs, ground truth, package source, deepagents 0.7.44, wheel, docs mirror, changelog, fetch_docs, where to look, citations, refresh docs_
+  _sources, raw docs, ground truth, package source, deepagents 0.7.54, wheel, docs mirror, changelog, fetch_docs, where to look, citations, refresh docs_
 - [[do-not]] — never invent an API; never answer from memory; never mix the three products
   _do not, never, hard rules, guardrails, invent API, training memory, stale answer, rules for agents, constraints, no guessing, cite sources, version pinning_
 
 ## Core harness
 
-- [[harness]] — what Deep Agents is, what is default vs opt-in in 0.7.44, install, minimal agent
+- [[harness]] — what Deep Agents is, what is default vs opt-in in 0.7.54, install, minimal agent
   _deep agents harness, agent harness, create_agent, middleware stack, built-in tools, virtual filesystem, StateBackend, write_todos missing, planning removed, execute tool, install deepagents, pip install deepagents, task tool, prompt caching, LangGraph graph_
 - [[create-deep-agent]] — full verified signature, every parameter, return type, assembly steps
   _create_deep_agent, create deep agent, signature, parameters, kwargs, system_prompt, interrupt_on, response_format, structured output, state_schema, context_schema, checkpointer, store, backend, subagents, recursion_limit_
@@ -100,8 +100,8 @@ One line per page, keywords in italics. Can't pick? Search [[lookup]] for your t
   _custom tools, add tool, tools=, @tool, ToolRuntime, runtime.context, runtime.store, runtime.state, tool_call_id, Command update, large tool results, tool eviction, built-in tools, excluded_tools, get_stream_writer, tool returns image_
 - [[mcp]] — `langchain.mcp.MCPAdapter` → `tools=` (docs only)
   _MCP, Model Context Protocol, MCPAdapter, langchain.mcp, langchain[mcp], FastMCP, MCP server tools, langchain-mcp-adapters, MultiServerMCPClient, list_tools, mcpServers, stdio, streamable http, connect MCP_
-- [[streaming]] — `stream(subgraphs=True)`, namespaces, v3 `stream_events` (docs only)
-  _streaming, stream, stream_mode, subgraphs=True, version v2, StreamPart, chunk type ns data, stream_events, astream_events, version v3, stream.subagents, stream.messages, subagent events, token streaming, custom stream, get_stream_writer, updates mode, progress events, checkpoint_ns, ToolMessage artifact_
+- [[streaming]] — `stream(subgraphs=True, version="v2")`, namespaces, the `tools` mode; `stream_events` v3 is deprecated (docs only)
+  _streaming, stream, stream_mode, subgraphs=True, version v2, StreamPart, chunk type ns data, tools stream mode, tool-started, tool-error, lc_agent_name, lc_subagent_tool_call_id, stream_events deprecated, astream_events, version v3, stream.subagents, stream.messages, migrate event streaming, subagent events, token streaming, custom stream, get_stream_writer, updates mode, progress events, checkpoint_ns, ToolMessage artifact_
 - [[frontend]] — what a Python agent exposes for `useStream` UIs (subagents, todos, sandbox IDE) (docs only)
   _frontend, UI, useStream, @langchain/react, React, Vue, Svelte, Angular, langgraph dev, langgraph.json, Agent Server, subagent cards, todo list UI, sandbox IDE, chat UI, stream.values_
 - [[protocols]] — ACP, AG-UI, A2A (docs only)
@@ -137,18 +137,18 @@ Skip the sections below unless the question is about that product. SDK code neve
 - [[dcode-goals]] — `/goal`, `/rubric`, headless `--rubric` (docs only)
   _/goal, goal, /rubric, --rubric, rubric, acceptance criteria, grader, RubricMiddleware, keep iterating until done, self-grading, --rubric-max-iterations, --rubric-model, definition of done, CI quality gate_
 
-## Optional — Managed Deep Agents (`mda`, LangSmith-hosted; not the SDK)
+## Optional — LangSmith Managed Agents (`mda`, LangSmith-hosted, was Managed Deep Agents; not the SDK)
 
 - [[managed]] — LangSmith-hosted harness: CLI, deploy, migrate, when to choose it (docs only)
-  _managed deep agents, MDA, mda CLI, managed-deepagents, define_deep_agent, mda deploy, mda dev, mda init, LangSmith deployment, Agent Server, hosted agent, Context Hub, deploy agent to production, migrate from create_deep_agent_
+  _managed agents, LangSmith Managed Agents, managed deep agents, MDA, mda CLI, managed-deepagents, define_deep_agent, mda deploy, mda dev, mda init, LangSmith deployment, Agent Server, hosted agent, Context Hub, deploy agent to production, migrate from create_deep_agent, self-hosted LangSmith, mda init --from, export from Fleet, persistent agent_
 - [[managed-project]] — project layout, `define_deep_agent`, `instructions.md` (docs only)
-  _MDA project layout, agent.py, instructions.md, define_deep_agent, agent factory, per-run configuration, shared local package, project structure, system prompt, Context Hub, managed context, skills folder, tools folder, middleware folder, interrupt_on, agent name, assistant_id, .env, hatchling_
+  _managed agents, managed deep agents, MDA project layout, agent.py, instructions.md, define_deep_agent, agent factory, per-run configuration, shared local package, project structure, system prompt, Context Hub, managed context, skills folder, tools folder, middleware folder, interrupt_on, agent name, assistant_id, .env, hatchling, swarm, general-purpose subagent, async subagents_
 - [[managed-capabilities]] — skills, tools, MCP, search, connections, middleware, memory, sandbox, Context Hub (docs only)
-  _MDA tools, define_mcp, MCP connectors, connections, connections.get, OAuth, mda connections create, define_memory, MemoryLayer, durable memory, remember across sessions, define_sandbox, sandbox setup.sh, runtime.backend, Context Hub, async middleware, ManagedDeepAgentRuntime, ManagedToolRuntime, ManagedRuntime_
-- [[managed-channels]] — Slack/HTTP, interrupts, identity, schedules, `/mcp` endpoint (docs only)
-  _MDA Slack, channels.slack, channels.http, webhook, HTTP channel, define_identity, identity.py, Supabase, define_schedule, cron, schedules, runtime.schedules, reminders, scheduled agent, Slack reactions, MCP endpoint, /mcp, interrupt_on Slack, attach_file, user_prompt_response, INTERRUPT_CORRELATION_KEY_
-- [[managed-dev]] — `mda dev`, Harbor evals, tutorial (docs only)
-  _mda dev, local development, LangSmith Studio, hot reload, mda evals, Harbor, evals, eval-engineering, tutorial, Tavily tool, .mda/build, langgraph dev, test schedule locally, memory not persisting, MDA_DEV, harbor-job.json_
+  _managed agents, managed deep agents, MDA tools, define_mcp, MCP connectors, connections, connections.get, OAuth, mda connections create, define_memory, MemoryLayer, durable memory, remember across sessions, define_sandbox, sandbox setup.sh, sandbox Dockerfile, sandbox resolve, runtime.backend, Context Hub, async middleware, ManagedDeepAgentRuntime, ManagedToolRuntime, ManagedRuntime, assistant memory, Tool Gateway, dreaming, browser_record_
+- [[managed-channels]] — Slack/HTTP, interrupts, identity, schedules, heartbeats, playbooks, `/mcp` endpoint (docs only)
+  _managed agents, managed deep agents, MDA Slack, channels.slack, channels.http, webhook, HTTP channel, define_identity, identity.py, Supabase, define_schedule, cron, schedules, runtime.schedules, reminders, scheduled agent, Slack reactions, MCP endpoint, /mcp, interrupt_on Slack, attach_file, user_prompt_response, INTERRUPT_CORRELATION_KEY, heartbeat, heartbeats, playbooks, goals, watch mode, SlackChannelAddress, ScheduleExistsError, keyed schedule, if_exists_
+- [[managed-dev]] — `mda dev`, Harbor evals (docs only)
+  _managed agents, managed deep agents, mda dev, local development, LangSmith Studio, hot reload, mda evals, Harbor, evals, eval-engineering, langchain-eval-engineering, tutorial, daily digest, daily brief, .mda/dev, .mda/build, langgraph dev, test schedule locally, memory not persisting, MDA_DEV, harbor-job.json_
 
 ## Optional — background
 

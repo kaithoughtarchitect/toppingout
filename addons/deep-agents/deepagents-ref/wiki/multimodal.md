@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: multimodal, image input, images, audio, video, PDF, file blocks, content blocks, read_file media, video frames, UnsupportedContentMiddleware, deepagents[video], screenshot, vision, unsupported content
 read_when: Read when passing images/audio/video/files to an agent, read_file media fails, or blocks are replaced by a text notice.
-updated: 2026-12-02
-sources_hash: d55616869f6f
+updated: 2026-12-21
+sources_hash: 48b0c466b859
 ---
 
 # Multimodal input, read_file media, video frames
@@ -91,7 +91,7 @@ agent = create_agent(model, middleware=[FilesystemMiddleware(), UnsupportedConte
 
 - Tool-result offloading measures text only; image blocks are preserved, and an image-only message is never offloaded for size.
 - Summarization produces text-only summaries: media in summarized turns is gone from active context (the model sees only what the summarizer wrote). Recent kept messages are untouched. See [[summarization]], [[context-engineering]].
-- Checkpoint size: `FilesystemMiddleware(offload_binary_content=True)` (0.7.21+) moves inline media from user messages and tool results (every tool since 0.7.44, base64 `data:` URLs included) to `blobs/` on the backend and keeps only a reference in history; each model request is rehydrated. It needs a non-state backend for `blobs/` ([[backends]]).
+- Checkpoint size: `FilesystemMiddleware(offload_binary_content=True)` (0.7.21+) moves inline media from user messages and tool results (every tool since 0.7.44, base64 `data:` URLs included) to `blobs/` on the backend and keeps only a reference in history (in the block's `extras` since 0.7.45; an `image_url` block's `detail` is kept since 0.7.47); each model request is rehydrated. It needs a non-state backend for `blobs/` ([[backends]]).
 - For media-heavy work: store in backend, pass paths/URLs, delegate image inspection to a subagent that returns text ([[subagents]]), tune summarization thresholds / token counter for image-heavy providers.
 
 ## Gotchas
@@ -117,7 +117,7 @@ agent = create_agent(model, middleware=[FilesystemMiddleware(), UnsupportedConte
 - `../sources/package/deepagents/middleware/_blob_offload.py`
 - `../sources/package/deepagents/backends/state.py`
 - `../sources/package/deepagents/backends/store.py` (`_encode_upload`)
-- `../sources/package/deepagents-0.7.44.dist-info/METADATA` (`video` extra)
+- `../sources/package/deepagents-0.7.54.dist-info/METADATA` (`video` extra)
 
 ## See also
 - [[index]]

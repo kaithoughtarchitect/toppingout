@@ -7,7 +7,7 @@ product: sdk
 keywords: memory history, edit history, audit trail, revision, versioning, undo, diff, original wording, correction, superseded preference, HistoryStoreBackend
 read_when: Read when memory edits must keep the prior wording, e.g. an owner corrects a preference and the original must stay visible.
 updated: 2026-11-19
-sources_hash: 5cca998d88cb
+sources_hash: 0fa976a37a5c
 ---
 
 # Memory edit history

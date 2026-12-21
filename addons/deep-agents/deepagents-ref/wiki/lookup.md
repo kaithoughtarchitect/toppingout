@@ -6,7 +6,7 @@ status: code
 product: all
 keywords: lookup, find, where is, glossary, symbol, import, class, function, parameter, synonym
 read_when: Read when you have a term, class, function or parameter name and need the page that explains it.
-updated: 2026-11-19
+updated: 2026-12-21
 ---
 
 # Lookup — term and symbol to page
@@ -32,6 +32,13 @@ One grep target. Search this file for the word you have. The terms are hand-writ
 | TaskEvent, deepagents_notification, task notification, waiting status, async subagent fork mode, parent_thread_id | [[async-subagents]] | [[streaming]], [[human-in-the-loop]] |
 | _ParentNotifierMiddleware | [[middleware]] | [[async-subagents]] |
 | summarizer, separate summary model | [[summarization]] | [[context-engineering]] |
+| reuse_agent_prompt, summary reuses cached prompt, truncate_args_settings, argument truncation | [[summarization]] | [[versions]] |
+| ignore_case, case-insensitive grep, CRLF, line endings, dot-files in grep or glob | [[filesystem-tools]] | [[backends]] |
+| format_skills_list, format_skills_locations, customize skills listing, single skill source | [[skills]] | [[middleware]] |
+| stream_events deprecated, version v2, tools stream mode, lc_agent_name, lc_subagent_tool_call_id | [[streaming]] | [[subagents]] |
+| Sandboxes, SandboxClient | [[sandboxes]] | [[production]] |
+| no system message, empty system prompt | [[create-deep-agent]] | [[models]] |
+| A2A-Version header | [[protocols]] | |
 | offload_binary_content, blobs, binary in history | [[backends]] | [[filesystem-tools]], [[multimodal]] |
 | grep_exclude_dirs, ripgrep, .git skipped | [[sandboxes]] | [[filesystem-tools]] |
 | symlink, resolves to, cannot resolve | [[permissions]] | |
@@ -89,35 +96,35 @@ One grep target. Search this file for the word you have. The terms are hand-writ
 | Symbol | Import | Defined at | Read |
 |---|---|---|---|
 | `AsyncSubAgent` | `from deepagents import AsyncSubAgent` | `../sources/package/deepagents/middleware/async_subagents.py:66` | [[async-subagents]], [[create-deep-agent]] |
-| `AsyncSubAgentMiddleware` | `from deepagents import AsyncSubAgentMiddleware` | `../sources/package/deepagents/middleware/async_subagents.py:1560` | [[async-subagents]], [[middleware]] |
-| `CompiledSubAgent` | `from deepagents import CompiledSubAgent` | `../sources/package/deepagents/middleware/subagents.py:274` | [[subagents]], [[create-deep-agent]] |
+| `AsyncSubAgentMiddleware` | `from deepagents import AsyncSubAgentMiddleware` | `../sources/package/deepagents/middleware/async_subagents.py:1606` | [[middleware]], [[subagents]] |
+| `CompiledSubAgent` | `from deepagents import CompiledSubAgent` | `../sources/package/deepagents/middleware/subagents.py:278` | [[subagents]], [[create-deep-agent]] |
 | `DeepAgentState` | `from deepagents import DeepAgentState` | `../sources/package/deepagents/graph.py:77` | [[create-deep-agent]], [[context-engineering]] |
-| `FilesystemMiddleware` | `from deepagents import FilesystemMiddleware` | `../sources/package/deepagents/middleware/filesystem.py:1923` | [[middleware]], [[filesystem-tools]] |
-| `FilesystemPermission` | `from deepagents import FilesystemPermission` | `../sources/package/deepagents/middleware/filesystem.py:383` | [[permissions]], [[memory]] |
-| `FsToolName` | `from deepagents import FsToolName` | `../sources/package/deepagents/middleware/filesystem.py:1711` | [[filesystem-tools]], [[tools]] |
+| `FilesystemMiddleware` | `from deepagents import FilesystemMiddleware` | `../sources/package/deepagents/middleware/filesystem.py:1938` | [[middleware]], [[filesystem-tools]] |
+| `FilesystemPermission` | `from deepagents import FilesystemPermission` | `../sources/package/deepagents/middleware/filesystem.py:399` | [[permissions]], [[memory]] |
+| `FsToolName` | `from deepagents import FsToolName` | `../sources/package/deepagents/middleware/filesystem.py:1726` | [[filesystem-tools]], [[tools]] |
 | `GeneralPurposeSubagentProfile` | `from deepagents import GeneralPurposeSubagentProfile` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:83` | [[models]], [[subagents]] |
 | `HarnessProfile` | `from deepagents import HarnessProfile` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:483` | [[models]], [[middleware]] |
 | `HarnessProfileConfig` | `from deepagents import HarnessProfileConfig` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:192` | [[models]] |
 | `MemoryMiddleware` | `from deepagents import MemoryMiddleware` | `../sources/package/deepagents/middleware/memory.py:198` | [[memory]], [[middleware]] |
 | `ProviderProfile` | `from deepagents import ProviderProfile` | `../sources/package/deepagents/profiles/provider/provider_profiles.py:38` | [[models]] |
 | `RubricMiddleware` | `from deepagents import RubricMiddleware` | `../sources/package/deepagents/middleware/rubric.py:491` | [[rubric]], [[dcode-goals]] |
-| `SubAgent` | `from deepagents import SubAgent` | `../sources/package/deepagents/middleware/subagents.py:121` | [[subagents]], [[middleware]] |
-| `SubAgentMiddleware` | `from deepagents import SubAgentMiddleware` | `../sources/package/deepagents/middleware/subagents.py:1036` | [[middleware]], [[subagents]] |
-| `create_deep_agent` | `from deepagents import create_deep_agent` | `../sources/package/deepagents/graph.py:296` | [[create-deep-agent]], [[managed]] |
+| `SubAgent` | `from deepagents import SubAgent` | `../sources/package/deepagents/middleware/subagents.py:122` | [[subagents]], [[middleware]] |
+| `SubAgentMiddleware` | `from deepagents import SubAgentMiddleware` | `../sources/package/deepagents/middleware/subagents.py:1045` | [[middleware]], [[subagents]] |
+| `create_deep_agent` | `from deepagents import create_deep_agent` | `../sources/package/deepagents/graph.py:313` | [[create-deep-agent]], [[managed]] |
 | `register_harness_profile` | `from deepagents import register_harness_profile` | `../sources/package/deepagents/profiles/harness/harness_profiles.py:980` | [[models]], [[middleware]] |
 | `register_provider_profile` | `from deepagents import register_provider_profile` | `../sources/package/deepagents/profiles/provider/provider_profiles.py:195` | [[models]] |
 | `DEFAULT_EXECUTE_TIMEOUT` | `from deepagents.backends import DEFAULT_EXECUTE_TIMEOUT` | `../sources/package/deepagents/backends/local_shell.py:37` | [[backends]] |
-| `BackendConsumer` | `from deepagents.backends import BackendConsumer` | `../sources/package/deepagents/backends/protocol.py:810` | [[middleware]], [[subagents]] |
+| `BackendConsumer` | `from deepagents.backends import BackendConsumer` | `../sources/package/deepagents/backends/protocol.py:821` | [[middleware]], [[subagents]] |
 | `BackendProtocol` | `from deepagents.backends import BackendProtocol` | `../sources/package/deepagents/backends/protocol.py:404` | [[backends]], [[middleware]] |
 | `CompositeBackend` | `from deepagents.backends import CompositeBackend` | `../sources/package/deepagents/backends/composite.py:228` | [[backends]], [[production]] |
 | `ContextHubBackend` | `from deepagents.backends import ContextHubBackend` | `../sources/package/deepagents/backends/context_hub.py:101` | [[backends]], [[production]] |
-| `FilesystemBackend` | `from deepagents.backends import FilesystemBackend` | `../sources/package/deepagents/backends/filesystem.py:92` | [[backends]], [[tutorials]] |
+| `FilesystemBackend` | `from deepagents.backends import FilesystemBackend` | `../sources/package/deepagents/backends/filesystem.py:176` | [[backends]], [[filesystem-tools]] |
 | `LangSmithSandbox` | `from deepagents.backends import LangSmithSandbox` | `../sources/package/deepagents/backends/langsmith.py:56` | [[sandboxes]], [[production]] |
 | `LocalShellBackend` | `from deepagents.backends import LocalShellBackend` | `../sources/package/deepagents/backends/local_shell.py:256` | [[backends]], [[production]] |
 | `NamespaceFactory` | `from deepagents.backends import NamespaceFactory` | `../sources/package/deepagents/backends/store.py:42` | [[backends]], [[persistence]] |
 | `StateBackend` | `from deepagents.backends import StateBackend` | `../sources/package/deepagents/backends/state.py:38` | [[backends]], [[harness]] |
 | `StoreBackend` | `from deepagents.backends import StoreBackend` | `../sources/package/deepagents/backends/store.py:111` | [[backends]], [[persistence]] |
-| `DEEPAGENTS_DEFAULT_SUMMARY_PROMPT` | `from deepagents.middleware import DEEPAGENTS_DEFAULT_SUMMARY_PROMPT` | `../sources/package/deepagents/middleware/summarization.py:122` | no wiki page — read the definition |
+| `DEEPAGENTS_DEFAULT_SUMMARY_PROMPT` | `from deepagents.middleware import DEEPAGENTS_DEFAULT_SUMMARY_PROMPT` | `../sources/package/deepagents/middleware/summarization.py:127` | no wiki page — read the definition |
 | `GRADER_SYSTEM_PROMPT` | `from deepagents.middleware import GRADER_SYSTEM_PROMPT` | `../sources/package/deepagents/middleware/rubric.py:144` | [[rubric]] |
 | `RUBRIC_GRADER_MESSAGE_SOURCE` | `from deepagents.middleware import RUBRIC_GRADER_MESSAGE_SOURCE` | `../sources/package/deepagents/middleware/rubric.py:127` | no wiki page — read the definition |
 | `CriterionEval` | `from deepagents.middleware import CriterionEval` | `../sources/package/deepagents/middleware/rubric.py:209` | no wiki page — read the definition |
@@ -128,15 +135,15 @@ One grep target. Search this file for the word you have. The terms are hand-writ
 | `RubricEvaluation` | `from deepagents.middleware import RubricEvaluation` | `../sources/package/deepagents/middleware/rubric.py:219` | [[rubric]] |
 | `RubricResult` | `from deepagents.middleware import RubricResult` | `../sources/package/deepagents/middleware/rubric.py:75` | no wiki page — read the definition |
 | `RubricState` | `from deepagents.middleware import RubricState` | `../sources/package/deepagents/middleware/rubric.py:260` | no wiki page — read the definition |
-| `SkillMetadata` | `from deepagents.middleware import SkillMetadata` | `../sources/package/deepagents/middleware/skills.py:285` | no wiki page — read the definition |
-| `SkillToolResolver` | `from deepagents.middleware import SkillToolResolver` | `../sources/package/deepagents/middleware/skills.py:173` | [[skills]] |
-| `SkillsMiddleware` | `from deepagents.middleware import SkillsMiddleware` | `../sources/package/deepagents/middleware/skills.py:911` | [[skills]], [[middleware]] |
-| `SkillsState` | `from deepagents.middleware import SkillsState` | `../sources/package/deepagents/middleware/skills.py:350` | [[skills]] |
-| `SummarizationMiddleware` | `from deepagents.middleware import SummarizationMiddleware` | `../sources/package/deepagents/middleware/summarization.py:1915` | [[summarization]], [[middleware]] |
-| `SummarizationToolMiddleware` | `from deepagents.middleware import SummarizationToolMiddleware` | `../sources/package/deepagents/middleware/summarization.py:2104` | [[summarization]], [[customization]] |
+| `SkillMetadata` | `from deepagents.middleware import SkillMetadata` | `../sources/package/deepagents/middleware/skills.py:286` | no wiki page — read the definition |
+| `SkillToolResolver` | `from deepagents.middleware import SkillToolResolver` | `../sources/package/deepagents/middleware/skills.py:174` | [[skills]] |
+| `SkillsMiddleware` | `from deepagents.middleware import SkillsMiddleware` | `../sources/package/deepagents/middleware/skills.py:906` | [[skills]], [[middleware]] |
+| `SkillsState` | `from deepagents.middleware import SkillsState` | `../sources/package/deepagents/middleware/skills.py:351` | [[skills]] |
+| `SummarizationMiddleware` | `from deepagents.middleware import SummarizationMiddleware` | `../sources/package/deepagents/middleware/summarization.py:2158` | [[summarization]], [[middleware]] |
+| `SummarizationToolMiddleware` | `from deepagents.middleware import SummarizationToolMiddleware` | `../sources/package/deepagents/middleware/summarization.py:2347` | [[summarization]], [[customization]] |
 | `TaskEvent` | `from deepagents.middleware import TaskEvent` | `../sources/package/deepagents/middleware/async_subagents.py:491` | [[async-subagents]] |
 | `UnsupportedContentMiddleware` | `from deepagents.middleware import UnsupportedContentMiddleware` | `../sources/package/deepagents/middleware/unsupported_content.py:117` | [[middleware]], [[multimodal]] |
-| `create_summarization_tool_middleware` | `from deepagents.middleware import create_summarization_tool_middleware` | `../sources/package/deepagents/middleware/summarization.py:2014` | [[summarization]], [[context-engineering]] |
+| `create_summarization_tool_middleware` | `from deepagents.middleware import create_summarization_tool_middleware` | `../sources/package/deepagents/middleware/summarization.py:2257` | [[summarization]], [[context-engineering]] |
 | `apply_provider_profile` | `from deepagents.profiles.provider import apply_provider_profile` | `../sources/package/deepagents/profiles/provider/provider_profiles.py:345` | [[models]] |
 | `get_provider_profile` | `from deepagents.profiles.provider import get_provider_profile` | `../sources/package/deepagents/profiles/provider/provider_profiles.py:277` | no wiki page — read the definition |
 
@@ -148,7 +155,7 @@ One grep target. Search this file for the word you have. The terms are hand-writ
 | `tools=` | [[create-deep-agent]], [[tools]], [[managed-capabilities]] |
 | `system_prompt=` | [[create-deep-agent]], [[subagents]], [[customization]] |
 | `middleware=` | [[create-deep-agent]], [[middleware]], [[customization]] |
-| `subagents=` | [[create-deep-agent]], [[dynamic-subagents]], [[dcode-extending]] |
+| `subagents=` | [[create-deep-agent]], [[managed-project]], [[dynamic-subagents]] |
 | `skills=` | [[create-deep-agent]], [[skills]], [[dcode-extending]] |
 | `memory=` | [[create-deep-agent]], [[memory]], [[managed-capabilities]] |
 | `permissions=` | [[create-deep-agent]], [[permissions]], [[customization]] |

@@ -6,7 +6,7 @@ status: code
 product: all
 keywords: decision, which to use, choose, SDK vs dcode vs managed, StateBackend vs StoreBackend, sandbox vs interpreter, subagent vs skill, tradeoff, recommendation, default choice, when to use
 read_when: Read when choosing between products, backends, subagent kinds or memory options before recommending a design.
-updated: 2026-12-02
+updated: 2026-12-21
 ---
 
 # Decisions — which piece to reach for
@@ -18,7 +18,7 @@ Yes/no tests before recommending a design. Each row names the default and when t
 | Need | Reach for |
 |---|---|
 | Embed an agent in your own Python app, own the runtime | SDK `create_deep_agent` — [[products]] |
-| LangSmith hosts it, deploy from a folder of files | Managed Deep Agents — [[managed]] |
+| LangSmith hosts it, deploy from a folder of files | LangSmith Managed Agents (was Managed Deep Agents) — [[managed]] |
 | A coding agent in your terminal | Deep Agents Code — [[dcode]] |
 | A fixed, simple tool loop with no files/subagents | plain LangChain `create_agent` — [[products]] |
 

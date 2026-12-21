@@ -6,8 +6,8 @@ status: code
 product: all
 keywords: context engineering, context window, context management, system prompt assembly, context_schema, runtime context, prompt layers, token limits, compression, offloading, context overflow, five layers, custom state, input context, notification metadata, read_file_media, fork prompt cache
 read_when: Read when deciding what goes in the prompt vs files vs state, passing per-run context, debugging how the system prompt is assembled, or context bloat.
-updated: 2026-12-02
-sources_hash: f1961a8c9d28
+updated: 2026-12-21
+sources_hash: 2a054877b8e3
 ---
 
 # Context engineering in Deep Agents
@@ -36,7 +36,9 @@ Main-agent middleware order in `graph.py`: Filesystem -> SubAgent -> ParentNotif
 
 Checked on 0.7.29 with a scripted model that records its input: `system_prompt`, then a custom `wrap_model_call` fragment, then the skills index, then memory. The prompt text has not been re-recorded since.
 
-On 0.7.39 the main stack was captured in the same order (2026-11-19, fake model, see [[middleware]]), and again on 0.7.40 the same day.
+On 0.7.39 the main stack was captured in the same order (2026-11-19, fake model, see [[middleware]]), again on 0.7.40 the same day, and on 0.7.54 on 2026-12-21.
+
+With no `system_prompt`, no profile text and no prompt-producing middleware, the model gets no system message at all since 0.7.52 ([[create-deep-agent]]).
 
 The docs' list puts memory before skills and includes filesystem/subagent prompt sections; the code order above wins. A skill can also keep related tool schemas out of the prompt until the skill is read (`metadata.include_tools`, [[skills]]). Whether that keeps the prompt cache depends on the model: when it is a `ChatAnthropic` or a `langchain_openai` chat model whose `profile` sets `mid_conversation_tools`, the newly available tools go into the conversation as a `SystemMessage` placed after the skill read, and `request.tools` stays the same, so the cached prefix survives; for any other model they are appended to `request.tools`, which sits at the front of the cached prefix and invalidates it (`disclose_tools` and `inline_block_builder` in `../sources/package/deepagents/middleware/_tool_disclosure.py:72-93`, `:180-189`; the module is new in 0.7.42 and holds the logic `_skill_tools.py` had, unchanged). See [[middleware]], [[customization]], [[harness]].
 
@@ -94,7 +96,7 @@ Always on; details in [[summarization]]. Summary of defaults:
 - Summaries can be written by a different, cheaper model: `SummarizationMiddleware(..., summarizer="provider:model")` (also a `Runnable` or function), passed in `middleware=` to replace the default. `model` still drives the profile and token counting ([[summarization]]).
 - Opt-in `FilesystemMiddleware(backend=..., offload_binary_content=True)` (in `middleware=`) writes inline media from human messages and tool results (every tool since 0.7.44, `read_file` only before; `base64` blocks and base64 `data:` URLs) to `blobs/` under the artifacts root, keeps a reference in history, and rehydrates it for each model call. It has no effect (and warns) when `blobs/` routes to a `StateBackend`.
 - Images are never resized or embedded ([[multimodal]]).
-- When streaming tokens, skip `metadata.get("lc_source") == "summarization"` to hide summary generation ([[streaming]]).
+- The summary call's tokens are not in `stream_mode="messages"` output with `langchain>=1.4.10` (docs of 2026-12-21; deepagents 0.7.54 requires `langchain>=1.7.1`), so no filter is needed. Older docs told you to skip `metadata.get("lc_source") == "summarization"` ([[streaming]]).
 - Messages the harness adds to the history as `HumanMessage`s carry LangChain notification metadata, so a UI can tell them from the user's words with `get_notification_metadata(message)` (`langchain_core.messages`): the summary (source `"summarization"`, also in the 2026-11-18 docs), async task notifications (source `"async_subagent"`, [[async-subagents]]) and, since 0.7.35, the frames message `read_file` adds after reading a video (needs the `deepagents[video]` extra; source `"read_file_media"`, `data={"path", "tool_call_id"}`, `_READ_FILE_MEDIA_SOURCE` in `middleware/filesystem.py`). Images, audio and PDFs get no extra message: `read_file` returns them as content blocks in its `ToolMessage`. The Nemotron harness profile's nudges are marked the same way since 0.7.35 (source = the nudge's name).
 
 ## Isolation with subagents

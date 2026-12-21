@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: production, deploy, deployment, langgraph.json, LangSmith Deployment, thread_id, context_schema, multi-tenant, per-user memory, namespace, sandbox lifecycle, checkpointer, go live, self-hosted
 read_when: Read when moving an agent to production, setting up thread_id/context/multi-tenancy, or choosing where the checkpointer and store come from.
-updated: 2026-12-02
-sources_hash: a864d352847b
+updated: 2026-12-21
+sources_hash: f93658e8cd7f
 ---
 
 # Going to production
@@ -32,11 +32,11 @@ One-line truth: a production deep agent = a compiled graph plus a durable checkp
 
 | Path | What you author | Who provisions checkpointer + store |
 | - | - | - |
-| [[managed]] (Managed Deep Agents, public beta, LangSmith Cloud and BYOC with CLI/SDK v0.10+) | A project of files, declared for the managed runtime; you do not compile the graph | Platform |
+| [[managed]] (LangSmith Managed Agents, called Managed Deep Agents until the December 2026 docs; public beta on LangSmith Cloud, BYOC with CLI/SDK v0.10+, and self-hosted LangSmith v0.18+ with CLI/SDK v0.11+) | A project of files, declared for the managed runtime; you do not compile the graph | Platform |
 | LangSmith Deployment (LangGraph server) | `agent.py` exporting a compiled graph or a graph factory + `langgraph.json` | Platform (threads, runs, store, checkpointer, auth, webhooks, cron, MCP/A2A exposure) |
 | Self-hosted (plain Python process) | Your own server calling `agent.invoke/ainvoke` | You: `create_deep_agent(checkpointer=..., store=...)` |
 
-Docs recommend Managed Deep Agents first; use a LangSmith Deployment when you need custom routes, custom app code or advanced auth. The 2026-11-18 docs call this path "LangSmith Agent Server" (or a custom Agent Server) and link `/langsmith/agent-server` instead of `/langsmith/deployment`; it is the same path, and older pages still say LangSmith Deployment or LangGraph Server (`../sources/docs/oss/python/deepagents/going-to-production.md`).
+Docs recommend Managed Agents first; use a LangSmith Deployment when you need custom routes, custom app code or advanced auth. The 2026-11-18 docs call this path "LangSmith Agent Server" (or a custom Agent Server) and link `/langsmith/agent-server` instead of `/langsmith/deployment`; it is the same path, and older pages still say LangSmith Deployment or LangGraph Server (`../sources/docs/oss/python/deepagents/going-to-production.md`).
 
 ### langgraph.json
 
@@ -97,7 +97,7 @@ async for chunk in client.runs.stream(thread["thread_id"], "agent",
 
 - End-user identity: LangSmith custom auth + authorization handlers (tag owner metadata, return filters, 403). Available in tools/namespace factories as `runtime.server_info.user.identity` (deepagents>=0.5.0; server only).
 - Team RBAC (Admin / Editor / Viewer) is separate from end-user auth.
-- Per-user OAuth: `langchain_auth.Client().authenticate(provider=..., scopes=[...], user_id=runtime.server_info.user.identity)` inside a tool; first use interrupts with a consent URL.
+- Per-user OAuth: the docs of 2026-12-21 route the agent's MCP tool calls through Tool Gateway, which stores each end user's credentials in LangSmith and attaches them to the call. The first call to a server a user has not connected returns a sign-in link instead of running; pass the link to the user and retry after they connect (docs only; `/langsmith/tool-gateway-identity`). The docs dropped the earlier Agent Auth example (`langchain_auth.Client().authenticate(provider=..., scopes=[...], user_id=...)` inside a tool, with an interrupt carrying a consent URL).
 - Shared API keys: LangSmith workspace secrets (env vars at runtime).
 - Sandbox code: use the sandbox auth proxy (`proxy_config.rules[].match_hosts` + `inject_headers` with `${SECRET}` refs resolved from workspace secrets). Never pass secrets into a sandbox via env vars or uploaded files; the agent can read them.
 
@@ -135,14 +135,14 @@ Sandbox lifecycle via an async graph factory (server calls it per run and inject
 from deepagents import create_deep_agent
 from deepagents.backends.langsmith import LangSmithSandbox
 from langchain_core.runnables import RunnableConfig
-from langsmith.sandbox import SandboxClient
+from langsmith.sandbox import Sandboxes   # langsmith>=0.18.0; SandboxClient is the old name ([[sandboxes]])
 
-client = SandboxClient()
+sandboxes = Sandboxes()
 
 async def agent(config: RunnableConfig):
     name = f"thread-{config['configurable']['thread_id']}"   # or f"assistant-{...['assistant_id']}"
-    existing = [sb for sb in client.list_sandboxes() if getattr(sb, "name", None) == name]
-    sb = existing[0] if existing else client.create_sandbox(name=name, idle_ttl_seconds=3600)
+    existing = [sb for sb in sandboxes.list_sandboxes() if getattr(sb, "name", None) == name]
+    sb = existing[0] if existing else sandboxes.create_sandbox(name=name, idle_ttl_seconds=3600)
     return create_deep_agent(model="anthropic:claude-sonnet-5", backend=LangSmithSandbox(sandbox=sb))
 ```
 
@@ -153,7 +153,7 @@ async def agent(config: RunnableConfig):
 
 - Prefer async tools and async middleware hooks (`abefore_agent`, ...); sandbox/MCP setup should be awaited, which is why factories are async.
 - Durability comes from the checkpointer: runs resume from the last checkpoint after crash/timeout/interrupt; enables indefinite HITL pauses ([[human-in-the-loop]]) and time travel.
-- Frontend: `useStream` (React/Vue/Svelte/Angular) pointed at the deployment URL; pass `streamSubgraphs: true` and a high `recursionLimit`. See [[frontend]], [[streaming]].
+- Frontend: `useStream`, a React hook from `@langchain/react`, pointed at the deployment URL (the docs of 2026-12-21 no longer list Vue, Svelte or Angular). A run keeps going on the server when the connection drops; `useStream` reconnects up to `maxReconnectAttempts` times (5 by default), and a page that loads the thread again joins its running run. For many subagents submit with `{ config: { recursion_limit: 10000 } }` (the docs dropped `streamSubgraphs: true` and the camel-case `recursionLimit`). See [[frontend]], [[streaming]].
 
 ## Resilience checklist
 
@@ -172,7 +172,7 @@ async def agent(config: RunnableConfig):
 
 - Before the 2026-11-26 fetch the docs' "sync skills and memories" example had two bugs: it constructed `StoreBackend(rt, namespace=...)` with an undefined `rt` (`StoreBackend.__init__(self, *, namespace, store=None)` is keyword-only, so positional `rt` is a `TypeError`), and its middleware called `upload_files`/`download_files` on the `CompositeBackend`, which sends `/skills/` and `/memories/` paths back to the store, so nothing reached the sandbox. The current example uses `StoreBackend(namespace=...)` and calls the `LangSmithSandbox` directly; copy that version. It now ships one tab per provider (Google, OpenAI, Anthropic, OpenRouter, Fireworks, Baseten, Ollama) that differ only in `model=`.
 - `rt.server_info` is only populated on LangGraph server. In a plain local `agent.invoke`, a namespace lambda reading `rt.server_info.user.identity` raises. For self-hosting read ids from `rt.context` instead.
-- `create_deep_agent` already applies `.with_config({"recursion_limit": 9_999, ...})` (graph.py). You only need a higher limit on the client side (the frontend docs suggest `recursionLimit: 10000`).
+- `create_deep_agent` already applies `.with_config({"recursion_limit": 9_999, ...})` (graph.py). You only need a higher limit on the client side (the frontend docs suggest `recursion_limit: 10000`).
 - Deep Agents write internal artifacts (`/conversation_history/...`, `/large_tool_results/...`) to the default backend (the root of `CompositeBackend.artifacts_root`). Keep `StateBackend` as the default so these don't land in a durable store or on disk.
 - A graph factory is invoked every run; the sandbox lookup-by-name is what gives reuse. Without it you create a new sandbox per run.
 

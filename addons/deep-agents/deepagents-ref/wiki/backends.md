@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: backend, backends, offload_binary_content, blobs, StateBackend, StoreBackend, CompositeBackend, FilesystemBackend, LocalShellBackend, ContextHubBackend, BackendProtocol, namespace, virtual_mode, long-term memory storage, persistent storage, where do files live, custom backend, route prefix, virtual filesystem
 read_when: Read when choosing where agent files are stored, persisting files across threads, routing /memories/ to a store, writing a custom backend, or hitting a backend factory TypeError or StoreBackend namespace error.
-updated: 2026-12-02
-sources_hash: 4690a6921263
+updated: 2026-12-21
+sources_hash: b11369700f75
 ---
 
 # Backends (pluggable filesystem storage)
@@ -127,14 +127,14 @@ Validation (`_validate_namespace`): non-empty tuple of non-empty `str`, each mat
 | `read` | `(file_path, offset=0, limit=2000) -> ReadResult` | Return **raw** text for the window; set `start_line/end_line` (1-indexed), `total_lines`, `next_offset == end_line`. Negative offset -> clamp to 0; `limit <= 0` -> empty content with `no_lines_requested=True`. `__post_init__` raises on inconsistent pagination fields. Binary -> `encoding="base64"`. |
 | `write` | `(file_path, content) -> WriteResult(error, path)` | Create **or overwrite** (all built-ins overwrite). |
 | `edit` | `(file_path, old_string, new_string, replace_all=False) -> EditResult(error, path, occurrences)` | `old_string` must be unique unless `replace_all`. `StateBackend` and `StoreBackend` refuse binary files. |
-| `grep` | `(pattern, path=None, glob=None, *, max_count=None) -> GrepResult(error, matches, truncated)` | **Literal** substring, not regex. Accept `max_count` (else results are trimmed after the fact). |
+| `grep` | `(pattern, path=None, glob=None, *, max_count=None, ignore_case=False) -> GrepResult(error, matches, truncated)` | **Literal** substring, not regex. Accept `max_count` (else results are trimmed after the fact). Accept `ignore_case` (0.7.47+): a backend whose `grep` lacks it (and has no `**kwargs`) still works, but is searched case-sensitively, the model's `grep` tool loses the argument, and one warning is logged ([[filesystem-tools]]). |
 | `glob` | `(pattern, path=None) -> GlobResult(error, matches, truncated, truncation_reason)` | Files only, `FileInfo.path` must be **absolute** (relative paths silently bypass deny rules). |
 | `delete` | `(file_path) -> DeleteResult(error, path)` | Optional; recursive. If not overridden, the `delete` tool is hidden from the model. |
 | `upload_files` / `download_files` | `(list[tuple[str, bytes]]) -> list[FileUploadResponse]` / `(list[str]) -> list[FileDownloadResponse]` | App-side transfer; per-item `error` in `file_not_found`, `permission_denied`, `is_directory`, `invalid_path`. `StoreBackend.upload_files` stores content as UTF-8 text only if it decodes and has no NUL byte, else base64 (0.7.39+, `_encode_upload`). |
 
 `FileInfo = {path, is_dir?, size?, modified_at?}`, `GrepMatch = {path, line, text, context_before?, context_after?}`, `FileData = {content: str, encoding: "utf-8"|"base64", created_at?, modified_at?}`.
 
-Since 0.7.42, `create_file_data` and `update_file_data` (used by `StateBackend` and `StoreBackend` for writes, edits and uploads, and by `ContextHubBackend.read`) make `"utf-8"` content encodable first: a surrogate pair split across two code points is rejoined, and each lone surrogate becomes U+FFFD, "as Node does when it writes a JavaScript string" (`_encodable_text`, `../sources/package/deepagents/backends/utils.py:513-525`, applied at `:548` and `:569`). Before, such a string was stored as is, and it does not encode as UTF-8. `"base64"` content is left alone.
+Since 0.7.42, `create_file_data` and `update_file_data` (used by `StateBackend` and `StoreBackend` for writes, edits and uploads, and by `ContextHubBackend.read`) make `"utf-8"` content encodable first: a surrogate pair split across two code points is rejoined, and each lone surrogate becomes U+FFFD, "as Node does when it writes a JavaScript string" (`_encodable_text`, `../sources/package/deepagents/backends/utils.py:551-563`, applied at `:586` and `:607`). Before, such a string was stored as is, and it does not encode as UTF-8. `"base64"` content is left alone.
 
 Rules: return result objects with `error=...`, never raise for expected failures. For `execute`, subclass `SandboxBackendProtocol` (adds `id` property and `execute(command, *, timeout=None) -> ExecuteResponse`) or better `BaseSandbox` ([[sandboxes]]). `ExecuteResponse(output, exit_code=None, truncated=False)` feeds the tool's `ExecuteArtifact` (`exit_code?`, `truncated?`, `output_file?`; seen in 0.7.39) on `ToolMessage.artifact` ([[filesystem-tools]]).
 
@@ -146,8 +146,8 @@ class PolicyWrapper(BackendProtocol):
         self.inner, self.deny = inner, [p.rstrip("/") + "/" for p in deny_prefixes]
     def ls(self, path): return self.inner.ls(path)
     def read(self, file_path, offset=0, limit=2000): return self.inner.read(file_path, offset, limit)
-    def grep(self, pattern, path=None, glob=None, *, max_count=None):
-        return self.inner.grep(pattern, path, glob, max_count=max_count)
+    def grep(self, pattern, path=None, glob=None, *, max_count=None, ignore_case=False):   # ignore_case: 0.7.47+
+        return self.inner.grep(pattern, path, glob, max_count=max_count, ignore_case=ignore_case)
     def glob(self, pattern, path=None): return self.inner.glob(pattern, path)
     def write(self, file_path, content):
         if any(file_path.startswith(p) for p in self.deny):
@@ -179,7 +179,7 @@ class AuditMiddleware(AgentMiddleware):
 
 ## Offload binary content (0.7.21+)
 
-`FilesystemMiddleware(offload_binary_content=True)` keeps inline media out of message history: in human messages and, since 0.7.44, in the results of every tool (through 0.7.43 only `read_file`). A block counts as inline media when it carries `base64` or, since 0.7.44, a base64 `data:` URL (also OpenAI-style `image_url` blocks, stored back as `image` blocks). Payloads go to `<artifacts_root>/blobs/<sha256>` on the backend, state keeps a content-addressed reference, and each model request is rehydrated from the backend. Off by default. To keep blobs somewhere other than the default backend, route the `blobs/` prefix to another backend with `CompositeBackend` (`middleware/_blob_offload.py`).
+`FilesystemMiddleware(offload_binary_content=True)` keeps inline media out of message history: in human messages and, since 0.7.44, in the results of every tool (through 0.7.43 only `read_file`). A block counts as inline media when it carries `base64` or, since 0.7.44, a base64 `data:` URL (also OpenAI-style `image_url` blocks, stored back as `image` blocks). Payloads go to `<artifacts_root>/blobs/<sha256>` on the backend, state keeps a content-addressed reference, and each model request is rehydrated from the backend. Since 0.7.45 the reference sits in the block's `extras` (`block["extras"]["deepagents_blob"]`), not at the top level of the block; references written by older versions are still read. Since 0.7.47 an OpenAI-style `image_url` block keeps its `detail` setting (in `extras`) through the round trip. Off by default. To keep blobs somewhere other than the default backend, route the `blobs/` prefix to another backend with `CompositeBackend` (`middleware/_blob_offload.py`).
 
 ```python
 from deepagents import create_deep_agent
@@ -215,7 +215,9 @@ agent = create_deep_agent(
 - Docs say omitting `StoreBackend(namespace=...)` falls back to a legacy `assistant_id` default; code makes `namespace` a required keyword argument. Since the 2026-11-25 fetch the docs' quick table, protocol notes and migration table pass `namespace=` (`StoreBackend(namespace=lambda rt: (rt.server_info.user.identity,))`), but the namespace section's legacy-default note is still there.
 - Docs protocol reference says `write` is create-only and mentions `files_update`; code: every built-in `write` overwrites, and `WriteResult`/`EditResult` have no `files_update` field.
 - `FilesystemBackend` alone writes `/large_tool_results/...` and `/conversation_history/...` onto real disk under `root_dir`. Use a `CompositeBackend` with a `StateBackend` default.
-- `StateBackend` methods called outside a graph run raise `RuntimeError`; seed files via the `files` input key.
+- `StateBackend` methods called outside a graph run raise `RuntimeError`; seed files via the `files` input key. Probe on 0.7.54 (2026-12-21): `StateBackend().upload_files([...])` raised "StateBackend must be used inside a LangGraph graph execution". The docs of 2026-12-21 now say this too; they used to say the call "won't take effect until the graph executes".
+- Line endings (0.7.54): `edit` keeps a file that is all CRLF as CRLF, and a model's LF `old_string` still matches it; `grep` results drop the trailing `\r` ([[filesystem-tools]]). A custom backend that implements `edit` with `perform_string_replacement` gets the matching for free, but must read the file without newline translation to keep CRLF on write.
+- `validate_path` rejects a path with a NUL character since 0.7.54 (`ValueError`).
 - `LocalShellBackend` with no `env` gives an empty environment: commands like `python` fail with "not found".
 - A `LocalShellBackend` timeout on Windows does not stop what the shell started (0.7.40 says so in the message), so a retried long command can run twice. On Windows prefer a sandbox, or a timeout long enough for the job.
 - Store namespace components reject `/`, spaces, `*`; email-like ids with `@`/`.` are fine.

@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: permissions, FilesystemPermission, read-only agent, hidden paths, dotfiles, DOTGLOB, deny write, allow deny, path restrictions, restrict paths, approval, interrupt mode, HITL, human in the loop, first match wins, access control, guardrails
 read_when: Read when making paths read-only, confining the agent to a directory, requiring approval for sensitive writes, or hitting NotImplementedError combining permissions with a shell backend.
-updated: 2026-12-02
-sources_hash: 1ee5414812b0
+updated: 2026-12-21
+sources_hash: b31fba72a21a
 ---
 
 # Filesystem permissions (FilesystemPermission)
@@ -159,7 +159,7 @@ create_deep_agent(model=m, backend=composite,
 ## Gotchas
 
 - Default is permissive: no matching rule = allowed. Add a trailing `/**` deny to make an allowlist.
-- Hidden paths: since 0.7.43 `_FS_WCMATCH_FLAGS` is `BRACE | GLOBSTAR | DOTGLOB`, so `*` and `**` match segments that start with `.` in every permission check: `_check_fs_permission`, the bulk-result filter, the interrupt predicates and recursive `delete` (`middleware/filesystem.py:165-172`, changelog 0.7.43, "Fixed filesystem permission rules to match dotfiles"). A `/**` deny now returns `deny` for `/.x`, `/memories/.x.md` and `/a/.b/c`. **Through 0.7.42 it returned `allow`** for those (probe on 0.7.20 to 0.7.40), and a read-only agent needed a guard refusing `write_file`, `edit_file` and `delete` in a `wrap_tool_call` middleware on itself and every subagent. On 0.7.43+ that guard is no longer needed for hidden paths; keep it only for an older pin. A path no rule matches is still allowed.
+- Hidden paths: since 0.7.43 `_FS_WCMATCH_FLAGS` is `BRACE | GLOBSTAR | DOTGLOB`, so `*` and `**` match segments that start with `.` in every permission check: `_check_fs_permission`, the bulk-result filter, the interrupt predicates and recursive `delete` (`middleware/filesystem.py:174-181`, changelog 0.7.43, "Fixed filesystem permission rules to match dotfiles"). A `/**` deny now returns `deny` for `/.x`, `/memories/.x.md` and `/a/.b/c`. **Through 0.7.42 it returned `allow`** for those (probe on 0.7.20 to 0.7.40), and a read-only agent needed a guard refusing `write_file`, `edit_file` and `delete` in a `wrap_tool_call` middleware on itself and every subagent. On 0.7.43+ that guard is no longer needed for hidden paths; keep it only for an older pin. A path no rule matches is still allowed.
 - Rules are ordered; specific before broad.
 - Docs say permissions "do not apply to sandbox backends"; code is stricter: combining non-route-scoped permissions with any execute-capable backend raises `NotImplementedError` at agent build time.
 - Permission matching is on the virtual path (after `validate_path` normalization). The one exception is `FilesystemBackend`: its symlink target is matched too, as a virtual path in `virtual_mode=True`, or as the real host path without its drive in `virtual_mode=False`. Write rules for the target as well as the link.

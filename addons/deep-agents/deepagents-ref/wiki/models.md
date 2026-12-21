@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: model, provider:model, init_chat_model, choose model, switch model, OpenRouter, Ollama, Bedrock, Azure OpenAI, harness profile, HarnessProfile, provider profile, ProviderProfile, register_harness_profile, register_provider_profile, use_responses_api, excluded_tools, runtime model switching
 read_when: Read when picking or configuring a model, tuning behaviour per model, excluding a tool or middleware for one model, or a profile does not apply.
-updated: 2026-11-26
-sources_hash: 5c727da7caf3
+updated: 2026-12-21
+sources_hash: bb161d70b100
 ---
 
 # Models and profiles
@@ -122,11 +122,12 @@ register_harness_profile(
 | `extra_middleware` | sequence or zero-arg factory | Appended to main, GP and declarative subagent stacks (not compiled/async) | by concrete type |
 | `general_purpose_subagent` | `GeneralPurposeSubagentProfile or None` | `enabled` (None/True/False), `description`, `system_prompt` | field-wise |
 
-Built-in harness profiles in 0.7.40 (registered lazily on first registry access):
+Built-in harness profiles in 0.7.54 (registered lazily on first registry access):
 - `anthropic:claude-sonnet-4-6`, `anthropic:claude-haiku-4-5`: suffix with parallel-tool-calls, investigate-before-answering, tool-result-reflection blocks.
 - `anthropic:claude-opus-4-7`: same plus `<tool_usage>` and `<subagent_usage>` blocks.
 - `openai:gpt-5.1-codex`, `gpt-5.2-codex`, `gpt-5.3-codex`: Codex behaviour suffix + `extra_middleware=[TodoListMiddleware()]` (so these models get `write_todos`, see [[planning]]).
 - Nemotron 3 Ultra specs (`nvidia:`, `NVIDIA:`, `fireworks:`, `openrouter:`, `nebius:`, `together:`; since 0.7.42 `baseten:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B` is no longer one of them, so Nemotron 3 Ultra served by Baseten no longer gets this profile (the package registers nothing else for `baseten:`), `_NEMOTRON_ULTRA_MODEL_SPECS` in `../sources/package/deepagents/profiles/harness/_nvidia_nemotron_3_ultra.py:42-53`): suffix, `read_file` description override, 12 extra middleware (retry, tool-call parsing, final-answer guards). Since 0.7.35 each nudge `HumanMessage` they inject (`name` = a source such as `nemotron_final_answer_guard`) also carries notification metadata (`additional_kwargs["lc_source"]` = that source, read with `langchain_core.messages.get_notification_metadata`), so a UI can tell it from user input.
+- `openai:gpt-6.1-sol` and `fireworks:accounts/fireworks/models/kimi-k3p1-pro` (0.7.45+): "selective delegation". They replace the `task` tool description and the general-purpose subagent's description so the model keeps routine work (searches, reading code, small edits, checking its own work) for itself and delegates only substantial, independent work. No prompt suffix, no extra middleware. Re-register under the same key to change them; your settings merge on top (`profiles/harness/_openai_gpt_6_1_sol.py`, `_fireworks_kimi_k3p1_pro.py`).
 
 No provider-wide built-in for `anthropic` or `openai`; other models (e.g. `claude-sonnet-5`, `gpt-5.5`) get an empty profile.
 
@@ -174,11 +175,15 @@ Note: the harness profile, summarization thresholds and prompt are fixed at buil
 - `excluded_tools` in docs examples is sometimes a plain `set`; the field is typed `frozenset[str]`; use `frozenset(...)`.
 - Profiles docs say the "internal permission middleware" cannot be excluded; in code only `FilesystemMiddleware` and `SubAgentMiddleware` are protected (permissions live inside `FilesystemMiddleware`).
 - Chat models auto-retry transient API failures; tune `max_retries` / `timeout` on the model instance.
+- OpenAI-compatible proxies (docs of 2026-12-21): Deep Agents middleware appends to the system prompt as content blocks (`[{"type": "text", "text": "..."}]`), and `ChatOpenAI` forwards that list. Some proxies and inference servers accept only a plain string for the `system` message and then fail validation or silently drop the system prompt. The docs' fix is a `ChatOpenAI` subclass with `use_responses_api=False` whose `_get_request_payload` joins the text blocks of `system` and `developer` messages into one string. Separately, since 0.7.52 an agent with no prompt text sends no system message at all, because some of those hosts reject an empty one ([[create-deep-agent]]).
+- Prompt caching through the LangSmith LLM Gateway: with `deepagents>=0.7.50` and `langchain-openai>=1.8.10` (docs), `langsmith:anthropic/...` models on the Gateway's Responses endpoint get caching automatically ([[middleware]]). Other gateway hosts do not.
+- The docs added a Vercel AI Gateway tab to most examples (a `ChatOpenAI` instance with `base_url="https://ai-gateway.vercel.sh/v1"`); it is a model instance, so no provider or harness profile applies to it. They also added a Benchmarks page (`../sources/docs/oss/python/deepagents/benchmarks.md`) comparing harnesses on the same models; nothing in it changes how you build.
 - Since 0.7.32 `import deepagents` no longer imports `langchain_anthropic` or `langchain_openai` (faster import). `langchain_anthropic` is loaded only for the default model (`model=None` builds `ChatAnthropic(model_name="claude-sonnet-4-6")` inside `_build_default_model`) or when you use an Anthropic model; Anthropic checks use `is_anthropic_chat_model`, which looks the class up in `sys.modules`. `langchain-anthropic` is still a required dependency.
 - Since 0.7.33 a response with a `refusal` content block raises `ModelRefusalError` instead of ending the run as an answer (`ModelRefusalMiddleware` in every stack). Put a `ModelFallbackMiddleware` in `middleware=` to try another model first ([[middleware]]).
 - Claude reasoning blocks (`thinking`, `redacted_thinking`, `reasoning_content`, `reasoning`) in messages kept from before a summary are dropped from model requests (0.7.34); OpenAI, Gemini and non-Claude Bedrock reasoning is kept ([[summarization]]).
 
 ## Sources
+- `../sources/docs/oss/python/deepagents/benchmarks.md`
 
 - `../sources/docs/oss/python/deepagents/models.md`
 - `../sources/docs/oss/python/deepagents/profiles.md`

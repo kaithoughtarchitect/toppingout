@@ -6,8 +6,8 @@ status: sourced
 product: dcode
 keywords: dcode config, config.toml, managed_config.toml, API key, /auth, base_url, OPENAI_BASE_URL, gateway, DEEPAGENTS_CODE_, DEEPAGENTS_HOME, .env, provider, custom provider, class_path, recursion_limit, allowed models, retries
 read_when: Read when dcode uses the wrong model or API key, a setting seems ignored, you need a custom or gateway provider, or an admin must pin policy.
-updated: 2026-11-26
-sources_hash: 9c55ab6037bd
+updated: 2026-12-21
+sources_hash: be5d7dedd176
 ---
 
 # dcode configuration, providers and credentials
@@ -60,6 +60,7 @@ summarization_default = "openai:gpt-5.6-sol"  # else the main model; --summariza
 auto_classifier = "openai:gpt-5.6-luna"    # Auto-mode reviewer
 auto_classifier_timeout = 20               # seconds, valid 1..300 (docs disagree: clamped vs falls back to 20)
 allowed = ["anthropic:*", "openai:gpt-6.1-sol"]  # unset = all; [] = none
+openai_prompt_cache_key = true             # false stops dcode adding its own prompt_cache_key to OpenAI-provider requests
 
 [agents]
 default = "backend-dev"                    # -a overrides; -r restores the thread's agent
@@ -81,7 +82,7 @@ enable_interpreter = true
 timeout_seconds = 5.0
 memory_limit_mb = 64
 max_ptc_calls = 256
-max_result_chars = 4000
+max_result_chars = 40000                   # default; was 4000 before 0.2.20
 ptc = "safe"                               # "safe" | "all" | [names] | false
 ptc_acknowledge_unsafe = false
 
@@ -98,6 +99,7 @@ auto_rename = true                         # name a thread after its first respo
 rename_model = ""                          # empty = the conversation model
 [mcp]
 tool_timeout = 120                         # seconds per MCP tool call; env DEEPAGENTS_CODE_MCP_TOOL_TIMEOUT (1..900)
+startup_timeout = 30                       # seconds for one server to connect and list tools; env DEEPAGENTS_CODE_MCP_STARTUP_TIMEOUT (1..600); 0.2.17+
 [terminal]
 tab_title = "{app_name} - {thread_name}"   # also {cwd}, {branch}
 [memory]
@@ -119,6 +121,7 @@ show_diff_line_numbers = true
 
 - Retry-budget precedence: `--max-retries` > `[retries.<p>]` > `[retries]` > 5. For an arbitrary provider, `[retries.<p>].param = "retries"` names the SDK's retry kwarg so dcode can disable the SDK-level retry.
 - Recursion limit precedence: managed > `--recursion-limit` > `DEEPAGENTS_CODE_RECURSION_LIMIT` > `[runtime]` > `LANGGRAPH_DEFAULT_RECURSION_LIMIT` > Agent Server default (the 2026-11-18 docs say "LangSmith Agent Server default" where they used to say "LangGraph server default"; same fallback, new name). `dcode config get runtime.recursion_limit` shows the effective value and its source. The goal-rubric limits are separate.
+- MCP startup timeout precedence: a server's own `startupTimeout` in `.mcp.json` > `DEEPAGENTS_CODE_MCP_STARTUP_TIMEOUT` > `[mcp].startup_timeout` > 30 s. An invalid global value falls through to the next source; an invalid per-server value is a config error. Headless, sandbox and extension launches wait at most 60 s for the agent (a remote workspace bind up to 300 s), so larger values only help interactive sessions (`mcp-tools.md` "Set startup timeouts"; see [[dcode-extending]]).
 - `[interpreter].ptc = "all"` exposes every tool to programmatic tool calls, and those calls **bypass approvals**. It needs `ptc_acknowledge_unsafe = true` unless approvals are globally disabled. See [[interpreters]].
 
 ## Providers
@@ -127,6 +130,7 @@ show_diff_line_numbers = true
 - `openai_codex` uses ChatGPT browser sign-in through `/auth`, not an API key. The token is stored at `.state/chatgpt-auth.json`. `dcode auth set` cannot store it; `dcode auth remove openai_codex` signs you out.
 - Claude on Vertex uses `google_anthropic_vertex:<model>` with ADC plus `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION`. Use `google_vertexai` only for Google models.
 - The `/model` switcher lists models from installed packages' profiles, `[models.providers.<p>].models`, and locally discovered Ollama models. Any model name can still be passed directly.
+- Model routers: OpenRouter and LiteLLM have their own extras. Vercel AI Gateway uses the bundled `langchain-openai`: set `base_url` and `api_key_env` under `[models.providers.openai]` (`providers.md`, `config-file.md` "Compatible APIs").
 - Model kwargs, highest priority first: `--model-params` JSON, then `/model --model-params`, then `[models.providers.<p>.params]`, then `[...params."<model>"]` sub-tables (shallow merge; the model entry wins). Never put `api_key` in `params`.
 
 ```toml
@@ -172,9 +176,12 @@ Install the package into dcode's environment with `dcode --install my_package --
 - `DEEPAGENTS_CODE_LANGSMITH_PROJECT` and `DEEPAGENTS_CODE_LANGSMITH_REPLICA_PROJECTS` now take an agent environment's `tracer_session_name` (agent-based workspaces); create the destination agent before enabling a replica.
 - An MCP tool-call timeout does not cancel the call on the server, so a retry can duplicate work.
 - Git trace attribution is on by default whenever tracing is on. In a large repo it adds latency around every tool that can change the checkout. `[tracing].git_attribution = false` or `DEEPAGENTS_CODE_GIT_ATTRIBUTION=false` (`0`, `no`, `off` or empty also work; the env var beats the user config file) skips it for the main agent and subagents. It does not turn tracing off (`config-file.md` "Disable Git trace attribution", `configuration.md`).
-- Since 0.2.12 (changelog) the OpenAI `prompt_cache_key` is shared across threads within a local profile instead of set per thread, so prompt-cache hits carry across sessions.
-- Since 0.2.15 (changelog) a cost total that includes unpriced usage is flagged as partial in the status bar, unpriced usage stays out of the priced cost rows, and the price catalog (`prices_auto_update`) starts refreshing when a turn begins. Upgrade if you rely on the status-bar total for spend.
-- Since 0.2.8 (changelog) dcode sets `DEEPAGENTS_CODE=1` in its local shell environment, so a script or hook can detect it runs under dcode. The 2026-11-18 docs do not mention it.
+- dcode adds a `prompt_cache_key` to OpenAI-provider requests by default, including requests to OpenAI-compatible endpoints. Since 0.2.12 threads in the same local profile share the key, so they can reuse cached prompt prefixes. If your endpoint rejects the field, set `[models].openai_prompt_cache_key = false` or `DEEPAGENTS_CODE_OPENAI_PROMPT_CACHE_KEY=false` (`0`, `no`, `off` or empty also work; the env var beats the user config file). This only stops dcode adding its own key. It does not remove a key you supply or turn off provider-side caching (`config-file.md` "Disable the OpenAI prompt cache key", which says the opt-out needs 0.1.46 or later).
+- Requests without pricing are left out of the `/cost` total, and the status bar shows a warning marker beside the cost when some requests cannot be priced (`cli-reference.md`; 0.2.15 changelog). The price catalog (`prices_auto_update`) starts refreshing when a turn begins (0.2.15). Since 0.2.23 (changelog) per-model costs survive a resume and a stale partial-cost warning clears once the request is priced.
+- Since 0.2.8 (changelog) dcode sets `DEEPAGENTS_CODE=1` in its local shell environment, so a script or hook can detect it runs under dcode. The docs fetched 2026-12-21 do not mention it.
+- The changelog keeps shrinking what a project `.env` may set: it can no longer select the LangSmith profile file (0.2.17) or set `OLLAMA_HOST` or `DAYTONA_API_URL` (0.2.28). The docs do not list these names.
+- The docs give `{app_name} - {thread_name}` as the default `[terminal].tab_title`. The 0.2.26 changelog says the thread name is used as the default terminal title. Check your install if the exact title matters.
+- Since 0.2.28 (changelog) edited warning thresholds apply on `/reload` and `/restart`, and the session-cost warning fires again after you raise the limit and cross it.
 
 ## Sources
 

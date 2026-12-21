@@ -13,6 +13,9 @@ You're inside the raw material. It's unedited official docs plus the `deepagents
   - The content-builder tutorial pins `deepagents>=0.3.5,<0.4.0`, which is stale.
   - Blob offload docs say to set `artifacts_root` on the middleware; `FilesystemMiddleware` has no such argument (use `CompositeBackend(artifacts_root=...)`).
   - The customization docs say a `FilesystemMiddleware` you pass in `middleware=` won't inherit the agent's `permissions=`; since 0.7.31 it does, and different rules raise `ValueError`.
-  - Managed: the HTTP channel `parse` example calls `uuid.UUID` without `import uuid`, and the local-development page says schedules never run under `mda dev` (they do since 0.9.3).
+  - The frontend sandbox page passes `backend=lambda _runtime: …` and calls `LangSmithSandbox.create()`: the first raises `TypeError`, the second does not exist.
+  - `stream_events(..., version="v3")` (in `event-streaming.md`, and in older copies of most pages) is deprecated; use `stream(..., version="v2")` as the current pages do.
+  - The `glob` tool description in the package says `*.env` matches `.env`; `FilesystemBackend` did not in a probe (wcmatch 13.0.2). Name dot-files exactly.
+  - Managed: the HTTP channel `parse` example calls `uuid.UUID` without `import uuid`.
 - Before copying any doc example, check `../wiki/anti.md` and the matching wiki page's `## Gotchas`.
 - Don't edit anything here. Refresh with `python ../scripts/fetch_docs.py` (docs) or `python ../scripts/setup_sources.py --version <v>` (a new package).

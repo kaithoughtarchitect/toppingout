@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: retrieval, RAG, retrieval augmented generation, vector store, vector search, retriever, agentic RAG, 2-step RAG, knowledge base, semantic search, embeddings, search tool, document search, RubricMiddleware
 read_when: Read when adding RAG or a vector store to a deep agent, deciding how to wire a retrieval tool, or offloading search hits to files and subagents.
-updated: 2026-11-19
-sources_hash: c34d0f9e88ab
+updated: 2026-12-21
+sources_hash: 6c7f707fa60a
 ---
 
 # Retrieval and RAG with Deep Agents
@@ -97,7 +97,7 @@ Why it works: orchestrator context holds paths, not text; parallel `task` calls 
 - Retrieval results are an indirect prompt-injection channel: prompts saying "treat as data" help but are not protection; validate outputs and citations.
 
 ## Gotchas
-- The tutorial's full-code prompt says "Use write_todos", but `write_todos` is not in the 0.7.40 default stack; the model will reference a missing tool unless you add `TodoListMiddleware`.
+- The tutorial's full-code prompt says "Use write_todos", but `write_todos` is not in the 0.7.54 default stack; the model will reference a missing tool unless you add `TodoListMiddleware`.
 - Tutorial uses `StateBackend`, so `/retrieved/` files are per-thread and vanish with the thread. Route `/retrieved/` to a `StoreBackend` if you want reuse.
 - The in-memory vector store re-embeds at every process start; persist it in production.
 - `retrieval.md`'s agentic example uses LangChain `create_agent`, not `create_deep_agent`; the Deep Agents version is the tutorial above.

@@ -6,17 +6,17 @@ status: code
 product: sdk
 keywords: deepagents version, changelog, breaking changes, 0.7.0, upgrade, migration, dependencies, extras, public API, __all__, deprecated, BASE_AGENT_PROMPT, virtual_mode, write_file overwrite, TodoListMiddleware removed, what changed
 read_when: Read when upgrading deepagents, code behaves differently after 0.7.x, or you need to know which module exports a class or what a dependency is.
-updated: 2026-12-02
-sources_hash: 193cda066627
+updated: 2026-12-21
+sources_hash: 72c8f938327f
 ---
 
 # Versions, dependencies and public API map
 
-This repo targets `deepagents==0.7.44` (released 2026-12-01; `deepagents.__version__ == "0.7.44"`). Upgraded from 0.7.19 on 2026-09-30, from 0.7.20 on 2026-10-21, from 0.7.29 on 2026-11-09, from 0.7.34 on 2026-11-18, from 0.7.39 on 2026-11-19, from 0.7.40 on 2026-11-25, then from 0.7.41 on 2026-11-26, then from 0.7.42 on 2026-12-02. Use this page to check what changed between versions, which deps you get, and where each public class lives.
+This repo targets `deepagents==0.7.54` (released 2026-12-21; `deepagents.__version__ == "0.7.54"`). Upgraded from 0.7.19 on 2026-09-30, from 0.7.20 on 2026-10-21, from 0.7.29 on 2026-11-09, from 0.7.34 on 2026-11-18, from 0.7.39 on 2026-11-19, from 0.7.40 on 2026-11-25, then from 0.7.41 on 2026-11-26, then from 0.7.42 on 2026-12-02, then from 0.7.44 on 2026-12-21. Use this page to check what changed between versions, which deps you get, and where each public class lives.
 
 ## Quick reference
 
-- Target is `deepagents==0.7.44` (2026-12-01); Python `>=3.11,<4.0`.
+- Target is `deepagents==0.7.54` (2026-12-21); Python `>=3.11,<4.0`.
 - **0.7.20** (2026-09-29): one fix: `StateBackend.upload_files` now tags binary content `base64` (it was stored as base64 but tagged `utf-8`). Code diff vs 0.7.19: only `backends/state.py` and `_version.py`. Minimum versions raised: `langchain>=1.4.3`, `langchain-core>=1.6.6`, `langchain-anthropic>=1.7.5`, `langsmith>=0.14.1`, quickjs extra `>=0.3.8`.
 - **0.7.21 to 0.7.29** (2026-09-30 to 2026-10-20): `SkillsMiddleware` moved to the tail of the stack, skill tools (`metadata.include_tools`, `SkillsMiddleware(tools=...)`) and `pinned_skills`, async subagents gained `mode="fork"`, a `waiting` status and push notifications to the parent (`TaskEvent`, `_ParentNotifierMiddleware`), permissions also check symlink targets on `FilesystemBackend`, `edit_file` refuses binary files, `SummarizationMiddleware(summarizer=...)`, `FilesystemMiddleware(offload_binary_content=...)`. Details in the 0.7.20 to 0.7.29 table below. Minimum versions raised: `langchain>=1.4.6`, `langchain-core>=1.6.12`, `langchain-anthropic>=1.7.6`, `langchain-google-genai>=4.4.2`, `langsmith>=0.14.11`, aws extra `langchain-aws>=1.9.0`, quickjs extra `>=0.3.9`.
 - **0.7.30 to 0.7.34** (2026-10-22 to 2026-11-05): model refusals raise an error by default and a subagent's refusal is reported to the parent; async subagents gained `notify_parent`, `webhook`, queued follow-ups and notification metadata; summaries drop reasoning blocks of the history they replace and anchor the cutoff to a message ID; the Python `grep` fallback searches only the requested file and clips long lines; rubric middleware is out of beta. Details: Changes 0.7.29 to 0.7.34 below. Minimum versions raised: `langchain>=1.4.9`, `langchain-core>=1.7.6`, `langchain-anthropic>=1.7.10`, `langchain-google-genai>=4.4.3`, `langsmith>=0.14.17`; extras by 0.7.34: aws `langchain-aws>=1.9.1`, quickjs `>=0.3.11`.
@@ -26,6 +26,7 @@ This repo targets `deepagents==0.7.44` (released 2026-12-01; `deepagents.__versi
 - **0.7.42** (2026-11-26): `glob` re-raises an interrupt or a parent `Command` from the backend instead of reporting "glob failed"; stored utf-8 file text rejoins split surrogate pairs and replaces lone surrogates with U+FFFD; Baseten's Nemotron 3 Ultra no longer gets the Nemotron harness profile; the mid-conversation tool disclosure moved to `middleware/_tool_disclosure.py` with no change in behaviour; the `create_deep_agent` and subagent docstrings now say a fork's `system_prompt` goes with the task and a fork doesn't inherit `response_format`. Minimums raised: `langchain-core>=1.8.5`, `langchain-anthropic>=1.7.13`, `langsmith>=0.16.2`; extras `aws` -> `langchain-aws>=1.10.0`, `quickjs` -> `langchain-quickjs>=0.4.0`.
 - **0.7.43** (2026-11-28): permission rules match hidden paths (`DOTGLOB`), so a `/**` deny now covers `/.env` and `/memories/.x.md`; memory files keep HTML-comment syntax inside Markdown code spans and fenced blocks.
 - **0.7.44** (2026-12-01): `read_file` reads 1000 lines by default (was 100); `offload_binary_content` offloads media from every tool's result and from base64 `data:` URLs; `FilesystemPermission` rejects a bad `mode`, a string or empty `operations` and an unknown operation; the skills prompt says to read the whole file instead of passing `limit=1000`; sandbox glob failures log at WARNING. Minimum raised: `langsmith>=0.16.3`.
+- **0.7.45 to 0.7.54** (2026-12-06 to 2026-12-21): `grep` gains `ignore_case` (0.7.47); a skill source can be one skill's own directory (0.7.45) and `SkillsMiddleware` has public `format_skills_list` / `format_skills_locations` hooks (0.7.48); automatic summaries continue the agent's own request so the prompt cache covers them (0.7.51, `reuse_agent_prompt`); no system message is sent for an empty system prompt (0.7.52); old `write_file` / `edit_file` arguments are no longer shortened by default, CRLF files stay CRLF on edit, local `grep` searches dot-files and honours ignore files, a fork gets the parent's async subagent tools, an oversized prompt is offloaded even when a notification follows it (0.7.54); selective-delegation profiles for `openai:gpt-6.1-sol` and Kimi K3.1 Pro on Fireworks (0.7.45); prompt caching for Claude through the LangSmith LLM Gateway (0.7.50). Details: Changes 0.7.44 to 0.7.54 below. Minimums raised: `langchain>=1.7.1`, `langchain-core>=1.9.6`, `langchain-anthropic>=1.9.2`, `langgraph>=1.3.5`, `langsmith>=0.18.0`.
 - Extras: `aws` (Bedrock caching), `quickjs` (`CodeInterpreterMiddleware`), `video` (frames in `read_file`); `langchain-openai` is not included.
 - 0.7.0 removed `TodoListMiddleware` from defaults; restore with `middleware=[TodoListMiddleware()]`.
 - 0.7.0 lean prompts: empty base prompt; `BASE_AGENT_PROMPT` deprecated (removal 0.9.0).
@@ -36,13 +37,13 @@ This repo targets `deepagents==0.7.44` (released 2026-12-01; `deepagents.__versi
 - Pending removals: `model=None` (1.0.0), `BASE_AGENT_PROMPT` (0.9.0).
 - `deepagents.profiles` is beta and may change in minor releases.
 
-## Package metadata (0.7.44)
+## Package metadata (0.7.54)
 
 - License MIT; "Development Status :: 4 - Beta"; Python `>=3.11,<4.0` (3.11 to 3.14).
-- Required: `langchain>=1.5.2,<2`, `langchain-core>=1.8.5,<2`, `langchain-anthropic>=1.7.13,<2`, `langchain-google-genai>=4.4.3,<5`, `langgraph>=1.2.24,<2` (direct since 0.7.41), `langsmith>=0.16.3` (0.7.44), `packaging>=23.2`, `wcmatch>=11.0`.
-- Extras: `aws` -> `langchain-aws>=1.10.0,<2` (Bedrock prompt caching); `quickjs` -> `langchain-quickjs>=0.4.0` (`CodeInterpreterMiddleware`; both raised in 0.7.42); `video` -> `av>=18`, `pillow>=12.3` (video frames in `read_file`; no upper bounds, already so in 0.7.34).
+- Required: `langchain>=1.7.1,<2`, `langchain-core>=1.9.6,<2`, `langchain-anthropic>=1.9.2,<2`, `langchain-google-genai>=4.4.3,<5`, `langgraph>=1.3.5,<2` (direct since 0.7.41), `langsmith>=0.18.0`, `packaging>=23.2`, `wcmatch>=11.0` (all but the last three raised between 0.7.45 and 0.7.54; 0.7.44 had `langchain>=1.5.2`, `langchain-core>=1.8.5`, `langchain-anthropic>=1.7.13`, `langgraph>=1.2.24`, `langsmith>=0.16.3`).
+- Extras: `aws` -> `langchain-aws>=1.10.4,<2` (Bedrock prompt caching); `quickjs` -> `langchain-quickjs>=0.4.3` (`CodeInterpreterMiddleware`; both raised again by 0.7.54); `video` -> `av>=18`, `pillow>=12.3` (video frames in `read_file`; no upper bounds, already so in 0.7.34).
 - Not included: `langchain-openai`, `langchain-openrouter` (need `>=0.2.0`), `langchain-fireworks`, sandbox partner packages.
-- Traces carry metadata `lc_versions.deepagents` (`"0.7.44"`, or `"0.7.44+editable"` for editable installs; since 0.7.39 the editable check scans only the `deepagents` distribution records).
+- Traces carry metadata `lc_versions.deepagents` (`"0.7.54"`, or `"0.7.54+editable"` for editable installs; since 0.7.39 the editable check scans only the `deepagents` distribution records).
 
 ## Breaking changes in 0.7.0 (2026-07-29)
 
@@ -126,6 +127,38 @@ Code files changed between the 0.7.39 and 0.7.40 wheels: `_version.py`, `_api/de
 | - | - |
 | 0.7.40 | `LocalShellBackend.execute` runs the command with `subprocess.Popen` and its own reader instead of `subprocess.run`; a timeout keeps the output printed so far (`Output before the timeout:`) and says when the command may still be running; a timeout, interruption or async cancel kills the process group on POSIX (only the shell on Windows); `aexecute` cancellation cleans up the process within a 1 s grace period; `warn_deprecated` passes `stacklevel` to `langchain_core` instead of re-emitting through `warnings.catch_warnings` (which raced across threads); provider and harness profile plugins come from one entry-point scan ([[backends]], [[models]]) |
 
+## Changes 0.7.44 to 0.7.54
+
+Code files changed between the 0.7.44 and 0.7.54 wheels (`diff -rq`): `_version.py`, `_excluded_middleware.py`, `graph.py`, `backends/composite.py`, `context_hub.py`, `filesystem.py`, `langsmith.py`, `protocol.py`, `sandbox.py`, `state.py`, `store.py`, `utils.py`, `middleware/_blob_offload.py`, `_prompt_caching.py`, `async_subagents.py`, `filesystem.py`, `skills.py`, `subagents.py`, `summarization.py`, `profiles/_builtin_profiles.py`, and two new files, `profiles/harness/_openai_gpt_6_1_sol.py` and `_fireworks_kimi_k3p1_pro.py`. Versions are from the changelog; the wheels in between were not diffed one by one.
+
+| Version | Change |
+| - | - |
+| 0.7.45 | Built-in harness profiles for `openai:gpt-6.1-sol` and `fireworks:accounts/fireworks/models/kimi-k3p1-pro` rewrite the `task` and general-purpose descriptions for selective delegation ([[models]]) |
+| 0.7.45 | A `skills` source that itself holds a `SKILL.md` loads as one skill ([[skills]]) |
+| 0.7.45 | The output reservation in the summarization input budget is capped at a quarter of `max_input_tokens` when `max_tokens` fills the whole budget ([[summarization]]) |
+| 0.7.45 | A provider's rejection of media is recovered for any tool result, not only `read_file`; offloaded blob references live in the block's `extras` ([[filesystem-tools]], [[backends]]) |
+| 0.7.45 | Async subagent task checks read the remote thread with a slim `threads.search` instead of downloading its state ([[async-subagents]]) |
+| 0.7.46 | Profile `excluded_middleware` entries shared with the main profile are validated once, against the main stack, not per declarative subagent ([[middleware]]) |
+| 0.7.46 | The `read_file` description drops its pagination sentence ([[filesystem-tools]]) |
+| 0.7.47 | `grep` gains `ignore_case` on the tool, `BackendProtocol.grep` and every built-in backend; backends without the parameter are searched case-sensitively ([[filesystem-tools]], [[backends]]) |
+| 0.7.47 | Blob offload keeps an `image_url` block's `detail`; the first history offload of a thread skips the download of a file that cannot exist yet ([[backends]], [[summarization]]) |
+| 0.7.48 | `SkillsMiddleware.format_skills_locations` and `format_skills_list` are public override points ([[skills]]) |
+| 0.7.49 | Minimum `langgraph` and `langsmith` raised |
+| 0.7.50 | `OpenAIPromptCachingMiddleware` is added when `langchain-openai` provides it; it caches only Claude on the LangSmith LLM Gateway Responses endpoint ([[middleware]]). Minimums raised "to exclude orjson" |
+| 0.7.51 | Automatic summaries reuse the agent's request (`SummarizationMiddleware(reuse_agent_prompt=True)`); the skills prompt tells the model to resolve relative paths against the skill's directory and adapts its script line to the backend ([[summarization]], [[skills]]) |
+| 0.7.52 | No system message when the final system prompt is empty, for the main agent and for subagents ([[create-deep-agent]]) |
+| 0.7.53 | The summary call no longer uses the deprecated `internal_call_metadata()` |
+| 0.7.54 | `truncate_args_settings` defaults to `{"trigger": None}`: old `write_file` / `edit_file` arguments are not shortened ([[summarization]]) |
+| 0.7.54 | `edit_file` matches LF `old_string` against CRLF files and writes all-CRLF files back as CRLF; grep results drop `\r` ([[filesystem-tools]]) |
+| 0.7.54 | A `mode="fork"` subagent gets the parent's `AsyncSubAgentMiddleware`; it cannot start or see async tasks, and its own `AsyncSubAgentMiddleware` raises `ValueError` ([[subagents]]) |
+| 0.7.54 | An oversized human message is offloaded even when notification messages follow it ([[filesystem-tools]]) |
+| 0.7.54 | Local `grep` with ripgrep searches hidden files and directories, applies ignore files outside git repositories, skips `.git`/`.hg`/`.svn`/`.jj`, and keeps results when some paths are unreadable; the Python fallback walks like `glob` ([[filesystem-tools]]) |
+| 0.7.54 | Glob: the sandbox script lets a leading `*` match nothing before a dot (`*.env` matches `.env`); the tool description says the same for every backend, which `FilesystemBackend` did not do in a probe; the local walk skips dot-directories the pattern cannot match ([[filesystem-tools]]) |
+| 0.7.54 | The `execute` description no longer forbids shell `find` / `grep`; the `ls` description is one line ([[filesystem-tools]]) |
+| 0.7.54 | `validate_path` rejects a NUL character; `LangSmithSandbox` uses `AsyncSandboxes` (`langsmith>=0.18.0`) ([[backends]], [[sandboxes]]) |
+
+Upstream docs in the same period (fetched 2026-12-21): event streaming (`stream_events` v3) is deprecated in favour of `stream()` with `version="v2"` ([[streaming]]); Managed Deep Agents is renamed LangSmith Managed Agents and its pages moved to `managed-agents-*` ([[managed]]); `langsmith.sandbox.Sandboxes` replaces `SandboxClient` in every example ([[sandboxes]]); A2A gains `A2A-Version` negotiation on Agent Server 0.19.0 ([[protocols]]).
+
 ## Changes 0.7.42 to 0.7.44
 
 Code files changed between the 0.7.42 and 0.7.43 wheels: `_version.py`, `middleware/filesystem.py` (`_FS_WCMATCH_FLAGS` gains `DOTGLOB`), `middleware/memory.py` (`_strip_html_comments` skips code). Between 0.7.43 and 0.7.44: `_version.py`, `middleware/filesystem.py` (`FilesystemPermission.__post_init__` validation, `DEFAULT_READ_LIMIT = 1000`, every tool result offloaded), `middleware/_blob_offload.py` (`_inline_payload` reads `base64` and `data:` URLs, including OpenAI-style `image_url` blocks), `middleware/skills.py` (prompt text), `backends/sandbox.py` (log levels). Probe on 0.7.44, 2026-12-02: a `/**` write deny returns `deny` for `/.x`, `/memories/.x.md` and `/a/.b/c`; with `allow /memories/**` first, `/memories/.x.md` is allowed and `/.x` denied; `operations="read"` raises `TypeError`, `[]`, `["exec"]` and `mode="block"` raise `ValueError`; `DEFAULT_READ_LIMIT` is 1000; comment syntax inside a code span and a fenced block survives `_strip_html_comments`. Re-run on 0.7.44 / langgraph 1.2.25 / langchain 1.5.2 / langchain-core 1.8.5: `check_recipes.py` PASS 10/10, `check_persistence.py` passes 1 and 2 on SQLite, the starter's tests 6 passed.
@@ -197,7 +230,7 @@ Also documented in the reference: the Nemotron middleware classes (`NemotronTool
 
 ## Sources
 
-- `../sources/package/deepagents-0.7.44.dist-info/METADATA`
+- `../sources/package/deepagents-0.7.54.dist-info/METADATA`
 - `../sources/package/deepagents/backends/protocol.py`
 - `../sources/docs/github/deepagents-CHANGELOG.md`
 - `../sources/docs/oss/python/reference/deepagents-python.md`

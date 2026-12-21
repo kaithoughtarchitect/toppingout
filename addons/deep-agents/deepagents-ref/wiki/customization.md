@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: customize agent, system prompt, prompt composition, custom middleware, override middleware, SummarizationMiddleware, SkillsMiddleware, structured output, response_format, subagents, backends, human in the loop, HITL, interrupt_on, going fully custom, tools, memory, skills
 read_when: Read when deciding which create_deep_agent knob changes a behaviour, overriding a default middleware, or composing the system prompt.
-updated: 2026-11-26
-sources_hash: cf13789e7bfb
+updated: 2026-12-21
+sources_hash: d27f64d8323a
 ---
 
 # Customizing a deep agent
@@ -63,7 +63,7 @@ Main agent: `USER` (your `system_prompt`) -> `BASE` (profile `base_system_prompt
 | - | - |
 | Main agent | `system_prompt` + profile BASE + profile SUFFIX |
 | Declarative subagent | (profile `base_system_prompt` if set, **replacing** the spec's `system_prompt`, else spec's) + SUFFIX of the subagent's own model profile |
-| Forked subagent (`mode="fork"`, experimental) | parent's final prompt, byte-identical (keeps the parent's prompt-cache prefix); since 0.7.35 the spec's `system_prompt` is not appended to it but sent in the task `HumanMessage`, after the inherited history (preamble, then instructions, a blank line, then the task). Since the 2026-11-25 fetch the whole subagents docs page says the same, comparison table included ("An optional `system_prompt` is delivered with the task message to preserve cache reuse"). Since 0.7.42 `create_deep_agent`'s docstring agrees too ("its own `system_prompt` is sent with the task", `../sources/package/deepagents/graph.py:469-471`); up to 0.7.41 it still said "appended". A fork does not inherit the parent's `response_format`: set the same format on the fork's spec if it should also return structured data (`graph.py:472-475`, `../sources/package/deepagents/middleware/subagents.py:231-234`, `:667`; [[subagents]]) |
+| Forked subagent (`mode="fork"`, experimental) | parent's final prompt, byte-identical (keeps the parent's prompt-cache prefix); since 0.7.35 the spec's `system_prompt` is not appended to it but sent in the task `HumanMessage`, after the inherited history (preamble, then instructions, a blank line, then the task). Since the 2026-11-25 fetch the whole subagents docs page says the same, comparison table included ("An optional `system_prompt` is delivered with the task message to preserve cache reuse"). Since 0.7.42 `create_deep_agent`'s docstring agrees too ("its own `system_prompt` is sent with the task", `../sources/package/deepagents/graph.py:486-488`); up to 0.7.41 it still said "appended". A fork does not inherit the parent's `response_format`: set the same format on the fork's spec if it should also return structured data (`graph.py:488-492`, `../sources/package/deepagents/middleware/subagents.py:232-235`, `:667`; [[subagents]]) |
 | Auto `general-purpose` | `general_purpose_subagent.system_prompt` -> else profile `base_system_prompt` -> else SDK GP default; then SUFFIX |
 
 Middleware then appends dynamic sections at call time, in stack order: filesystem host-path routing notes (composite backends only), your own middleware's fragments, the skills catalog (`SkillsMiddleware`, after your middleware, seen in 0.7.39), then memory content (`MemoryMiddleware`). `SystemMessage` input keeps content blocks (useful for `cache_control`); subagent dict specs take strings only.
@@ -195,7 +195,7 @@ Compose `langchain.agents.create_agent` with `deepagents.middleware` pieces your
 - Tracing: every Deep Agents middleware sets `trace_policy = TracePolicy(process_inputs=omit_payload)`, so LangSmith records an empty input for its hook spans instead of the whole agent state; hook outputs, model calls and tool calls are still traced (customization docs, 2026-11-19 fetch, which say it needs `deepagents>=0.7.9`). In 0.7.40 that is `FilesystemMiddleware`, `SubAgentMiddleware`, `AsyncSubAgentMiddleware`, the summarization middleware and `SummarizationToolMiddleware`, `PatchToolCallsMiddleware`, `SkillsMiddleware`, `MemoryMiddleware`, `RubricMiddleware`, `UnsupportedContentMiddleware`, `_ParentNotifierMiddleware` and the lazy Anthropic caching wrapper (`trace_policy` in each file under `middleware/`). With langchain 1.5.2 `ModelRefusalMiddleware` also omits inputs; `HumanInTheLoopMiddleware`, `TodoListMiddleware` and your own middleware keep `trace_policy = None` (full inputs) unless you set one. To trace a built-in's inputs, subclass it and set your own `TracePolicy` (`from langchain.agents.middleware import TracePolicy`).
 - Custom middleware runs before `SkillsMiddleware` (seen in 0.7.39), so it can't see this turn's freshly loaded `skills_metadata` or edit the skills prompt section. Replace `SkillsMiddleware` by name if you need to.
 - Overrides propagate to the auto GP subagent only for middleware whose name matches a GP default slot; declarative subagents never inherit parent `middleware=` (except forks). Put overrides in the spec's `middleware`.
-- Some customization-page examples pass `model_provider=` / `temperature=` to `create_deep_agent`; those params do not exist ([[create-deep-agent]]).
+- `create_deep_agent` has no `model_provider=` or `temperature=` parameter; build the model with `init_chat_model(...)` or a `provider:model` string. The customization page showed them until the 2026-12-21 fetch, which fixed its examples ([[create-deep-agent]]).
 - `StoreBackend` example in the Memory tab both `store.put(...)` and seeds `files` in the input; the `files` seed is ignored for non-state backends.
 - HITL and multi-turn `StateBackend` require a `checkpointer`; on LangSmith Agent Server (the docs' new name for LangSmith Deployment) omit `checkpointer`/`store` (platform provides them) ([[persistence]]).
 

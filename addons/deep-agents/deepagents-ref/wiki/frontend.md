@@ -6,13 +6,13 @@ status: sourced
 product: sdk
 keywords: frontend, UI, useStream, @langchain/react, React, Vue, Svelte, Angular, langgraph dev, langgraph.json, Agent Server, subagent cards, todo list UI, sandbox IDE, chat UI, stream.values
 read_when: Read when building a web UI over a deep agent, or deciding what state the frontend should render.
-updated: 2026-11-19
-sources_hash: c9f0a0501f6c
+updated: 2026-12-21
+sources_hash: d9eb7e31f360
 ---
 
 # Frontend UIs over a Python deep agent
 
-One-line truth: the "frontend" docs are JS/React (`useStream` from `@langchain/react`, plus Vue/Svelte/Angular); the Python side is only "serve `create_deep_agent(...)` as a LangGraph graph (`langgraph.json`, `langgraph dev` on `:2024`) and put in state what the UI should render". This page captures that Python contract.
+One-line truth: the "frontend" docs are JS/React (`useStream` from `@langchain/react` 2.0; the docs of 2026-12-21 say the Vue, Svelte and Angular packages are no longer maintained and point those frameworks at `client.runs.stream` from `@langchain/langgraph-sdk`); the Python side is only "serve `create_deep_agent(...)` as a LangGraph graph (`langgraph.json`, `langgraph dev` on `:2024`) and put in state what the UI should render". This page captures that Python contract.
 
 ## Architecture
 
@@ -58,12 +58,12 @@ Messages the harness injects (not typed by the user) carry notification metadata
 
 Since 0.7.36 each `task` result `ToolMessage` has `artifact={"checkpoint_ns": ...}`: the checkpoint namespace the subagent saved under, so a client can load that subagent's history from the checkpointer ([[tools]], [[subagents]]). Since 0.7.39 runs that `AsyncSubAgentMiddleware` starts on the same deployment (spec without `url`), and the parent run it starts after a notification, are created with `stream_mode=["values", "updates", "messages-tuple", "custom"]`, `stream_subgraphs=True`, `stream_resumable=True`, so an app that joins them gets tokens and subgraph events, also when it joins late ([[async-subagents]]).
 
-Status strings: the React progress example counts `status === "complete"`; Python event streaming documents `completed`. Check the SDK type you actually get.
+Status strings: a snapshot's `status` is `"running"`, `"complete"`, `"error"` or `"incomplete"` (no result and no run streaming one, for example while its run waits on an interrupt; a resuming run makes it `"running"` again). Once complete, `output` holds the subagent's answer text. On Agent Server 0.19 or later the open cards share one connection that carries only their subagents' events; on an older server the run streams every subagent's events and each card picks out its own (docs of 2026-12-21). The deprecated Python event streaming used `completed`.
 
 ## Pattern: subagent cards
 
 - No extra server options needed. Index subagent cards by the coordinator tool-call id that spawned them so each card sits under the delegating turn; optionally also a sidebar over all `stream.subagents`.
-- Submit via root stream: `stream.submit({messages:[...]}, {config:{recursion_limit: 100}})`. Deep Agents already sets a large default (`9_999` in 0.7.40 code; docs say 10,000); only override if needed.
+- Submit via root stream: `stream.submit({messages:[...]}, {config:{recursion_limit: 100}})`. Deep Agents already sets a large default (`9_999` in 0.7.54 code; docs say 10,000); only override if needed.
 - Handle errors per card; collapse finished cards when there are many. See [[subagents]], [[streaming]].
 
 ## Pattern: todo list

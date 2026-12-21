@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: grep_exclude_dirs, sandbox, sandboxes, execute tool, run code, shell access, BaseSandbox, LangSmithSandbox, DaytonaSandbox, ModalSandbox, E2BSandbox, RunloopSandbox, isolated environment, run shell commands, install packages, SandboxBackendProtocol
 read_when: Read when the agent must run shell commands, tests or install packages, when choosing or writing a sandbox provider, or when execute is missing or file ops fail in a custom image.
-updated: 2026-11-26
-sources_hash: 7651e7474660
+updated: 2026-12-21
+sources_hash: 3d073ccc3792
 ---
 
 # Sandboxes (execute tool, BaseSandbox, providers)
@@ -39,10 +39,10 @@ A sandbox is a [[backends]] backend that also implements `execute`, so the agent
 # pip install langsmith   (docs, 2026-10; older docs said "langsmith[sandbox]")
 from deepagents import create_deep_agent
 from deepagents.backends import LangSmithSandbox   # also deepagents.backends.langsmith
-from langsmith.sandbox import SandboxClient
+from langsmith.sandbox import Sandboxes            # langsmith>=0.18.0 (deepagents 0.7.54 requires it)
 
-client = SandboxClient()
-ls_sandbox = client.create_sandbox()               # name=..., idle_ttl_seconds=... supported
+sandboxes = Sandboxes()
+ls_sandbox = sandboxes.create_sandbox()            # name=..., idle_ttl_seconds=... supported
 backend = LangSmithSandbox(sandbox=ls_sandbox)
 
 agent = create_deep_agent(model="anthropic:claude-sonnet-5", backend=backend,
@@ -50,10 +50,12 @@ agent = create_deep_agent(model="anthropic:claude-sonnet-5", backend=backend,
 try:
     agent.invoke({"messages": [{"role": "user", "content": "Create a small package and run pytest"}]})
 finally:
-    client.delete_sandbox(ls_sandbox.name)          # sandboxes cost money until deleted
+    sandboxes.delete_sandbox(ls_sandbox.name)       # sandboxes cost money until deleted
 ```
 
-`LangSmithSandbox`: default command timeout 1800 s (`timeout=0` disables it when the `langsmith[sandbox]` extra is installed, per the code), `enable_capture_offload = True`, `id` = sandbox name, native async via the SDK async client (call `await backend.aclose()` to release it; one event loop per instance).
+The docs of 2026-12-21 renamed the client: `Sandboxes` replaces `SandboxClient` (they need `langsmith>=0.18.0` and link a "Migrate from `SandboxClient`" guide). In langsmith 0.18.1 `SandboxClient` still imports, as a subclass of `Sandboxes` (checked 2026-12-21), so old code runs; write new code with `Sandboxes`. The package's async side uses `AsyncSandboxes` (`backends/langsmith.py`, 0.7.54).
+
+`LangSmithSandbox`: default command timeout 1800 s (`timeout=0` disables it, per the 0.7.54 docstring; before, only "when the `langsmith[sandbox]` extra is installed"), `enable_capture_offload = True`, `id` = sandbox name, native async via the SDK async client (call `await backend.aclose()` to release it; one event loop per instance).
 
 ## Providers (external packages)
 

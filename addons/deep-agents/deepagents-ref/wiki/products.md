@@ -6,8 +6,8 @@ status: sourced
 product: all
 keywords: Deep Agents vs LangChain, Deep Agents vs LangGraph, Claude Agent SDK comparison, create_agent, harness vs framework vs runtime, which one to use, when to use deep agents, build harness yourself, CrewAI, Temporal, Manus, agent framework choice
 read_when: Read when choosing between Deep Agents, LangChain, LangGraph or Claude Agent SDK, or deciding whether to build the harness yourself.
-updated: 2026-11-19
-sources_hash: 5aa6943625aa
+updated: 2026-12-21
+sources_hash: 8f5f24019458
 ---
 
 # Deep Agents vs LangChain, LangGraph and Claude Agent SDK
@@ -33,7 +33,7 @@ Feature mapping:
 | Skills | - | multi-agent skills | `skills=` |
 | Subagents | subgraphs | multi-agent subagents | `task` tool / `subagents=` |
 | HITL | interrupts | HITL middleware | `interrupt_on=` |
-| Streaming | streaming | agent streaming | event streaming + `stream.subagents` |
+| Streaming | streaming | agent streaming | `stream()` with `subgraphs=True` (subagent namespaces) |
 
 Decision rule (README FAQ): use Deep Agents for the full harness out of the box; use `create_agent` for a lighter harness without bundled middleware; drop to LangGraph when the loop itself is the wrong shape. Any LangGraph `CompiledStateGraph` can be plugged in as a `CompiledSubAgent`, so custom orchestration composes with the harness ([[subagents]]).
 
@@ -45,7 +45,7 @@ Decision rule (README FAQ): use Deep Agents for the full harness out of the box;
 | Execution backend | pluggable: state, disk, store, composite, remote sandbox, custom ([[backends]], [[sandboxes]]) | the sandbox's local filesystem |
 | Models | any tool-calling LangChain model | Claude (Anthropic, Bedrock, Vertex, Azure) |
 | Per-model tuning | harness profiles (beta) ([[models]]) | per call site |
-| Deployment | Managed Deep Agents in LangSmith (the docs now call it the default, via `mda deploy`), or self-host a standalone server image built with `langgraph build` ([[managed]], [[production]]) | self-host; build server/auth/streaming yourself; Claude managed agents is a separate product |
+| Deployment | LangSmith Managed Agents (the docs call it the default, via `mda deploy`), or self-host a standalone server image built with `langgraph build` ([[managed]], [[production]]) | self-host; build server/auth/streaming yourself; Claude managed agents is a separate product |
 | Multi-tenancy | built in (scoped threads, per-user sandboxes, RBAC) | build it yourself |
 | License | MIT | MIT (Claude Code proprietary) |
 
@@ -66,14 +66,14 @@ The "deep agent from scratch" guide assembles a data-analysis agent one piece at
 ```python
 from langchain.agents import create_agent
 from langchain.agents.middleware import TodoListMiddleware
-from langsmith.sandbox import SandboxClient
+from langsmith.sandbox import Sandboxes        # langsmith>=0.18.0; SandboxClient is the old name
 from deepagents import SubAgent
 from deepagents.backends.langsmith import LangSmithSandbox
 from deepagents.middleware import (FilesystemMiddleware, SkillsMiddleware,
                                    SubAgentMiddleware, SummarizationMiddleware)
 
-client = SandboxClient()                      # needs LANGSMITH_API_KEY
-sandbox = client.create_sandbox(name="langchain-docs", snapshot_name="docs-test-ci")   # the guide's names
+sandboxes = Sandboxes()                       # needs LANGSMITH_API_KEY
+sandbox = sandboxes.create_sandbox(name="langchain-docs", snapshot_name="docs-test-ci")   # the guide's names
 backend = LangSmithSandbox(sandbox=sandbox)
 backend.upload_files([("/sales.csv", csv_bytes)])   # absolute POSIX paths only
 
@@ -96,8 +96,9 @@ agent = create_agent(
         SubAgentMiddleware(backend=backend, subagents=[visualizer]),
     ],
 )
-stream = agent.stream_events({"messages": [{"role": "user", "content": "Read /sales.csv ..."}]},
-                             version="v3", config={"recursion_limit": 8})
+for chunk in agent.stream({"messages": [{"role": "user", "content": "Read /sales.csv ..."}]},
+                          stream_mode="messages", version="v2", config={"recursion_limit": 8}):
+    token, metadata = chunk["data"]         # print token.text for AIMessage tokens
 ```
 
 What `create_deep_agent` adds beyond this hand-built stack: `PatchToolCallsMiddleware`, `_ParentNotifierMiddleware` (reports back when the agent runs as an async subagent), auto `general-purpose` subagent with its own fs/summarization stack, prompt caching, `UnsupportedContentMiddleware`, LangChain's `ModelRefusalMiddleware` (since 0.7.33; a model refusal raises `ModelRefusalError`, and a subagent refusal comes back to the parent as a notice, see [[subagents]]), model-aware summarization thresholds, harness profiles, permissions/HITL wiring, `DeepAgentState`, `recursion_limit=9999`, and (since 0.7.36) a `bind_backend(backend)` call on each passed middleware that has that method ([[middleware]], [[customization]]). With `create_agent` you hand each middleware its backend yourself. It does **not** add `TodoListMiddleware` any more ([[planning]]).

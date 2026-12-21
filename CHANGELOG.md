@@ -16,6 +16,7 @@ What changed for a project that upgrades, newest first. `/f-setup` shows the ent
 - **`OVERRIDES.md`:** under a commission the Superintendent is the foreman; a finding it would defer holds that job's merge for you; `plan-validator` and `lens-tests` check the plan's rehearsal level.
 - **The README** gives the Superintendent and rehearsal a section and a picture each, puts the four ways to run the work in one table, and corrects site rule 6: a grant never covers messages.
 - **Burst sends the files a test reads, even under a skipped folder.** A test that opened a file under a folder Burst leaves out failed only in the cloud. Burst now reads the test files and sends the existing files they name, when the skip list was the only reason the file stayed home; secrets and `never_upload` still never go. A cloud run that fails on a missing left-out file now says so (`addons/burst/README.md`).
+- **The Deep Agents add-on is checked against `deepagents` 0.7.54 and the docs of 2026-12-21.** Pages that changed with it: streaming (`stream(..., version="v2")`; the v3 event stream is deprecated), skills (a source that holds a `SKILL.md` now loads, plus the listing hooks), `grep` (`ignore_case`, dot-files), summaries, the empty system prompt, subagents, Managed Agents (renamed) and sandboxes. The starter pins `deepagents==0.7.54` with the newer checkpoint packages; `check_recipes.py` passes 10/10, and the restart check passes on SQLite and Postgres.
 
 ## 2026-12-16
 

@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: human in the loop, human-in-the-loop, HITL, approval, approve edit reject, interrupt_on, InterruptOnConfig, HumanInTheLoopMiddleware, interrupt, Command resume, allowed_decisions, confirm before tool runs, pause for review, __interrupt__, interrupt_mode, per_call, ToolApprovalRequest, edit_notice
 read_when: Read when a tool needs human approval before running, when a resume fails, or when subagent interrupts do not fire.
-updated: 2026-12-02
-sources_hash: 3fd8b0e7b684
+updated: 2026-12-21
+sources_hash: ad266e3d908a
 ---
 
 # Human-in-the-loop (interrupt_on, approve/edit/reject/respond)
@@ -93,7 +93,7 @@ if result.get("__interrupt__"):
 ```
 
 - Several interrupting tool calls in one model turn are **batched into one interrupt**. Supply one decision per `action_request`, in order.
-- Streaming: use `agent.stream(input, stream_mode=["messages", "updates"], config=config)`. Interrupts arrive as `data["__interrupt__"]` in `updates`. Loop, then restart the stream with `Command(resume=...)` as input ([[streaming]]).
+- Streaming: use `agent.stream(input, stream_mode=["messages", "updates"], config=config, version="v2")`. Interrupts arrive as `chunk["data"]["__interrupt__"]` in the `updates` chunks (without `version="v2"` the chunks are `(mode, data)` tuples). Loop, then restart the stream with `Command(resume=...)` as input ([[streaming]]).
 - With several pending interrupts at once (parallel branches), map interrupt id to resume value instead of passing a flat payload.
 
 ## Interrupt modes (langchain 1.5.0)

@@ -6,14 +6,14 @@ status: code
 product: all
 keywords: anti-patterns, wrong mental model, stale docs, doesn't work, TypeError, StoreBackend namespace, backend lambda, write_todos missing, virtual_mode, task args, pre-0.7 docs, common mistakes, breaking changes
 read_when: Read when a doc example raises an error or an answer feels off, before recommending any 0.7 API from memory.
-updated: 2026-12-02
+updated: 2026-12-21
 ---
 
 # Anti — wrong mental models and stale doc examples
 
-If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, the README, or training memory. Checked against 0.7.40 source; code wins.
+If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, the README, or training memory. Checked against 0.7.54 source (the docs-table rows were re-run or re-read on 2026-12-21); code wins.
 
-## Things the docs still show that break in 0.7.40
+## Things the docs still show that break in 0.7.54
 
 | Doc shows | Reality | Page |
 |---|---|---|
@@ -22,7 +22,8 @@ If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, 
 | `FilesystemBackend` `virtual_mode=False` default | Default is `True` (also `LocalShellBackend`) | [[backends]] |
 | Prompts that say "use write_todos" with no `TodoListMiddleware` | The tool does not exist | [[planning]] |
 | `task(name=…, task=…)` | Args are `description`, `subagent_type` | [[subagents]] |
-| `create_deep_agent(model_provider=…, temperature=…)` | No such params — configure via `init_chat_model` | [[models]] |
+| `glob` tool description and docstrings (0.7.54): "`*.env` matches `.env` as well as `prod.env`" | True in the sandbox glob script. `FilesystemBackend` returned only `/prod.env` for `*.env` in a probe (Windows, wcmatch 13.0.2, 2026-12-21). Name dot-files exactly: `.env` | [[filesystem-tools]] |
+| Frontend sandbox page: `backend=lambda _runtime: get_or_create_sandbox_for_thread(...)` and `LangSmithSandbox.create()` | `TypeError` (factories removed); `create` does not exist. Build the sandbox in an async graph factory | [[frontend]], [[sandboxes]] |
 | "`execute` returns an error on non-sandbox backends" (the package's own `execute` tool description, `middleware/filesystem.py`; the 2026-11-18 docs no longer say it) | It is removed from the tool list | [[filesystem-tools]] |
 | Prompt order: memory then skills | Your prompt, then your middleware's text, then the skills index, then memory (Skills sits after your middleware since 0.7.29) | [[middleware]] |
 | `LangSmithSandbox.create()` | Does not exist; wrap an existing sandbox | [[sandboxes]] |
@@ -30,11 +31,18 @@ If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, 
 | Customization: a `FilesystemMiddleware` in `middleware=` "won't inherit the ... `permissions=` passed to `create_deep_agent()`" | Since 0.7.31 an unconfigured replacement inherits them, and different non-empty rules raise `ValueError` (it still does not inherit `backend=`). Code wins | [[middleware]] |
 | Content-builder pin `deepagents>=0.3.5,<0.4.0` | Stale | [[tutorials]] |
 | Backends migration note: the factory pattern "still works at runtime and emits a deprecation warning" | `FilesystemMiddleware.__init__` raises `TypeError` for a factory since 0.7 | [[backends]] |
-| `deepagents deploy`, `deepagents.toml`, `agent.json` (upstream `examples/deploy-*`) | **Deprecated.** They come from `deepagents-cli` (last release 0.3.0, 2026-08-24; PyPI: "DEPRECATED … Use Managed Deep Agents"). Use `mda` ([[managed]]) or self-host ([[production]]). Checked 2026-09-30 | [[managed]] |
+| `deepagents deploy`, `deepagents.toml`, `agent.json` (upstream `examples/deploy-*`) | **Deprecated.** They come from `deepagents-cli` (last release 0.3.0, 2026-08-24; PyPI: "DEPRECATED … Use Managed Deep Agents", the product now called LangSmith Managed Agents). Use `mda` ([[managed]]) or self-host ([[production]]). Checked 2026-09-30 | [[managed]] |
 
 ## Wrong mental models
 
-- **"A fork's own `system_prompt` is appended to the inherited system prompt."** True before 0.7.35 only. Since 0.7.35 the fork keeps the parent's system prompt unchanged and gets its own instructions in the task message (`_FORK_INSTRUCTIONS_KEY`, `middleware/subagents.py`), so a `wrap_model_call` looking for them in `request.system_message` finds none. The subagents docs say so since the 2026-11-25 fetch, and `create_deep_agent`'s docstring since 0.7.42 ("its own `system_prompt` is sent with the task", `../sources/package/deepagents/graph.py:469-471`); the 0.7.35 to 0.7.41 docstring still said "is appended": [[subagents]].
+- **"Use `stream_events(version="v3")` and `stream.subagents` for new code."** Deprecated since the 2026-12-21 docs (it warns on langgraph 1.3.5) and due for removal. Use `agent.stream(..., subgraphs=True, version="v2")`; subagent parts have a `tools:` segment in `chunk["ns"]`, and tool progress is the `"tools"` stream mode: [[streaming]].
+- **"`create_deep_agent(model_provider=…, temperature=…)`."** No such parameters; build the model with `init_chat_model`. The customization docs showed it until 2026-12-21: [[models]].
+- **"The model always gets a system message."** Not since 0.7.52: with no prompt text from you, a profile, skills or memory, none is sent. Middleware that assumes `request.system_message` is set must handle `None`: [[create-deep-agent]].
+- **"Old `write_file` content is clipped out of history."** Not by default since 0.7.54 (`truncate_args_settings={"trigger": None}`); pass your own settings to `SummarizationMiddleware` if you relied on it: [[summarization]].
+- **"A summary is a separate cheap request."** Since 0.7.51 an automatic summary continues the agent's own request (same prompt and tools, cached prefix) unless `summarizer=` is set or `reuse_agent_prompt=False`: [[summarization]].
+- **"My `SkillsMiddleware` subclass replaces the default."** Only if its `name` is `"SkillsMiddleware"`; a subclass reports its own class name, runs beside the default and fails with `InvalidUpdateError` when `skills=` is also passed: [[skills]].
+- **"A fork can start background tasks."** A `mode="fork"` subagent sees the async tools (0.7.54) but `start_async_task` refuses and the parent's tasks are not visible to it: [[subagents]].
+- **"A fork's own `system_prompt` is appended to the inherited system prompt."** True before 0.7.35 only. Since 0.7.35 the fork keeps the parent's system prompt unchanged and gets its own instructions in the task message (`_FORK_INSTRUCTIONS_KEY`, `middleware/subagents.py`), so a `wrap_model_call` looking for them in `request.system_message` finds none. The subagents docs say so since the 2026-11-25 fetch, and `create_deep_agent`'s docstring since 0.7.42 ("its own `system_prompt` is sent with the task", `../sources/package/deepagents/graph.py:486-488`); the 0.7.35 to 0.7.41 docstring still said "is appended": [[subagents]].
 - **"Wrap a subagent in `.with_retry()` to retry it."** A retried compiled subagent is invoked, not streamed, so after a retry the `task` message's `artifact["checkpoint_ns"]` names the failed run (0.7.36+). Retry `task` with `ToolRetryMiddleware` instead: [[fault-tolerance]].
 - **"Seed `/memories/AGENTS.md` in the store."** The agent reads key `/AGENTS.md`: `CompositeBackend` strips the route prefix, so the seed is never found. The memory docs fixed their examples on 2026-11-18; older copies and training memory still show it: [[memory]].
 - **"Read async notifications from `additional_kwargs[\"deepagents_notification\"]`."** That key is deprecated (still written in 0.7.40). Read `get_notification_metadata(message)` from `langchain_core.messages`; the 2026-11-18 docs do: [[async-subagents]].
@@ -44,11 +52,12 @@ If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, 
 - **"Omit `tools` on a subagent → it gets none."** It gets all parent custom tools; `"tools": []` for none — [[subagents]].
 - **"Permissions sandbox the agent."** File tools only; not `execute`, custom or MCP tools — [[permissions]].
 - **"`read_file` reads 2000 lines."** Tool default 1000 since 0.7.44 (100 before) — [[filesystem-tools]].
-- **"`grep` takes a regex."** Literal substring, 1000-match cap — [[filesystem-tools]].
+- **"`grep` takes a regex."** Literal substring, 1000-match cap; `ignore_case=True` since 0.7.47 — [[filesystem-tools]].
+- **"Local `grep` skips dot-files."** Not since 0.7.54 when ripgrep is installed: it searches hidden files and directories, honours ignore files and skips `.git`, `.hg`, `.svn`, `.jj` — [[filesystem-tools]].
 - **"`execute` status success = exit 0."** Check `artifact["exit_code"]` — [[sandboxes]].
 - **"`LocalShellBackend` inherits my env."** Empty env, no `PATH` — [[sandboxes]].
 - **"A `LocalShellBackend` timeout stops the command."** On Windows it stops only the shell; what the shell started keeps running (0.7.40 says so in the timeout message; probe 2026-11-19). On POSIX the process group is killed, but a `setsid` child escapes. A retry can start a second copy: [[backends]].
-- **"`skills=` points at a skill folder."** Point at its parent; otherwise zero skills load silently — [[skills]].
+- **"`skills=` must point at the parent of the skill folders."** True through 0.7.44 (a skill folder loaded zero skills silently). Since 0.7.45 a source that itself holds a `SKILL.md` loads as that one skill — [[skills]].
 - **"My middleware sees the skills."** Since 0.7.29 `SkillsMiddleware` runs after your middleware and profile extras, so your `before_model` / `wrap_model_call` doesn't see freshly loaded `skills_metadata` or the skills prompt section. Replace `SkillsMiddleware` by name instead. See [[middleware]], [[skills]].
 - **"`include_tools: [a, b]` works."** It must be a space-separated string; a YAML list matches no tool. See [[skills]].
 - **"Swap in my own `SummarizationMiddleware()`."** Loses model-aware defaults (trigger `None`) — [[summarization]].
@@ -98,12 +107,11 @@ If an answer does one of these, it has gone wrong. Most come from pre-0.7 docs, 
 - `OPENAI_API_KEY=… dcode` does not beat a key stored via `/auth`; `DEEPAGENTS_CODE_`-prefixed does — [[dcode-config]].
 - Subagent `AGENTS.md` frontmatter honours only `name`, `description`, `model` — [[dcode-extending]].
 
-## Managed Deep Agents
+## LangSmith Managed Agents (was Managed Deep Agents)
 
 - Passing `system_prompt`, `skills`, `memory`, `backend`, `store`, `checkpointer` to `define_deep_agent`: `mda build` passes, `mda dev` fails — [[managed-project]].
-- Schedules fire under `mda dev` since 0.9.3 (`--no-schedules` turns them off); the local-development page still says they never do. See [[managed-channels]].
-- The CLI and deploy pages still say project `.env` values are read before shell variables; since 0.10.0 (changelog, breaking) the shell wins, for the LangSmith settings and `--secret-from-env`. See [[managed-dev]].
-- The Slack page still says to "return to the terminal and press Enter" after authorizing; since 0.10.0 deploy prints the link and waits by itself. See [[managed-channels]].
+- Three older doc mistakes are fixed in the docs of 2026-12-21, but older copies and training memory still carry them: schedules do fire under `mda dev` (since 0.9.3; `--no-schedules` turns them off); shell variables win over the project `.env` (since 0.10.0); and after authorizing Slack you do not press Enter, the CLI waits by itself. See [[managed-dev]], [[managed-channels]].
+- Searching for "Managed Deep Agents" pages: the product and its doc URLs were renamed (`managed-agents-*`); the CLI `mda`, the package `managed-deepagents` and `define_deep_agent` kept their names. See [[managed]].
 - The migrate page still shows `define_memory(scope="agent")`; string scopes are rejected since 0.8.0. See [[managed-capabilities]].
 - Agent memory is shared by every caller: a prompt-injection path, not private storage — [[managed-capabilities]].
 

@@ -28,7 +28,9 @@ INDEXES = (
 KEEP = (
     re.compile(r"^/oss/python/deepagents/"),
     re.compile(r"^/oss/deepagents/code/"),
-    re.compile(r"^/langsmith/python/managed-deep-agents"),
+    # Managed Deep Agents was renamed Managed Agents on the docs site (seen 2026-12-21: the old
+    # `managed-deep-agents-*` URLs redirect to `managed-agents-*`).
+    re.compile(r"^/langsmith/python/managed-agents"),
 )
 EXTRA = (
     "/oss/python/integrations/backends/index.md",
@@ -41,6 +43,9 @@ EXTRA = (
     "/oss/python/langchain/mcp/tools.md",
     "/langsmith/server-a2a.md",
     "/oss/openwiki/overview.md",
+    # Deprecated event streaming: left the index (seen 2026-12-21) but still served, with its migration guide.
+    "/oss/python/deepagents/event-streaming.md",
+    "/oss/python/migrate/event-streaming.md",
 )
 OFF_SITE = {
     # Upstream repo README, LangChain's Agent Builder memory blog post, and the changelogs.
@@ -64,6 +69,8 @@ def get(url: str) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+# The site's own front matter (a note to crawlers about its search API, seen 2026-12-21), then its index note.
+SITE_NOTE_RE = re.compile(r"\A---\nagent:\n(?:[ \t]+.*\n)*---\n+")
 INDEX_NOTE_RE = re.compile(r"\A> ## Documentation Index\n(?:>.*\n)*\n?")
 JS_BLOCK_RE = re.compile(r"^export const .*?^\};?[ \t]*\n", re.S | re.M)
 CSS_LINE_RE = re.compile(r"^(?:\[data-lc-|\.lc-|<PatternEmbed ).*\n", re.M)
@@ -72,6 +79,7 @@ CSS_LINE_RE = re.compile(r"^(?:\[data-lc-|\.lc-|<PatternEmbed ).*\n", re.M)
 def clean(text: str, url: str) -> str:
     """Drop the docs-site preamble and embedded JS UI components; keep prose and code."""
     if url.startswith(BASE):
+        text = SITE_NOTE_RE.sub("", text)
         text = INDEX_NOTE_RE.sub("", text)
         text = JS_BLOCK_RE.sub("", text)
         text = CSS_LINE_RE.sub("", text)

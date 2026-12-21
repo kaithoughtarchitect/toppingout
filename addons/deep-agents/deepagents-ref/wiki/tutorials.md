@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: tutorials, examples, data analysis agent, deep research agent, content builder, RAG agent, chunk-analyst, research-agent, sample agents, reference architecture, copy pattern, load_subagents, official tutorial
 read_when: Read when looking for an end-to-end pattern to copy (research, data analysis, content, RAG), or when a tutorial example fails on 0.7.40.
-updated: 2026-11-19
-sources_hash: 5a0d43716fe0
+updated: 2026-12-21
+sources_hash: ed5f434f060d
 ---
 
 # Official tutorials (patterns to copy)
@@ -18,7 +18,7 @@ One-line truth: four official end-to-end builds (data analysis, deep research, c
 
 - Four patterns: data analysis (sandbox + side-effect tool), deep research (orchestrator + parallel researchers), content builder (AGENTS.md + skills + YAML subagents), RAG (retrieve, offload to files, delegate per chunk).
 - Copy the pattern, not the model ids; ids change often.
-- Deep research and content builder now also show a Managed Deep Agents path (`uvx --from managed-deepagents mda init <name>`, `define_deep_agent(...)`, `instructions.md`, `uv run mda dev`, `uv run mda deploy`); the SDK code below is unchanged ([[managed-dev]]).
+- Deep research and content builder now also show a Managed Agents path (`uvx --from managed-deepagents mda init <name>`, `define_deep_agent(...)`, `instructions.md`, `uv run mda dev`, `uv run mda deploy`); the SDK code below is unchanged ([[managed-dev]]).
 - Planning is opt-in since 0.7.0; tutorial prompts that say use `write_todos` need `TodoListMiddleware()` added.
 - `TodoListMiddleware` on the main agent is not inherited by declarative subagents.
 - Only data analysis passes a checkpointer (`InMemorySaver`); others are single-turn even with a `thread_id`.
@@ -46,9 +46,9 @@ from deepagents.backends.langsmith import LangSmithSandbox
 from langchain.agents.middleware import TodoListMiddleware
 from langchain.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
-from langsmith.sandbox import SandboxClient
+from langsmith.sandbox import Sandboxes   # langsmith>=0.18.0 (deepagents 0.7.54 requires it); SandboxClient is the old name
 
-backend = LangSmithSandbox(sandbox=SandboxClient().create_sandbox())   # pip install langsmith (older docs said "langsmith[sandbox]")
+backend = LangSmithSandbox(sandbox=Sandboxes().create_sandbox())   # pip install langsmith (older docs said "langsmith[sandbox]")
 backend.upload_files([("/root/data/sales_data.csv", csv_bytes)])        # seed data before the run
 
 @tool(parse_docstring=True)
@@ -103,7 +103,7 @@ Copy:
 - Delegation policy in the prompt: bias to 1 subagent; parallelize only for explicit comparisons or clearly separate aspects; cap parallel units and rounds via format vars.
 - Researcher prompt with hard tool-call budgets (2-3 simple, max 5) and explicit stop conditions; returns findings with inline `[n]` citations for the orchestrator to renumber.
 - `tavily_search` hides `max_results`/`topic` from the model with `Annotated[int, InjectedToolArg]` and returns markdownified full pages (httpx + markdownify).
-- Streaming shown as `agent.stream_events(..., version="v3")` then iterating `stream.messages` / `message.text` (see [[streaming]]).
+- Streaming shown as `agent.stream(..., stream_mode="updates", version="v2")`, printing the messages in each node's update (the docs of 2026-12-21; before, `stream_events(version="v3")`, now deprecated; see [[streaming]]).
 
 ## 3. Content builder agent
 

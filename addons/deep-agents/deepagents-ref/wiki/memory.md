@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: memory, long-term memory, remember across sessions, cross-thread memory, persistent memory, AGENTS.md, MemoryMiddleware, memory=, /memories/, StoreBackend, per-user memory, user preferences, short-term memory, agent memory, store namespace
 read_when: Read when the agent should remember things across threads or users, when a UI seeds or reads memory files, when memory edits do not show up mid-thread, or when scoping memory per user or org.
-updated: 2026-12-02
-sources_hash: 36c5f3d38b5a
+updated: 2026-12-21
+sources_hash: 6cf8981d42b1
 ---
 
 # Memory (AGENTS.md files, long-term memory)
@@ -18,7 +18,7 @@ One-line truth: memory in Deep Agents is just Markdown files the agent reads (in
 
 - `create_deep_agent(memory=["/memories/AGENTS.md"])` injects those files into the system prompt; there is no special memory tool, the agent uses `edit_file`/`write_file`.
 - Long-term memory = route `/memories/` to `StoreBackend(namespace=...)` in a `CompositeBackend`; also pass `store=` to `create_deep_agent` (omit on LangSmith Deployment).
-- `StoreBackend(*, namespace, store=None)` and `StateBackend()`: instances only, no factories in 0.7.40.
+- `StoreBackend(*, namespace, store=None)` and `StateBackend()`: instances only, no factories in 0.7.54.
 - Namespace parts must match `^[A-Za-z0-9\-_.@+:~]+$`; slugify ids. `rt.server_info` only works on LangSmith Deployment; locally use `rt.context` with `context_schema`.
 - The route prefix is stripped: `/memories/AGENTS.md` is stored as key `/AGENTS.md`; seeding with the prefixed key yields `(No memory loaded)`.
 - With a checkpointer memory loads once per thread and is frozen; agent or UI edits appear only in new threads.
@@ -58,7 +58,7 @@ agent = create_deep_agent(
 )
 ```
 
-Signatures (0.7.40): `StoreBackend(*, namespace: Callable[[Runtime], tuple[str, ...]], store: BaseStore | None = None)` and `StateBackend()` (no args). `create_deep_agent(..., memory: list[str] | None = None, ...)`.
+Signatures (0.7.54): `StoreBackend(*, namespace: Callable[[Runtime], tuple[str, ...]], store: BaseStore | None = None)` and `StateBackend()` (no args). `create_deep_agent(..., memory: list[str] | None = None, ...)`.
 
 ## Scoping recipe: per user + per workspace/workspace (custom context)
 
@@ -185,7 +185,7 @@ Since 0.7.43 this deny covers hidden paths such as `/policies/.x` too. On 0.7.42
 - Memory files are fully injected every model call; keep them short and move procedures to [[skills]]. Agents append but rarely compact (see [[agent-builder-memory]]).
 - The `edit_file` description says "must read before editing", but the tool does not enforce a prior read (through 0.7.40 it also claimed an error, removed in 0.7.41, #7823); `old_string` must still match exactly and uniquely unless `replace_all=True`.
 - The context-engineering docs list `memory=["~/.deepagents/preferences.md"]`; `~` is just a literal key on State/Store backends. Only `FilesystemBackend` / Deep Agents Code treat it as home (see [[dcode-config]]).
-- Managed Deep Agents have their own memory product surface; see [[managed-capabilities]].
+- Managed Agents have their own memory product surface; see [[managed-capabilities]].
 
 ## Sources
 - `../sources/docs/oss/python/deepagents/memory.md`

@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: middleware stack, middleware order, ModelRefusalMiddleware, ModelRefusalError, AgentMiddleware, _ParentNotifierMiddleware, SkillsMiddleware placement, custom middleware, wrap_tool_call, wrap_model_call, before_agent, PatchToolCallsMiddleware, prompt caching, FilesystemMiddleware, SubAgentMiddleware, SummarizationMiddleware, excluded_middleware, remove middleware, UnsupportedContentMiddleware, BackendConsumer, bind_backend, middleware needs backend
 read_when: Read when you need the exact middleware order, where custom middleware lands, how to replace or remove a built-in, or why a hook misbehaves across subagents.
-updated: 2026-11-19
-sources_hash: 2025b9c71036
+updated: 2026-12-21
+sources_hash: 05b38030ed10
 ---
 
 # The middleware stack
@@ -51,7 +51,9 @@ Tail:
 10. `BedrockPromptCachingMiddleware(unsupported_model_behavior="ignore")` - only if `langchain_aws.middleware.prompt_caching` imports.
 11. `FireworksPromptCachingMiddleware(unsupported_model_behavior="ignore")` - only if `langchain_fireworks.middleware.prompt_caching` imports.
 
-    Since 0.7.37 the import lookup for 10 and 11 is cached per process (`_prompt_caching_middleware_class`, `functools.cache`), including a failed lookup; each stack still gets a new instance. So installing `langchain-aws` or `langchain-fireworks` into a running process (a notebook, a dev server) has no effect until the process restarts.
+    Since 0.7.50 a fourth caching entry follows when `langchain_openai.middleware.prompt_caching` imports: `OpenAIPromptCachingMiddleware(prompt_cache_key=...)`. Its key function returns `"deepagents"` only for a `ChatOpenAI` on the Responses API whose model name starts with `anthropic/` and whose clients point at `https://gateway.smith.langchain.com` (Claude through the LangSmith LLM Gateway, the `langsmith:anthropic/...` model strings); for every other request it returns `None` and adds nothing (`_gateway_anthropic_cache_key` in `middleware/_prompt_caching.py`). The docs say this needs `langchain-openai>=1.8.10`. Not run here: `langchain-openai` is not in the check environment.
+
+    Since 0.7.37 the import lookup for 10 and 11 (and the 0.7.50 entry) is cached per process (`_prompt_caching_middleware_class`, `functools.cache`), including a failed lookup; each stack still gets a new instance. So installing `langchain-aws` or `langchain-fireworks` into a running process (a notebook, a dev server) has no effect until the process restarts.
 12. `MemoryMiddleware(backend, sources=memory, add_cache_control=True)` - only if `memory is not None`. Placed after caching so memory edits don't invalidate the cached prefix ([[memory]]).
 13. `HumanInTheLoopMiddleware(interrupt_on=merged)` - only if `interrupt_on` or any `mode="interrupt"` permission rule (user entries win per tool) ([[human-in-the-loop]]).
 14. `UnsupportedContentMiddleware()` - always. Replaces image/audio/video/file blocks the model's `model.profile` rejects with a text notice, per request (thread keeps originals) ([[multimodal]]).
@@ -60,18 +62,19 @@ Tail:
 Post-processing:
 
 - Profile `excluded_middleware` filter runs, then your `middleware=` is merged, then the filter runs again (so exclusions also remove your instances).
+- An exclusion that matches nothing raises `ValueError`. Since 0.7.46 an entry is checked for a declarative subagent's stack only when it is in that subagent's profile and not in the main profile (`_subagent_profile.excluded_middleware - _profile.excluded_middleware` in `graph.py`); entries shared with the main profile are checked once, against the main stack. Before, a profile that excluded a middleware only the main stack carries (for example `HumanInTheLoopMiddleware` or `MemoryMiddleware`) raised as soon as a declarative subagent used the same profile.
 - `_ToolExclusionMiddleware(excluded=profile.excluded_tools)` is appended **last** if the profile excludes tools, so no later `wrap_model_call` can restore them; excluded tools are also non-executable.
 
-Confirmed on 0.7.39 (2026-11-19) by capturing the list `create_deep_agent` passes to `create_agent`, with a fake model, `skills`, `memory`, `interrupt_on`, one async subagent and one custom middleware: `FilesystemMiddleware, SubAgentMiddleware, _ParentNotifierMiddleware, SummarizationMiddleware, PatchToolCallsMiddleware, AsyncSubAgentMiddleware, <yours>, SkillsMiddleware, AnthropicPromptCachingMiddleware (class _LazyAnthropicPromptCachingMiddleware), MemoryMiddleware, HumanInTheLoopMiddleware, UnsupportedContentMiddleware, ModelRefusalMiddleware`. The same capture on 0.7.29 (2026-10-21) gave this list without `ModelRefusalMiddleware`, which arrived in 0.7.33. Re-captured on 0.7.40 / langchain 1.5.2 (2026-11-19): the same list.
+Confirmed on 0.7.39 (2026-11-19) by capturing the list `create_deep_agent` passes to `create_agent`, with a fake model, `skills`, `memory`, `interrupt_on`, one async subagent and one custom middleware: `FilesystemMiddleware, SubAgentMiddleware, _ParentNotifierMiddleware, SummarizationMiddleware, PatchToolCallsMiddleware, AsyncSubAgentMiddleware, <yours>, SkillsMiddleware, AnthropicPromptCachingMiddleware (class _LazyAnthropicPromptCachingMiddleware), MemoryMiddleware, HumanInTheLoopMiddleware, UnsupportedContentMiddleware, ModelRefusalMiddleware`. The same capture on 0.7.29 (2026-10-21) gave this list without `ModelRefusalMiddleware`, which arrived in 0.7.33. Re-captured on 0.7.40 / langchain 1.5.2 (2026-11-19): the same list. Re-captured on 0.7.54 / langchain 1.7.1 (2026-12-21, with one isolated and one `mode="fork"` subagent added): the same list.
 
 Passing a `SkillsMiddleware` in `middleware=` (its `.name` is `"SkillsMiddleware"`) replaces the default in place. If you passed no `skills=`, its `sources` become `skills`, so the default slot exists and the general-purpose subagent gets the same sources.
 
-Bare stack (model only, no profile extras): Filesystem, SubAgent, ParentNotifier, Summarization, PatchToolCalls, AnthropicPromptCaching (+Bedrock/Fireworks if installed), UnsupportedContent, ModelRefusal.
+Bare stack (model only, no profile extras): Filesystem, SubAgent, ParentNotifier, Summarization, PatchToolCalls, AnthropicPromptCaching (+Bedrock/Fireworks/OpenAI entries if those packages are installed), UnsupportedContent, ModelRefusal.
 
 ## Subagent stacks
 
 Declarative `SubAgent` (not forked), built in `graph.py`:
-`FilesystemMiddleware(permissions=spec perms or parent perms)` -> `SummarizationMiddleware` (subagent model) -> `PatchToolCallsMiddleware` -> *spec `middleware` (new names)* -> profile extras (subagent's model) -> `SkillsMiddleware` (only if the spec has `skills`, or a `SkillsMiddleware` in its own `middleware`) -> prompt caching -> (forked only: `MemoryMiddleware`) -> `ModelRefusalMiddleware` (0.7.33+) -> `_ToolExclusionMiddleware`; then `HumanInTheLoopMiddleware` (if `interrupt_on`) and `UnsupportedContentMiddleware` are appended when the runnable is compiled (`subagents.py`).
+`FilesystemMiddleware(permissions=spec perms or parent perms)` -> `SummarizationMiddleware` (subagent model) -> `PatchToolCallsMiddleware` -> *spec `middleware` (new names)* -> profile extras (subagent's model) -> `SkillsMiddleware` (only if the spec has `skills`, or a `SkillsMiddleware` in its own `middleware`) -> prompt caching -> (forked only: `MemoryMiddleware`) -> `ModelRefusalMiddleware` (0.7.33+) -> `_ToolExclusionMiddleware`; then `HumanInTheLoopMiddleware` (if `interrupt_on`) and `UnsupportedContentMiddleware` are appended when the runnable is compiled (`subagents.py`). A `mode="fork"` subagent also gets `_ForkTaskToolMiddleware` after Filesystem and, since 0.7.54, the parent's automatically created `AsyncSubAgentMiddleware` after Patch when the parent has async subagents. Captured on 0.7.54 (2026-12-21) for a fork whose parent had `skills`, `memory`, `interrupt_on`, one async subagent and one custom middleware: `FilesystemMiddleware, _ForkTaskToolMiddleware, SummarizationMiddleware, PatchToolCallsMiddleware, AsyncSubAgentMiddleware, <parent's custom>, SkillsMiddleware, AnthropicPromptCachingMiddleware, MemoryMiddleware, ModelRefusalMiddleware, HumanInTheLoopMiddleware, UnsupportedContentMiddleware`; the isolated subagent in the same agent: `FilesystemMiddleware, SummarizationMiddleware, PatchToolCallsMiddleware, AnthropicPromptCachingMiddleware, ModelRefusalMiddleware, HumanInTheLoopMiddleware, UnsupportedContentMiddleware`.
 
 Auto `general-purpose`: Filesystem -> Summarization -> Patch -> profile extras -> `SkillsMiddleware` (parent `skills`) -> caching -> `ModelRefusalMiddleware` (0.7.33+), with the parent profile. It inherits your `middleware=` entries **only** where `.name` matches one of its default slots.
 

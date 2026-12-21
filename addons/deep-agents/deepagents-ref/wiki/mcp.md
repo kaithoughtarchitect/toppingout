@@ -6,8 +6,8 @@ status: sourced
 product: sdk
 keywords: MCP, Model Context Protocol, MCPAdapter, langchain.mcp, langchain[mcp], FastMCP, MCP server tools, langchain-mcp-adapters, MultiServerMCPClient, list_tools, mcpServers, stdio, streamable http, connect MCP
 read_when: Read when connecting a deep agent to an MCP server or seeing old MultiServerMCPClient examples.
-updated: 2026-12-02
-sources_hash: 308aea57dc76
+updated: 2026-12-21
+sources_hash: b913104cc0df
 ---
 
 # MCP tools (MCPAdapter)
@@ -21,7 +21,8 @@ pip install "langchain[mcp]"      # or: uv add "langchain[mcp]"  (pulls in FastM
 ```
 
 - `langchain.mcp` requires `langchain[mcp]>=1.4.0`, is **beta**, and emits `LangChainBetaWarning` once per process on import. API may change.
-- `deepagents` 0.7.40 requires `langchain>=1.5.1,<2`, so the namespace is available once the `mcp` extra is installed.
+- `deepagents` 0.7.54 requires `langchain>=1.7.1,<2`, so the namespace is available once the `mcp` extra is installed.
+- Timeouts and dropped connections (docs of 2026-12-21, `langchain[mcp]>=1.5.3`): when `MCPAdapter` creates the FastMCP client it sets a 300-second timeout per request, for tool discovery as well as tool calls; a client you pass in keeps its own timeout. During tool calls, timeouts, dropped connections and most JSON-RPC errors come back as a `ToolMessage` with `status="error"`, so the model can retry or go on without the tool. A timed-out call may still be running on the server, so a retry can repeat its work. Before, the docs said a transport or session failure raises.
 - Replaces the older `langchain-mcp-adapters` package (`MultiServerMCPClient`); migrate if you see that in old examples.
 
 ## Minimal pattern
@@ -68,7 +69,7 @@ The Deep Agents docs no longer have their own MCP page: the old URL redirects to
 ## Where MCP shows up elsewhere
 
 - Deep Agents Code (`dcode`) loads MCP servers from its own config — see [[dcode-extending]].
-- Managed Deep Agents attach MCP connectors / expose an MCP endpoint — see [[managed-capabilities]].
+- Managed Agents attach MCP connectors / expose an MCP endpoint — see [[managed-capabilities]].
 - MCP is "agent calls external tools". It is not ACP (editor ↔ agent), AG-UI (frontend ↔ agent) or A2A (agent ↔ agent) — see [[protocols]].
 - MCP tools can return multimodal content; see [[multimodal]] for how unsupported blocks are handled.
 
@@ -85,7 +86,7 @@ The Deep Agents docs no longer have their own MCP page: the old URL redirects to
 - `../sources/docs/oss/python/langchain/mcp/index.md` (the old Deep Agents MCP page redirects here)
 - `../sources/docs/oss/python/langchain/mcp/tools.md`
 - `../sources/docs/oss/python/deepagents/tools.md` (MCP tools section)
-- `../sources/package/deepagents-0.7.44.dist-info/METADATA` (langchain version pin)
+- `../sources/package/deepagents-0.7.54.dist-info/METADATA` (langchain version pin)
 
 ## See also
 - [[index]]

@@ -6,8 +6,8 @@ status: sourced
 product: dcode
 keywords: dcode extensions, AGENTS.md, memory, skills, SKILL.md, subagents, sub-agent, MCP servers, .mcp.json, hooks, hooks.json, PreToolUse, plugins, marketplace, ExtensionAPI, Python extension, register_tool, allowedTools
 read_when: Read when adding memory, skills, subagents, MCP servers, hooks, plugins or Python extensions to dcode, or when a project MCP server or extension does not load.
-updated: 2026-11-25
-sources_hash: c7a5e156b184
+updated: 2026-12-21
+sources_hash: eb59af6d73a0
 ---
 
 # Extending dcode (memory, skills, subagents, hooks, plugins, extensions, MCP)
@@ -95,12 +95,16 @@ You are a research assistant...
 
 - stdio servers accept an optional `cwd`. Approved project servers and `--mcp-config` servers start in the session working directory; user-level and plugin servers inherit the backend process directory.
 - Each MCP tool call times out after 120 s by default (`[mcp].tool_timeout`, 1 to 900 s, or `DEEPAGENTS_CODE_MCP_TOOL_TIMEOUT`). A timeout does not cancel the call on the server.
+- Each server must connect and list its tools within 30 s by default, or it is marked as errored; the rest of the session carries on. Change it for all servers with `[mcp].startup_timeout` or `DEEPAGENTS_CODE_MCP_STARTUP_TIMEOUT` (1 to 600 s, needs 0.2.17 or newer), or for one server with `"startupTimeout": 120` in its `.mcp.json` entry (any transport; it wins over both, and an invalid value is a config error). Interactive sessions do not wait for MCP discovery. Headless, sandbox and extension launches wait at most 60 s for the agent, so a larger value only helps interactive sessions.
+- Server states shown in `/mcp`: `ok`, `unauthenticated` (run `dcode mcp login <server>`), `awaiting_reconnect` (login worked but tools are not loaded; run `/mcp reconnect` or restart), `error`, `disabled` (turned off with F2 in `/mcp`), `untrusted` (project server not approved, or its definition changed). One failing server does not abort startup. Untrusted project servers are kept out of the system prompt, so the model never sees their names or config; they still show in `/mcp`, `/reload` and `/tools`.
 - The transport is stdio by default, or `type` (alias `transport`) set to `sse` or `http` (`streamable_http` is accepted). Server names must match `[A-Za-z0-9_-]+`. Configs merge by server name, and a higher-precedence file replaces the whole server object. `--mcp-config PATH` adds a highest-precedence file. `--no-mcp` disables MCP.
 - `allowedTools` and `disabledTools` are mutually exclusive and must be non-empty. Entries are fnmatch globs matched against both `tool` and `{server}_{tool}`.
 - For OAuth: `dcode mcp login` lists servers that need login; `dcode mcp login <name>` runs the flow (DCR + PKCE paste-back, Slack's variant, or GitHub device flow). Tokens are stored in `.state/mcp-tokens/<server>-<sha16(url)>.json` (mode 0600). `auth: "oauth"` cannot be combined with an `Authorization` header or used on stdio servers.
 - Project `.mcp.json` servers are **default-deny**. See [[dcode-safety]] for trust handling. User-level configs are always trusted. The startup prompt can also deny a server for the session or permanently (permanent denials apply across all projects and live in `[mcp].disabled_project_servers`).
 - To use a search provider other than Tavily, add a remote MCP server that exposes search tools. Its tools appear alongside the built-ins; the built-in `web_search` stays available if a Tavily key is set (`credentials.md` "Enable web search", `quickstart.md`).
 - In Auto mode, a tool skips classifier review only when `readOnlyHint` is exactly `true` and `destructiveHint` is not `true`.
+- Changelog only (the docs pages do not describe it): MCP tool schemas are deferred through provider-native tool search since 0.2.3; 0.2.20 added opt-in MCP search and dispatch; 0.2.28 turns MCP tool dispatch on by default, except when using Anthropic native search, and `/tools` and `dcode tools list` now show deferred MCP tools. So an MCP tool may not appear in the model's tool list up front.
+- Since 0.2.24 (changelog) the `js_eval` PTC allowlist accepts server-scoped MCP selectors. The docs give no syntax for them; they only show tool names such as `["safe", "web_search"]`.
 - Since 0.1.71, MCP runs on FastMCP and `langchain.mcp`. See [[mcp]] and [[tools]].
 
 ## Hooks
@@ -150,6 +154,7 @@ async def extension(d: ExtensionAPI) -> None:          # must be async and named
 - Extension tools and middleware replace built-ins with the same name. Between extensions, the first registration wins. Setup is transactional: a failed extension is rolled back.
 - Route prefixes must be lowercase with leading and trailing `/`. Routed content is visible to file tools but **not** to shell `execute`. See [[backends]] and [[middleware]].
 - Extension tools are **not** added to the approval map. Enforce policy yourself through middleware.
+- Since 0.2.21 (changelog) the prompt cache is preserved when an extension adds tools mid-session.
 
 ## Gotchas
 

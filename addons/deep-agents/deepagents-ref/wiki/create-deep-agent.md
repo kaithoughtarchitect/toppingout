@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: create_deep_agent, create deep agent, signature, parameters, kwargs, system_prompt, interrupt_on, response_format, structured output, state_schema, context_schema, checkpointer, store, backend, subagents, recursion_limit
 read_when: Read when you need the exact create_deep_agent signature, a parameter default, or the middleware/prompt assembly order.
-updated: 2026-12-02
-sources_hash: 2ba7e74b3473
+updated: 2026-12-21
+sources_hash: 0b2c455c4e3a
 ---
 
 # create_deep_agent
@@ -64,7 +64,7 @@ Only `model` and `tools` are positional; everything else is keyword-only.
 | - | - | - |
 | `model` | `None` (deprecated) | `"provider:model"` string resolved via `init_chat_model` + provider profile, or a `BaseChatModel`. `None` warns and uses `ChatAnthropic(model_name="claude-sonnet-4-6")`; removed in 1.0.0. See [[models]]. |
 | `tools` | `None` | Additive to built-ins (fs tools, `execute`, `task`). Never removes a built-in. Accepts `BaseTool`, plain callables, or provider tool dicts. Profile `tool_description_overrides` are applied to `BaseTool`/dict tools (not plain callables). See [[tools]]. |
-| `system_prompt` | `None` | `USER` slot, placed first. Final = `USER` + `"\n\n"` + profile `BASE` + `"\n\n"` + profile `SUFFIX` (empty parts skipped). `None` and no profile -> empty system prompt. A `SystemMessage` keeps its content blocks (e.g. `cache_control`); profile text is appended as an extra text block. |
+| `system_prompt` | `None` | `USER` slot, placed first. Final = `USER` + `"\n\n"` + profile `BASE` + `"\n\n"` + profile `SUFFIX` (empty parts skipped). `None` (or `""`) and no profile text -> **no system message at all** since 0.7.52 (before: a system message with empty content, which some OpenAI-compatible hosts reject). Middleware that adds prompt text (skills, memory, your own) still creates one. Probe on 0.7.54 (2026-12-21, fake model that records its input): `system_prompt=None` and `system_prompt=""` sent only the `HumanMessage`; `system_prompt="You are X"` sent `SystemMessage` then `HumanMessage`. A `SystemMessage` keeps its content blocks (e.g. `cache_control`); profile text is appended as an extra text block. |
 | `middleware` | `()` | Merged by `.name`: same name as a stack entry -> replaced in place; otherwise inserted after the last core entry (before profile extras / Skills / caching / memory / HITL). A `SkillsMiddleware` passed here with no `skills=` also supplies `skills` (its `sources`). Since 0.7.36, each entry with a `bind_backend` method (the `BackendConsumer` protocol, `from deepagents.backends import BackendConsumer`) gets `bind_backend(backend)` called with the resolved backend before the agent is built. See [[middleware]]. |
 | `subagents` | `None` | `SubAgent` dicts (declarative), `CompiledSubAgent` (pre-built runnable), `AsyncSubAgent` (has `graph_id`). A `general-purpose` subagent is auto-added unless you pass one with that name or the profile disables it. See [[subagents]], [[async-subagents]]. |
 | `skills` | `None` | POSIX paths relative to the backend root, e.g. `["/skills/"]`; later sources win on name clashes. Adds `SkillsMiddleware` near the end of the stack, after your middleware and profile extras, right before prompt caching (seen in 0.7.39). See [[skills]]. |
@@ -85,7 +85,7 @@ Raises `ImportError` (missing/old provider package, e.g. `langchain-openrouter<0
 
 ## Return value
 
-A `CompiledStateGraph` already wrapped with `.with_config({"recursion_limit": 9_999, "metadata": {"ls_integration": "deepagents", "lc_versions": {"deepagents": "0.7.44"}, "lc_agent_name": name}})`. State schema defaults to `DeepAgentState` (messages use `DeltaChannel` with `snapshot_frequency=50`, making checkpoint growth O(N)). With the default `StateBackend`, state also carries a `files` channel.
+A `CompiledStateGraph` already wrapped with `.with_config({"recursion_limit": 9_999, "metadata": {"ls_integration": "deepagents", "lc_versions": {"deepagents": "0.7.54"}, "lc_agent_name": name}})`. State schema defaults to `DeepAgentState` (messages use `DeltaChannel` with `snapshot_frequency=50`, making checkpoint growth O(N)). With the default `StateBackend`, state also carries a `files` channel.
 
 ## Invoke / stream basics
 
@@ -114,10 +114,12 @@ print(result["messages"][-1].content)
 # async
 result = await agent.ainvoke({"messages": [{"role": "user", "content": "next"}]}, config=config)
 
-# typed event streaming (v3), incl. per-subagent handles
-stream = agent.stream_events({"messages": [...]}, version="v3", config=config)
-for msg in stream.messages:
-    print(msg.text)
+# streaming: one dict per chunk with version="v2"; subgraphs=True adds subagent chunks ([[streaming]])
+for chunk in agent.stream({"messages": [...]}, config=config, stream_mode="messages", subgraphs=True, version="v2"):
+    token, metadata = chunk["data"]
+    if token.type == "AIMessageChunk" and token.text:   # this mode also yields ToolMessages
+        print(token.text, end="")
+# agent.stream_events(..., version="v3") is deprecated (docs 2026-12-21; warns on langgraph 1.3.5)
 ```
 
 `"messages"` may also be a bare string (`{"messages": "Research X"}`). Streaming details: [[streaming]].
@@ -127,7 +129,7 @@ for msg in stream.messages:
 1. Resolve model (`resolve_model`) and harness profile (`_harness_profile_for_model`); validate profile exclusions.
 2. Rewrite tool descriptions per profile; default backend to `StateBackend()`; call `bind_backend(backend)` on each `middleware=` entry that has it (0.7.36+).
 3. Build final system prompt (USER, BASE, SUFFIX).
-4. If `skills` is `None`, take it from a `SkillsMiddleware` passed in `middleware=`. Split `subagents` into async (has `"graph_id"`) vs inline; build each declarative subagent's own stack (its spec `middleware`, plus the parent's for a fork, also gets `bind_backend(backend)`). A fork keeps the parent's final system prompt unchanged; its own `system_prompt` is stored aside and sent with the task message (0.7.35). Since 0.7.42 the function's own docstring (`subagents` arg) agrees: "its own `system_prompt` is sent with the task" (`../sources/package/deepagents/graph.py:469-471`); up to 0.7.41 it said "appended". The same docstring now adds that a fork does not inherit the parent's `response_format`, so set the same format on the fork's spec if it should also return structured data (`graph.py:472-475`; the fork spec takes only its own, `graph.py:830-841`).
+4. If `skills` is `None`, take it from a `SkillsMiddleware` passed in `middleware=`. Split `subagents` into async (has `"graph_id"`) vs inline; build each declarative subagent's own stack (its spec `middleware`, plus the parent's for a fork, also gets `bind_backend(backend)`). A fork keeps the parent's final system prompt unchanged; its own `system_prompt` is stored aside and sent with the task message (0.7.35). Since 0.7.42 the function's own docstring (`subagents` arg) agrees: "its own `system_prompt` is sent with the task" (`../sources/package/deepagents/graph.py:486-488`); up to 0.7.41 it said "appended". The same docstring now adds that a fork does not inherit the parent's `response_format`, so set the same format on the fork's spec if it should also return structured data (`graph.py:488-492`; the fork spec takes only its own, `graph.py:899-904`).
 5. Auto-add `general-purpose` subagent (index 0) unless disabled or overridden.
 6. Build main stack (core, then profile extras, Skills, caching, Memory, HITL, UnsupportedContent, `ModelRefusalMiddleware`), merge `middleware`, apply profile exclusions, append tool-exclusion middleware. `ModelRefusalMiddleware` (from `langchain.agents.middleware`) raises `ModelRefusalError` when the model refuses; it sits in the tail so a `ModelFallbackMiddleware` you pass retries on the next model first. Subagent stacks get it too.
 7. Call `create_agent(...)` and `.with_config(...)`.

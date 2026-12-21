@@ -6,8 +6,8 @@ status: sourced
 product: sdk
 keywords: ACP, Agent Client Protocol, deepagents-acp, AG-UI, @ag-ui/langgraph, A2A, Agent2Agent, editor integration, Zed, agent to agent, agent protocol, JSON-RPC, a2a assistant_id, IDE
 read_when: Read when exposing an agent to an editor (ACP), a frontend (AG-UI) or other agents (A2A), or asking which protocol does what.
-updated: 2026-11-19
-sources_hash: 79526ab24bf8
+updated: 2026-12-21
+sources_hash: b538a146c309
 ---
 
 # Protocols (ACP, AG-UI, A2A)
@@ -80,7 +80,10 @@ payload = {"jsonrpc": "2.0", "id": str(uuid.uuid4()), "method": "message/send",
 ```
 
 Rules and knobs:
-- Method family picks enum casing in responses: v1.0 → `TASK_STATE_WORKING`, `ROLE_AGENT`; v0.3 → `working`, `agent`. Envelope: `SendMessage` → `result.task`; `GetTask` and all v0.3 → `result`; `ListTasks` → `result.tasks`.
+- Wire version (Agent Server 0.19.0+, docs of 2026-12-21): send the header `A2A-Version: 1.0` to get v1 response shapes, streaming included. A missing, empty or `0.3` header keeps the legacy shapes; method names alone do not select v1. Only major and minor are compared (`1.0.1` selects v1); an unsupported or malformed value returns JSON-RPC error `-32009`. With v1: both method families return SCREAMING_SNAKE_CASE enums; tasks, messages and parts drop `kind` and use `url` / `raw`, `mediaType`, `filename`; streaming events come in `statusUpdate` / `artifactUpdate` wrappers instead of flat objects with `final`; server-made tool result envelopes use `toolResults`; timestamps end in `Z`.
+- **Upgrade trap:** clients built with the `a2a-sdk` Python package 1.x send `A2A-Version: 1.0` on every request. When a deployment moves to Agent Server 0.19.0 they start getting v1 shapes with no change on their side. Before upgrading, fix client code that reads `kind`, `final`, nested `file` fields or `tool_results`.
+- Inbound parts may use the v0.3 `file` object or the v1 `url` / `raw` members whatever the header says; the server does not fetch `url` values. A part that mixes `url` or `raw` with another content member returns `-32602`; with `A2A-Version: 1.0` every part must carry exactly one content member.
+- Without v1 negotiation the method family picks enum casing in responses: v1.0 → `TASK_STATE_WORKING`, `ROLE_AGENT`; v0.3 → `working`, `agent`. Envelope: `SendMessage` → `result.task`; `GetTask` and all v0.3 → `result`; `ListTasks` → `result.tasks`.
 - History defaults to whole **context**; set `historyScope: "task"` (`SendMessage`: in `configuration`; `GetTask`/`ListTasks`: in `params`; or header `LangGraph-A2A-History-Scope: task`). `historyLength` max 10. Streaming ignores both.
 - Graph state must have a `messages` key (deep agents do).
 - Per-assistant `metadata.a2a` (set via Assistants API; `langgraph.json` can't): `input_modes`/`output_modes` (advertisement only), `a2ui: true` (A2UI v0.9). A2UI can also be turned on for a whole deployment with env `A2A_A2UI_ENABLED=true`; the per-assistant value wins. The canonical MIME is `application/json+a2ui` (`application/a2ui+json` is accepted on input and echoed back). The client activates it per request with the `A2A-Extensions` header.
@@ -89,13 +92,13 @@ Rules and knobs:
 - `FilePart` in/out maps to LangChain content blocks ([[multimodal]]). Tool results published as `DataPart`s; allowlist with env `A2A_ALLOWED_TOOL_CALL_RESULTS=tool_a,tool_b`.
 - Disable: `langgraph.json` `{"http": {"disable_a2a": true}}`.
 - Tracing: `contextId`→`thread_id` groups multi-agent turns in one LangSmith thread; non-LangGraph agents set span attribute `langsmith.metadata.thread_id`.
-- Min `langgraph-api`: endpoint 0.4.21; inbound FilePart 0.12.0; DataParts 0.12.2; allowlist 0.12.4; outbound FilePart + card modes 0.13.0; A2UI + `historyScope` 0.15.0; `response_schema` in interrupt artifacts 0.16.0; `returnImmediately` / `blocking` 0.18.0. The docs' install line is `langgraph-api>=0.16.0`.
+- Min `langgraph-api`: endpoint 0.4.21; inbound FilePart 0.12.0; DataParts 0.12.2; allowlist 0.12.4; outbound FilePart + card modes 0.13.0; A2UI + `historyScope` 0.15.0; `response_schema` in interrupt artifacts 0.16.0; `returnImmediately` / `blocking` 0.18.0; `A2A-Version` negotiation and v1 `url` / `raw` input parts 0.19.0. The docs' install line is `langgraph-api>=0.19.0`.
 
 A2A is not how Deep Agents' own async subagents talk to remote graphs; those use the LangGraph SDK against a deployment `graph_id` — see [[async-subagents]].
 
 ## Gotchas
 
-- Known Agent Server A2A gaps: responses still v0.3 wire shape (`kind`, `mimeType`), flat SSE events with `final`, snake_case `tool_results`, `+00:00` timestamps, no error `data`, `A2A-Version` header ignored, no card caching headers, `GetExtendedAgentCard` served but not advertised.
+- Known Agent Server A2A gaps (docs of 2026-12-21): no error `data`, no card caching headers, `GetExtendedAgentCard` served but not advertised. The older gaps (v0.3 wire shape, flat SSE events, snake_case `tool_results`, `+00:00` timestamps, `A2A-Version` ignored) now apply only without the `A2A-Version: 1.0` header or on Agent Server before 0.19.0.
 - The A2A docs live in the LangSmith Agent Server docs (`/langsmith/server-a2a`), not the Deep Agents docs; it is generic Agent Server behavior, not Deep Agents code.
 - Docs give two agent-card URLs: `GET /.well-known/agent-card.json?assistant_id={id}` and `GET /a2a/{assistant_id}/.well-known/agent-card.json`. The "test your integration" curl uses the latter; verify against your deployment.
 - A mis-cased `historyscope` is silently ignored (you get full-context history).

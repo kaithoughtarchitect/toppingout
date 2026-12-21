@@ -6,8 +6,8 @@ status: code
 product: sdk
 keywords: subagent, sub-agent, sub agent, task tool, SubAgent, CompiledSubAgent, general-purpose subagent, context quarantine, delegate to specialist, fork mode, subagent_type, SubAgentMiddleware, parallel fan-out, model refusal, ModelRefusalError, lc_subagent_tool_call_id, checkpoint_ns, ToolMessage artifact, BackendConsumer, bind_backend
 read_when: Read when a subagent can't see parent middleware/memory, when adding a specialist agent, when a task call is rejected, or when a subagent's model refuses.
-updated: 2026-11-26
-sources_hash: 641379ccc8d4
+updated: 2026-12-21
+sources_hash: d192296f8312
 ---
 
 # Subagents (task tool, SubAgent, CompiledSubAgent)
@@ -93,7 +93,7 @@ The subagent stopped because a model refused the request. Category: <category>. 
 | `mode` | no | `"isolated"`. Can be `"fork"` (beta, >=0.7.13). Any other value raises `ValueError`. The old name `"handoff"` was renamed to `"isolated"` in 0.7.13 (changelog) and is rejected in 0.7.40 |
 
 The default child middleware stack (for `create_deep_agent`) is built in `graph.py`:
-`FilesystemMiddleware(backend, permissions)` → `SummarizationMiddleware` → `PatchToolCallsMiddleware` → *spec `middleware` (new names)* → profile `extra_middleware` → `SkillsMiddleware` (only if the spec has `skills`) → prompt caching → `MemoryMiddleware` (forks only, if `memory`) → `ModelRefusalMiddleware` (since 0.7.33) → `_ToolExclusionMiddleware` (if the profile excludes tools) → `HumanInTheLoopMiddleware` (if `interrupt_on`) → `UnsupportedContentMiddleware`. (Order seen in 0.7.39 `graph.py`.)
+`FilesystemMiddleware(backend, permissions)` → `SummarizationMiddleware` → `PatchToolCallsMiddleware` → *spec `middleware` (new names)* → profile `extra_middleware` → `SkillsMiddleware` (only if the spec has `skills`) → prompt caching → `MemoryMiddleware` (forks only, if `memory`) → `ModelRefusalMiddleware` (since 0.7.33) → `_ToolExclusionMiddleware` (if the profile excludes tools) → `HumanInTheLoopMiddleware` (if `interrupt_on`) → `UnsupportedContentMiddleware`. (Order seen in 0.7.39 `graph.py`; captured again on 0.7.54, see [[middleware]], where a fork also shows `_ForkTaskToolMiddleware` and the parent's `AsyncSubAgentMiddleware`.)
 - Spec `middleware` entries whose `.name` matches a default **replace it in place**. For example, `FilesystemMiddleware(backend=..., tools=["read_file","ls"])` restricts the child's file tools. New entries land after the core entries and before the profile, Skills, caching and memory tail.
 - Since 0.7.36, any middleware in the spec's `middleware` (and, for a fork, the inherited parent `middleware=`) that has a `bind_backend` method (the `BackendConsumer` protocol, `from deepagents.backends import BackendConsumer`) gets `bind_backend(backend)` with the parent's backend before the child is built (`_bind_backend` in `graph.py`). See [[middleware]].
 - An isolated child **does not inherit** the parent's `middleware=`. That includes `TodoListMiddleware` ([[planning]]) and `RubricMiddleware`. A fork does (see Forked subagents).
@@ -149,25 +149,27 @@ analyzer = CompiledSubAgent(
 
 ## Forked subagents (`mode="fork"`, beta)
 
-What each kind of declarative child gets (0.7.40, `graph.py` and `middleware/subagents.py`):
+What each kind of declarative child gets (0.7.54, `graph.py` and `middleware/subagents.py`):
 
 | | isolated (default) | `mode="fork"` |
 | - | - | - |
 | messages | one `HumanMessage(description)` | the parent's effective history, then a task message |
-| system prompt | its own `system_prompt` (default `""`) plus profile overlays | the parent's system prompt, byte-identical; its own `system_prompt` goes into the task message |
+| system prompt | its own `system_prompt` plus profile overlays; with neither, no system message at all since 0.7.52 (`spec.get("system_prompt") or None`) | the parent's system prompt, byte-identical; its own `system_prompt` goes into the task message |
 | `skills` | none unless its spec sets `skills` | the parent's `skills`; setting `skills` raises `ValueError` |
 | parent `middleware=` | not inherited | merged by `.name` with the spec's `middleware` (spec entry wins) |
 | `MemoryMiddleware` | none | added when the parent has `memory=` |
 | parent state | non-excluded, non-private keys | full state, private keys included, minus the keys listed below |
 | parent `todos` | no | no (`OmitFromInput`) |
+| parent's async subagent tools | no | yes since 0.7.54, so the tool list matches the parent's; but it cannot start, check, update or cancel tasks (below) |
 | parent `response_format` | no | no: only the spec's own `response_format` |
 
 - The child receives the parent's **effective** history, meaning the summarization event is applied ([[summarization]]). The trailing AIMessage that holds the `task` call is dropped, and a `HumanMessage` is appended containing a continuation preamble, then the fork's own `system_prompt` if it has one, then the `description` (`f"{preamble}{instructions}\n\n{description}"` in `_fork_messages`).
-- A declarative fork inherits the full parent state, including private keys, except `structured_response`, the summarization event/session id, `rubric`, `pinned_skills` and `_skill_tools_disclosed` (the rubric grades the parent's goal, pending pins and disclosed skill tools belong to the parent). It also mirrors the parent's system prompt and prompt-producing middleware (Skills with the parent's `skills`, Memory, and the parent `middleware=`), which is good for prompt-cache reuse.
+- A declarative fork inherits the full parent state, including private keys, except `structured_response`, the summarization event/session id, `rubric`, `pinned_skills`, `_skill_tools_disclosed` and, since 0.7.54, `async_tasks` (the rubric grades the parent's goal, pending pins and disclosed skill tools belong to the parent). It also mirrors the parent's system prompt and prompt-producing middleware (Skills with the parent's `skills`, Memory, and the parent `middleware=`), which is good for prompt-cache reuse.
 - A fork inherits the parent's `tools=` unless it sets `tools`, which replaces them. Its spec `middleware` replaces inherited entries with the same `.name` and adds the rest. Middleware that rewrites the inherited system-prompt prefix or changes tool definitions shortens the shared cache prefix.
 - Since 0.7.35 a declarative fork keeps the parent's system prompt **byte-identical**, so it reuses the parent's cached prefix. Its own `system_prompt` is moved to a private spec key (`_FORK_INSTRUCTIONS_KEY`) and delivered in the task message after the inherited history. Probe on 0.7.39 on 2026-11-18: `_fork_messages([...], None, "DESC", instructions="INSTR")` ends the task message with `"...Your actual task is below.]\n\nINSTR\n\nDESC"`. On 0.7.34 it was appended to the system prompt, which broke the cache. Since the 2026-11-25 fetch the docs agree everywhere: the field table, the fork section and the comparison table say an optional `system_prompt` "is delivered with the task message to preserve cache reuse", and a note says this needs `deepagents>=0.7.35`. `skills` on a fork raises `ValueError`.
-- A fork does not inherit the parent's `response_format`. The fork's spec is built from `**spec` plus model, tools, middleware and prompt, with no parent `response_format` (`../sources/package/deepagents/graph.py:830-841`), and the child agent gets the per-call or spec format only (`selected_response_format`, `../sources/package/deepagents/middleware/subagents.py:667`). This was already so before 0.7.42; the 0.7.42 docstrings now say it (`graph.py:472-475`, `middleware/subagents.py:231-234`). If the fork should also return structured data, set the same format on its spec: the result then comes back as JSON instead of the final message, and the request is closer to the parent's for prompt caching (a cache hit is not guaranteed). The docs do not mention this.
+- A fork does not inherit the parent's `response_format`. The fork's spec is built from `**spec` plus model, tools, middleware and prompt, with no parent `response_format` (`../sources/package/deepagents/graph.py:899-904`), and the child agent gets the per-call or spec format only (`selected_response_format`, `../sources/package/deepagents/middleware/subagents.py:671`). This was already so before 0.7.42; the 0.7.42 docstrings now say it (`graph.py:488-492`, `middleware/subagents.py:232-235`). If the fork should also return structured data, set the same format on its spec: the result then comes back as JSON instead of the final message, and the request is closer to the parent's for prompt caching (a cache hit is not guaranteed). The docs do not mention this.
 - The fork *does* carry a `task` tool (so tool lists match the parent's for caching), but any call returns the refusal "You are a subagent and cannot delegate to another subagent...".
+- Async subagents and forks (0.7.54): when the parent has `AsyncSubAgent` specs, the fork gets the same `AsyncSubAgentMiddleware` instance, so its tools match the parent's and the cached prefix is reused (before 0.7.54 the fork lacked those tools, which changed the tool list). The tools do nothing useful inside a fork: `start_async_task` returns the same "cannot delegate" refusal, the parent's `async_tasks` are not copied into the fork, and any `async_tasks` the fork returns are not merged back. Probe on 0.7.54 (2026-12-21): inside a fork, `check_async_task("abc")` returned "No tracked task found for task_id: 'abc'. Tasks started before this fork belong to the agent that started you; you can't check, update, or cancel them from here." A fork spec that lists its own `AsyncSubAgentMiddleware` in `middleware` raises `ValueError` ("cannot set its own `AsyncSubAgentMiddleware` under mode='fork'"); listing the instance the parent also passes is allowed ([[async-subagents]]).
 - The `task` listing appends "(inherits your full conversation and system prompt — no need to restate context here)" to fork entries.
 - A compiled fork gets the parent's messages but keeps its own prompt, and it gets only the non-private state.
 
@@ -175,7 +177,7 @@ What each kind of declarative child gets (0.7.40, `graph.py` and `middleware/sub
 
 - Runtime `context=` (with `context_schema`) propagates to every subagent's tools unchanged. For per-subagent settings, use namespaced fields.
 - Every run carries `metadata["lc_agent_name"] = <subagent name>`, and the subagent tracing context sets `ls_agent_type="subagent"`. Inside a shared tool, branch on `runtime.config["metadata"]["lc_agent_name"]`.
-- Streaming: `agent.stream_events(..., version="v3")` exposes `stream.subagents` handles (`.name`, `.messages`, `.tool_calls`, `.output`, `.status`) ([[streaming]]).
+- Streaming: pass `subgraphs=True` to `agent.stream(...)`. With `stream_mode="messages"` each token's metadata names its agent in `lc_agent_name` and, for a subagent, the `task` call in `lc_subagent_tool_call_id`. `lc_agent_name` does not set the `name` of the subagent's `AIMessage`s; for a `CompiledSubAgent` pass the same `name=` to `create_agent` if you want both (docs of 2026-12-21). `stream_events(version="v3")` with `stream.subagents` is deprecated ([[streaming]]).
 - `SubAgentMiddleware.subagent_names` (a frozenset) is public so streamers can discover the names.
 
 ## Using `SubAgentMiddleware` directly (without `create_deep_agent`)

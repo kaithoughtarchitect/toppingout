@@ -5004,8 +5004,8 @@ def addon_html(parts: bool = False) -> str:
     root = ROOT / "addons" / "deep-agents"
     readme = (root / "README.md").read_text(encoding="utf-8")
     setup = (ROOT / "skills" / "f-setup" / "SKILL.md").read_text(encoding="utf-8")
-    if "deepagents==0.7.44" not in (root / "starter" / "requirements.txt").read_text(encoding="utf-8") or "`deepagents` 0.7.44" not in readme:
-        raise SystemExit("build_site: the add-on is no longer on deepagents 0.7.44: update addon_html")
+    if "deepagents==0.7.54" not in (root / "starter" / "requirements.txt").read_text(encoding="utf-8") or "`deepagents` 0.7.54" not in readme:
+        raise SystemExit("build_site: the add-on is no longer on deepagents 0.7.54: update addon_html")
     for text, name, phrases in ((setup, "skills/f-setup/SKILL.md", (ADDON_Q, "yes / no / not sure", "`requirements.txt`, `pyproject.toml` or `package.json`")),
                                 (readme, "addons/deep-agents/README.md", ("Not installed by default", "Python 3.11 or later", "pip and network access",
                                                                           "`deepagents` is MIT", "--addon deep-agents", "`--starter`"))):
@@ -5026,7 +5026,7 @@ def addon_html(parts: bool = False) -> str:
             '<h3>Deep Agents</h3>'
             '<p>Extra kit for one kind of product: an AI agent built on LangChain, LangGraph or Deep Agents. '
             'Building anything else? Leave it off.</p><p class="adnone">Topping Out itself needs none of it.</p></div>'
-            '<dl class="adplate"><div class="adpv"><dt>Checked against</dt><dd><code>deepagents</code><b>0.7.44</b><i>Pinned</i></dd></div>'
+            '<dl class="adplate"><div class="adpv"><dt>Checked against</dt><dd><code>deepagents</code><b>0.7.54</b><i>Pinned</i></dd></div>'
             '<div><dt>Brings</dt><dd>LangChain and LangGraph</dd></div>'
             f'<div><dt>Needs</dt><dd class="adpy">{brand_mark("python", "#3776AB")}Python 3.11+ and pip</dd></div>'
             '<div><dt>Licence</dt><dd>MIT</dd></div></dl></div>'
