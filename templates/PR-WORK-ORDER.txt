@@ -24,7 +24,8 @@ PART A
 A.1  node "<skills>/f-signoff/names-check.mjs" --names "<names file>" [--allow "<allowed file>"] "$DAY/<PR body file>"
      (exit 0 required; exit 1 or 2: STOP)
      (must print nothing; if it prints anything, STOP)
-A.2  git -C "$WT" push <remote> <branch>        (never --force)
+A.2  git -C "$WT" push <remote> <final head sha>:refs/heads/<branch>
+     (the reviewed commit by its id, whatever HEAD is now; never --force)
 A.3  git -C "$WT" ls-remote <remote> refs/heads/<branch>   -> must equal <final head sha>
 A.4  Open the PR on <host> from <branch> to <main>, title "J<N> · board <id>: <what it delivers>" (the PR body's first heading, exactly),
      body = the file above, exactly: <host CLI or API command>

@@ -44,6 +44,8 @@ git -C "$WT" rev-parse HEAD                      # must equal $HEAD_SHA: stop if
 git -C "$WT" status --short                      # only the profile's dirty-file allowlist
 git -C "$WT" diff --name-status "$BASE..$HEAD_SHA"   # the manifest the lenses review
 git -C "$WT" diff "$BASE..$HEAD_SHA" > "<day folder>/lens/<ticket>.diff"
+mkdir -p "<day folder>/lens/<ticket>.base-rules"
+git -C "$WT" show "$BASE:<constitution>" > "<day folder>/lens/<ticket>.base-rules/<constitution>"   # the rules as the base has them
 ```
 
 ## Common questions

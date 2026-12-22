@@ -6,7 +6,7 @@
 **SourcePlan:** <path to the blueprint section this job came from, or `none`>
 **Size:** QUICK (agreed by the owner at "go")
 **Crew:** <foreman and builder | master builder> · **the owner's crew word:** <quoted, with where it was said (this job's "go", the goal, a night shift's marks, or carried over from J<n>), or "none: foreman and builder by default">
-**Inspections:** lens inspection: SKIP (QUICK) · independent inspection: run
+**Inspections:** lens inspection: SKIP (QUICK), QUICK check: <no risky path at <final head sha>, filled after gate 2> · independent inspection: run (a risky path in the final diff: `lens inspection: run (QUICK check: <path>)`, `METHOD.md` "QUICK size")
 **Validation strategy:** <code-read | check | harness | UI> (harness: its name and command from the repo profile)
 **Budgets:** repair work orders per task <3> · wall time <…> · foreman tokens <…>
 **Foreman:** the foreman

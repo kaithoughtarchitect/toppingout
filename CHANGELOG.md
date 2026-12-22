@@ -2,6 +2,14 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-22
+
+- **Reviews judge a change by the base's rules.** The lens inspection and the independent inspection's brief now carry the constitution, and any instruction file the diff changes, as the base has them (`git show <base>:<path>`), so a job that edits a rule is never judged by its own edit (`skills/f-inspect`, `skills/pack-review`, `skills/xreview`, `templates/PACK-REVIEW.md`).
+- **Your audit rulings reach every job's reviewers.** The rows of the repo profile's "Audit rulings" file go into each lens's brief and the independent inspection's brief, as settled as the job's `D-` decisions. When the foreman rejects a finding it has rejected before, it offers you a ruling row; only your words add one (`templates/ADJUDICATION.md`, `templates/AUDIT-RULINGS.md`).
+- **CI triage.** A check that was cancelled or is waiting for an approval is no longer counted as red: the job's progress bar shows `CI triage`. `RULES.md` says what follows: a newer push's run counts; any other cancel, or a wait for an approval, is a stop for you; the one re-run allowed for a test that also fails at base re-runs the failed jobs only (`gh run rerun <id> --failed`); a re-run the host refuses is a stop.
+- **A QUICK job checks its final diff before it skips the lens inspection.** A final diff that touches CI, the database change paths, a dependency file, an instruction file or an auth or secrets path runs the lens inspection after all (`METHOD.md` "QUICK size"; the job header records the check, and the progress bar counts the inspection).
+- **The PR branch is pushed by the reviewed commit's id** (`git push <remote> <final head sha>:refs/heads/<branch>`), when the PR opens and after each Greptile round, so a commit made after the checks can't ride along.
+
 ## 2026-12-21
 
 - **New: the Superintendent, a fourth way to work.** Give one session a goal for a whole board, a **commission**. It runs each job as its foreman, by the method in full, merges each job itself once every gate and review has passed, adds or splits jobs within its charter, and checks in with one card when it needs you. You keep the final walk through the goal on the real product. Start it with `/f-commission <the goal>`: it drafts the charter from your records, asks you at most four questions, commits it and prints one grant line for you to paste. Nothing starts until you paste it, and `/f-commission --amend` changes the charter later (a raised budget, say) the same way. One commission runs per records repo at a time. The role is `Superintendent-Playbook.md`, the grant `RULES.md`, "A commission". It is new and marked experimental: the Playbook says what has not been practised yet.

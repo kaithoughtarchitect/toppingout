@@ -15,7 +15,7 @@ allowed-tools: ["Bash", "Glob", "Grep", "Read", "Task"]
 
 # Topping Out: Lens inspection
 
-The first of a job's two inspections (`METHOD.md` §8 step 3). The foreman runs it **in its own session**, after gate 2, over the job's finished work (in a MASTER BUILDER job, the master builder runs it, `METHOD.md`). **There is no PR yet**: the PR is prepared only after both inspections, the final re-run and the acceptance ledger. The builder never runs this and never reviews its own branch (the master builder runs it, but with fresh lens agents that only see the diff, the plan and the ticket). **QUICK jobs skip it** (the record says `lens inspection: SKIP (QUICK)`).
+The first of a job's two inspections (`METHOD.md` §8 step 3). The foreman runs it **in its own session**, after gate 2, over the job's finished work (in a MASTER BUILDER job, the master builder runs it, `METHOD.md`). **There is no PR yet**: the PR is prepared only after both inspections, the final re-run and the acceptance ledger. The builder never runs this and never reviews its own branch (the master builder runs it, but with fresh lens agents that only see the diff, the plan and the ticket). **QUICK jobs skip it** (the record says `lens inspection: SKIP (QUICK)`), but only once the final diff has passed the QUICK check (`METHOD.md`, "QUICK size"): a final diff that touches a risky path runs this inspection after all.
 
 Topping Out's rules are built in: the scope is always the job's range, the mode is always findings-only.
 
@@ -31,9 +31,13 @@ git -C "$WT" rev-parse HEAD                      # must equal $HEAD_SHA: stop if
 git -C "$WT" status --short                      # only the profile's dirty-file allowlist
 git -C "$WT" diff --name-status "$BASE..$HEAD_SHA"   # the manifest the lenses review
 git -C "$WT" diff "$BASE..$HEAD_SHA" > "<day folder>/lens/<ticket>.diff"
+mkdir -p "<day folder>/lens/<ticket>.base-rules"
+git -C "$WT" show "$BASE:<constitution>" > "<day folder>/lens/<ticket>.base-rules/<constitution>"   # the rules as the base has them
 ```
 
 A wrong HEAD or an unexpected dirty file: **stop** and report it; don't review a moving target. Never check out, stash or reset anything.
+
+**The rules come from the base, not the branch.** The `git show` line runs for the constitution (the repo profile's "Constitution" row) and for every other instruction file of the repo the manifest lists (an `AGENTS.md` or `CLAUDE.md` in a subfolder, say); a file new in the diff has no base copy, and the brief says so. Otherwise a job that edits a rule would be judged by its own edit.
 
 ## 2 · Pick the lenses
 
@@ -56,6 +60,8 @@ Each triggered lens runs as a **fresh subagent** with no context from this job. 
 - the range `<base>..<final head>`, the worktree path and the diff file;
 - the ticket's goal and its constraints, verbatim;
 - the settled decisions (`D-…`) marked **not to relitigate**;
+- **the rules as the base has them**: the base copies from step 1, by absolute path. A lens judges by those copies, never by the worktree's. A change the diff makes to a rule file is itself under review: it never excuses the rest of the diff, and one the ticket doesn't ask for is a finding;
+- **the owner's rulings**: the rows of the repo profile's "Audit rulings" file, when it exists and git tracks it (`templates/AUDIT-RULINGS.md`), only rows with the owner's words, each with its `R` number. They are settled like the `D-…` decisions: a lens doesn't file what a ruling plainly covers, and when unsure it files the finding with the ruling's number, for the adjudication to decide;
 - one standing question: **where a test proves something is absent (no raw amount, no secret), is there also a test that pins the exact value shown?** Absence tests pass while the shown value is wrong;
 - **findings only**: no edits, no fixes, no verdict, no commit, no push, no PR;
 - **no test suites, builds or servers**: a lens reads the code and the diff; a finding that needs a run says so, and the foreman runs it on its own schedule (one test run at a time). The one exception is `lens-loose-ends`'s candidate script, a read-only lookup over git that runs nothing of the product.

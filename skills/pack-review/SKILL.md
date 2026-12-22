@@ -36,7 +36,8 @@ Stay read-only. Prefer live repo state over memory.
 2. Non-goals and already-rejected approaches, if known.
 3. What to review: PR URL, branch, file list, or a unified diff.
 4. Tests or repro steps that already exist.
-5. Anything the reviewer must not relitigate.
+5. Anything the reviewer must not relitigate, including the owner's standing rulings when the caller keeps them (Topping Out: the repo profile's "Audit rulings" file, its rows with the owner's words, quoted with their numbers).
+6. The rules the change is judged by, **as the base has them**: when the review is of a range or a branch, the repo's constitution and any instruction file the diff changes, from `git show <base>:<path>`, saved beside the brief and given by absolute path. A file new in the diff has no base copy: say so. Never point the reviewer at the branch's own copy of a rule file: a change would then be judged by its own edit.
 
 If they named a PR, branch, or files, gather those (`git diff`, `git status`, the named paths). If the diff is huge, pack the file list plus the highest-risk hunks and say what was omitted.
 
@@ -73,6 +74,9 @@ One fenced markdown block the user can copy verbatim. No commentary before or af
 
 ## Do not relitigate
 - ...
+
+## Rules, as the base has them
+- absolute paths to the base copies, or "none: <why>"
 
 ## Reviewer instruction
 Review with /xreview. Do not guess the author. Reply with the /xreview sections only, no essay.

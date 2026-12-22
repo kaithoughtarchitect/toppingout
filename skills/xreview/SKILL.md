@@ -38,7 +38,8 @@ The user will paste one or more of: a PR, a diff, a plan, file paths, or a revie
 - If they give only pasted text, review only that text. Mark unverifiable items UNKNOWN.
 - If a pasted diff and the file on disk disagree, judge the disk and record the divergence under Unknowns.
 - If a goal or constraints block is present, that is the spec. Do not invent extra requirements.
-- If a non-goals or do-not-relitigate list is present, those are settled. Do not file claims against them. If one of them looks genuinely unsafe, say so once under Unknowns and file no claim.
+- If a non-goals or do-not-relitigate list is present, those are settled. Do not file claims against them. If one of them looks genuinely unsafe, say so once under Unknowns and file no claim. The owner's rulings, when the brief lists them, are settled the same way.
+- If the brief gives the repo's rules as the base has them, judge by those copies, not by the rule files in the checkout. A change the diff makes to a rule file is itself under review: it never excuses the rest of the diff.
 - If the goal or constraints are missing, ask one short question before reviewing. If they tell you to proceed anyway, infer the apparent goal in one sentence and label it as inferred.
 - If nothing is attached at all, ask for the artifact, the goal, and any hard constraints.
 

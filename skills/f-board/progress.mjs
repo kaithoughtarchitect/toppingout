@@ -180,7 +180,8 @@ export function parseJob(text) {
     kind: /decision/i.test(field(text, "Kind")) ? "decision" : "build",
     size: /^master builder/i.test(size) ? "MASTER BUILDER" : /^quick/i.test(size) ? "QUICK" : /^full/i.test(size) ? "FULL" : "STANDARD",
     master: /^master builder/i.test(size) || /^master builder/i.test(crew),
-    lensSkipped: /^quick/i.test(size) || /lens inspection:\s*SKIP/i.test(insp),
+    // A QUICK job whose final diff touched a risky path runs the lens inspection after all, and its header then says `lens inspection: run` (METHOD.md, "QUICK size").
+    lensSkipped: /lens inspection:\s*SKIP/i.test(insp) || (/^quick/i.test(size) && !/lens inspection:\s*run/i.test(insp)),
     target: pathOf(field(text, "Target repo")), worktree: pathOf(field(text, "Worktree")),
     branch: blank(field(text, "Branch")) ? "" : field(text, "Branch").replace(/`/g, "").split(/\s/)[0],
     base: blank(field(text, "Base")) ? null : firstSha(field(text, "Base")),
@@ -599,10 +600,15 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
   else if (pr.none) steps.push(step("checks", "ci", "CI green at the head", "todo", null, "no PR, so no CI run to read"));
   else {
     const runs = Array.isArray(pr.statusCheckRollup) ? pr.statusCheckRollup : [];
-    const bad = runs.filter((c) => /^(FAILURE|TIMED_OUT|CANCELLED|ACTION_REQUIRED|STARTUP_FAILURE|ERROR)$/i.test(String(c.conclusion || c.state || "")));
+    const ended = (c) => String(c.conclusion || c.state || "");
+    const names = (list) => list.map((c) => c.name || c.context || "a check").slice(0, 3).join(", ");
+    const bad = runs.filter((c) => /^(FAILURE|TIMED_OUT|STARTUP_FAILURE|ERROR)$/i.test(ended(c)));
+    // Cancelled, or waiting for someone's approval: nothing failed yet, so not red. The foreman reads why first (RULES.md, "What goes red is repaired").
+    const triage = runs.filter((c) => /^(CANCELLED|ACTION_REQUIRED)$/i.test(ended(c)));
     const waiting = runs.filter((c) => (c.status && c.status !== "COMPLETED") || /^(PENDING|EXPECTED)$/i.test(String(c.state || "")));
     if (head && prOid && !same(prOid, head)) steps.push(step("checks", "ci", "CI green at the head", "stale", null, `CI ran at ${prOid.slice(0, 7)}, the head is now ${head.slice(0, 7)}`));
-    else if (bad.length) steps.push(step("checks", "ci", "CI green at the head", "failed", null, `CI red: ${bad.map((c) => c.name || c.context || "a check").slice(0, 3).join(", ")}`));
+    else if (bad.length) steps.push(step("checks", "ci", "CI green at the head", "failed", null, `CI red: ${names(bad)}`));
+    else if (triage.length) steps.push(step("checks", "ci", "CI green at the head", "todo", null, `CI triage: ${names(triage)} cancelled or waiting for an approval, not red`));
     else if (!runs.length) steps.push(step("checks", "ci", "CI green at the head", "todo", null, "no checks reported on the PR"));
     else if (waiting.length) steps.push(step("checks", "ci", "CI green at the head", "todo", null, `${waiting.length} check(s) still running`));
     else steps.push(step("checks", "ci", "CI green at the head", "done", "verified", ""));
@@ -711,7 +717,7 @@ function selfTest() {
       `**J-number:** J${n} (this job's ID for life) · **Board:** 17 (its place on the project's board) · **Kind:** ${o.decision ? "decision" : "build"}`,
       `**Size:** ${master ? "MASTER BUILDER (chosen by the owner at \"go\")" : quick ? "QUICK (agreed by the owner at \"go\")" : "STANDARD"}`,
       `**Crew:** ${master ? "master builder" : "foreman and builder"} · **the owner's crew word:** "go"`,
-      `**Inspections:** lens inspection: ${quick ? "SKIP (QUICK)" : "run"} · independent inspection: run`,
+      `**Inspections:** lens inspection: ${quick && !o.quickRan ? "SKIP (QUICK)" : "run"}${o.quickRan ? " (QUICK check: `.github/workflows/ci.yml`)" : ""} · independent inspection: run`,
       `**Target repo:** ${repo} · **Worktree:** ${repo} · **Branch:** j${n}-work`,
       `**Base:** ${x.base || baseSha} (\`git rev-parse origin/main\` at the cut) · **Final head:** ${headSha} · **Started:** 2026-12-04 09:00`, "",
       "## Phase Status", "", "| Phase | Topping Out artifact | Status | Done |", "| --- | --- | --- | --- |", `| 0: Setup and t0 | setup | ${o.noT0 ? "⬜" : "✅"} | |`, "",
@@ -745,7 +751,7 @@ function selfTest() {
       greptile: w(day2, `JOB-${n}-GREPTILE-1-ADJUDICATION.md`, `# J${n}: Greptile round 1 (f-greploop, on the open PR): adjudication\n\nScore ${o.greptileScore || "5/5"}.\n\n${mark()}`),
     };
     if (master) for (const k of ["wo1", "r2", "r3", "r4", "gate2"]) rmSync(files[k]);
-    if (quick) { rmSync(files.lens); rmSync(files.lensRecord); }
+    if (quick && !o.quickRan) { rmSync(files.lens); rmSync(files.lensRecord); }
     const ghFake = (state) => (args) => {
       if (args[0] === "api") return { ok: true, out: JSON.stringify(state.greptile ? [{ user: { login: "greptile-apps[bot]" }, commit_id: state.greptile }] : []), err: "" };
       if (state.none) return { ok: false, out: "", err: "no pull requests found for branch" };
@@ -770,6 +776,7 @@ function selfTest() {
       && r0.steps.find((s) => s.id === "gate-2").grade === "recorded" && r0.counts.verified === 6 && r0.counts.recorded === 10);
     t("the line is the plan's shape", () => r0.where === "where: J7, board 17 · build: task 3 of 3 · 90% as of 14:02 (verified 6, recorded 10)");
     t("QUICK has no lens inspection step", () => { const r = fixture({ quick: true }).run(); return !ids(r).includes("lens") && ids(r).includes("gate-2") && r.percent === 90; });
+    t("a QUICK job whose final diff ran the lens inspection after all counts it", () => { const r = fixture({ quick: true, quickRan: true }).run(); return ids(r).includes("lens") && st(r, "lens") === "done"; });
     t("PR review bot none: no Greptile step", () => { const r = fixture({ noBot: true }).run(); return !ids(r).includes("greptile") && r.review_bot === false && r.percent === 90; });
     t("a master builder has base-vs-head and no gate 2 review", () => { const r = fixture({ master: true }).run(); return !ids(r).includes("gate-2") && st(r, "base-vs-head") === "done" && r.percent === 90 && r.crew === "master builder"; });
     t("a master builder's task needs no work order review", () => { const f = fixture({ master: true }); return st(f.run(), "task-T2") === "done"; });
@@ -831,7 +838,10 @@ function selfTest() {
 
     // gh: the PR, CI, Greptile
     t("a red CI is failed, with its reason on the line", () => { const r = fixture().run({ state: { checks: [{ name: "unit", status: "COMPLETED", conclusion: "FAILURE" }] } }); return st(r, "ci") === "failed" && r.where.includes("failed 1: CI red: unit") && r.percent < 90; });
-    t("a CI run still going is todo, not done", () => st(fixture().run({ state: { checks: [{ name: "unit", status: "IN_PROGRESS", conclusion: "" }] } }), "ci") === "todo");
+    t("a cancelled check is triage (todo), not failed, with its reason on the line", () => { const r = fixture().run({ state: { checks: [{ name: "unit", status: "COMPLETED", conclusion: "CANCELLED" }] } }); return st(r, "ci") === "todo" && r.counts.failed === 0 && r.steps.find((s) => s.id === "ci").why.startsWith("CI triage: unit cancelled"); });
+    t("a check waiting for an approval is triage too", () => st(fixture().run({ state: { checks: [{ name: "deploy", status: "COMPLETED", conclusion: "ACTION_REQUIRED" }] } }), "ci") === "todo");
+    t("a red check beside a cancelled one is still failed", () => st(fixture().run({ state: { checks: [{ name: "a", status: "COMPLETED", conclusion: "CANCELLED" }, { name: "b", status: "COMPLETED", conclusion: "FAILURE" }] } }), "ci") === "failed");
+    t("a CI run still going is todo, not done", () =>st(fixture().run({ state: { checks: [{ name: "unit", status: "IN_PROGRESS", conclusion: "" }] } }), "ci") === "todo");
     t("a PR with no checks reported is not a green CI", () => st(fixture().run({ state: { checks: [] } }), "ci") === "todo");
     t("no gh: the PR and CI steps are unchecked, never counted, never a crash", () => { const r = fixture().run({ gh: () => null }); return st(r, "pr") === "unchecked" && st(r, "ci") === "unchecked" && r.counts.unchecked === 2 && r.percent === 84 && r.where.includes("unchecked 2"); });
     t("gh failing (offline) is unchecked too", () => { const r = fixture().run({ gh: () => ({ ok: false, out: "", err: "error connecting to api.github.com" }) }); return st(r, "pr") === "unchecked" && st(r, "ci") === "unchecked"; });

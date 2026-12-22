@@ -13,6 +13,8 @@
 |---|---|---|---|
 | C1 | <the claim, in one sentence> | <at `<sha>` -> exact output> | **ACCEPT, fixed as the reviewer specified** / **ACCEPT, fixed in this job (work order <m>)** / **PARTIAL: <which part>** / **REJECT: <reason, with evidence>** / **ROUTED to <board id>: outside the ticket (act 8), not a security or concurrency defect in this diff; thread replied** (Greptile rounds only) |
 
+**A rejection seen before.** When a REJECT has the same mechanism as a rejection in an earlier adjudication of this repo (a search of the records' `*-ADJUDICATION.md` files for the file or the pattern finds it), the foreman offers the owner a row for the rulings file (the repo profile's "Audit rulings", `templates/AUDIT-RULINGS.md`): its kind, the pattern and the path, and both adjudications. It never writes the row: only the owner's words add one.
+
 "Ship with follow-ups" verdicts are rewritten: every accepted item is fixed in this job; there are no follow-ups. A ROUTED finding (Greptile rounds only, `skills/f-greploop` step 5) is not a follow-up: its fix lies outside this ticket's files and is recorded on the board.
 
 **Root-cause triage** (`METHOD.md` §8, written before the first repair work order; "one accepted claim: no triage" when there is one):
