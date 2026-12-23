@@ -2,6 +2,13 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-23
+
+- **The Superintendent is in use, no longer experimental.** It is how boards are run now; the status line in `Superintendent-Playbook.md`, `METHOD.md`, the README and `skills/f-commission` says what it has run and that its effect against the other ways of working is not measured yet. Nothing changes for a project that never grants a commission.
+- **The site and the README lead with a commission.** The start page's hero, its first sign, "Try it" and the closer start from `/f-commission <the goal>`; the README's "Four ways to run the work" lists the commission first; the plain page, the order of works and "New here" name it first. An autonomous run and a night shift stay, for one job or a few.
+- **The start page repeats less.** The Logbook drawing lives on the Logbook sheet (the start page links to it), the query log under the site office shows only where the office can't (narrow screens and no JavaScript), and two questions that repeated other sections are gone.
+- **The Superintendent demo reads at a reading pace.** Each step holds long enough to read its caption, shows "Step N of 9" and a "Your turn" tag when it waits for you, and only the progress pips move. The Superintendent is drawn as the site's own badge, and every docket shares one look.
+
 ## 2026-12-22
 
 - **Reviews judge a change by the base's rules.** The lens inspection and the independent inspection's brief now carry the constitution, and any instruction file the diff changes, as the base has them (`git show <base>:<path>`), so a job that edits a rule is never judged by its own edit (`skills/f-inspect`, `skills/pack-review`, `skills/xreview`, `templates/PACK-REVIEW.md`).

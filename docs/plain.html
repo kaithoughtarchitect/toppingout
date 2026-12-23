@@ -87,6 +87,12 @@ footer a{overflow-wrap:anywhere}
 
   <div class="modes">
     <div class="mode">
+      <h2>Commission</h2>
+      <p class="for">A whole board, toward one goal</p>
+      <code class="cmd">/f-commission &lt;the goal&gt;</code>
+      <p class="say">Then you paste the grant line it prints. One session, the Superintendent, runs every job by the full method, merges each one itself, and stops only for the calls that are yours.</p>
+    </div>
+    <div class="mode">
       <h2>Autonomous run</h2>
       <p class="for">One job, without you</p>
       <code class="cmd">/goal autonomous run: &lt;opener path&gt;, until done or stopped</code>
@@ -98,18 +104,12 @@ footer a{overflow-wrap:anywhere}
       <code class="cmd">/goal night shift: jobs 11, 12, 13, until done or stopped</code>
       <p class="say">Autonomous runs in a row, each in a fresh session. You read the morning report.</p>
     </div>
-    <div class="mode">
-      <h2>Commission</h2>
-      <p class="for">A whole board, toward one goal</p>
-      <code class="cmd">/f-commission &lt;the goal&gt;</code>
-      <p class="say">Then you paste the grant line it prints. One session, the Superintendent, runs every job by the full method, merges each one itself, and stops only for the calls that are yours.</p>
-    </div>
   </div>
 </div>
 
 <section>
   <h2>What that one line is</h2>
-  <p>You type it in a fresh session. It is your yes for the jobs it names and for nothing else. Both run through Orca, and the rows below are theirs. A commission's grant line is its own: it covers what its charter lists, for the board it holds (<code>RULES.md</code>, "A commission").</p>
+  <p>You type it in a fresh session. A commission's grant line covers what its charter lists, for the board it holds (<code>RULES.md</code>, "A commission"). For an autonomous run or a night shift, the line is your yes for the jobs it names and for nothing else; both run through Orca, and the rows below are theirs.</p>
   <dl class="rows">
     <div><dt>It covers</dt><dd>The go, pushing the job's branch, opening the pull request, up to three review rounds, the merge, and pushing the job's records.</dd></div>
     <div><dt>It never covers</dt><dd>Messages to anyone, ticket-tracker changes, a force push, or starting the next job. Migrations and files outside the ticket need a standing grant you write yourself.</dd></div>

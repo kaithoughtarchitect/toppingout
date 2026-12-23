@@ -15,7 +15,7 @@
   <a href="https://toppingout.dev"><img src="https://img.shields.io/badge/docs-toppingout.dev-blue.svg" alt="Docs: toppingout.dev"></a>
 </p>
 
-**Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence.**
+**Give it a goal for a whole board, and come back to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence.**
 
 Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
@@ -270,12 +270,14 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 
 ## Four ways to run the work
 
+The commission is the main way; the other three are for a single job or a few.
+
 | | It runs | How | You |
 |---|---|---|---|
+| 🦺 **Commission** | the rest of a board, toward one goal ([below](#the-superintendent-a-whole-board-toward-one-goal)) | `/f-commission <the goal>`, then paste the grant line it prints | answer its check-ins, and walk the result at the end |
 | 👤 **With you** | one job, step by step | paste the job's opener into a fresh session | give each word yourself |
 | 🤖 **Autonomous run** | one job, to the merge | `/goal autonomous run: <opener path>, until done or stopped` | come back to a merged PR |
 | 🌙 **Night shift** | a list of jobs, each in a fresh session | `/goal night shift: jobs 13, 17, until done or stopped` | read the morning report |
-| 🦺 **Commission** | the rest of a board, toward one goal ([below](#the-superintendent-a-whole-board-toward-one-goal)) | `/f-commission <the goal>`, then paste the grant line it prints | answer its check-ins, and walk the result at the end |
 
 - **What each grants is in `RULES.md`:** "An autonomous run" for a run or a night shift, "A commission" for a commission. Any other standing goal grants nothing.
 - **Unattended, it repairs what goes red** and stops only on the conditions listed there. A night shift ends at any stop.
@@ -307,7 +309,7 @@ Every project's jobs, drawn as a fishbone toward its head (`examples/example-boa
 It also stops for a redesign call, a rehearsal exception, and every stop an autonomous run has. The full list: `RULES.md`, "A commission".
 
 - **One session, nothing to paste.** Hooks for Claude Code, Codex and agy keep your words and put the recovery back after each compaction. [What they proved, and what they didn't](skills/f-commission/hooks/README.md).
-- **Marked experimental:** [the Playbook](Superintendent-Playbook.md) says what hasn't been practised yet.
+- **In use:** it is how boards are run now. [The Playbook](Superintendent-Playbook.md) says what it has run, and what isn't measured yet.
 
 [The Superintendent on one sheet](https://toppingout.dev/superintendent.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
 

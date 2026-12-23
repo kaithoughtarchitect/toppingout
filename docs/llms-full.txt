@@ -1,6 +1,6 @@
 # Topping Out: every skill and agent page
 
-> Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
+> Give it a goal for a whole board, and come back to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
 
 ---
@@ -1620,7 +1620,7 @@ Source: `skills/f-commission/SKILL.md`
 
 ## On site
 
-Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. Experimental: Superintendent-Playbook.md.
+Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. The role: Superintendent-Playbook.md.
 
 ## Say it
 

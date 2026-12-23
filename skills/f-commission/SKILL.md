@@ -12,7 +12,7 @@ description: >
 
 # Topping Out: start a commission
 
-**Status: experimental.** The role and the method: `Superintendent-Playbook.md`; the grant: `RULES.md`, "A commission".
+**Status: in use.** The role and the method: `Superintendent-Playbook.md`; the grant: `RULES.md`, "A commission".
 
 The owner's whole effort: one line to start, at most four answers, one page to read, one line to paste.
 

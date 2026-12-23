@@ -1,12 +1,12 @@
 # Topping Out
 
-> Go to bed with a ticket list, wake up to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
+> Give it a goal for a whole board, and come back to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
 Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/toppingout. Every skill and agent page has a Markdown twin, linked below.
 
 ## Pages
 
-- [Topping Out](https://toppingout.dev/): Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket and the builder you choose codes it, or one master builder does both; another model family reviews it. Or one session, the Superintendent, runs a whole board toward a goal.
+- [Topping Out](https://toppingout.dev/): Give it a goal for a whole board, and come back to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: one session, the Superintendent, runs every job toward the goal. On each job a foreman specs the ticket and the builder you choose codes it, or one master builder does both; another model family reviews it.
 - [New here](https://toppingout.dev/start.html): New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.
 - [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the two crews, what the foreman, the builder, the master builder, the inspectors and you each do and never do, and the playbook each role follows.
 - [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, who does each one with either crew, and where you say OK.

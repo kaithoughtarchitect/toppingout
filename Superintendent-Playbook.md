@@ -3,7 +3,7 @@
 How to run a **commission**: an outcome the owner wants, reached through a set of jobs that one agent, the **Superintendent**, plans, directs, checks and merges, acting as the foreman on every job.
 Part of Topping Out: `METHOD.md` §15 places it in the process, `RULES.md` ("A commission") is the grant, `REHEARSAL.md` is how behaviour is proved, and this is how to do the Superintendent's part well.
 
-**Status: experimental, opt-in.** The role was practised on one job and the first part of a second in a pilot commission; its effect is not measured yet. New with this release and not practised in the pilot: the Superintendent merging each job itself (the pilot kept every merge with the owner), the charter and its check-in triggers, adding and splitting jobs, and one session across jobs carried by hooks. Nothing changes for anyone who never grants a commission. The examples below say what happened in the pilot, not where.
+**Status: in use.** It is how the owner runs boards now: from 15 to 22 December 2026, seven jobs in one product repo were run by a Superintendent as each job's foreman. Its effect against the other ways of working is not measured yet. Nothing changes for anyone who never grants a commission. The examples below say what happened in the pilot, not where.
 
 ---
 

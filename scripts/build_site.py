@@ -356,10 +356,8 @@ STICKERS = [
     ("Why does it need my OK?", "st-wht", "#F4F4EF", "#101316"),
     ("Isn't it slow and costly?", "st-haz", "#FBB401", "#101316"),
     ("Am I locked in?", "st-grn", "#3FAE6A", "#101316"),
-    ("What if it breaks at night?", "st-oct", "#F07A1A", "#101316"),
     ("What if the builder cuts corners?", "st-tape", "#E6D9AE", "#101316"),
     ("Will it fit my project?", "st-blu", "#2462B0", "#fff"),
-    ("Mac or Linux?", "st-note", "#FFF08A", "#101316"),
 ]
 
 RULE_ICONS = {
@@ -640,15 +638,15 @@ def closer_html(floors, mark: str) -> str:
     return (
         '<section class="closer" aria-labelledby="closer-h"><div class="haz" role="presentation"></div><div class="cl">'
         f'<div class="clh">{mark}<div><span class="clk">The last beam</span>'
-        '<h2 id="closer-h">Top out your <em>first job.</em></h2>'
-        '<p class="cll">The page is built, floor by floor. Yours is next: one paste sets it up, then one line starts a job.</p></div></div>'
+        '<h2 id="closer-h">Top out your <em>first board.</em></h2>'
+        '<p class="cll">The page is built, floor by floor. Yours is next: one paste sets it up, then one goal runs your board.</p></div></div>'
         '<div class="cldo"><ol class="clsteps">'
         '<li><div class="clst"><span class="tn">1</span><b>Set it up</b><small>Claude Code, codex or agy</small></div>'
         + try_plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") +
         '<p>It asks only what it can&rsquo;t find, and it never overwrites or commits.</p></li>'
-        '<li><div class="clst"><span class="tn">2</span><b>Give it a goal</b><small>One job, by its opener</small></div>'
-        + try_plate("Then type, in a fresh session", ONE_GOAL) +
-        '<p>That line is your yes for the one job it names. Nothing merges without it.</p></li></ol></div>'
+        '<li><div class="clst"><span class="tn">2</span><b>Give it a goal</b><small>A whole board, toward one goal</small></div>'
+        + try_plate("Then type, in a fresh session", COMMISSION_START) +
+        '<p>It prints one grant line: your yes for the jobs its charter lists. Nothing merges without it.</p></li></ol></div>'
         '<div class="clside"><div class="clrepo">'
         f'<a class="gh" href="https://github.com/{esc(repo)}" rel="noopener" target="_blank"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="{GH_MARK}"/></svg>'
         f'<span><b>{esc(repo).replace("/", "/<wbr>")}</b><small>Open source on GitHub · MIT</small></span><i aria-hidden="true">&#8599;</i></a>'
@@ -4046,7 +4044,7 @@ FRONT_SUBS = [("#access", "Install"), ("#pillars", "Why Topping Out"), ("#route"
 
 FRONT = {
     "title": "Topping Out",
-    "description": "Go to bed with a ticket list, wake up to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: a foreman specs each ticket and the builder you choose codes it, or one master builder does both; another model family reviews it. Or one session, the Superintendent, runs a whole board toward a goal.",
+    "description": "Give it a goal for a whole board, and come back to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: one session, the Superintendent, runs every job toward the goal. On each job a foreman specs the ticket and the builder you choose codes it, or one master builder does both; another model family reviews it.",
     "board_kicker": "A software factory methodology",
     # the owner's pick (2026-11-26): "Get the proof." replaces "Hire a foreman." as the hi-vis line, since a master builder job has no foreman
     "headline": ["Stop babysitting agents.", "Get the proof."],
@@ -4063,10 +4061,10 @@ FRONT = {
     "subline": "You name what your product must do; it builds it job by job, floor by floor, until the board tops out. Every job starts fresh from files, so nothing drifts, a rival model family reads every plan and change, and nothing merges without evidence.",
     "shift_cmd": "/goal night shift: 3 jobs, auto-pick",
     # why Topping Out, in four pillars: (title, the one line, the proof as chips; a chip starting with "/" is a command, one ending in ":" a plain label).
-    # The sign each one is posted as is in SIGNS, same order: the night shift leads, as the rest of the page does.
+    # The sign each one is posted as is in SIGNS, same order: the Superintendent leads, as the rest of the page does.
     "pillars": [
-        ("Merged by morning", "One line before bed starts a night shift. Nothing merges without your yes: the goal is that yes, given up front.",
-         ["You type:", "/goal night shift: jobs 11, 12, 13"]),
+        ("One goal, every job", "Give it a goal for a whole board. One session runs every job toward it and merges each one, and stops only for the calls that are yours.",
+         ["You type:", "/f-commission <the goal>"]),
         ("Checked by a rival", "Three separate reviews before anything merges, one by a model from another company. A ledger proves every requirement.",
          ["1 Lens inspectors", "2 Rival model", "3 Greptile", "Ledger: all PASS"]),
         ("Any model builds", "Frontier, fast or cheap. One strong model plans and builds, or a foreman plans and checks every step while a builder codes.",
@@ -4074,17 +4072,17 @@ FRONT = {
         ("Nothing forgotten", "Every job starts a fresh session from files, not from a long chat. Lessons are checked against the repo, so nothing drifts.",
          ["Handover", "Quiz", "Logbook"]),
     ],
-    # the hero's night, one caption per step: (clock from, clock to, step, what happens), hours past midnight of the first day
+    # the hero's run, one caption per step: (clock from, clock to, step, what happens), hours past midnight of the first day
     "night_caps": [
-        (9, 17.5, "You plan", "get each ticket ready by day"),
-        (19, 22.5, "One line starts the shift", "/goal night shift: jobs 11, 12, 13"),
-        (23, 25.5, "Job 11", "built, inspected, merged"),
+        (9, 17.5, "You give it a goal", "/f-commission, then you read the charter"),
+        (19, 22.5, "One line grants it", "/goal commission: <charter> @ <commit>"),
+        (23, 25.5, "Job 11", "built, inspected, merged by the Superintendent"),
         (25.5, 27.5, "Job 12", "on top of job 11's merged code"),
-        (27.5, 29.5, "Job 13", "the shift ends when the list does"),
-        (30.5, 31.5, "One summary", "three jobs merged, waiting for you"),
+        (27.5, 29.5, "Job 13", "it stops only for the calls that are yours"),
+        (30.5, 31.5, "Your walk", "the whole goal, on the real product"),
     ],
-    "shift_lede": "The scene at the top of this page is the night. This is the morning after: the report that waits for you, and the rules that would have ended the shift early.",
-    # the line, in two parts (RULES.md, "A night shift"): the jobs it names, and the end state it names. Same jobs as the "Merged by morning" sign.
+    "shift_lede": "Without a commission, one line before bed runs a few jobs in a row. This is the report that waits in the morning, and the rules that would have ended the shift early.",
+    # the line, in two parts (RULES.md, "A night shift"): the jobs it names, and the end state it names.
     "shift_goal": [("j", "jobs 11, 12, 13", "Your yes, for these jobs and nothing else. Or let it pick: `3 jobs, auto-pick`."),
                    ("e", "until done or stopped", "Done means every job merged. Any stop in a job ends the shift.")],
     # the morning report: an example, labelled as one. The columns are the shift record's (skills/f-night-shift, section 3);
@@ -4243,11 +4241,6 @@ FRONT = {
          "Any agent that can read a file, run a shell and write a report can build. Every file the install added is listed in one receipt, so removing it is deleting those. Your job records, Logbook cards and board stay.",
          "`SETUP.md` section 9, \"Removing it\"; `README.md`, \"What it is not\"",
          ("Your repo", "repo.html")),
-        ("What if it breaks at night?",
-         "It repairs what goes red. What it can't repair ends the shift.",
-         "The same failure still red after two repair rounds, a security finding, or spend reaching your cap: any stop in a job ends the shift. It says why in one line, and waits for you.",
-         "`RULES.md`, \"An autonomous run\" and \"A night shift\"",
-         ("What ends the shift", "#shift")),
         ("What if the builder cuts corners?",
          "Its report is never taken on its word.",
          "The foreman checks the commits before it reads the report. Every requirement needs a PASS with evidence in the acceptance ledger, or the job does not close.",
@@ -4258,11 +4251,6 @@ FRONT = {
          "/f-setup writes a short profile of your project from what the repo has, and asks only what it can't find. It adds the skills and agents under .claude/, one foreman/ folder and a few scripts. A file you already have is kept.",
          "`SETUP.md` section 1",
          ("Your repo", "repo.html")),
-        ("Does it work on Mac or Linux?",
-         "Yes. It runs on Windows 11 and on Linux, and nothing in it needs Windows.",
-         "Every step runs on Windows 11, and jobs and night shifts run on an Ubuntu 24.04 server through Orca. The installer and checks are Node and Python, and the work orders are Bash.",
-         "`SETUP.md` sections 8b and 9",
-         ("Requirements", "requirements.html")),
     ],
     "install_lede": "My own setup, shared as it is. I can only support what I use.",
     "gaps": [
@@ -4620,6 +4608,7 @@ def try_plate(label: str, line: str, cls: str = "", alt: str = "") -> str:
 
 # A newcomer's first goal is one job (README, "Autonomous run"; RULES.md, "An autonomous run").
 ONE_GOAL = "/goal autonomous run: <opener path>, until done or stopped"
+COMMISSION_START = "/f-commission <the goal>"  # skills/f-commission/SKILL.md: the line that starts a commission
 
 
 def kit_rack() -> str:
@@ -4641,27 +4630,37 @@ RIVAL_HAT = _hat("#C38BD9", '<circle cx="35" cy="38" r="6" fill="#EFE3F5" stroke
 
 # Day and time are illustrative. Stop using history at the held merge. The last two
 # cards show one possible ending to the example, which is still in progress.
-# Seconds, phase, sheet on the desk, last merged job, date, clock, caption and detail.
+# Least seconds on screen (commission_holds() gives more when the caption needs it), phase, sheet on the desk,
+# last merged job, date, clock, caption, detail, and whose turn it is: yours, or the Superintendent's ("sup").
 COMMISSION_SCENES = [
     (4, "grant", "grant", "start", "02 Oct", "09:00", "You paste the grant line",
-     "You’ve reviewed the charter. The Superintendent can now run the board."),
+     "You’ve reviewed the charter. The Superintendent can now run the board.", "you"),
     (3.6, "plan", "basket", "03", "06 Oct", "11:00", "The Superintendent plans job 04",
-     "It picks a rehearsal level. The builder works from a checked plan."),
+     "It picks a rehearsal level. The builder works from a checked plan.", "sup"),
     (3.4, "review", "basket", "03", "07 Oct", "15:10", "Two inspections, then Greptile",
-     "One inspection comes from a different model family. Every job gets both."),
+     "One inspection comes from a different model family. Every job gets both.", "sup"),
     (2.4, "merge", "basket", "04", "08 Oct", "11:00", "The Superintendent merges job 04",
-     "All checks pass. The basket takes the first goal from 8 to 12."),
+     "All checks pass. The basket takes the first goal from 8 to 12.", "sup"),
     (4.6, "add", "order", "04", "08 Oct", "14:00", "It adds a job",
-     "Orders still reach packing late. The charter lets it add a job to trace the delay."),
+     "Orders still reach packing late. The charter lets it add a job to trace the delay.", "sup"),
     (6, "ask", "refund", "04", "09 Oct", "10:15", "Checkout carries on",
-     "Four refund checks wait for your answer. Work on payments continues."),
+     "Four refund checks wait for your answer. Work on payments continues.", "sup"),
     (7, "hold", "held", "04", "12 Oct", "14:02", "One merge waits for you",
-     "You decide which findings to fix now and which can wait."),
+     "You decide which findings to fix now and which can wait.", "you"),
     (3.8, "answer", "answer", "04", "Later", "09:10", "You give your answers",
-     "You set the refund rule. In this example you agree that both fixes can wait."),
+     "You set the refund rule. In this example you agree that both fixes can wait.", "you"),
     (6.2, "walk", "walk", "target", "Last day", "15:00", "All four goals met",
-     "You try the whole order on the real site, from finding a book to getting a refund."),
+     "You try the whole order on the real site, from finding a book to getting a refund.", "you"),
 ]
+
+# A caption is read like a subtitle: about 17 characters a second, after a second to take in the new sheet.
+COMMISSION_READ_RATE = 17
+
+
+def commission_holds() -> list:
+    """Seconds each scene stays up: long enough to read its caption, and never less than its drawing needs."""
+    return [max(least, round(1 + len(f"{title} {detail}") / COMMISSION_READ_RATE, 1))
+            for least, *_, title, detail, _ in COMMISSION_SCENES]
 
 
 def commission_example():
@@ -4669,7 +4668,7 @@ def commission_example():
     for name, facts in (
             ("skills/f-commission/SKILL.md", ("/f-commission <the goal, in one sentence>", "at most four questions",
                                               "/goal commission: <charter path> @ <commit>, until done or stopped")),
-            ("Superintendent-Playbook.md", ("**Status: experimental, opt-in.**", "**The owner pastes it.**",
+            ("Superintendent-Playbook.md", ("**Status: in use.**", "**The owner pastes it.**",
                                             "one session across compactions", "choose its rehearsal level",
                                             "site walk ──► plan ──► plan check ──► fresh Builder",
                                             "A job counts toward a goal only when it is merged",
@@ -4730,84 +4729,9 @@ def commission_scores(goals, through):
     return scores
 
 
-# The office window and the Superintendent are separate so a narrow crop can
-# keep the character at the desk without stretching the window or the hat.
-OFFICE_WINDOW = """<svg class="sw-window" viewBox="0 0 260 320" preserveAspectRatio="xMinYMin slice">
-<rect width="260" height="320" fill="#ADE0F6"/>
-<circle cx="37" cy="39" r="23" fill="#FFF6C5"/>
-<g fill="#FFFEF3" class="sw-clouds">
- <path d="M-25 85q3-14 19-13 9-21 29-8 12-6 22 5 17 0 22 16zm147-44q3-12 17-11 12-19 31-4 9-2 17 6 14-1 18 9z"/>
- <path d="M0 94h32m138-46h56" stroke="#FFFEF3" stroke-width="3"/>
-</g>
-<path d="M0 174v-53h9v-10h21v28h18v-11h27v11h105v-25h19v12h14V97h19v34h28v82H0" fill="#76B2C7"/>
-<path d="M0 145h48v52H0zm177-11h68v63h-68" fill="#FFF1CE"/>
-<path d="M0 133h48l12 15H0zm174-7h57l19 14h-92z" fill="#C76347"/>
-<path d="M5 155h9v14H5zm19 0h9v14h-9zm162-8h8v15h-8zm19 0h8v15h-8z" fill="#52778A"/>
-<path d="M-5 165q17-14 32 6 16-6 20 9h138q1-18 17-18 3-12 18-11 10-19 40-5v70H0Z" fill="#58996C"/>
-<path d="M0 180q17-10 23 5 21-4 22 15h134q14-21 33-15 0-17 27-16l19 36H0Z" fill="#8CC36A"/>
-<path d="M212 0h15v211h-15zM0 202h260v16H0" fill="#F8F3DE" stroke="#34464B" stroke-width="3"/>
-<path d="M231 0h29v320h-29zm-11 219h40v101h-40z" fill="#7C9597"/>
-<path d="M0 219h233v101H0" fill="#90ACA8"/>
-<path d="M0 2h90L0 164zM126 0h19l-40 69H86z" fill="#FFFEED" opacity=".27"/>
-</svg>"""
-
-SUPERINTENDENT_DESK = """<svg class="sw-person" viewBox="0 0 240 320" preserveAspectRatio="xMidYMax meet">
-<g stroke="#101316" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
- <path fill="#294965" d="M14 303l8-76q5-27 53-39l49-2q52 17 61 49l18 68z"/>
- <path fill="#EE9F66" d="M79 155h47v44l-20 21-34-24z"/>
- <path fill="#BD6849" stroke="none" d="M80 159h45v38q-27-3-45-21z"/>
- <path fill="#42729A" d="M72 181l35 33 21-28 15 13-16 32-19-14-18 15-31-40z"/>
- <path d="M109 218v77" fill="none"/>
- <path fill="#FFCA35" d="M65 187l-17 8q18 33 14 95h30l-3-55zm67 4 15 8 19 95h-32l-7-68z"/>
- <path stroke="none" fill="#FFFCE7" d="M53 195l8-3q17 45 18 93H68q4-43-15-90zm83 2 7 3 12 85h-10z"/>
- <g class="sw-face">
-  <path fill="#392923" d="M83 73q-56 5-44 51-12 14 4 27-3 19 17 19 7 15 22 3l15-21 31-66z"/>
-  <path fill="#F3AF79" d="M63 119Q56 74 119 82l36 12 2 34q3 11 0 23-4 39-41 31-25-3-38-27-17 9-24-9-8-26 13-20l8 6z"/>
-  <path stroke="none" fill="#D98358" d="M76 127l-3-22h80l1 14h-46l-12 14-3 13q1 21 24 33-27-4-38-29l-7 3z"/>
-  <path fill="#392923" d="M51 112l8 12q14-1 19 12l8-2 1-15q14 1 17-15z"/>
-  <path d="M60 138q6-7 12 5m31-16q6-6 14-3m18-1q7-4 13 1" fill="none"/>
-  <g class="sw-eyes" fill="#101316" stroke="none">
-   <ellipse cx="115" cy="138" rx="4" ry="6.7"/><ellipse cx="145" cy="136" rx="3.6" ry="6.4"/>
-   <path fill="#FFF" d="M114 134h2v3h-2zm30-2h2v3h-2z"/>
-  </g>
-  <path stroke-width="2.8" d="M122 158q10 9 22-1" fill="none"/>
-  <ellipse cx="101" cy="152" rx="6.5" ry="3.8" fill="#F2957A" opacity=".55" stroke="none"/>
-  <path stroke="#B86A47" stroke-width="2.4" d="M131 141q3 7-1 11q4 2 8-1" fill="none"/>
-  <path fill="#407FD7" d="M32 98Q30 46 92 42q57-4 68 47l22 10v10H30Z"/>
-  <path fill="#225395" stroke="none" d="M34 97q2-36 32-46-17 16-13 32l14 3 3 10z"/>
-  <path fill="#76B6F1" d="M82 42q1-6 22-5 11 2 19 55l-16 2q-8-47-25-52z"/>
-  <path fill="#FBB401" d="M133 57l5 8 10 1-6 8 2 10-10-4-9 5 1-10-8-7 10-2z" stroke-width="2.6"/>
-  <path stroke="#ACDEFF" stroke-width="4" d="M57 71q5-12 20-16" fill="none"/>
-  <path fill="#5FA5F4" d="M27 93l126-3 34 9v9l-159 2q-7-5-1-17z"/>
-  <path fill="#2764AA" stroke-width="2.4" d="M108 101l79-2v9l-79 1zM36 99h10v5H36zm20 0h10v5H56z"/>
- </g>
- <g transform="rotate(13 174 255)">
-  <rect x="131" y="200" width="93" height="117" fill="#8B5939"/>
-  <path fill="#FFF9DC" d="M139 209h76v98h-76z"/>
-  <path fill="#96ABAF" d="M156 215v-13h12a9 9 0 0 1 18 0h11v13z"/>
-  <path d="M177 200h.2" stroke-width="4"/>
-  <path d="M152 233h16m8 0h23m-24 13h20m-25 14h28m-46 14h47m-47 15h33" stroke-width="2.5" stroke="#78929B"/>
- </g>
- <path fill="#EDA36A" d="M207 248q12-9 15 2l-1 9q6 3-1 12 2 9-10 12l-12-2q-6-4 2-10-9-4 2-12-7-4 5-11Z"/>
- <path d="M202 259l10 1m-12 11 9 1" stroke-width="2.3"/>
- <g class="sw-write">
-  <path fill="#F3AF79" d="M58 254l57 11 16-19q13-9 26-4l11 15-5 14-15 7-25 9-64 4z"/>
-  <path fill="#FBB401" d="M112 218l9-6 50 41 6 12-13-3z"/>
-  <path d="M112 218l9-6-9-7-8 6z" fill="#DF654F"/>
-  <path d="M164 262l7-9 6 12z" fill="#FFE5B5" stroke-width="2"/>
-  <path d="M119 263l10-17q6-7 14-5l13 3q7 3 2 10l-14 2 7 4" fill="#F3AF79"/>
- </g>
- <path fill="#4879A6" d="M21 230q8-30 30-23 13 4 15 31l-4 49-46 2z"/>
- <path fill="#94C2DC" d="M15 242l54 4-2 18-54-4z"/>
- <path fill="#F3AF79" d="M19 261l44 3 2 30H18z"/>
- <path fill="#CA8C56" d="M-5 293h265v33H-5z"/>
- <path d="M-2 309h260" stroke="#76472E"/>
- <path d="M96 301h57m32 3h43M7 316h72" stroke-width="2.5" stroke="#F6C387"/>
- <path d="M-4 279h90v20H-4" fill="#BB5038"/>
- <path d="M-4 284h79v10H-4" stroke-width="2" fill="#FFEDB6"/>
- <path fill="#348679" d="M-3 263h70v16H-3"/>
- <path d="M9 269h31m12-5v13m6-13v13" stroke="#FFDF83" stroke-width="2.2"/>
-</g></svg>"""
+# The Superintendent is the owner's own mascot, the Kai badge (also on the About page and in the site footer),
+# on a dark desk panel. Whose turn it is shows in the caption ("Your turn"), so the badge itself stays still.
+SUPERINTENDENT_SIGN = '<img class="sw-person" src="assets/brand/kai-badge-320.png" alt="" width="320" height="320" decoding="async">'
 
 
 # At the walk the ticket opens into the shop the owner can try.
@@ -4854,9 +4778,15 @@ def commission_html() -> str:
                 f'<div><small>{esc(label)}</small><b>{esc(title)}</b></div></div>{body}</div>')
 
     you, sup = "you", "superintendent"
-    steps = "".join(f'<span style="--at:{delay}s">{label}</span>' for delay, label in
-                    ((.5, "Site walk"), (1.3, "Plan"), (2.1, "Plan check"), (3.2, "Build and test"),
-                     (4.5, "Both inspections"), (5.7, "Greptile 5/5")))
+    # The basket's sheet stays up through the plan and the review: four marks fall in the plan's time, two in the review's.
+    holds = commission_holds()
+    if {scene[-1] for scene in COMMISSION_SCENES} - {"you", "sup"}:
+        raise SystemExit('build_site: a Superintendent scene\'s turn is "you" or "sup"')
+    phases = [scene[1] for scene in COMMISSION_SCENES]
+    plan, review = holds[phases.index("plan")], holds[phases.index("review")]
+    marks = [.5 + i * (plan - 1.6) / 3 for i in range(4)] + [plan + .9 + i * (review - 2.4) for i in range(2)]
+    steps = "".join(f'<span style="--at:{delay:.2f}s">{label}</span>' for delay, label in
+                    zip(marks, ("Site walk", "Plan", "Plan check", "Build and test", "Both inspections", "Greptile 5/5")))
     sheets = (
         sheet("grant", you, "Your charter", "Shop launch",
               f'<code>{grant}</code><div class="sw-limits"><span>Spend cap <b>${budgets["extras"]["limit"]}</b></span>'
@@ -4880,13 +4810,16 @@ def commission_html() -> str:
     # Each reading has its own unit. Only the time falls as the shop improves.
     rows = "".join(f'<div class="sw-goal sw-met"><span>{esc(goal["name"])}</span><b>{label}</b>'
                    '<div><i></i></div></div>' for goal, (label, _) in zip(goals, scores["target"]))
-    _, _, _, _, day, clock, title, detail = COMMISSION_SCENES[-1]
-    return ('<section id="oj" class="sw" aria-labelledby="sw-title">'
+    *_, day, clock, title, detail, turn = COMMISSION_SCENES[-1]
+    count = len(COMMISSION_SCENES)
+    pips = '<i class="sw-done"></i>' * count
+    scenes = [(hold, *scene[1:]) for hold, scene in zip(holds, COMMISSION_SCENES)]
+    return (f'<section id="oj" class="sw" data-turn="{turn}" aria-labelledby="sw-title">'
             '<div class="sw-head"><h2 id="sw-title">Watch the Superintendent run a board</h2>'
             '<span>One session runs every job.</span>'
             '<button type="button" class="sw-play" hidden>Play</button></div>'
             '<div class="sw-show" aria-hidden="true">'
-            '<div class="sw-office"><div class="sw-desk">' + OFFICE_WINDOW + SUPERINTENDENT_DESK + '</div>'
+            '<div class="sw-office"><div class="sw-desk">' + SUPERINTENDENT_SIGN + '</div>'
             f'<div class="sw-pad">{sheets}</div>'
             '<div class="sw-board"><div class="sw-name">'
             '<svg viewBox="0 0 36 30" fill="#F6F5E9" stroke="#101316" stroke-width="2" stroke-linejoin="round">'
@@ -4896,16 +4829,17 @@ def commission_html() -> str:
             f'<b>{esc(shop)}</b><span>Goals</span></div>{rows}</div></div>'
             '<div class="sw-cap" aria-hidden="true">'
             f'<div class="sw-clock"><span>{day}</span><b>{clock}</b></div>'
-            f'<strong>{esc(title)}</strong><span>{esc(detail)}</span></div>'
-            '<div class="sw-track"><i></i></div></div>'
+            f'<small class="sw-turn"><span>Step {count} of {count}</span><b>Your turn</b></small>'
+            f'<strong>{esc(title)}</strong><span>{esc(detail)}</span>'
+            f'<div class="sw-pips">{pips}</div></div></div>'
             '<p class="sw-summary">Give <code>/f-commission</code> a goal, review the charter and paste the grant line. '
             'The Superintendent runs every job in one session. At Bramble Books it merges the basket after all checks pass, '
             'including two inspections and Greptile. It adds a job to trace a packing delay. While you decide how refunds work, '
             'checkout continues. Its merge waits for you to decide whether two fixes can wait. '
             'Once all four goals are met, you walk through a purchase and a refund on the real site.</p>'
-            '<div class="sw-foot"><span><b>Experimental</b> One possible run of the <a href="raw/commission-board.html">example board</a>.</span>'
-            '<a href="#shift">The night shift &darr;</a><a href="superintendent.html">How a commission works &rarr;</a></div></section>'
-            + COMMISSION_JS.replace("__SCENES__", json.dumps(COMMISSION_SCENES, separators=(",", ":")))
+            '<div class="sw-foot"><span><b>Example</b> One possible run of the <a href="raw/commission-board.html">example board</a>.</span>'
+            '<a href="superintendent.html">How a commission works &rarr;</a></div></section>'
+            + COMMISSION_JS.replace("__SCENES__", json.dumps(scenes, separators=(",", ":")))
             .replace("__SCORES__", json.dumps(scores, separators=(",", ":"))))
 
 
@@ -4917,12 +4851,16 @@ if(!root||!window.IntersectionObserver)return;
 var scenes=__SCENES__,scores=__SCORES__,reduce=matchMedia("(prefers-reduced-motion: reduce)");
 var button=root.querySelector(".sw-play"),papers=root.querySelectorAll(".sw-paper"),goals=root.querySelectorAll(".sw-goal");
 var caption=root.querySelectorAll(".sw-clock span,.sw-clock b,.sw-cap>strong,.sw-cap>span");
+var step=root.querySelector(".sw-turn span"),pips=root.querySelectorAll(".sw-pips i");
 var index=0,remaining=0,until=0,timer=0,visible=false,playing=false;
 function draw(){
  var scene=scenes[index],readings=scores[scene[3]];
  remaining=scene[0]*1000;
  root.dataset.phase=scene[1];
- root.style.setProperty("--progress",(index+1)/scenes.length);
+ root.dataset.turn=scene[8];
+ root.style.setProperty("--hold",scene[0]+"s");
+ step.textContent="Step "+(index+1)+" of "+scenes.length;
+ pips.forEach(function(p,i){p.className=i<index?"sw-done":i===index?"sw-now":""});
  papers.forEach(function(p){p.classList.toggle("sw-current",p.classList.contains("sw-"+scene[2]))});
  caption.forEach(function(el,i){el.textContent=scene[i+4]});
  goals.forEach(function(el,i){
@@ -5286,8 +5224,8 @@ def crew_switch(label: str, key: str, opts) -> str:
                       for n, (v, t) in enumerate(opts)) + '</div>')
 
 
-YES_SWITCH_HTML = ('<p class="y-up">One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, '
-                   'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it names. Any stop ends the run and waits for you. <code>/goal commission</code> does the same for a whole board, inside a charter you approved: a stop holds that line of work and asks you.</p>'
+YES_SWITCH_HTML = ('<p class="y-up">One line, <code>/goal commission</code> for a whole board inside a charter you approved, '
+                   'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it lists: a stop holds that line of work and asks you. Without a commission, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several does the same, and any stop ends the run and waits for you.</p>'
                    '<p class="y-lv">You stay. At every <span class="ry ry-g lv"><i aria-hidden="true"></i></span> mark it stops and waits for your word: go, open the PR, merge.</p>')
 
 # The seats on the first tab, one card a role: (icon, hat colour, name, line, does, never heading, never, OUT docket or None, the link's words).
@@ -6108,8 +6046,8 @@ body{overflow:hidden}
 """
 
 FRONT_CSS = r"""
-/* The Superintendent's desk. The outer sheet and the goals follow the reader's
-   theme. Daylight, the job tickets and the blue hat stay in the office. */
+/* The Superintendent's site office, as one sign: the pictogram panel, then the docket and the goals bolted to the
+   same drawing board. The outer sheet and the goals follow the reader's theme; the sign and the tickets keep theirs. */
 .sw{padding:24px 28px 20px;border-bottom:3px solid var(--ink);container-type:inline-size;
  --mono:"Martian Mono",ui-monospace,monospace;--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
  --gold:#FBB401;--pen:#101316;--pass:#19623E;--wall:#D6E4DC;--meter:#3472BE;--done:#248452}
@@ -6128,21 +6066,20 @@ FRONT_CSS = r"""
 .sw-play[aria-label^="Pause"]::before{height:12px;width:3px;border:solid currentColor;border-width:0 4px}
 .sw-play:hover{background:var(--gold);color:var(--pen)}.sw-play:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .sw-show{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--gold);background:var(--panel)}
-.sw-office{display:grid;grid-template-columns:25fr 37fr 34fr;gap:2.35%;align-items:center;padding-right:2.35%;overflow:hidden;
- background:linear-gradient(124deg,#FFFBE43D 32%,transparent 32% 36%,#FFFBE43D 36% 41%,transparent 41%),
- linear-gradient(#1D414817 1px,transparent 1px) 0 0/19px 19px,linear-gradient(90deg,#1D414817 1px,transparent 1px) 0 0/19px 19px,var(--wall)}
-.sw-desk{position:relative;align-self:stretch;min-height:clamp(296px,33.5cqw,325px)}
-.sw-window{position:absolute;width:100%;height:100%;border-right:3px solid var(--pen)}
-.sw-person{position:absolute;bottom:0;left:-2%;width:108%;max-height:100%}
+.sw-office{display:grid;grid-template-columns:25fr 37fr 34fr;gap:2.35%;align-items:stretch;padding-right:2.35%;overflow:hidden;
+ background:linear-gradient(#1D41481F 1px,transparent 1px) 0 0/95px 95px,linear-gradient(90deg,#1D41481F 1px,transparent 1px) 0 0/95px 95px,
+ linear-gradient(#1D414812 1px,transparent 1px) 0 0/19px 19px,linear-gradient(90deg,#1D414812 1px,transparent 1px) 0 0/19px 19px,var(--wall)}
+.sw-desk{position:relative;align-self:stretch;min-height:clamp(296px,33.5cqw,325px);background:#101316;border-right:3px solid var(--pen)}
+.sw-person{position:absolute;top:50%;left:7%;width:86%;height:auto;transform:translateY(-50%)}
 
-/* A stack of dockets on a clip. All the sheets share a footprint. */
-.sw-pad{position:relative;display:grid;margin:26px 0 22px;padding:8px;background:#AD7547;border:2px solid var(--pen);box-shadow:5px 5px 0 #10131660;
- color:var(--pen);container-type:inline-size}
-.sw-pad::after{content:"";position:absolute;top:-10px;left:36%;width:28%;height:17px;border:2px solid var(--pen);
- background:linear-gradient(#D6E2E1 50%,#97A9B0 50%);box-shadow:0 2px 0 #10131680}
+/* A stack of dockets bolted to the board, like the goals beside them. All the sheets share a footprint. */
+.sw-pad{position:relative;display:grid;margin:24px 0;color:var(--pen);container-type:inline-size}
+.sw-pad::before,.sw-pad::after,.sw-board::before,.sw-board::after{content:"";position:absolute;z-index:2;top:6px;width:8px;height:8px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,#fff 0 1px,#C9CFC7 1.5px);border:2px solid var(--pen)}
+.sw-pad::before,.sw-board::before{left:6px}.sw-pad::after,.sw-board::after{right:6px}
 .sw-paper{position:relative;grid-area:1/1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:9px;
- min-height:clamp(230px,78cqw,254px);padding:14px clamp(12px,5cqw,20px);background:#FFFCF1;
- border:2px solid var(--pen);box-shadow:2px 3px 0 #69503C;font-size:clamp(13px,5cqw,16px);line-height:1.32}
+ min-height:clamp(230px,78cqw,254px);padding:16px clamp(12px,5cqw,20px) 14px;background:#FFFCF1;
+ border:3px solid var(--pen);box-shadow:5px 6px 0 #1013165C;font-size:clamp(13px,5cqw,16px);line-height:1.32}
 .sw-paper:not(.sw-current){visibility:hidden}
 .sw-paperhead{display:flex;gap:10px;align-items:center;border-bottom:2px dashed #9C9F95;padding-bottom:8px}
 .sw-paperhead .ri{width:clamp(38px,16cqw,52px);height:auto;flex:none}
@@ -6167,13 +6104,9 @@ FRONT_CSS = r"""
 .sw-time b{font-size:clamp(28px,12cqw,40px);margin-top:4px;white-space:nowrap;text-transform:none}
 .sw-time span+span{color:#24578E;order:2}
 .sw-time::before{content:"";order:1;width:25%;height:14px;background:#24578E;clip-path:polygon(0 40%,80% 40%,80% 0,100% 50%,80% 100%,80% 60%,0 60%)}
-.sw-refund{background:#FFF1B6}
-.sw-refund .sw-paperhead,.sw-held .sw-paperhead{background:var(--gold);padding:4px 9px;border:2px solid var(--pen)}
-.sw-refund small,.sw-held small{color:inherit}
-.sw-meanwhile{padding:8px 10px;background:#FFFDF5;border:2px solid var(--pen);letter-spacing:0}
+.sw-meanwhile{padding:10px 12px;background:#E4EDF3;border-left:4px solid #3676C2;letter-spacing:0}
 .sw-meanwhile i{display:block;position:relative;height:7px;background:#CCD7DA;margin-top:6px}
 .sw-meanwhile i::after{content:"";display:block;width:100%;height:100%;background:#2866A5;transform:scaleX(.88);transform-origin:left}
-.sw-held .sw-paperhead{background:#FFD4BF}
 .sw-findings{font-size:.94em;gap:9px}
 .sw-held .sw-findings span::before{width:6px;height:6px;background:#A63021;border:none}
 .sw-held .sw-stamp,.sw-answer .sw-stamp{position:static;align-self:center;transform:rotate(-4deg);font-size:clamp(21px,8cqw,26px)}
@@ -6199,7 +6132,7 @@ FRONT_CSS = r"""
 }
 
 /* Four fixed measures, drawn over the same board throughout the commission. */
-.sw-board{padding:0 16px 8px;border:3px solid var(--pen);background:var(--panel);box-shadow:4px 5px 0 #10131660}
+.sw-board{position:relative;margin:24px 0;padding:12px 16px 8px;border:3px solid var(--pen);background:var(--panel);box-shadow:5px 6px 0 #1013165C}
 .sw-name{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid currentColor}
 .sw-name svg{width:32px;flex:none}
 .sw-name b{font:800 clamp(21px,2.9cqw,28px)/1 var(--display);text-transform:uppercase}
@@ -6213,15 +6146,19 @@ FRONT_CSS = r"""
 .sw-met b::before{content:"";display:inline-block;width:.68em;height:.38em;border:solid var(--done);border-width:0 0 2.5px 2.5px;
  transform:translateY(-.21em) rotate(-45deg);margin-right:.48em}
 .sw-cap{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:5px 18px;
- border-top:3px solid var(--pen);min-height:98px;padding:12px 20px}
-.sw-clock{display:grid;align-content:center;text-align:center;gap:6px;grid-row:1/3;
+ border-top:3px solid var(--pen);min-height:129px;padding:12px 20px}
+.sw-clock{display:grid;align-content:center;text-align:center;gap:6px;grid-row:1/4;
  font:700 19px/1 var(--mono);color:var(--gold);background:var(--pen);padding:11px 12px;border:1px solid var(--line)}
 .sw-clock span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#FAFAF2}
 .sw-cap strong{align-self:end;font:800 clamp(24px,3.2cqw,31px)/1.07 var(--display);text-transform:uppercase}
 .sw-cap>span{align-self:start;color:var(--ink-2);font-size:clamp(14px,1.72cqw,16px);font-weight:500;line-height:1.35;text-wrap:pretty}
-.sw-track{display:none;background:var(--line);height:5px}
-.sw-live .sw-track{display:block}
-.sw-track i{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(var(--progress));background:var(--gold)}
+/* Where the run is, and which steps wait for you. The step that is up fills while it holds. */
+.sw-turn{display:flex;align-items:center;gap:10px;min-height:19px;font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.sw-turn b{padding:4px 7px 3px;background:var(--gold);color:var(--pen)}
+.sw[data-turn="sup"] .sw-turn b{visibility:hidden}
+.sw-pips{grid-column:1/-1;display:flex;gap:4px;margin-top:7px}
+.sw-pips i{position:relative;flex:1;height:6px;background:var(--line)}
+.sw-pips .sw-done,.sw-pips .sw-now,.sw-pips .sw-now::after{background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--pen)}
 .sw-summary,.sw-foot{margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
 .sw-live .sw-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sw-foot{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
@@ -6229,12 +6166,11 @@ FRONT_CSS = r"""
 .sw-foot b{font:700 10.5px/1.35 var(--mono);letter-spacing:.04em;text-transform:uppercase;margin-right:8px;color:var(--brand)}
 .sw-foot a{color:var(--ink);text-decoration-color:var(--brand);text-underline-offset:3px;white-space:nowrap}
 
-/* Nothing moves in the printed last frame or while the scene is out of sight. */
+/* Nothing moves in the printed last frame or while the scene is out of sight. The Superintendent writes while the
+   work is its own, and sits up when a step waits for you. */
 @media (prefers-reduced-motion:no-preference){
- .sw-live .sw-clouds{animation:sw-drift 16s linear alternate infinite}
- .sw-live .sw-face{animation:sw-nod 5s ease-in-out infinite;transform-origin:105px 175px}
- .sw-live .sw-eyes{animation:sw-blink 4.1s infinite;transform-origin:0 137px}
- .sw-live .sw-write{animation:sw-pencil 2.9s ease-in-out infinite;transform-origin:66px 270px}
+ .sw-live .sw-pips .sw-now{background:var(--line);box-shadow:none}
+ .sw-live .sw-pips .sw-now::after{content:"";position:absolute;inset:0;transform-origin:left;animation:sw-fill var(--hold) linear both}
  .sw-live .sw-paper{animation:sw-slide .42s cubic-bezier(.16,.76,.35,1) both}
  .sw-live .sw-refund,.sw-live .sw-held{animation:sw-deliver .55s cubic-bezier(.15,.83,.3,1) both}
  .sw-live .sw-grant code{animation:sw-paste .65s .32s both}
@@ -6248,10 +6184,7 @@ FRONT_CSS = r"""
  .sw-paper:not(.sw-current),.sw-paper:not(.sw-current) *,.sw-paper:not(.sw-current) *::after{animation:none!important}
  .sw:not(.sw-running) *,.sw:not(.sw-running) *::after{animation-play-state:paused!important}
 }
-@keyframes sw-drift{to{transform:translateX(42px)}}
-@keyframes sw-nod{0%,52%,100%{transform:rotate(0)}16%,36%{transform:rotate(6deg)}}
-@keyframes sw-blink{0%,56%,60%,100%{transform:scaleY(1)}58%{transform:scaleY(.08)}}
-@keyframes sw-pencil{15%,35%{transform:rotate(-5deg)}25%,46%{transform:rotate(-1deg) translateX(3px)}65%,84%{transform:rotate(4deg) translateX(-6px)}}
+@keyframes sw-fill{from{transform:scaleX(0)}}
 @keyframes sw-slide{from{transform:translateY(-10px) rotate(2deg)}}
 @keyframes sw-deliver{from{transform:translateX(-20%) rotate(-5deg)}}
 @keyframes sw-paste{0%{opacity:0}25%,72%{opacity:1;box-shadow:0 0 0 3px var(--gold)}}
@@ -6268,21 +6201,22 @@ FRONT_CSS = r"""
  .sw-head h2{font-size:clamp(26px,5.1cqw,34px)}
  .sw-head span{grid-row:2;grid-column:1/-1}
  .sw-play{grid-column:2;grid-row:1}
- .sw-cap{min-height:110px}
- .sw-board{padding:0 10px 8px}.sw-name{gap:7px}.sw-name svg{width:26px}
+ .sw-cap{min-height:123px}
+ .sw-board{padding:12px 10px 8px}.sw-name{gap:7px}.sw-name svg{width:26px}
  .sw-goal{padding:11px 0}
 }
 @container (max-width:719px){
  .sw-office{grid-template-columns:36fr 64fr;padding-right:4%;gap:0 4%}
- .sw-board{grid-column:1/-1;margin-right:-4.17%;border-width:3px 0 0;box-shadow:none;background:var(--ground);
+ .sw-board::before,.sw-board::after{display:none}
+ .sw-board{grid-column:1/-1;margin:0 -4.17% 0 0;border-width:3px 0 0;box-shadow:none;background:var(--ground);
   display:grid;grid-template-columns:1fr 1fr;gap:0 5%;padding:0 4% 8px}
  .sw-name{grid-column:1/-1;border-bottom:1px solid var(--line);padding:8px 0}.sw-name svg{width:25px}
  .sw-goal{padding:9px 0;gap:6px}
  .sw-goal span{font-size:clamp(12.5px,2.95cqw,15px)}
  .sw-pad{margin:23px 0 18px}
  .sw-desk{min-height:286px}
- .sw-person{width:118%;left:-10%}
- .sw-cap{gap:5px 12px;padding:12px 4%;min-height:119px}
+ .sw-person{width:100%;left:0}
+ .sw-cap{gap:5px 12px;padding:12px 4%;min-height:140px}
  .sw-cap strong{font-size:clamp(21px,4.7cqw,26px)}
  .sw-clock{font-size:16px;padding:9px 8px}.sw-clock span{font-size:10px}
  .sw-foot{gap:8px 14px}.sw-foot span{width:100%}
@@ -6296,24 +6230,25 @@ FRONT_CSS = r"""
  .sw-office{grid-template-columns:31fr 66fr;gap:0 3%}
  .sw-pad{padding:5px;margin:19px 0 14px}
  .sw-desk{min-height:269px}
- .sw-person{width:158%;left:-31%}
+ .sw-person{width:92%;left:4%}
  .sw-goal{display:flex;flex-direction:column;align-items:stretch;gap:4px}
  .sw-goal b{font-size:12px}
  .sw-goal>div{height:6px}
  .sw-name{padding:6px 0}
- .sw-cap{min-height:145px;gap:8px 12px}
+ .sw-cap{min-height:169px;gap:8px 12px}
+ .sw-pips{margin-top:2px}
  .sw-cap strong{align-self:center;text-wrap:balance;font-size:clamp(21px,5.7cqw,25px)}
  .sw-cap>span{grid-column:1/-1;font-size:14px}
- .sw-clock{grid-row:auto}
+ .sw-clock{grid-row:1/3}
  .sw-summary,.sw-foot{font-size:13px}
  .sw-foot b{display:block;margin-bottom:4px}
 }
 @container (max-width:339px){
  .sw-head h2{font-size:7.1cqw}
  .sw-office{grid-template-columns:29fr 68fr}
- .sw-person{width:169%;left:-35%}
+ .sw-person{width:94%;left:3%}
  .sw-goal span{font-size:3.75cqw}
- .sw-cap{min-height:150px}.sw-cap strong{font-size:6.25cqw}
+ .sw-cap{min-height:182px}.sw-cap strong{font-size:6.25cqw}
  .sw-foot{font-size:12px}
 }
 
@@ -6963,6 +6898,7 @@ FRONT_CSS = r"""
 .office:not(.js) .door,.office:not(.js) .stks,.office:not(.js) .answers,.office:not(.js) .step{display:none}.office:not(.js) .plate-so{top:34px}
 @media (max-width:1040px){.office{grid-template-columns:1fr;border-bottom:0}.cabin{border-right:0;min-height:0;height:92px}
  .door,.stks,.answers,.cabin .step{display:none}.plate-so{top:34px}}
+@media (min-width:1041px){.office.js+.qlog{display:none}}
 .report{border:2px solid var(--ink);background:var(--panel)}
 .report .rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 16px;background:#101316;color:#FBB401;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 .qlog{border:3px solid var(--ink);border-top:0;background:var(--panel)}
@@ -9531,7 +9467,7 @@ class Site:
             f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_COVERS)}</ul></div>'
             '<div class="rvgn"><h5><span class="ry ry-w"><i aria-hidden="true"></i></span>It never covers</h5>'
             f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_NEVER)}</ul></div></div>'
-            '<p class="rvnote">Only three goals give a yes up front: <code>/goal autonomous run</code> for one job, <code>/goal night shift</code> for several, and <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board. '
+            '<p class="rvnote">Only three goals give a yes up front: <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board; <code>/goal autonomous run</code> for one job; and <code>/goal night shift</code> for several. '
             'Any other standing goal grants nothing. Every check still runs, and any stop ends a run or a night shift and waits for you; under a commission it holds that line of work. '
             '<a href="index.html#shift">The night shift &rarr;</a></p></div>'
             '</section></div></div>')
@@ -9546,8 +9482,8 @@ class Site:
                 '<p class="c-mb">One session plans each job and builds it. Every review is still done by someone else. '
                 '<a href="playbooks.html#master-builder">Its steps &rarr;</a></p></div>'
                 '<div class="ropt">' + switch("Your yes", "yes", [("up", "Up front"), ("lv", "Live")])
-                + '<p class="y-up">One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, '
-                'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it names. Any stop ends the run and waits for you. <code>/goal commission</code> does the same for a whole board, inside a charter you approved: a stop holds that line of work and asks you.</p>'
+                + '<p class="y-up">One line, <code>/goal commission</code> for a whole board inside a charter you approved, '
+                'is your yes at every <span class="ry ry-g up"><i aria-hidden="true"></i></span> mark, for the jobs it lists: a stop holds that line of work and asks you. Without a commission, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several does the same, and any stop ends the run and waits for you.</p>'
                 '<p class="y-lv">You stay. At every <span class="ry ry-g lv"><i aria-hidden="true"></i></span> mark it stops and waits for your word: go, open the PR, merge.</p></div></div>'
                 f'<div class="tabs" role="tablist" aria-label="Stages">{tabb("overview", "The whole picture", f"All {len(steps)} steps", "route", True)}'
                 f'{tabb("once", "Once per head", stages[0][2], "plan", False)}{flow}'
@@ -9645,8 +9581,8 @@ class Site:
                       '<li><span class="sn" aria-hidden="true">2</span><div><h4>Start the job, and watch it</h4>'
                       '<p>Paste the job&rsquo;s opener into a fresh session: the short file a job starts from, which setup points you to. It checks the job, then waits for your go. '
                       'You give each word as it runs: <b>go</b>, <b>open the PR</b>, <b>merge</b>.</p>'
-                      '<p>Once you trust it, one line runs a job to the merge without you, or a list of jobs overnight. Running without you needs Orca.</p>'
-                      '<p>Once you have a board, you can hand all of it over: <a href="superintendent.html">the Superintendent</a> runs every job toward one goal, and stops only for your calls.</p></div>'
+                      '<p>Once you trust it and have a board, hand all of it over: <code>/f-commission &lt;the goal&gt;</code>. <a href="superintendent.html">The Superintendent</a> runs every job toward that goal, merges each one, and stops only for your calls.</p>'
+                      '<p>For one job without you, one line runs it to the merge; a few in a row is a night shift. Those two need Orca.</p></div>'
                       '<div class="art">' + try_plate("Paste into a fresh session", "<the job's opener>", "go",
                                                       alt=f'<div class="talt"><span>Once you trust it: one job, without you</span><q>{esc(ONE_GOAL)}</q></div>'
                                                           f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') + '</div></li>'
@@ -10428,7 +10364,7 @@ class Site:
         foot = ('<div class="cfoot"><section class="cruns"><h2>Needs</h2>'
                 f'<ul class="os"><li>{brand_mark("claude", "#D97757")}Claude Code</li><li>{brand_mark("openai", "")}Codex</li><li>{brand_mark("gemini", "#4285F4")}agy</li></ul>'
                 '<p><b>A board, and the Superintendent in one of these tools</b>, the three its hooks are written for; another tool works by hand. The hooks install with the charter. The builder and the inspectors are the ones every job uses.</p>'
-                '<p>It is marked experimental: the Playbook says what hasn&rsquo;t been practised yet.</p></section>'
+                '<p>It is in use: the Playbook says what it has run, and what isn&rsquo;t measured yet.</p></section>'
                 '<section class="cmore"><h2>The source</h2><p>This sheet follows the Superintendent&rsquo;s Playbook, the commission in the rules, and the hooks&rsquo; README.</p>'
                 f'<a href="{esc(src_url)}">Read the Superintendent&rsquo;s Playbook &#8599;</a></section></div>')
         body = (f'<main class="cl su" id="superintendent"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("superintendent.html")} · The Superintendent</span>'
@@ -10563,7 +10499,7 @@ class Site:
                     f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_COVERS)}</ul></div>'
                     '<div class="rvgn"><h5><span class="ry ry-w"><i aria-hidden="true"></i></span>It never covers</h5>'
                     f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in ROUTE_NEVER)}</ul></div></div>'
-                    '<p class="rvnote">Only three goals give a yes up front: <code>/goal autonomous run</code> for one job, <code>/goal night shift</code> for several, and <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board. '
+                    '<p class="rvnote">Only three goals give a yes up front: <code>/goal commission</code> for a whole board inside a charter you approved (<a href="superintendent.html">the Superintendent</a>), which also covers starting each next job and adding or splitting jobs on that board; <code>/goal autonomous run</code> for one job; and <code>/goal night shift</code> for several. '
                     'Any other standing goal grants nothing. Every check still runs, and any stop ends a run or a night shift and waits for you; under a commission it holds that line of work.</p>')
 
         def reads(author):
@@ -11567,8 +11503,8 @@ class Site:
                    f'<div class="bh">{self.mark}<div><div class="kick">{esc(F["board_kicker"])}</div>'
                    f'<h1 id="h">{"".join(f"<span>{esc(x)}</span>" for x in F["headline"])}</h1><p class="sub">{esc(F["subline"])}</p><div class="tobtns"><a class="toinst tonew" href="start.html">New here? Start here &rarr;</a><a class="toinst" href="#install">Install &darr;</a>'
                    f'<a class="toinst togh" href="https://github.com/{INSTALL["repo"]}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{BRAND_MARKS["github"]}" fill="currentColor"/></svg>View on GitHub &#8599;</a></div><a class="toplain" href="plain.html">Rather read it plain? The whole method on one page &rarr;</a></div>'
-                   '<div class="jhw"><div class="jh" id="jh" role="img" aria-label="One night on site: by day you plan the floors; in the evening one line starts the shift; through the night a crane builds one floor per job, an inspection rejects a bad block and it is replaced, and each floor is merged; at dawn the tower is topped out with a flag"></div>'
-                   '<div class="jcap" id="jcap" aria-hidden="true"><b class="clk">09:00</b><span class="cap"><b>You plan</b> get each ticket ready by day</span>'
+                   '<div class="jhw"><div class="jh" id="jh" role="img" aria-label="One commission on site: by day you give it a goal; in the evening one line grants it; through the night a crane builds one floor per job, an inspection rejects a bad block and it is replaced, and each floor is merged; at dawn the tower is topped out with a flag, ready for your walk"></div>'
+                   '<div class="jcap" id="jcap" aria-hidden="true"><b class="clk">09:00</b><span class="cap"><b>You give it a goal</b> /f-commission, then you read the charter</span>'
                    '<span class="pips"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>'
                    '</div></div>'
                    f'{commission_html()}{receipt_html()}'
@@ -11578,10 +11514,10 @@ class Site:
                    + plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") +
                    '<div class="tcap"><p>It installs what&rsquo;s missing, profiles your repo and asks only what it can&rsquo;t find. It never overwrites or commits.</p></div></li>'
                    '<li><span class="tn">2</span><span class="tt">Give it a goal</span>'
-                   + plate("Then type, in a fresh session", one_goal, alt=f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') +
-                   '<div class="tcap"><p>That line is your yes for the one job it names, from the start to the merge. The opener is the short file a job starts from. '
-                   'No ticket yet? <code>/f-survey</code> turns an idea into one.</p>'
-                   '<p>Or, once you have a board, all of it toward one goal: <code>/f-commission &lt;the goal&gt;</code>. <a href="superintendent.html">The Superintendent</a> runs every job, merges each one itself, and stops only for the calls that are yours.</p></div></li></ol>'
+                   + plate("Then type, in a fresh session", COMMISSION_START, alt=f'<div class="talt"><span>Or one job, by its opener</span><q>{esc(one_goal)}</q></div>') +
+                   '<div class="tcap"><p>It drafts the charter from your records, asks you at most four questions and prints one grant line. Pasted, that line is your yes for the jobs the charter lists, and nothing else. '
+                   '<a href="superintendent.html">The Superintendent</a> runs every job, merges each one itself, and stops only for the calls that are yours.</p>'
+                   '<p>No board yet? <code>/f-survey</code> starts from an idea, and the <a href="#route">order of works</a> turns it into one. A few jobs without a commission: <code>/goal night shift</code>.</p></div></li></ol>'
                    f'<div class="tfoot"><div class="krack" aria-label="What you need">{kit_rack()}</div>'
                    '<p class="tlinks"><a class="kneed" href="requirements.html">What you need &rarr;</a>'
                    f'<a class="kgh" href="https://github.com/{esc(repo)}" rel="noopener" target="_blank">{brand_mark("github", "")}<span>github.com/{esc(repo)}&nbsp;&#8599;</span></a><small>Open source, MIT</small></p></div></div></div>'
@@ -11696,7 +11632,7 @@ class Site:
             + '<p class="ordfb">The foreman plans, writes each work order and checks every change. It never writes product code. The builder builds.</p>'
             '<p class="ordmb">One session plans the job and builds it. Every review is still done by someone else.</p></div>'
             '<div class="ordopt">' + osw("Your yes", "yes", [("up", "Up front"), ("lv", "Live")])
-            + '<p class="ordup"><i aria-hidden="true"></i>One line, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several, is your yes at every mark, for the jobs it names. Any stop ends the run and waits for you. <code>/goal commission</code> does the same for a whole board, inside a charter you approved: a stop holds that line of work and asks you.</p>'
+            + '<p class="ordup"><i aria-hidden="true"></i>One line, <code>/goal commission</code> for a whole board inside a charter you approved, is your yes at every mark, for the jobs it lists: a stop holds that line of work and asks you. Without a commission, <code>/goal autonomous run</code> for a job or <code>/goal night shift</code> for several does the same, and any stop ends the run and waits for you.</p>'
             '<p class="ordlv"><i aria-hidden="true"></i>You stay. At every mark it stops and waits for your word: go, open the PR, merge.</p></div></div>'
             f'<div class="ordloop"><ol class="ordl">{"".join(loop)}</ol>{chevs}'
             '<span class="ordret">Next ticket: a fresh session, started from files</span></div></div>'
@@ -11718,13 +11654,14 @@ class Site:
         out.append(sec(3, "shift", "The night shift", F["shift_lede"]) + shift_html() + "</section>")
 
         # 04 nothing is lost: what one session hands the next
-        out.append(sec(4, "lost", "Nothing is lost", F["lost_lede"]) + memmap_html()
-                   + '<a class="treelink" href="logbook.html">The Logbook in full: the cards, their life, the tools, the files &rarr;</a>'
-                   + MEMORY_JS.replace("__TOUR__", json.dumps(MEMORY_TOUR)) + CALLOUT_JS + '</section>')
+        # the drawing itself lives on the Logbook sheet; the front page points to it rather than repeating it
+        out.append(sec(4, "lost", "Nothing is lost", F["lost_lede"])
+                   + '<a class="treelink" href="logbook.html">Follow one lesson, from the job that learns it to a firm rule: the Logbook sheet &rarr;</a></section>')
 
 
         # 05 the skeptic: the questions as signs on the site office door with one answer on the notice beside it (wide, with JS),
-        # and the query log under it: every question with its answer in one line, the proof and source one click in (all widths, no JS needed)
+        # and the query log under it: every question with its answer in one line, the proof and source one click in (narrow screens and no JS;
+        # hidden on a wide screen once the office shows the same answers)
         assert len(STICKERS) == len(F["skeptic"]), "build_site: one sticker per skeptic query"
         nq = len(F["skeptic"])
         def see(lk):

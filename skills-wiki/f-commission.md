@@ -19,7 +19,7 @@ Start a commission: one Superintendent runs the rest of a board toward a goal yo
 
 **On site:** Between jobs, when a board has two or more jobs toward one outcome you can measure: [[f-signoff]]'s card offers it as option D, and [[f-schedule]] names it once a board is cut.
 
-It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. Experimental: `Superintendent-Playbook.md`.
+It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. The role: `Superintendent-Playbook.md`.
 
 **When to use it:** When you want one session to run the rest of a board toward one goal, merging each job, and to hear from it only at check-ins.
 

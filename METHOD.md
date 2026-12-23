@@ -501,7 +501,7 @@ A job's lessons shouldn't live only in its records. The **Logbook** (`foreman/lo
 
 ## 15 · The Superintendent: a commission of jobs
 
-**Experimental, opt-in.** A **commission** is a goal the owner wants, reached through a set of jobs that one session, the **Superintendent**, runs for them: it picks and orders the jobs, is the foreman on each (every rule of §1 to §10 applies), and merges each one after every gate, exam, inspection and review. The owner keeps the goal and its measure, the budgets, product decisions, the acts the commission's table keeps, and the final walk. The whole of it is in `Superintendent-Playbook.md`; the grant is in `RULES.md`, "A commission".
+A **commission** is a goal the owner wants, reached through a set of jobs that one session, the **Superintendent**, runs for them: it picks and orders the jobs, is the foreman on each (every rule of §1 to §10 applies), and merges each one after every gate, exam, inspection and review. The owner keeps the goal and its measure, the budgets, product decisions, the acts the commission's table keeps, and the final walk. The whole of it is in `Superintendent-Playbook.md`; the grant is in `RULES.md`, "A commission".
 
 1. **Start it:** `/f-commission <the goal>` drafts the charter from the records, asks at most four questions, commits it and prints the grant line with the charter's commit. The owner pastes it: `/goal commission: <charter> @ <commit>, until done or stopped`.
 2. **It is offered** wherever the owner chooses how work runs: option D on the job-close card (`/f-signoff`), a next head shaped "commission" at a topping out (§11b), and after `/f-schedule` cuts a board.
