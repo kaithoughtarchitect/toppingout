@@ -75,7 +75,7 @@ SKILLS = {
                  [], [], []),
     "f-inspect": ("Have specialist reviewers check the finished job's changes and report only problems",
                "Near the end of a job, the first of two reviews: the foreman runs it once the build is finished, before any pull request. Small, low-risk jobs skip it.",
-               "It reviews only this job's changes, makes no fixes and gives no verdict, just findings. Every lens runs on Claude Fable. The record goes in `templates/LENS-INSPECTION.md`.",
+               "It reviews only this job's changes, makes no fixes and gives no verdict, just findings. Every lens runs on the session's own model. The record goes in `templates/LENS-INSPECTION.md`.",
                ["agents/lens-code", "agents/lens-tests", "agents/lens-errors", "agents/lens-types", "agents/lens-comments", "agents/lens-instructions", "agents/lens-migrations", "agents/lens-loose-ends", "agents/lens-simplify"], [], []),
     "f-greploop": ("Run an open pull request through Greptile's review, up to three rounds",
                    "On every pull request, right after it opens and before you say \"merge\"; a fourth round is your word, \"greploop\". Then the pull request's description is checked, on every job.",

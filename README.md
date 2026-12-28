@@ -224,7 +224,7 @@ Your first job asks which you want; it carries over until you change it ("go, ma
 
 ```mermaid
 flowchart LR
-  P["Plan<br/>Claude"] --> C["Plan check<br/>codex · Gemini · Qwen"] --> B["Build<br/>Claude"] --> L["Lens inspection<br/>9 inspectors"] --> I["Independent inspection<br/>codex"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
+  P["Plan<br/>Claude"] --> C["Plan check<br/>codex · Gemini"] --> B["Build<br/>Claude"] --> L["Lens inspection<br/>9 inspectors"] --> I["Independent inspection<br/>codex"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
   C -. "findings: fix the plan" .-> P
   L -. "fixes" .-> B
   I -. "fixes" .-> B
@@ -237,7 +237,7 @@ The plan-check seats are your standing choice minus the master builder's own fam
 
 ```mermaid
 flowchart LR
-  P["Plan<br/>codex"] --> C["Plan check<br/>Claude · Gemini · Qwen<br/>(no codex seat)"] --> B["Build<br/>codex"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
+  P["Plan<br/>codex"] --> C["Plan check<br/>Claude · Gemini<br/>(no codex seat)"] --> B["Build<br/>codex"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
   C -. "findings: fix the plan" .-> P
   L -. "fixes" .-> B
   I -. "fixes" .-> B
@@ -248,7 +248,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  P["Plan<br/>Gemini"] --> C["Plan check<br/>codex · Claude · Qwen<br/>(no Gemini seat)"] --> B["Build<br/>Gemini"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code<br/>(codex if Claude is unavailable)"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
+  P["Plan<br/>Gemini"] --> C["Plan check<br/>codex · Claude<br/>(no Gemini seat)"] --> B["Build<br/>Gemini"] --> L["Lens inspection<br/>9 inspectors<br/>on its own model"] --> I["Independent inspection<br/>Claude Code<br/>(codex if Claude is unavailable)"] --> G["Greptile, CI"] --> M["You merge<br/>(or your goal, unattended)"]
   C -. "findings: fix the plan" .-> P
   L -. "fixes" .-> B
   I -. "fixes" .-> B

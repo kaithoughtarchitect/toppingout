@@ -2,6 +2,11 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-28
+
+- **The lens inspectors run on the session's own model.** All nine `lens-*` agents (`agents/`) now say `model: inherit` (were `model: fable`), so `/f-inspect` reviews a diff on whatever model runs it. The independent inspection from the other model family is unchanged. If you adapted a lens agent, `/f-setup` asks before replacing it.
+- **Suggested plan check seats: a pool of three,** `sol` (codex) · `claude` (Opus, Claude CLI) · `gemini-hydrogen-agy`, and each run drops the author's family, so two read. `qwen4-max` stays in the roster but is no longer suggested, so a suggested plan check makes no metered call unless `agy` is missing. Your repo's own standing choice is unchanged: to drop Qwen there, change the "Plan check seats" row of your repo profile.
+
 ## 2026-12-23
 
 - **The Superintendent is in use, no longer experimental.** It is how boards are run now; the status line in `Superintendent-Playbook.md`, `METHOD.md`, the README and `skills/f-commission` says what it has run and that its effect against the other ways of working is not measured yet. Nothing changes for a project that never grants a commission.

@@ -3335,7 +3335,7 @@ PLAIN_ROLES = {
 PLAIN = {
     "i-reads": [
         ("p", "Three reads, then the pull request. Each one reports findings. None of them changes the work."),
-        ("r", "**Before any code: the plan check.** Every model family but the plan author's reads the plan cold: three readers (`/f-plancheck`)", "nobody checks their own plan. One read per plan; a second only on your word"),
+        ("r", "**Before any code: the plan check.** Every model family but the plan author's reads the plan cold: two readers (`/f-plancheck`)", "nobody checks their own plan. One read per plan; a second only on your word"),
         ("r", "**After the build: the lens inspection.** Up to nine fresh review agents, one per angle the change calls for: tests, errors, types, code, comments, simplify, loose ends, migrations, instructions (`/f-inspect`)",
          "fresh eyes that saw none of the work. The foreman or the master builder runs them, so they count as fresh, not as independent"),
         ("r", "**After the build: the independent inspection.** A fresh session of a different model family reads the whole change (`/xreview`)",
@@ -3550,7 +3550,7 @@ PLAIN_HASH = {
     "i-job": "d0427f069b",
     "i-reads": "d0427f069b",
     "m-job": "01bdcc9b77",
-    "m-steps": "f53b4afb06",
+    "m-steps": "2c59b0fffa",
     "f-job": "b3cac87d49",
     "f-before-you-plan": "ac3f147d05",
     "f-planning": "cc9465b88d",

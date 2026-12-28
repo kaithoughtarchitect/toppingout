@@ -70,14 +70,15 @@ Anthropic · excluded: Anthropic`.
 ## 2. Pick the seats (Law A: every attended run has the owner's pick: the standing choice, or the picker)
 
 **A good default, when the owner asks for one: every family but the author's.** Save the pool of
-four, `sol` (codex CLI, $0) · `claude` (Claude Opus through the Claude CLI, $0 on the Claude
+three, `sol` (codex CLI, $0) · `claude` (Claude Opus through the Claude CLI, $0 on the Claude
 subscription, counted in its usage) · `gemini-hydrogen-agy` (agy CLI, $0, when `agy` is on PATH and
-signed in; else `gemini-hydrogen` on OpenRouter) · `qwen4-max` (OpenRouter, metered), one seat per
-vendor. The family rule below drops the author's own, so every plan gets three readers: a Claude
-author gets codex, Gemini and Qwen; a Gemini author (a master builder on Gemini) gets codex, Claude
-and Qwen; a codex author gets Claude, Gemini and Qwen. On one plan check (2026-11-18,
-one assignment) Sol took 6 minutes with 34 findings, Hydrogen 6 minutes with 15 (8 the others
-missed) and Qwen4 Max 15 minutes with 25 (8 new); Gemini 4 Carbon returned nothing twice.
+signed in; else `gemini-hydrogen` on OpenRouter), one seat per vendor. The family rule below drops
+the author's own, so every plan gets two readers: a Claude author gets codex and Gemini; a Gemini
+author (a master builder on Gemini) gets codex and Claude; a codex author gets Claude and Gemini.
+`qwen4-max` (OpenRouter, metered) stays in the roster for an owner who picks it, but is no longer
+suggested. On one plan check (2026-11-18, one assignment) Sol took 6 minutes with 34 findings,
+Hydrogen 6 minutes with 15 (8 the others missed) and Qwen4 Max 15 minutes with 25 (8 new); Gemini
+4 Carbon returned nothing twice.
 
 **The dispatcher checks the family rule itself:** `--host <the Player's family>` is on every dispatch (§4's command), and it refuses any seat of that family, so a standing choice saved under one host can't seat a reader of another host's own family.
 
