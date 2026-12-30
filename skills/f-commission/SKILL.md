@@ -78,7 +78,7 @@ Then show the owner a short summary (the goal, each part with its target, budget
    $C init --slug <slug> --name "<short name>" --charter <charter path> --commit <commit> --approved <today> --outcome "<the goal>" --stall-after <trigger>
    $C goal --id 1 --name "<goal 1>" --how "<its test>" --unit <unit> --better higher|lower --start <start> --target <target>   (one per goal)
    $C budget extras --limit <spend cap>
-   $C budget testing --limit <rehearsal budget>
+   $C budget testing --limit <rehearsal budget>       (0 for either when the owner wants nothing spent: any spend is then a stop)
    ```
 
    Commit it by explicit path (`Commission record: <slug>`). The Superintendent records the grant itself, at its first hour.

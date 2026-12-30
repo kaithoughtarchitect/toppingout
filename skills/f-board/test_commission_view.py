@@ -290,6 +290,13 @@ class Page(Base):
         self.assertIn("$12.40 spent + $3 reserved, of $40 · checks with you at 50%", h)
         self.assertIn("Memory slips caught <b>1</b>: job 03, an order noted as sent when it was only prepared", h)
 
+    def test_a_budget_of_zero_reads_as_none(self):
+        self.ev("amend", "--commit", "9e8d7c6")
+        self.ev("budget", "extras", "--limit", "0")
+        h = self.page()
+        self.assertIn('Budgets: paid extras <b>none</b>, testing <b>0%</b>', h)
+        self.assertIn('<span class="pct">none</span><span class="n">Nothing may be spent here: it stops and asks you first</span>', h)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

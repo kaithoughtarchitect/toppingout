@@ -2,24 +2,13 @@
 
 Save one lesson worth keeping as a Logbook card.
 
-Command: `/f-card`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-card/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook (the project's memory of lessons): any time something worth keeping is learned, during a job or not. Each card is a lesson (why), a method (how) or a record of what was built, written from the templates in foreman/logbook/entries/, with its evidence.
 
-## Say it
+## When to reach for it
 
-- "capture this"
-- "save this learning"
-- "make a card for that"
-
-## When to use it
-
-Whenever you learn something worth remembering for future jobs.
+Whenever you learn something worth remembering for future jobs. 
 
 ## It's working if
 
@@ -29,18 +18,6 @@ Whenever you learn something worth remembering for future jobs.
 - The new card has a row in `foreman/logbook/logbook_index.md`, and the total card count there is recounted from the files.
 - Any related cards it names appear as links in `foreman/logbook/logbook_links.md`.
 - It writes one card per run and leaves the constitution alone.
-
-## What it prints when the card is written
-
-Once you approve the card, it confirms the write in this shape, exactly as the skill prints it.
-
-```
-Card created: TYPE_YYYYMMDD_SHORT_NAME
-File: foreman/logbook/entries/{type}/TYPE_YYYYMMDD_SHORT_NAME.md
-Cluster: [cluster] | Impact: [impact]
-
-Run /f-distill to propose it for the constitution.
-```
 
 ## Common questions
 

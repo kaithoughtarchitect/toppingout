@@ -2,28 +2,13 @@
 
 Get a full picture of a repo you arrive at cold, before working in it.
 
-Command: `/f-context`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-context/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook: when you're new to a repo, or before rethinking a plan. At a job's start, f-shift already does this for the job. It only reads, never changes anything. It can trace features with code-explorer, and --deep also digs through the commit history.
 
-## Say it
+## When to reach for it
 
-- "get me up to speed on this project"
-- "what is this codebase"
-- "orient me"
-
-## When to use it
-
-When you arrive at a repo you don't know, or before re-planning work.
-
-## Not for
-
-A mid-session refresher, which is free (f-status). Not for Logbook card search (f-search).
+When you arrive at a repo you don't know, or before re-planning work. Not for: A mid-session refresher, which is free (f-status). Not for Logbook card search (f-search).
 
 ## It's working if
 
@@ -32,16 +17,6 @@ A mid-session refresher, which is free (f-status). Not for Logbook card search (
 - With a focus, it adds a short deep dive on that area. With `--deep`, it adds a Deep Context section.
 - If a step fails, it carries on and tells you what is missing.
 - It edited no files, staged, committed and pushed nothing, and called no paid services.
-
-## How to call it
-
-The three ways to start it, exactly as the skill lists them.
-
-```
-/f-context
-/f-context [focus-area]
-/f-context --deep [focus-area]
-```
 
 ## Common questions
 
@@ -61,6 +36,6 @@ A path, a system name, or a cluster slug that your Logbook already uses.
 
 It reads widely and may send helper agents to answer bounded questions, with more digging under `--deep`. That is why it suggests cheaper skills when they fit.
 
-## Connections
+## Where it fits
 
 - Uses: code-explorer

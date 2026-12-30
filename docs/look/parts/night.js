@@ -1,0 +1,1 @@
+(function(){var r=document.getElementById("nx-rep");if(!r||!window.IntersectionObserver||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;r.classList.add("arm");new IntersectionObserver(function(es,o){if(!es[0].isIntersecting)return;o.disconnect();r.classList.add("go")},{threshold:.35}).observe(r)})()

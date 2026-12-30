@@ -1,0 +1,200 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>On a server · Topping Out</title><meta name="description" content="A small Linux machine that keeps working when your computer sleeps. Orca on your computer becomes a window onto it: close it, and the work goes on."><link rel="canonical" href="https://toppingout.dev/guides/on-a-server.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Topping Out"><meta property="og:url" content="https://toppingout.dev/guides/on-a-server.html"><meta property="og:title" content="On a server · Topping Out"><meta property="og:description" content="A small Linux machine that keeps working when your computer sleeps. Orca on your computer becomes a window onto it: close it, and the work goes on."><meta property="og:image" content="https://toppingout.dev/assets/brand/og-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Topping Out: Stop babysitting agents. Get the proof."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="On a server · Topping Out"><meta name="twitter:description" content="A small Linux machine that keeps working when your computer sleeps. Orca on your computer becomes a window onto it: close it, and the work goes on."><meta name="twitter:image" content="https://toppingout.dev/assets/brand/og-card.png"><link rel="icon" type="image/png" href="../assets/brand/topping-out-icon-128.png"><script>(function(){var t;try{t=localStorage.getItem("foreman-theme")}catch(e){}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")})()</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Martian+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../look/site.css"><noscript><style>.find,.theme-toggle,.pctl,.fa button,[data-copytext],[data-copypage],button[data-plan]{display:none!important}@media (max-width:900px){.site{display:flex;flex-direction:column}.plan{display:block;position:static;order:2;height:auto}.mbar noscript{margin-left:auto}}</style></noscript></head><body data-base="../"><a class="skip" href="#main">Skip to the text</a><div class="site"><nav class="plan" id="menu" aria-label="Menu"><div class="ph"><a class="brand" href="../index.html"><img class="mark" src="../assets/brand/topping-out-mark-h96.png" alt=""><span class="wm" role="img" aria-label="Topping Out"><b aria-hidden="true">Topping</b><b class="out" aria-hidden="true">Out</b></span></a><button type="button" class="planx" data-plan aria-expanded="false">Close</button></div><div class="haz" role="presentation"></div><button type="button" class="find" data-find><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14.5 14.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="menu"><ul class="ml"><li><a class="it" href="../index.html"><span>Home</span></a></li></ul><section class="mg" aria-labelledby="mg-0"><h2 id="mg-0">Start</h2><ul class="ml"><li><a class="it" href="../start/what-it-is.html"><span>What it is</span></a></li><li><a class="it" href="../start/first-board.html"><span>Your first board</span></a></li><li><a class="it" href="../start/what-you-need.html"><span>What you need</span></a></li><li><a class="it" href="../start/questions.html"><span>Questions</span></a></li></ul></section><section class="mg" aria-labelledby="mg-1"><h2 id="mg-1">Learn</h2><ul class="ml"><li data-floor="learn/drift"><a class="it" href="../learn/drift.html"><b>1</b><span>Why agents drift</span></a></li><li data-floor="learn/crew"><a class="it" href="../learn/crew.html"><b>2</b><span>The crew</span></a></li><li data-floor="learn/goal-to-board"><a class="it" href="../learn/goal-to-board.html"><b>3</b><span>From goal to board</span></a></li><li data-floor="learn/one-job"><a class="it" href="../learn/one-job.html"><b>4</b><span>One job, start to end</span></a></li><li data-floor="learn/proof"><a class="it" href="../learn/proof.html"><b>5</b><span>Checks and proof</span></a></li><li data-floor="learn/rehearsal"><a class="it" href="../learn/rehearsal.html"><b>6</b><span>Rehearsal</span></a></li><li data-floor="learn/commission"><a class="it" href="../learn/commission.html"><b>7</b><span>The commission</span></a></li><li data-floor="learn/memory"><a class="it" href="../learn/memory.html"><b>8</b><span>What it remembers</span></a></li></ul></section><section class="mg" aria-labelledby="mg-2"><h2 id="mg-2">The Superintendent</h2><ul class="ml"><li><a class="it" href="../superintendent/set-up-the-bot.html"><span>Set up the Orca bot</span></a></li><li><a class="it" href="../superintendent/charter-and-go.html"><span>Charter and go</span></a></li><li><a class="it" href="../superintendent/while-it-runs.html"><span>While it runs</span></a></li><li><a class="it" href="../superintendent/when-it-needs-you.html"><span>When it needs you</span></a></li><li><a class="it" href="../superintendent/switch-program.html"><span>Switch to GPT or Gemini</span></a></li><li><a class="it" href="../superintendent/without-orca.html"><span>Without Orca</span></a></li><li><a class="it" href="../superintendent/problems.html"><span>Problems</span></a></li></ul></section><section class="mg" aria-labelledby="mg-3"><h2 id="mg-3">Guides</h2><ul class="ml"><li><a class="it" href="../guides/one-job-by-hand.html"><span>One job by hand</span></a></li><li><a class="it" href="../guides/night-shift.html"><span>Night shift</span></a></li><li><a class="it" href="../guides/on-a-server.html" aria-current="page"><span>On a server</span></a><ul class="subs"><li><a href="#what-to-rent">What to rent</a></li><li><a href="#the-eight-steps">The eight steps</a></li><li><a href="#good-to-know">Good to know</a></li><li><a href="#from-your-phone">From your phone</a></li></ul></li><li><a class="it" href="../guides/rented-test-machines.html"><span>Rented test machines</span></a></li></ul></section><section class="mg" aria-labelledby="mg-4"><h2 id="mg-4">Reference</h2><ul class="ml"><li><a class="it" href="../reference/skills-and-agents.html"><span>Skills and agents</span></a></li><li><a class="it" href="../reference/rules.html"><span>Rules</span></a></li><li><a class="it" href="../reference/files.html"><span>Files it writes</span></a></li><li><a class="it" href="../reference/glossary.html"><span>Glossary</span></a></li><li><a class="it" href="../reference/whats-new.html"><span>What&#x27;s new</span></a></li></ul></section></div><div class="tblock"><div class="ttog"><span>Theme</span><button type="button" class="theme-toggle" data-theme-toggle>Light</button></div><a class="drawn" href="../about.html"><img src="../assets/brand/kai-badge-160.png" alt="" width="34" height="34"><span><small>Drawn by</small><b>Kai Thought Architect</b></span><em>About me &rarr;</em></a></div></nav><div class="mainc"><header class="mbar"><a class="brand" href="../index.html"><img class="mark" src="../assets/brand/topping-out-mark-h96.png" alt=""><span class="wm" role="img" aria-label="Topping Out"><b aria-hidden="true">Topping</b><b class="out" aria-hidden="true">Out</b></span></a><span class="where">On a server</span><button type="button" class="find" data-find aria-label="Search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14.5 14.5"/></svg><span>Search</span></button><button type="button" class="mb" data-plan aria-expanded="false">Menu</button><noscript><a class="mb" href="#menu">Menu</a></noscript></header><main class="doc" id="main"><header class="dh"><p class="dk">Guides</p><h1>On a server</h1><p class="dl">A small Linux machine that keeps working when your computer sleeps. Orca on your computer becomes a window onto it: close it, and the work goes on.</p><p class="dm"><span>5 min read</span><button type="button" data-copypage>Copy page</button></p></header><div class="dsign"><p class="hsign s-blue" style="--r:-.8deg"><b>Site access</b><span>Private road. Hard hats, SSH keys, no passwords.</span></p></div><article class="dc"><h2 id="what-to-rent"><a href="#what-to-rent">What to rent</a></h2><table class="c2"><thead><tr><th></th><th>Enough for a start</th></tr></thead><tbody><tr><td data-th=""><div>System</div></td><td data-th="Enough for a start"><div>Ubuntu 24.04 LTS</div></td></tr><tr><td data-th=""><div>Size</div></td><td data-th="Enough for a start"><div>About 4 cores, 8 GB of memory and 50 GB of disk. One job with its foreman, its builder and the tests used 2 to 3 GB of memory</div></td></tr><tr><td data-th=""><div>From whom</div></td><td data-th="Enough for a start"><div>Any provider</div></td></tr><tr><td data-th=""><div>Besides</div></td><td data-th="Enough for a start"><div>A free <a href="https://tailscale.com" rel="noopener" target="_blank">Tailscale</a> account, for a private line between your computer and the server</div></td></tr></tbody></table><p>In the lines below, <code>&lt;user&gt;</code> is the user you make on the server and <code>&lt;ts-ip&gt;</code> is the server's address in Tailscale. Every line that begins with <code>sudo</code> is yours to type. Agents never do that, by rule.</p><h2 id="the-eight-steps"><a href="#the-eight-steps">The eight steps</a></h2><ol class="steps" start="1"><li><span class="sn" aria-hidden="true">1</span><h3 id="lock-the-door">Lock the door</h3><p>Log in with an SSH key, then make a user of your own and give it the same key.</p><ul><li>In <code>/etc/ssh/sshd_config</code>, set <code>PasswordAuthentication no</code> and <code>PermitRootLogin no</code>.</li><li>Switch on automatic security updates (<code>unattended-upgrades</code>).</li><li>Install Tailscale on the server and on your computer.</li><li>Log in once over Tailscale, with <code>ssh &lt;user&gt;@&lt;ts-ip&gt;</code>. From here on that is the only way in.</li><li>Close the firewall to everything except SSH over Tailscale:</li></ul><div class="cbox sudo"><div class="cbh"><span>On the server, with sudo: yours to type</span><button type="button" data-copytext="sudo ufw default deny incoming
+sudo ufw allow in on tailscale0 to any port 22 proto tcp
+sudo ufw enable
+sudo ufw status numbered">Copy</button></div><pre tabindex="0"><code>sudo ufw default deny incoming
+sudo ufw allow in on tailscale0 to any port 22 proto tcp
+sudo ufw enable
+sudo ufw status numbered</code></pre></div><p>The last line lists what may still come in. Every line about port 22 or OpenSSH has to say <code>on tailscale0</code>. If one doesn't, <b>SSH is still open to the whole internet:</b> take that line away with <code>sudo ufw delete &lt;its number&gt;</code>, and list again until only the Tailscale ones are left.</p><aside class="note s-yellow"><b>Caution</b><p>Test each change in a second terminal before you close the first one. If you do lock yourself out, your provider's web console is the way back in.</p></aside></li><li><span class="sn" aria-hidden="true">2</span><h3 id="install-orca">Install Orca</h3><p>Download Orca's <code>.deb</code> for Linux onto the server, then:</p><div class="cbox sudo"><div class="cbh"><span>On the server, with sudo: yours to type</span><button type="button" data-copytext="sudo apt-get install -y xvfb ./orca-ide_&lt;version&gt;_amd64.deb
+sudo ufw allow in on tailscale0 to any port 6768 proto tcp
+sudo loginctl enable-linger &lt;user&gt;">Copy</button></div><pre tabindex="0"><code>sudo apt-get install -y xvfb <span class="nb">./</span>orca-ide_<i>&lt;version&gt;</i>_amd64.deb
+sudo ufw allow in on tailscale0 to any port 6768 proto tcp
+sudo loginctl enable-linger <i>&lt;user&gt;</i></code></pre></div><p>On Linux the command is called <code>orca-ide</code>. The last line keeps your programs running after you log out.</p></li><li><span class="sn" aria-hidden="true">3</span><h3 id="pair-your-computer">Pair your computer</h3><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="orca-ide serve --port 6768 --pairing-address &lt;ts-ip&gt;">Copy</button></div><pre tabindex="0"><code>orca-ide serve <span class="nb">--port</span> 6768 <span class="nb">--pairing-address</span> <i>&lt;ts-ip&gt;</i></code></pre></div><p>It prints a link. <b>Treat it like a password.</b> Paste it into Orca on your computer, under Settings, Remote Orca Servers, Add Server. Then stop it on the server with Ctrl+C, and install it so it always runs:</p><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="orca-ide serve service install --port 6768 --bind &lt;ts-ip&gt; --pairing-address &lt;ts-ip&gt;">Copy</button></div><pre tabindex="0"><code>orca-ide serve service install <span class="nb">--port</span> 6768 <span class="nb">--bind</span> <i>&lt;ts-ip&gt;</i> <span class="nb">--pairing-address</span> <i>&lt;ts-ip&gt;</i></code></pre></div><p>On your computer, set Settings, Browser, Remote server workspaces to <b>Server (streamed)</b>. Then pages load on the server, and still do when your computer is off.</p></li><li><span class="sn" aria-hidden="true">4</span><h3 id="install-the-tools">Install the tools</h3><p>As <code>&lt;user&gt;</code>, without sudo, under <code>~/.local</code>: Node 22, <code>gh</code>, then Claude Code and Codex. Put <code>~/.local/bin</code> on your <code>PATH</code> in <code>~/.bashrc</code>.</p><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="npm config set prefix ~/.local
+npm install -g @anthropic-ai/claude-code @openai/codex">Copy</button></div><pre tabindex="0"><code>npm config set prefix ~/.local
+npm install -g @<span class="nb">anthropic-ai/</span>claude-code @<span class="nb">openai/</span>codex</code></pre></div><div class="cbox sudo"><div class="cbh"><span>On the server, with sudo: yours to type</span><button type="button" data-copytext="sudo apt-get install -y python3-venv python3-pip python-is-python3">Copy</button></div><pre tabindex="0"><code>sudo apt-get install -y python3-venv python3-pip python-is-python3</code></pre></div><p>The last one gives you the command <code>python</code>, which the checks call.</p></li><li><span class="sn" aria-hidden="true">5</span><h3 id="sign-in">Sign in</h3><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="orca-ide account add --agent claude
+orca-ide account add --agent codex
+gh auth login --web
+gh auth setup-git">Copy</button></div><pre tabindex="0"><code>orca-ide account add <span class="nb">--agent</span> claude
+orca-ide account add <span class="nb">--agent</span> codex
+gh auth login <span class="nb">--web</span>
+gh auth setup-git</code></pre></div><p>Each of them gives you a link to open on your computer.</p><p>Keys for paid models go in a file that only you can read (<code>chmod 600</code>). Load that file in <code>~/.bashrc</code> and in <code>~/.profile</code>, or no program sees them. If you copy one over from Windows, look at it with <code>cat -A</code>: every line has to end in <code>$</code>, not in <code>^M$</code>.</p></li><li><span class="sn" aria-hidden="true">6</span><h3 id="bring-your-project">Bring your project</h3><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="git clone &lt;your repository&gt;
+orca-ide repo add --path &lt;the folder&gt; --kind git">Copy</button></div><pre tabindex="0"><code>git clone <i>&lt;your repository&gt;</i>
+orca-ide repo add <span class="nb">--path</span> <i>&lt;the folder&gt;</i> <span class="nb">--kind</span> git</code></pre></div><p>Install what your project needs, then Topping Out, as in <a href="../start/first-board.html#put-topping-out-in-your-project">step 1 of your first board</a>. Say that it runs on a server when the setup asks.</p><p><b>Is Pi your builder?</b> Now your agent can install it, in the version that Topping Out was tested with: that stands in <code>.claude/skills/agent-council/references/</code>. Then give Pi its stop signal, in your project's folder, and start Pi again. Without it nobody notices that the builder has finished.</p><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="mkdir -p ~/.pi/agent/extensions
+cp .claude/skills/orca-pi-connect/pi-extension/foreman-stop.ts ~/.pi/agent/extensions/">Copy</button></div><pre tabindex="0"><code>mkdir -p ~/<span class="nb">.pi/</span><span class="nb">agent/</span>extensions
+cp <span class="nb">.claude/</span><span class="nb">skills/</span><span class="nb">orca-pi-connect/</span><span class="nb">pi-extension/</span><span class="nb">foreman-stop.ts</span> ~/<span class="nb">.pi/</span><span class="nb">agent/</span>extensions/</code></pre></div></li><li><span class="sn" aria-hidden="true">7</span><h3 id="let-codex-work">Let Codex work</h3><p>Codex reads in a closed box, and Ubuntu 24.04 blocks that box until you allow it.</p><div class="cbox sudo"><div class="cbh"><span>On the server, with sudo: yours to type</span><button type="button" data-copytext="sudo apt-get install -y bubblewrap">Copy</button></div><pre tabindex="0"><code>sudo apt-get install -y bubblewrap</code></pre></div><p>Save this as <code>/etc/apparmor.d/bwrap</code>:</p><div class="cbox file"><div class="cbh"><span>/etc/apparmor.d/bwrap</span><button type="button" data-copytext="abi &lt;abi/4.0&gt;,
+include &lt;tunables/global&gt;
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+  include if exists &lt;local/bwrap&gt;
+}">Copy</button></div><pre tabindex="0"><code>abi <i>&lt;<span class="nb">abi/</span><span class="nb">4.0</span>&gt;</i>,
+include <i>&lt;<span class="nb">tunables/</span>global&gt;</i>
+
+profile bwrap /<span class="nb">usr/</span><span class="nb">bin/</span>bwrap flags=(unconfined) {
+  userns,
+  include if exists <i>&lt;<span class="nb">local/</span>bwrap&gt;</i>
+}</code></pre></div><p>Then load it, and try it:</p><div class="cbox sudo"><div class="cbh"><span>On the server, with sudo: yours to type</span><button type="button" data-copytext="sudo apparmor_parser -r /etc/apparmor.d/bwrap
+bwrap --unshare-user --ro-bind / / true &amp;&amp; echo works">Copy</button></div><pre tabindex="0"><code>sudo apparmor_parser -r /<span class="nb">etc/</span><span class="nb">apparmor.d/</span>bwrap
+bwrap <span class="nb">--unshare-user</span> <span class="nb">--ro-bind</span> / / true &amp;&amp; echo works</code></pre></div></li><li><span class="sn" aria-hidden="true">8</span><h3 id="start-work">Start work</h3><p>In Orca on your computer, open the server's workspace and start <a href="one-job-by-hand.html">a job</a> or a <a href="night-shift.html">night shift</a>. Then close your computer.</p></li></ol><aside class="note s-green"><b>It worked if</b><p>You close your computer in the middle of a job, open it an hour later, and the job has gone on.</p></aside><h2 id="good-to-know"><a href="#good-to-know">Good to know</a></h2><table class="c2"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td data-th=""><div><b>The Superintendent bot</b></div></td><td data-th=""><div>Its tests run on Linux. The bot itself hasn't run a board there yet, so try it on a <a href="../start/first-board.html#try-it-on-a-throwaway-project-first">throwaway project</a> first</div></td></tr><tr><td data-th=""><div><b>Something has to be installed for the whole system</b></div></td><td data-th=""><div>The agent stops and asks you. It never tries <code>sudo</code></div></td></tr><tr><td data-th=""><div><b>How full is it?</b></div></td><td data-th=""><div><code>free -h</code> and <code>uptime</code> over SSH, or your provider's page</div></td></tr></tbody></table><h2 id="from-your-phone"><a href="#from-your-phone">From your phone</a></h2><p>Orca's phone app can look at the server too, with the phone in the same Tailscale network. For that the server has to listen on every address, so install it this way instead:</p><div class="cbox server"><div class="cbh"><span>On the server</span><button type="button" data-copytext="orca-ide serve service install --port 6768 --bind 0.0.0.0 --refuse-public --pairing-address &lt;ts-ip&gt;
+orca-ide pair --mobile --address &lt;ts-ip&gt;">Copy</button></div><pre tabindex="0"><code>orca-ide serve service install <span class="nb">--port</span> 6768 <span class="nb">--bind</span> 0.0.0.0 <span class="nb">--refuse-public</span> <span class="nb">--pairing-address</span> <i>&lt;ts-ip&gt;</i>
+orca-ide pair <span class="nb">--mobile</span> <span class="nb">--address</span> <i>&lt;ts-ip&gt;</i></code></pre></div><p>The firewall still lets in Tailscale only, and Orca refuses public addresses. Scan the code it shows, and treat it like a password.</p></article><aside class="dside ticks" aria-label="Your steps" data-page="guides/on-a-server"><div class="ds"><p class="dst"><b>Your steps</b><span data-ticked>0 of 8</span></p><ol><li><input type="checkbox" data-tick="lock-the-door" aria-label="Step 1 is done"><a href="#lock-the-door"><b>1</b>Lock the door</a></li><li><input type="checkbox" data-tick="install-orca" aria-label="Step 2 is done"><a href="#install-orca"><b>2</b>Install Orca</a></li><li><input type="checkbox" data-tick="pair-your-computer" aria-label="Step 3 is done"><a href="#pair-your-computer"><b>3</b>Pair your computer</a></li><li><input type="checkbox" data-tick="install-the-tools" aria-label="Step 4 is done"><a href="#install-the-tools"><b>4</b>Install the tools</a></li><li><input type="checkbox" data-tick="sign-in" aria-label="Step 5 is done"><a href="#sign-in"><b>5</b>Sign in</a></li><li><input type="checkbox" data-tick="bring-your-project" aria-label="Step 6 is done"><a href="#bring-your-project"><b>6</b>Bring your project</a></li><li><input type="checkbox" data-tick="let-codex-work" aria-label="Step 7 is done"><a href="#let-codex-work"><b>7</b>Let Codex work</a></li><li><input type="checkbox" data-tick="start-work" aria-label="Step 8 is done"><a href="#start-work"><b>8</b>Start work</a></li></ol><p class="dsn">Tick them off as you go. It is kept in this browser only.</p></div></aside><nav class="pn" aria-label="Previous and next page"><a class="prev" rel="prev" href="../guides/night-shift.html"><small>&larr; Previous</small><b>Night shift</b></a><a class="next" rel="next" href="../guides/rented-test-machines.html"><small>Next &rarr;</small><b>Rented test machines</b></a></nav></main><footer class="site-foot"><span>Topping Out</span><a href="https://github.com/kaithoughtarchitect/toppingout">Open source, MIT</a><a href="../about.html">About Kai</a></footer><script type="text/plain" id="page-md"># On a server
+
+A small Linux machine that keeps working when your computer sleeps. Orca on your computer becomes a window onto it: close it, and the work goes on.
+
+## What to rent
+
+| | Enough for a start |
+|---|---|
+| System | Ubuntu 24.04 LTS |
+| Size | About 4 cores, 8 GB of memory and 50 GB of disk. One job with its foreman, its builder and the tests used 2 to 3 GB of memory |
+| From whom | Any provider |
+| Besides | A free [Tailscale](https://tailscale.com) account, for a private line between your computer and the server |
+
+In the lines below, `<user>` is the user you make on the server and `<ts-ip>` is the server's address in Tailscale. Every line that begins with `sudo` is yours to type. Agents never do that, by rule.
+
+## The eight steps
+
+### Lock the door
+
+Log in with an SSH key, then make a user of your own and give it the same key.
+
+- In `/etc/ssh/sshd_config`, set `PasswordAuthentication no` and `PermitRootLogin no`.
+- Switch on automatic security updates (`unattended-upgrades`).
+- Install Tailscale on the server and on your computer.
+- Log in once over Tailscale, with `ssh <user>@<ts-ip>`. From here on that is the only way in.
+- Close the firewall to everything except SSH over Tailscale:
+
+```sudo
+sudo ufw default deny incoming
+sudo ufw allow in on tailscale0 to any port 22 proto tcp
+sudo ufw enable
+sudo ufw status numbered
+```
+
+The last line lists what may still come in. Every line about port 22 or OpenSSH has to say `on tailscale0`. If one doesn't, **SSH is still open to the whole internet:** take that line away with `sudo ufw delete <its number>`, and list again until only the Tailscale ones are left.
+
+> [!CAUTION]
+> Test each change in a second terminal before you close the first one. If you do lock yourself out, your provider's web console is the way back in.
+
+### Install Orca
+
+Download Orca's `.deb` for Linux onto the server, then:
+
+```sudo
+sudo apt-get install -y xvfb ./orca-ide_<version>_amd64.deb
+sudo ufw allow in on tailscale0 to any port 6768 proto tcp
+sudo loginctl enable-linger <user>
+```
+
+On Linux the command is called `orca-ide`. The last line keeps your programs running after you log out.
+
+### Pair your computer
+
+```server
+orca-ide serve --port 6768 --pairing-address <ts-ip>
+```
+
+It prints a link. **Treat it like a password.** Paste it into Orca on your computer, under Settings, Remote Orca Servers, Add Server. Then stop it on the server with Ctrl+C, and install it so it always runs:
+
+```server
+orca-ide serve service install --port 6768 --bind <ts-ip> --pairing-address <ts-ip>
+```
+
+On your computer, set Settings, Browser, Remote server workspaces to **Server (streamed)**. Then pages load on the server, and still do when your computer is off.
+
+### Install the tools
+
+As `<user>`, without sudo, under `~/.local`: Node 22, `gh`, then Claude Code and Codex. Put `~/.local/bin` on your `PATH` in `~/.bashrc`.
+
+```server
+npm config set prefix ~/.local
+npm install -g @anthropic-ai/claude-code @openai/codex
+```
+
+```sudo
+sudo apt-get install -y python3-venv python3-pip python-is-python3
+```
+
+The last one gives you the command `python`, which the checks call.
+
+### Sign in
+
+```server
+orca-ide account add --agent claude
+orca-ide account add --agent codex
+gh auth login --web
+gh auth setup-git
+```
+
+Each of them gives you a link to open on your computer.
+
+Keys for paid models go in a file that only you can read (`chmod 600`). Load that file in `~/.bashrc` and in `~/.profile`, or no program sees them. If you copy one over from Windows, look at it with `cat -A`: every line has to end in `$`, not in `^M$`.
+
+### Bring your project
+
+```server
+git clone <your repository>
+orca-ide repo add --path <the folder> --kind git
+```
+
+Install what your project needs, then Topping Out, as in [step 1 of your first board](https://toppingout.dev/start/first-board.html#put-topping-out-in-your-project). Say that it runs on a server when the setup asks.
+
+**Is Pi your builder?** Now your agent can install it, in the version that Topping Out was tested with: that stands in `.claude/skills/agent-council/references/`. Then give Pi its stop signal, in your project's folder, and start Pi again. Without it nobody notices that the builder has finished.
+
+```server
+mkdir -p ~/.pi/agent/extensions
+cp .claude/skills/orca-pi-connect/pi-extension/foreman-stop.ts ~/.pi/agent/extensions/
+```
+
+### Let Codex work
+
+Codex reads in a closed box, and Ubuntu 24.04 blocks that box until you allow it.
+
+```sudo
+sudo apt-get install -y bubblewrap
+```
+
+Save this as `/etc/apparmor.d/bwrap`:
+
+```file /etc/apparmor.d/bwrap
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/bwrap>
+}
+```
+
+Then load it, and try it:
+
+```sudo
+sudo apparmor_parser -r /etc/apparmor.d/bwrap
+bwrap --unshare-user --ro-bind / / true && echo works
+```
+
+### Start work
+
+In Orca on your computer, open the server's workspace and start [a job](https://toppingout.dev/guides/one-job-by-hand.html) or a [night shift](https://toppingout.dev/guides/night-shift.html). Then close your computer.
+
+> [!DONE]
+> You close your computer in the middle of a job, open it an hour later, and the job has gone on.
+
+## Good to know
+
+| | |
+|---|---|
+| **The Superintendent bot** | Its tests run on Linux. The bot itself hasn't run a board there yet, so try it on a [throwaway project](https://toppingout.dev/start/first-board.html#try-it-on-a-throwaway-project-first) first |
+| **Something has to be installed for the whole system** | The agent stops and asks you. It never tries `sudo` |
+| **How full is it?** | `free -h` and `uptime` over SSH, or your provider's page |
+
+## From your phone
+
+Orca's phone app can look at the server too, with the phone in the same Tailscale network. For that the server has to listen on every address, so install it this way instead:
+
+```server
+orca-ide serve service install --port 6768 --bind 0.0.0.0 --refuse-public --pairing-address <ts-ip>
+orca-ide pair --mobile --address <ts-ip>
+```
+
+The firewall still lets in Tailscale only, and Orca refuses public addresses. Scan the code it shows, and treat it like a password.
+</script></div></div><script src="../look/site.js"></script><script>(function(){var r=document.documentElement;function cur(){var t=r.getAttribute("data-theme");if(t==="light"||t==="dark")return t;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.querySelectorAll("[data-theme-toggle]").forEach(function(b){function lab(){var to=cur()==="dark"?"light":"dark";b.textContent=to==="dark"?"☾ Dark":"☀ Light";b.setAttribute("aria-label","Switch to "+to+" mode");b.title="Switch to "+to+" mode";}lab();b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("foreman-theme",n);}catch(e){}document.querySelectorAll("[data-theme-toggle]").forEach(function(x){x.dispatchEvent(new Event("relabel"));});});b.addEventListener("relabel",lab);});})();</script></body></html>

@@ -2,16 +2,13 @@
 
 Find the overbuilt parts of a plan and suggest the simplest version.
 
-Stage: Kit · Agents still in use
-Source: `agents/simplicity-critic.md`
+## What it does
 
-## On site
+Used, optionally, on the foreman's plan, and on a big project being split in f-schedule. 
 
-Used, optionally, on the foreman's plan, and on a big project being split in f-schedule.
+## When to reach for it
 
-## When to use it
-
-When a plan or a project split looks bigger than it needs to be.
+When a plan or a project split looks bigger than it needs to be. 
 
 ## It's working if
 
@@ -40,6 +37,6 @@ No. It has read and search tools and a shell it is told to use only for read-onl
 
 That a structurally simpler design exists, and building the proposed one would carry a permanent cost. It presents its own sketch as a fresh answer to the requirement, not as a patch to the current plan.
 
-## Connections
+## Where it fits
 
 - Used by: f-schedule

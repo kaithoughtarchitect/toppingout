@@ -2,16 +2,13 @@
 
 Find errors that get silently ignored, and risky fallbacks.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-errors.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect. 
 
-Used as a reviewer inside f-inspect.
+## When to reach for it
 
-## When to use it
-
-When the changes touch error handling or fallbacks.
+When the changes touch error handling or fallbacks. 
 
 ## It's working if
 
@@ -40,6 +37,6 @@ No. It first works out which dependency is hard (the result is wrong without it)
 
 Catch blocks that are too broad, which can hide a typo, a null reference or a failed assertion along with the expected error. It ranks that above an empty catch.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

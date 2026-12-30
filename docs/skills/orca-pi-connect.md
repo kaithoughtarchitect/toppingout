@@ -2,25 +2,13 @@
 
 Link the foreman to a Pi, Claude Code or agy builder in the Orca pane beside it, and know when it finishes.
 
-Command: `/orca-pi-connect` (old name `/pi`)
-
-Stage: Run a job · Starting and running a job
-Source: `skills/orca-pi-connect/SKILL.md`
-
-## On site
+## What it does
 
 Handing work to the builder in Orca: the foreman sends each work order itself and is woken up when the builder finishes. Comes with a finish signal for each builder (Pi's extension, a Stop hook for Claude Code and for agy), starts the builder inside the job's folder without the trust question, and binds a pane it opened itself without asking.
 
-## Say it
+## When to reach for it
 
-- "connect to pi"
-- "connect to the claude builder"
-- "connect to the agy builder"
-- "set up the builder pane"
-
-## When to use it
-
-When the builder runs in an Orca pane next to the foreman.
+When the builder runs in an Orca pane next to the foreman. 
 
 ## It's working if
 
@@ -31,18 +19,6 @@ When the builder runs in an Orca pane next to the foreman.
 - The session file for that ID exists on disk, written during the handshake.
 - The report says whether the link is proven, with the handle, the session ID, both rounds, the log counts and the model in the footer.
 - During a job it sends only a one-line pointer to each work order, and checks the disk before reading the builder's report.
-
-## The five proofs
-
-The five things the link must prove before any work is sent, exactly as the skill lists them.
-
-```
-1 binding   the foreman opened the pane itself (exactly one new pane, on its right, fresh SID, or the old SID in a §1b resume), or the owner confirmed the handle + SID
-2 pane      Orca can target that binding and submit prompts
-3 hook      Pi's global agent_settled extension logs ONCE per genuine turn end
-4 replies   Pi answers, runs tools, and the reply is readable
-5 session   the on-disk session file records the turn under the bound id
-```
 
 ## Common questions
 

@@ -10,7 +10,7 @@
 | A merge or a push your grant doesn't cover | its instructions forbid it | a hook refuses it as well |
 | Your Claude plan is used up | it waits for the reset | it waits, or you switch the same chat to GPT or Gemini |
 
-**Status: new.** It has run one real board on Windows 11, on Claude, since 29 December 2026: it merged its first job by itself, the timer woke it three times, and the guard refused two commands, which it then put right. Starting with a typed `go` has been tried on throwaway projects only, inside Orca too. On Linux only its tests have run, and on macOS nothing yet. The full list: [HOW-IT-WORKS.md](HOW-IT-WORKS.md), "What was tried, and what wasn't".
+**Status: new.** It has run one real board on Windows 11, on Claude, since 29 December 2026: it merged its first job by itself, the timer woke it three times, and the guard refused two commands, which it then put right. Starting with a typed `go` has been tried on throwaway projects only, inside Orca too. On Linux and macOS only its tests have run. The full list: [HOW-IT-WORKS.md](HOW-IT-WORKS.md), "What was tried, and what wasn't".
 
 ## What you agree to
 
@@ -22,9 +22,9 @@
 ## What you need
 
 - Orca 1.4.326 or later, with its `orca` command switched on (search Orca's settings for "Orca CLI")
-- Claude Code. To switch to GPT or Gemini, also Codex or Antigravity (`agy`), signed in on the same computer
+- Claude Code and Codex, both signed in on this computer. With Claude in charge, Codex does the method's independent inspection, and nothing is merged without it. To switch to Gemini, also Antigravity (`agy`)
 - Node 18+, Python 3.9+, `git`, and `gh`, signed in
-- this checkout of Topping Out, and a project with a repository on GitHub where Topping Out is installed (`/f-setup`)
+- this checkout of Topping Out, and a project with a repository on GitHub where Topping Out is installed (`/f-setup`), its files committed and pushed
 
 ## Set it up
 
@@ -48,7 +48,7 @@ That is all. In its chat, say what you want done.
 
 ## Work with it
 
-- **Starting:** say what you want done. It drafts a charter with you, shows you the plan in plain words (the goal, who builds each job, the money, who merges), and ends with: say "go". Type `go`, and it starts; a plain "yes" or "ok" to that message does too. A question, a "yes, but" or a "not yet" starts nothing, and the plan stands until it changes.
+- **Starting:** say what you want done. Is there no board for it yet? Then it makes one with you, in the same chat: it asks what is still open, writes the plan, has models from other companies look for holes in it, and shows you the jobs. For something small it makes a board of one job. Then it drafts a charter with you, shows you the plan in plain words (the goal, who builds each job, the money, who merges), and ends with: say "go". Type `go`, and it starts; a plain "yes" or "ok" to that message does too. A question, a "yes, but" or a "not yet" starts nothing, and the plan stands until it changes.
 - **While it works** it goes on by itself. What it needs from you it says in its chat, and that is where you answer. After 10 to 20 minutes without an answer it shows under **Needs you** in Orca too. The yellow notes there that begin with `[crew]` are its hooks talking to it, and need nothing from you.
 - **Changing the plan:** tell it. It changes the charter, shows you what is different, and waits for your `go`.
 - **Only what you type in its chat counts.** A voice message, another agent's message, an answer on an Orca item or a note from the timer starts, approves and answers nothing.
@@ -58,7 +58,7 @@ That is all. In its chat, say what you want done.
 | To | Run `node addons/superintendent-bot/setup/setup.mjs` with |
 |---|---|
 | see what is installed, running, waiting for you, woken and refused | `status` |
-| update it after a `git pull` here or a new `/f-setup` in the project, or repair it | the `install` line again; it keeps its chat and its work |
+| update it, once `/f-setup` has updated the project (which brings this checkout up to date too), or repair it | the `install` line again; it keeps its chat and its work |
 | stop the waking, and start it again | `hold --why "..."` and `resume` |
 | let it be switched to GPT | `approve --apply`, below |
 | take it all away | `remove --apply`; your project and the bot stay |

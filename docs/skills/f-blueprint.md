@@ -2,22 +2,13 @@
 
 Write the full plan once every decision is made.
 
-Command: `/f-blueprint`
-
-Stage: Plan · Before a job · step 2 of 11 in the order of works (Write the plan)
-Source: `skills/f-blueprint/SKILL.md`
-
-## On site
+## What it does
 
 Before a job, step 2: the full plan for a project, checked next by f-plancheck and then split into jobs by f-schedule. It sets the goal, the decisions that are fixed, what must be true when it's done, the tasks, and anything that needs your approval. No code yet.
 
-## When to use it
+## When to reach for it
 
-When every choice is settled and it's time to write the plan for the whole project.
-
-## Not for
-
-Open decisions (f-survey), not for cutting into tickets (f-schedule), not for building.
+When every choice is settled and it's time to write the plan for the whole project. Not for: Open decisions (f-survey), not for cutting into tickets (f-schedule), not for building.
 
 ## It's working if
 
@@ -51,7 +42,7 @@ No. A blueprint is a project. After `/f-plancheck` and your answers to its findi
 
 Move the file to `foreman/blueprints/deferred/` and its index entry to **Deferred**, with the trigger that brings it back. The skill never deletes a blueprint.
 
-## Connections
+## Where it fits
 
 - Comes after: f-survey
 - Leads to: f-plancheck

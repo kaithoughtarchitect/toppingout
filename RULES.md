@@ -99,7 +99,7 @@ A directional "yes" approves the goal, not the act. Approval for one act never e
 - **The spend cap**, as an autonomous run counts it but without the exam runs' model calls, which count against the rehearsal budget: only extra paid spend a job adds (a live key for the walkthrough, a paid review seat, a paid step that clears a blocker), per job and in total.
 - **The rehearsal budget**: model spend on exam runs, judges, writers, solvers, triage and repair loops, counted as used plus booked ceilings, per job and in total.
 
-Both are set in the charter. Reaching either is a stop.
+Both are set in the charter. Reaching either is a stop. A limit of 0 is reached by the first thing that would cost money, and not before: until then the work goes on.
 
 **Guards on board changes.**
 - **A split** carries every verification point and acceptance line of the parent into exactly one child, word for word. The board tool makes it (`render_board.py <BOARD.json> split <job> --into … --active a`, with `--rewire`, `--chain` only when the second child uses the first one's code, and on a `/f-schedule` v2 board `--est` and `--ticket` for each child). The child tickets are committed with the records; `PROJECT.md` records the split, its reason and the grant's words; the PR body and the dev report flag `split under the commission`. The running job splits only at scoping, before work order 2 and before any code is committed; a job not yet started may be split at any time.
@@ -117,7 +117,7 @@ Both are set in the charter. Reaching either is a stop.
 - the merge tree check failing after a merge;
 - the charter file differing from the granted commit;
 - a pre-flight `SKIP` it can't clear;
-- either budget reached.
+- either budget reached (with a limit of 0: the first thing that would cost).
 
 While it waits, it continues granted work that does not depend on the answer, and says what is on hold. After a stop it goes on only when the owner says so.
 

@@ -2,31 +2,13 @@
 
 Run several jobs one after another without you: a shift boss opens a fresh foreman for each.
 
-Command: `/f-night-shift`
-
-Stage: Kit · Several jobs in a row
-Source: `skills/f-night-shift/SKILL.md`
-
-## On site
+## What it does
 
 When you type /goal night shift with a list of jobs, or a number of jobs to pick: usually before you sleep. Each job is its own autonomous run; the boss only starts it and checks the repo. Any stop ends the shift, and so does a completed topping out (the next head is yours to pick); the morning summary is one file. It runs wherever Orca runs: on your computer, or on a Linux server of your own (SETUP.md §8b), so your computer can sleep too. Before the first job it checks each job's tags: a job that needs you, or a login that isn't set, is named before bed and skipped if you don't fix it, never left stuck at 2am.
 
-## Say it
+## When to reach for it
 
-- "/goal night shift: jobs 13, 17, until done or stopped"
-- "13 (master builder)"
-- "13 (foreman)"
-- "all master builder"
-- "all foreman"
-- "/goal night shift: 2 jobs, auto-pick, until done or stopped"
-
-## When to use it
-
-Before you sleep, when the next jobs are on the board and you want them built one after another without you.
-
-## Not for
-
-One job (that is "/goal autonomous run: <opener>"), and never inside a job's own foreman session.
+Before you sleep, when the next jobs are on the board and you want them built one after another without you. Not for: One job (that is "/goal autonomous run: <opener>"), and never inside a job's own foreman session.
 
 ## It's working if
 
@@ -68,6 +50,6 @@ The foreman launch command in your repo profile (for example `claude`, with the 
 
 Until the list is done, a job stops, a board tops out, the spend cap is reached, or a single job runs past 16 hours.
 
-## Connections
+## Where it fits
 
 - Comes after: f-signoff

@@ -75,7 +75,7 @@ Every element borrows something real from a building site and still does a job o
 
 - Plain words, no marketing voice.
 - **No em dashes.** Use a comma, a colon or a full stop. This includes text the foreman writes into `BOARD.json` (`/f-signoff` step 3.2b).
-- **Locked search terms.** "software factory" stays in the README's bold lead, the front page description and the board kicker ("A software factory methodology"); "planner/executor" stays in the README lead; "Claude Code" in both the lead and the description. They are trending search terms, chosen on purpose. A wording or SEO pass can add words around them but never drop one: `build_site.py` (`LOCKED_TERMS`) refuses to build without them, and changing that list needs the owner's word first.
+- **Locked search terms.** "software factory" stays in the README's bold lead, the front page description and the board kicker ("A software factory methodology"); "planner/executor" stays in the README lead; "Claude Code" in both the lead and the description. They are trending search terms, chosen on purpose. A wording or SEO pass can add words around them but never drop one: the build (`LOCKED_TERMS` in `scripts/build_site.py`) stops without them, and changing that list needs the owner's word first.
 - Picker titles follow one pattern: **Seat the council / Seat the panel / Seat the cold read**.
 
 ## Every page, every screen
@@ -89,8 +89,8 @@ Edit the source, never the page it writes.
 
 | Page | Source | Rebuild |
 |---|---|---|
-| The website (toppingout.dev, `docs/`) | `scripts/build_site.py`, with `docs/content/` for each skill's and agent's page | `python scripts/build_site.py` |
-| The "See it" previews on the website's front page | `scripts/previews.mjs` (Node 22+, Chrome; `CHROME_PATH` for another) | after the build: `node scripts/previews.mjs [sheet ...]`, then build again until it prints no "previews taken before" warning |
+| The website (toppingout.dev, `docs/`) | the texts: `site/`, and `docs/content/` for each skill's and agent's page. The menu and what a page may hold: `scripts/build_docs.py`. The look: `scripts/docs_look.py`. The drawings: `scripts/docs_parts.py`, cut out of what `scripts/build_site.py` draws | a preview: `python scripts/build_docs.py --out <new folder>`; the site: `python scripts/build_docs.py --live` |
+| The "Look around" pictures on the website's front page | `scripts/previews.mjs` (Node 22+, Chrome; `CHROME_PATH` for another) | after the build: `node scripts/previews.mjs [card ...]`, then build again until it prints no warning about them |
 | The link preview (`docs/assets/brand/og-card.png`) | `scripts/og-card.mjs`, from the built front page's headline | after the build: `node scripts/og-card.mjs` |
 | Project board | `skills/f-board/render_board.py` | `python skills/f-board/render_board.py <project>/BOARD.json render` |
 | Flow page | `scripts/build_flow.py` | `python scripts/build_flow.py` |

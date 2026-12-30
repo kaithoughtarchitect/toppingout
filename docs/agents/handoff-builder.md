@@ -2,16 +2,13 @@
 
 Write the handover notes so the next session can pick up the work.
 
-Stage: Kit · Agents still in use
-Source: `agents/handoff-builder.md`
+## What it does
 
-## On site
+Used at the end of every job that has a next job, from templates/HANDOFF-SESSION-BRIEF.md; the answers to its quiz go in a separate file. A topping out writes none. 
 
-Used at the end of every job that has a next job, from templates/HANDOFF-SESSION-BRIEF.md; the answers to its quiz go in a separate file. A topping out writes none.
+## When to reach for it
 
-## When to use it
-
-At the end of every job that has a next job, to write the notes for the next session.
+At the end of every job that has a next job, to write the notes for the next session. 
 
 ## It's working if
 

@@ -1,0 +1,1 @@
+(function(){var f=document.getElementById("race");if(!f||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;f.classList.add("wait");var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){f.classList.remove("wait");f.classList.add("go");io.disconnect()}},{threshold:.5});io.observe(f)})()

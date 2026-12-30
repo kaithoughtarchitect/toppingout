@@ -1,0 +1,322 @@
+# Files it writes
+
+Every folder and file it adds to your project, who writes it, and at which step. All of it is plain text that you can open.
+
+## Three places
+
+| Where | What is in it |
+|---|---|
+| `.claude/` | The tools: the skills and the inspectors |
+| `foreman/` | The records: plans, boards, handovers and the Logbook |
+| `work-sessions/` | Each job's papers, one folder for each day |
+
+Looking for one thing?
+
+| You want to see | Open |
+|---|---|
+| What is done, and what is next | `foreman/projects/<board>/board.html` |
+| Why a job was merged | `JOB-<N>-ACCEPTANCE-LEDGER.md`, in the folder of that day |
+| What you agreed to | `foreman/commissions/<name>/`, with the charter and your own words |
+| What was learned | `foreman/logbook/logbook_index.md` |
+
+## Every file
+
+- Crew
+- The foreman writes the plan, the work orders and the reviews. The builder writes the job file, its reports and the test outputs.
+- Show
+- 68 rows: every folder, file and set of files, with who writes it and at which step.
+- Copied or made once, by /f-setup . It never overwrites a file you have, and never commits.
+- Written while a board is planned: steps 01 to 04. No code yet.
+- Written by every job: steps 05 to 11, one ticket at a time.
+- At setup The tools: 32 skills and 16 agents, copied in once.
+- .claude/
+- The skills and agents the method runs on.
+- Path Holds Written by When
+- skills/
+- The 32 skills (see the skills pages)
+- Install
+- Setup
+- agents/
+- The 16 agents (see the skills pages)
+- Install
+- Setup
+- settings.local.json
+- The Superintendent's hooks, when it runs in Claude Code (this machine's, git-ignored)
+- /f-commission
+- Once per commission
+- scripts/
+- The outside review’s dispatcher, and the voice add-on.
+- Path Holds Written by When
+- cross-review-dispatch.mjs
+- Sends the independent review to another AI company's session
+- Install
+- Setup
+- speak.ts speak-setup.ts bootstrap-env.ts
+- The voice add-on (optional)
+- Install
+- Setup
+- The records foreman/ holds the plan, the board, the jobs and the Logbook.
+- foreman/
+- Everything the method owns. The install makes the folders; the steps fill them.
+- Path Holds Written by When
+- method/
+- The method itself: METHOD.md, RULES.md, the playbooks, REHEARSAL.md, templates/ (every document the method writes)
+- Install
+- Setup
+- REPO-PROFILE-<product>.md
+- Your gates, shell, test adapter, remotes
+- /f-setup You
+- Setup
+- test-adapter.sh
+- How this repo's tests are run and read
+- /f-setup You
+- Setup
+- ideas/
+- IDEA-<date>_<slug>.md
+- Install empty folder /f-sketch Foreman
+- Setup Step 01
+- blueprints/
+- Plans, each written in full before any code.
+- Install
+- Setup
+- README.md
+- The index: ready, deferred, ideas
+- Install Foreman
+- Setup Step 02
+- ready/
+- BLUEPRINT-<date>_<slug>.md
+- Install empty folder /f-blueprint checked by /f-plancheck Foreman
+- Setup Step 02 Step 03
+- deferred/
+- Plans put off before any build
+- Install empty folder
+- Setup
+- projects/ <slug>/
+- One folder per project
+- /f-schedule Foreman
+- Once per board
+- PROJECT.md
+- The plan cut into jobs
+- Foreman
+- Step 04
+- tickets/
+- TICKET-<nn>-<slug>.md, one per job
+- Foreman
+- Step 04
+- BOARD.json
+- The board's data (the only place job state lives)
+- /f-board Foreman
+- Step 04 Step 05 Step 11
+- board.html
+- The board page, generated from BOARD.json
+- /f-board Foreman
+- Step 04 Step 11
+- progress.js
+- The running job's progress bar for board.html, git-ignored progress.mjs
+- Once per board
+- jobs/
+- JOB_<date>_<slug>.md: the job in progress
+- Install empty folder Builder
+- Setup Step 06
+- completed-jobs/ <YYYY-MM>/
+- Closed jobs, filed by month
+- /f-signoff Foreman
+- Step 11
+- handovers/
+- AGENT-HANDOFF-<date>-job-<N>-<slug>.md, its site-walk answer key, and OPENER-JOB-<N>.txt (the next session's opener)
+- Install empty folder Foreman
+- Setup Step 11
+- audits/
+- AUDIT-<date>.md, one run record per whole-codebase audit, and RULINGS.md, what the owner ruled is not a finding
+- Install empty folder /f-audit
+- Setup
+- commissions/ <slug>/
+- One per commission: COMMISSION-CHARTER-<slug>.md, COMMISSION.json (its record), OWNER-WORDS.md (your words, logged)
+- /f-commission
+- Once per commission
+- logbook/
+- Lessons that outlive a job
+- Install /f-card /f-signoff Foreman
+- Setup
+- logbook_index.md
+- The card catalogue: every live card, its type and topic, the counts
+- Install Foreman
+- Setup Step 11
+- logbook_links.md
+- How cards relate: one supersedes, refines or contradicts another
+- Install Foreman
+- Setup Step 11
+- entries/
+- The cards, one file each, in three kinds.
+- Install Foreman
+- Setup Step 11
+- insights/
+- INSIGHT cards: a lesson or gotcha (why)
+- Install
+- Setup
+- methods/
+- METHOD cards: a repeatable way of doing something (how)
+- Install
+- Setup
+- builds/
+- BUILD cards: what a job built
+- Install
+- Setup
+- archived/
+- Older cards moved out past 250 (/f-archive), and dreams/<id>/: each dream's proposal and retired cards
+- Install
+- Setup
+- upkeep.md
+- One line per close: jobs looked at, cards written, dream, archive, distill preview
+- /f-signoff Foreman
+- Step 11
+- sessions/
+- Saved copies of past sessions
+- Install
+- Setup
+- ARCHIVE-SYSTEM.md
+- How cards are moved to the archive
+- Install
+- Setup
+- archive_cards.py
+- The script that moves them (with its test)
+- Install
+- Setup
+- README.md
+- Which skill reads or writes which part
+- Install
+- Setup
+- templates/
+- The job file, by size: JOB-QUICK.md, JOB-STANDARD.md, JOB-FULL.md, JOB-MASTER-BUILDER.md
+- Install
+- Setup
+- ENDGAME-PENDING.md
+- Only while a closed job still owes its end-game steps
+- /f-signoff Foreman
+- Step 11
+- ENDGAME-PENDING-<lane>.md
+- The same, one per lane, in lane mode
+- /f-signoff Foreman
+- Every job
+- INSTALL-RECEIPT.txt
+- Which Topping Out version is installed, and when
+- Install
+- Setup
+- Every job The day folder: one job’s paperwork, in the order it is written.
+- work-sessions/<Month-Year>/Work-<date>/
+- One folder per working day. A job that runs over two days has files in both.
+- Path Holds Written by When
+- JOB-<N>-SITE-WALK-ANSWERS.md
+- The session's own answers about the job before it starts, then the design choices settled and the plan of tasks.
+- Foreman
+- Step 05 Step 06
+- JOB-<N>-SCOPING.md JOB-<N>-PLAN.md
+- While work order 1 runs, before work order 2
+- JOB-<N>-BUILDER-PREFLIGHT.txt and its -REPORT.md
+- A first work order that proves the builder can read, run and commit here, and the builder's report.
+- Foreman Builder
+- Step 05
+- JOB-<N>-WORK-ORDER-<m>.txt -REPORT.md -REVIEW.md
+- Each work order, the builder's report on it, and the foreman's review.
+- Foreman Builder
+- Step 06 Step 09
+- captures
+- Test and gate outputs, from the first run and each work order
+- Builder
+- Step 06 Step 07
+- JOB-<N>-GATE2-REVIEW.md
+- The foreman's review of the whole build, ending in one pass or fail line.
+- Foreman
+- Step 07
+- JOB-<N>-LENS-INSPECTION.md blind-pack/ the outside review's brief
+- The findings of the fresh review agents, and the brief for a reviewer from another model family.
+- Inspectors Foreman Other model families
+- Step 07
+- JOB-<N>-LENS-ADJUDICATION.md JOB-<N>-XREVIEW-ADJUDICATION.md
+- Their adjudications (a Greptile round: JOB-<N>-GREPTILE-<n>-ADJUDICATION.md)
+- JOB-<N>-ACCEPTANCE-LEDGER.md the PR body
+- Every requirement with its evidence at the final head, and the pull request's text.
+- Foreman
+- Step 07 Step 08 Step 09
+- the dev report JOB-<next>-NEXT-TICKET-DECISION.md the next session's brief a topping out: TOPPING-OUT-REPORT.md, NEXT-HEADS.md
+- What the job did, the next ticket recommended, and what the next session starts from.
+- Foreman
+- Step 11
+- On the side Working files kept out of git, and one optional add-on.
+- scratch/
+- Working files (plan checks, councils, voice) and names-kept-out.txt + names-allowed.txt (the names the records push checks for); keep it in .gitignore
+- Step 03 Deep Agents add-on
+- Only on your yes, for a product that is an AI agent on LangChain, LangGraph or Deep Agents.
+- Path Holds Written by When
+- .claude/skills/deep/
+- /deep: sends any agent to the reference before it plans, builds or reviews agent code.
+- /f-setup on your yes
+- Setup
+- deepagents-ref/
+- The reference: a wiki checked against the real deepagents code.
+- /f-setup on your yes
+- Setup
+- .mcp.json only if the repo has none
+- LangChain's live docs server, for what the reference does not cover.
+- /f-setup on your yes
+- Setup
+- src/agent/, tests/ … only for a new agent project
+- A running agent skeleton. This one is product code: copied once, never over a file you have, never upgraded.
+- /f-setup on your yes
+- Setup
+- Under a commission Its hooks, for the tool it runs in. The Claude Code ones are in .claude/ above.
+- .codex/hooks.json
+- The Superintendent's hooks, when it runs in Codex (trust them with /hooks)
+- .agents/hooks.json
+- The Superintendent's hooks, when it runs in agy
+- Also Named by the method, and written only when the line says.
+- Path Holds Written by When
+- .agents/skills/
+- A mirror of the skills, for tools that read .agents/ instead of .claude/.
+- /f-setup, only if the repo has .agents/ or the foreman runs in agy
+- Setup
+- foreman/burst/
+- The Burst add-on: its scripts, and burst.json, your settings and your dated yes to the upload.
+- /f-setup, only on your yes, for a slow pytest suite
+- Setup
+- foreman/.burst
+- This machine's Burst switch. No file, no cloud: every test runs here. Git ignores it, and its times file beside it.
+- /f-setup, only after the proof on that machine
+- Setup
+- .gitignore
+- Two lines added where git does not ignore them yet: scratch/, and the progress file of the running job. Burst and the agent starter add their own.
+- The install
+- Setup
+- foreman/logbook/rebuild_index.py
+- Rebuilds the Logbook's index and links from the cards. Installed with its test.
+- The install
+- Setup
+- <day folder>/JOB-<N>-SITE-WALK-GRADE.md
+- Another model family's grade of the site-walk answers.
+- The site walk
+- Step 05
+- <day folder>/JOB-<N>-PAGE-<screen>.png
+- A screenshot of each screen the job changed, saved beside the ledger.
+- Only when a job changes a page
+- Step 07
+- <day folder>/JOB-<N>-GROUND-INVESTIGATION.md
+- Research for the next job, before the board close.
+- Only when there is a next job
+- Step 11
+- foreman/handovers/NIGHT-SHIFT-<date>.md
+- The morning summary of a night shift.
+- Only after a night shift
+- Step 11
+- foreman/handovers/superseded/
+- An opener or handover that a topping out made stale.
+- Only at a topping out
+- Step 11
+
+## What it leaves alone
+
+- **Your own files.** The setup never writes over a file you have, and never commits. It lists what it added, and the commit is yours.
+- **Your history.** Code and records never share a commit.
+- **What you changed in Topping Out itself.** An update keeps it, and asks you first.
+
+> [!CAUTION]
+> The records go to GitHub with the rest of your repository. Is it public? Then so are your plans. They can also live in a repository of their own: [SETUP.md](https://github.com/kaithoughtarchitect/toppingout/blob/main/SETUP.md) tells how, in part 2.

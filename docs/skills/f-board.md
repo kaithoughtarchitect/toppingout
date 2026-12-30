@@ -2,28 +2,13 @@
 
 Update the project board when a job starts, merges, gets stuck or is added.
 
-Command: `/f-board`
-
-Stage: Run a job · Starting and running a job · step 11 of 11 in the order of works (Close)
-Source: `skills/f-board/SKILL.md`
-
-## On site
+## What it does
 
 Throughout a project: marks a job as started when you say go, merged after the merge, and stuck when it stops. It works out by itself which jobs are ready and which are waiting, counts each change as a new version, and republishes the board page at the same link. When every job is done the board tops out: it is frozen as the project's record, and the next head gets a new board. An iteration board takes small jobs as they are found. Tags show what each job needs to run (a browser, you present, a screen, a login by its name, never the password), and "Needs you" lists what to set up before it runs.
 
-## Say it
+## When to reach for it
 
-- "go"
-- "what's next?"
-- "show me the board"
-
-## When to use it
-
-Whenever a job starts, merges, gets stuck or is added, so the board stays true.
-
-## Not for
-
-Cutting a plan into jobs (f-schedule).
+Whenever a job starts, merges, gets stuck or is added, so the board stays true. Not for: Cutting a plan into jobs (f-schedule).
 
 ## It's working if
 
@@ -78,7 +63,7 @@ No. Every project has one: the close-out's board step ticks only the project's `
 
 The board tops out. `topout` freezes it as the project's record: no event runs after it, and any job not finished is recorded as carried over. With jobs still unfinished, it tops out only on your own words (`--quote`), never a goal's. `--head yes`, `partly` or `no` records whether the project reached its head, and `report` prints the topping out report's table, the carried jobs and the owed items.
 
-## Connections
+## Where it fits
 
 - Comes after: f-signoff
 - Used by: f-audit, f-schedule, f-shift, f-commission, f-setup

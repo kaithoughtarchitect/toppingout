@@ -2,16 +2,13 @@
 
 Correct statements in a plan that are provably wrong.
 
-Stage: Kit · Agents still in use
-Source: `agents/spec-validator-fixer.md`
+## What it does
 
-## On site
+Used at close: f-signoff hands it the job file to correct anything the record says that the code doesn't. 
 
-Used at close: f-signoff hands it the job file to correct anything the record says that the code doesn't.
+## When to reach for it
 
-## When to use it
-
-In /f-blueprint's accuracy pass, and at close when the job file needs more than a line or two corrected.
+In /f-blueprint's accuracy pass, and at close when the job file needs more than a line or two corrected. 
 
 ## It's working if
 
@@ -40,6 +37,6 @@ No. The gap between a plan and today's code is the plan. It fixes only descripti
 
 It restores the original text, stops and reports it. If the file is still not clean after three passes, the report says `REMAINING CONCERNS`.
 
-## Connections
+## Where it fits
 
 - Used by: f-signoff

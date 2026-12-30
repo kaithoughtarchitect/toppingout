@@ -14,11 +14,11 @@ const bash = (command, o, more) => { const out = hook(['guard'], { tool_name: 'B
 const ends = (last, o, more) => hook(['state', 'Stop'], { background_tasks: [], last_assistant_message: last, ...more }, o)
 const READY = `node "${slash(p.home)}/engine/ready.mjs" demo`
 /** What the Superintendent does to ask: it runs ready.mjs, shows the plan, and its turn ends. */
-const ask = (o) => { assert.equal(bash(READY, o), null); ends('Here is the plan. Say "go" to start.', o) }
+const ask = (o) => { assert.equal(bash(READY, o), null); assert.equal(script('engine/ready.mjs', ['demo', '--home', p.home]).code, 0); ends('Here is the plan. Say "go" to start.', o) }
 const bound = () => (existsSync(p.active) ? p.json(p.active) : null)
 const known = (s = 's1') => p.json(join(p.home, 'state', `${s}.json`))
 const start = readFileSync(p.record, 'utf8'), CHARTER = join(p.records, p.charter), charter = readFileSync(CHARTER, 'utf8')
-const fresh = () => { for (const f of [p.active, p.words, join(p.home, 'state'), join(p.home, 'open.json'), join(p.home, 'HOLD'), join(p.records, 'foreman', 'jobs')]) rmSync(f, { recursive: true, force: true }); writeFileSync(p.record, start); writeFileSync(CHARTER, charter) }
+const fresh = () => { for (const f of [p.active, p.words, join(p.home, 'state'), join(p.home, 'open.json'), join(p.home, 'shown.json'), join(p.home, 'HOLD'), join(p.records, 'foreman', 'jobs')]) rmSync(f, { recursive: true, force: true }); writeFileSync(p.record, start); writeFileSync(CHARTER, charter) }
 const set = (more) => writeFileSync(p.record, JSON.stringify({ ...p.json(p.record), ...more }))
 
 const begin = () => { fresh(); ask(); say('go'); p.commission(['grant']) }

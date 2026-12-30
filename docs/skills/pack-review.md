@@ -2,22 +2,13 @@
 
 Bundle the goal, the rules and the changes into one brief for an outside reviewer.
 
-Command: `/pack-review`
-
-Stage: Inspect · The end game · step 7 of 11 in the order of works (Inspect)
-Source: `skills/pack-review/SKILL.md`
-
-## On site
+## What it does
 
 Near the end, the second review: the foreman writes one brief for an outside reviewer once the first review's fixes are in, and checks it before it goes out (templates/PACK-REVIEW.md). It removes anything that names a model or an AI company, so the reviewer judges the work, not who wrote it.
 
-## When to use it
+## When to reach for it
 
-Once the first review's fixes are in, to prepare the brief for the outside reviewer.
-
-## Not for
-
-Not a planning or build pack, and not a review (f-inspect, xreview).
+Once the first review's fixes are in, to prepare the brief for the outside reviewer. Not for: Not a planning or build pack, and not a review (f-inspect, xreview).
 
 ## It's working if
 
@@ -50,7 +41,7 @@ No. Running `/xreview` on work this same session produced is never valid. Indepe
 
 In the end game: the foreman runs it for the independent inspection, after the lens inspection's fixes, and checks the brief before it goes out.
 
-## Connections
+## Where it fits
 
 - Comes after: f-inspect
 - Leads to: xreview

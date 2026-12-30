@@ -2,20 +2,13 @@
 
 Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm.
 
-Stage: Kit · Agents used only inside f-audit
-Source: `agents/audit-refuter.md`
+## What it does
 
-## On site
+Used by f-audit, always from a different AI company than the one that raised the finding. A refutation needs a cited defence, or it counts as unverifiable. 
 
-Used by f-audit, always from a different AI company than the one that raised the finding. A refutation needs a cited defence, or it counts as unverifiable.
+## When to reach for it
 
-## When to use it
-
-You don't call it yourself: /f-audit seats it on every serious finding and on a random sample of the rest.
-
-## Not for
-
-Not a finder (audit-finder), not a reviewer of diffs (the lens-* agents), not for git.
+You don't call it yourself: /f-audit seats it on every serious finding and on a random sample of the rest. Not for: Not a finder (audit-finder), not a reviewer of diffs (the lens-* agents), not for git.
 
 ## It's working if
 
@@ -48,6 +41,6 @@ The checker turns it into UNVERIFIABLE. Saying there is probably a guard upstrea
 
 No. On a HIGH or CRITICAL finding, the foreman reproduces each refutation from its cited defence. One it cannot reproduce, and any split between CRITICAL and HIGH, is listed as disputed for you to decide.
 
-## Connections
+## Where it fits
 
 - Used by: f-audit

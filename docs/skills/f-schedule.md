@@ -2,28 +2,13 @@
 
 Split a big plan into jobs, in order, and draw the project board.
 
-Command: `/f-schedule` (old name `/f-decompose`)
-
-Stage: Plan · Before a job · step 4 of 11 in the order of works (Cut into tickets)
-Source: `skills/f-schedule/SKILL.md`
-
-## On site
+## What it does
 
 Before a job, step 4: it won't start on a plan that hasn't passed the plan check, and it waits for your go before writing anything. Anything that needs research or your decision becomes its own job, every requirement belongs to a job, and the ticket wording is copied exactly. Each dependency says what it uses, order-only rules become gates, and each job declares the folders it will change and its size in work orders, so a width report can show how much two jobs at once would gain before you say go. It writes the project's folder and its board.
 
-## Say it
+## When to reach for it
 
-- "break this plan into tickets"
-- "decompose this into jobs"
-- "turn this plan into a project"
-
-## When to use it
-
-When a plan has passed the plan check and is ready to be split into jobs.
-
-## Not for
-
-Writing the plan (f-blueprint), not for planning one ticket's job (the foreman's scoping + PLAN.md), not for board updates after that (f-board).
+When a plan has passed the plan check and is ready to be split into jobs. Not for: Writing the plan (f-blueprint), not for planning one ticket's job (the foreman's scoping + PLAN.md), not for board updates after that (f-board).
 
 ## It's working if
 
@@ -38,15 +23,6 @@ Writing the plan (f-blueprint), not for planning one ticket's job (the foreman's
 - Each job on the board has a summary: one plain sentence saying what it builds, taken from the blueprint task's Outcome, with plan references after it in brackets, never a summary of references alone.
 - Each job carries a planned difficulty rating (1 to 5) on the board, so you can plan which model builds it; read it as low, mid or high.
 - It committed nothing, and never deleted or rewrote the source plan.
-
-## The two ways to run it
-
-The two forms of the command, exactly as the skill lists them.
-
-```
-/f-schedule <path to BLUEPRINT>            # propose the cut, then write on go
-/f-schedule --split <project-slug> <job-id>  # split one job that scoping found too big
-```
 
 ## Common questions
 
@@ -70,7 +46,7 @@ No. It maps each job to an existing key where one fits and never mints a new one
 
 Yes: `/f-decompose` still works.
 
-## Connections
+## Where it fits
 
 - Comes after: f-plancheck
 - Leads to: f-commission

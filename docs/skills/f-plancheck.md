@@ -2,18 +2,13 @@
 
 Have AI models from other companies read the plan fresh and point out problems.
 
-Command: `/f-plancheck` (old name `/plan-read`)
-
-Stage: Plan · Before a job · step 3 of 11 in the order of works (Check the plan)
-Source: `skills/f-plancheck/SKILL.md`
-
-## On site
+## What it does
 
 Before a job, step 3, between f-blueprint and f-schedule: the plan has to pass this check before it's split into jobs. One to five AI models from other companies read the plan side by side, all with the same checklist, and their findings are combined, never voted on.
 
-## When to use it
+## When to reach for it
 
-After a plan is written and before it's split into jobs; also on a job's own plan before its second work order.
+After a plan is written and before it's split into jobs; also on a job's own plan before its second work order. 
 
 ## It's working if
 
@@ -53,7 +48,7 @@ The codex, Claude, Grok and agy CLI seats run on subscriptions, with no per-call
 
 Yes: `/plan-read` still works, and `/cv` is an alias. Older plans may carry `gate: plan-read`, the same gate under its old name.
 
-## Connections
+## Where it fits
 
 - Comes after: f-blueprint
 - Leads to: f-schedule

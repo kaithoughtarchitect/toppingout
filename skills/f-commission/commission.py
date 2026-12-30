@@ -8,7 +8,7 @@ here, never stored.
   python commission.py <COMMISSION.json> init --slug S --name N --charter PATH --commit SHA --approved DATE --outcome TEXT
                                                 [--stall-after 3] [--quiet-after 120]
   python commission.py <file> goal --id N --name NAME --how TEXT --unit UNIT --better higher|lower --start V --target V
-  python commission.py <file> budget extras|testing --limit USD [--check-at 0.5,0.75]
+  python commission.py <file> budget extras|testing --limit USD [--check-at 0.5,0.75]      0: nothing may be spent, any spend is a stop
   python commission.py <file> grant [--at ISO]                 the owner's grant was used: state working
   python commission.py <file> heard [--at ISO]                 the Superintendent is alive (the recovery and job closes)
   python commission.py <file> measure --goal N --job J --value V (--merged | --branch) --evidence PATH [--at ISO]
@@ -245,7 +245,7 @@ def quiet(data, now):
 
 def budget_line(b):
     used = b["spent"] + b["reserved"]
-    return {"limit": b["limit"], "spent": b["spent"], "reserved": b["reserved"],
+    return {"limit": b["limit"], "none": bool(b.get("none")), "spent": b["spent"], "reserved": b["reserved"],
             "percent": int(100 * used / b["limit"] + 0.5) if b["limit"] else 0,   # half up, not to even
             "spent_share": b["spent"] / b["limit"] if b["limit"] else 0,
             "reserved_share": b["reserved"] / b["limit"] if b["limit"] else 0,
@@ -309,8 +309,8 @@ def ev_budget(data, a):
     if data["state"] != "ready" and not data.get("amend"):
         raise Refused("budgets are fixed once the grant is used; raising or changing one is a new charter commit: `amend --commit <sha>`, then the new grant")
     limit = num(a.limit, "--limit")
-    if limit <= 0:
-        raise Refused("a budget's limit is above 0")
+    if limit < 0:
+        raise Refused("a budget's limit is 0 or more")
     used = data["budgets"][a.which]["spent"] + data["budgets"][a.which]["reserved"]
     if limit < used:
         raise Refused(f"{a.which}: {used} is already spent or booked, more than {limit}")
@@ -319,14 +319,18 @@ def ev_budget(data, a):
         raise Refused("--check-at values are fractions between 0 and 1")
     b = data["budgets"][a.which]
     b["limit"], b["check_at"] = clean_num(limit), checks
+    b.pop("none", None)
+    if not limit:      # the owner wants nothing spent; without this mark a 0 is a budget nobody has set yet
+        b["none"] = True
+        return f"budget {a.which}: none, so any spend is a stop"
     return f"budget {a.which}: {limit}"
 
 
 def ev_grant(data, a):
     if not data["goals"]:
         raise Refused("no goals yet: the charter's goals come first")
-    if any(data["budgets"][b]["limit"] <= 0 for b in BUDGETS):
-        raise Refused("both budgets need a limit before the grant is used")
+    if any(data["budgets"][b]["limit"] <= 0 and not data["budgets"][b].get("none") for b in BUDGETS):
+        raise Refused("both budgets need a limit before the grant is used (0 when the owner wants nothing spent)")
     t = at_or_now(a)
     if data.get("amend"):     # the owner's new grant line, naming the amended charter's commit
         am = data.pop("amend")
@@ -463,7 +467,10 @@ def ev_spend(data, a):
     if spent < 0 or reserved < 0:
         raise Refused("spend is never negative")
     if spent + reserved > b["limit"]:
-        raise Refused(f"{a.which}: {spent} + {reserved} would pass the limit {b['limit']}: that is a stop, never a record")
+        # which of the two it is depends on whether other work can go on, and only the Superintendent knows that
+        raise Refused(f"{a.which}: {clean_num(spent)} + {clean_num(reserved)} would pass the limit {b['limit']}: that is a stop, never a "
+                      "record of a spend. Don't do what would cost it. Put the stop on record now, so the board and the owner see it: "
+                      "`wait call` when other work can go on meanwhile, `wait stop` when none can")
     b["spent"], b["reserved"] = clean_num(spent), clean_num(reserved)
     return f"{a.which}: {spent} spent, {reserved} reserved of {b['limit']}"
 

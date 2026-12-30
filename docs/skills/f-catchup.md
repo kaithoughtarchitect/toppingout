@@ -2,22 +2,13 @@
 
 Write Logbook cards for past jobs that never got any.
 
-Command: `/f-catchup`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-catchup/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook: by itself at every close, for up to three past jobs not yet looked at; by hand to fill it from many past jobs at once, when it shows you what's missing and waits for a yes. Checks each lesson against its job before writing it, and skips jobs with nothing to learn.
 
-## When to use it
+## When to reach for it
 
-Automatically at every close, for up to three past jobs without lessons; by hand to seed many at once.
-
-## Not for
-
-A session status refresh (f-status).
+Automatically at every close, for up to three past jobs without lessons; by hand to seed many at once. Not for: A session status refresh (f-status).
 
 ## It's working if
 
@@ -46,6 +37,6 @@ Yes: `--since YYYY-MM-DD`. Without it, it compares completed-job dates with the 
 
 No. When it finishes it offers `/f-distill` as a separate step for you to choose.
 
-## Connections
+## Where it fits
 
 - Uses: code-explorer

@@ -90,7 +90,7 @@ A commission settles who runs the jobs. Who writes the code is the owner's pick,
 | Steps left out | Any step of the method the owner agreed to skip, named, with their answer |
 | Rehearsal decisions kept by the owner | Beyond the ones always kept (`REHEARSAL.md` §10) |
 | Check-in triggers | When it must come back to the owner (below) |
-| End | Goal measured and walked by the owner, the charter's end date, or the owner says stop. A budget reached is a stop, not an end: the owner raises it (a charter change) or ends the commission |
+| End | Goal measured and walked by the owner, the charter's end date, or the owner says stop. A budget reached is a stop, not an end: the owner raises it (a charter change) or ends the commission. One of 0 is reached by the first thing that would cost, not by the grant |
 
 ---
 
@@ -159,7 +159,7 @@ Merging is delegated on purpose: it is the point of handing over a commission. I
 
 ## Running the programme
 
-**Start with a diagnostic job.** The first job measures where each goal stands and why it fails (which failures come from selection, interpretation, the source used, permission or delivery) and changes no behaviour. Every later job is planned against it.
+**Start with a diagnostic job.** The first job measures where each goal stands and why it fails (which failures come from selection, interpretation, the source used, permission or delivery) and changes no behaviour. Every later job is planned against it. On a board of one job there is no job to put before it: that job measures first, in its own first step, and only then changes anything.
 
 **Keep one acceptance map and one set of shared pieces.** Every planned requirement is assigned to exactly one job, in the first job's ticket; names, formats, rows and checks that later jobs build on are defined once there. In the pilot, an independent read of one design against its tickets found a contradiction, two jobs claiming the same work and nine requirements no ticket carried.
 
@@ -180,7 +180,7 @@ Merging is delegated on purpose: it is the point of handing over a commission. I
 |---|---|
 | A product decision, or a change to an accepted ADR | Product intent is the owner's |
 | A security-class finding | `RULES.md` already stops on it |
-| Half of either budget spent, then each further quarter | The owner sees the burn before it is gone |
+| Half of either budget spent, then each further quarter (a budget of 0 has none of these: its first cost is a stop) | The owner sees the burn before it is gone |
 | No measured progress on a goal after N jobs (the charter sets N) | The approach may be wrong, not the jobs |
 | The board grown by more than N jobs since the grant | Scope growth is the owner's to accept |
 | A finding you would defer to a later job | The job is held before its merge (`RULES.md` rule 2, "No deferrals") |
@@ -198,7 +198,7 @@ While waiting, continue granted work that does not depend on the answer, and say
 | A goal that can't move until a job lands | `waits-on --goal <id> --job <id> --text "<why>"`; `clear-waits-on` when it lands |
 | A job added or split within the guards | `add-job --job <id> --serves <goal ids> --why "<the gap>"`; `split --job <id> --into <ids> --why "<why>"` |
 | A merge | `merged --job <id> --sha <merge commit>` |
-| Spend, as it is committed | `spend extras` or `spend testing`, with `--spent <n> --reserved <n>` |
+| Spend, as it is committed | `spend extras` or `spend testing`, with `--spent <n> --reserved <n>`. One that would pass the limit is refused: don't make it, and record the stop (next row) |
 | A check-in, a held merge or a stop | `wait call`, `wait held` or `wait stop`, with the card's fields; `clear --id <n>` once the owner answers |
 | A drift line | `drift --job <id> --text "<what differed>"` |
 | A planned restart | `restart` (the hooks record each recovered compaction) |

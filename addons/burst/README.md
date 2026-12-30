@@ -1,6 +1,6 @@
 # Burst add-on
 
-For a pytest suite that is slow even with this machine's own workers on. Burst runs the suite on many rented machines at once, each taking a share of the tests, and gives back one answer. **Off unless you say yes twice:** once to install it, once to the upload after seeing the file list. A project without it runs its tests exactly as before.
+For a pytest suite that is slow even with this machine's own workers on. Burst runs the suite on many rented machines at once, each taking a share of the tests, and gives back one answer. **Off unless you say yes twice:** once to install it, once to the upload after seeing the file list. That second yes covers later runs too: each sends the files that changed since, new ones included, by the rules below. A project without it runs its tests exactly as before.
 
 Measured on one project's job (9,672 tests): 9 min 23 s on one 4-core machine, 1 min 33 s on 25 machines, with the same failing tests.
 
@@ -87,7 +87,7 @@ The adapter line goes last, after the adapter's own functions. `foreman/.burst` 
 - **One run the other way:** `FOREMAN_BURST=0` runs it here, `FOREMAN_BURST=1` in the cloud.
 - **After a dependency change** nothing breaks: each machine reinstalls first, and the output says so. `build --replace` saves that time again.
 - **Two weeks unused:** Daytona puts the snapshot to sleep, and the next run wakes it.
-- **Is anything still running?** `burst_snapshot.py machines` lists this project's machines, and `--delete` removes them. Every run deletes its own, also when it is stopped, and each machine has an end time in case this computer dies mid-run.
+- **Is anything still running?** `burst_snapshot.py machines`, run with the same `.venv-burst` Python, lists this project's machines, and `--delete` removes them. Every run deletes its own, also when it is stopped, and each machine has an end time in case this computer dies mid-run.
 
 ## Turn it off
 
@@ -95,7 +95,7 @@ The adapter line goes last, after the adapter's own functions. `foreman/.burst` 
 |---|---|
 | this machine | delete `foreman/.burst` |
 | the project | delete the Burst line from `foreman/test-adapter.sh` |
-| the uploaded code | `burst_snapshot.py remove` deletes the snapshot. Daytona bills a snapshot's storage for as long as it exists |
+| the uploaded code | `.venv-burst/Scripts/python foreman/burst/burst_snapshot.py remove` (macOS and Linux: `.venv-burst/bin/python`) deletes the snapshot, and says so. Daytona bills a snapshot's storage for as long as it exists |
 
 ## Limits worth knowing
 

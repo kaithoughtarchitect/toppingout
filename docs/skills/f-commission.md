@@ -2,36 +2,21 @@
 
 Start a commission: one Superintendent runs the rest of a board toward a goal you set.
 
-Command: `/f-commission`
-
-Stage: Kit · A whole board under a commission
-Source: `skills/f-commission/SKILL.md`
-
-## On site
+## What it does
 
 Between jobs, when a board has two or more jobs toward one outcome you can measure: f-signoff's card offers it as option D, and f-schedule names it once a board is cut. It drafts the charter from your records, asks you at most four questions, commits it, installs the Superintendent's hooks for the tool you use, and prints one grant line. Nothing starts until you paste it. The Superintendent then runs each job as its foreman, merges it, and checks in when it needs you. The role: Superintendent-Playbook.md.
 
-## Say it
+## When to reach for it
 
-- "start a commission"
-- "make me a superintendent for <goal>"
-- "commission <goal>"
-
-## When to use it
-
-When you want one session to run the rest of a board toward one goal, merging each job, and to hear from it only at check-ins.
-
-## Not for
-
-Running the commission (that is the Superintendent, from the grant), a single job (the opener), or a board (f-schedule).
+When you want one session to run the rest of a board toward one goal, merging each job, and to hear from it only at check-ins. Not for: Running the commission (that is the Superintendent, from the grant), a single job (the opener), or a board (f-schedule).
 
 ## It's working if
 
 - It reads your records before it asks you anything, and asks at most four questions, each with its recommendation and the evidence behind it.
 - Every field of the charter that states a decision quotes your own words.
-- It commits the charter and prints one grant line naming the charter and its commit. It never types, pastes or sends that line itself.
-- It installs the hooks for the tool the Superintendent will run in, and for Codex tells you to trust them with `/hooks`.
-- Nothing starts until you paste the grant line.
+- It commits the charter, then asks for your yes: a typed `go` in the Superintendent bot's chat, or a grant line to paste in any other session. It never gives that yes itself.
+- Outside the bot, it installs the hooks for the tool the Superintendent will run in, and for Codex tells you to trust them with `/hooks`.
+- Nothing starts before your yes.
 
 ## Common questions
 
@@ -41,7 +26,7 @@ A written charter you approve, for one goal across a board's jobs. One session, 
 
 ### How do I start one?
 
-Once the board exists, type `/f-commission <the goal, in one sentence>` in a foreman session. Answer its questions, read the summary, and paste the grant line it prints: `/goal commission: <charter> @ <commit>, until done or stopped`. The job-close card offers it as option D.
+Once the board exists, tell the Superintendent bot what you want done, read the plan it shows you and type `go`. Without the bot, type `/f-commission <the goal, in one sentence>` in a foreman session, answer its questions, read the summary, and paste the grant line it prints: `/goal commission: <charter> @ <commit>, until done or stopped`. The job-close card offers it as option D.
 
 ### What does the grant cover, and what never?
 
@@ -61,13 +46,13 @@ The board page shows the commission while it holds the board: who runs it and si
 
 ### Can I change the charter later?
 
-Yes: `/f-commission --amend <slug>`, for a raised budget, a changed goal or trigger, or an act you want back. It takes your change in your words, commits it, records it, and prints a new grant line. The commission waits until you paste the new line; the board page shows it ready to paste.
+Yes, for a raised budget, a changed goal or trigger, or an act you want back. Tell the bot, and it shows you what is different and waits for your `go`. Without the bot, `/f-commission --amend <slug>` takes your change in your words, commits it, records it, and prints a new grant line. The commission waits until you paste it; the board page shows it ready to paste.
 
 ### Is it ready to rely on?
 
 It is marked experimental. The method under it is the one every job already runs. What it adds: one session across many jobs, the Superintendent merging each job itself, the charter and its check-in triggers, and adding or splitting jobs on its own. `Superintendent-Playbook.md` says what hasn't been practised yet.
 
-## Connections
+## Where it fits
 
 - Comes after: f-schedule, f-signoff
 - Uses: f-board

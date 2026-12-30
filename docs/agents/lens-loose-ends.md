@@ -2,20 +2,13 @@
 
 Find what a change should also have touched: an untouched copy, a sibling line, a companion piece, an existing function.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-loose-ends.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect; the only lens that reads the rest of the repo rather than the diff. Its candidate list comes from a local script in f-inspect's folder. 
 
-Used as a reviewer inside f-inspect; the only lens that reads the rest of the repo rather than the diff. Its candidate list comes from a local script in f-inspect's folder.
+## When to reach for it
 
-## When to use it
-
-When the changes add functions or edit existing code, which is nearly every job.
-
-## Not for
-
-Bugs in the changed lines (lens-code), not for coverage of new behaviour (lens-tests), not for style-only duplication (lens-simplify). Not for git (the caller owns it).
+When the changes add functions or edit existing code, which is nearly every job. Not for: Bugs in the changed lines (lens-code), not for coverage of new behaviour (lens-tests), not for style-only duplication (lens-simplify). Not for git (the caller owns it).
 
 ## It's working if
 
@@ -24,17 +17,6 @@ Bugs in the changed lines (lens-code), not for coverage of new behaviour (lens-t
 - Most candidates end up "fine", and each copy that a recorded decision made on purpose is marked "fine (decided)", with the decision cited.
 - Step 4 is reported even when it found nothing: which mirrors, companion tests and doc lists it checked.
 - It edited nothing and ran no tests: where a finding needs a run, it names the command.
-
-## The summary it closes with
-
-Each finding comes first, in the lenses' shared shape; these four lines close the report, exactly as the agent's instructions give them.
-
-```
-lens-loose-ends: <n> findings (<base>..<final head>)
-listed: copies <n> · new functions <n> (of <n>) · weaker tests <n> · not scanned <n>
-verdicts: needs the same change <n> · reuse <n> · check <n> · fine <n> (decided <n>)
-step 4: <n> findings, or what was checked and found nothing
-```
 
 ## Common questions
 
@@ -58,6 +40,6 @@ It lists them, then marks each one "fine (decided)" when the plan, a `D-` decisi
 
 In its first live job it raised 3 findings, all accepted, none found by another lens: a function that repeated an existing one, a log line missing from the README's list, and a copied test fixture without the test that proves it works. About 8 minutes of the foreman's time.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

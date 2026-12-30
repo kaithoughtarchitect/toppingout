@@ -2,27 +2,13 @@
 
 Run an open pull request through Greptile's review, up to three rounds.
 
-Command: `/f-greploop`
-
-Stage: Merge, close and Logbook · PR and merge · step 9 of 11 in the order of works (Review the PR)
-Source: `skills/f-greploop/SKILL.md`
-
-## On site
+## What it does
 
 On every pull request, right after it opens and before you say "merge"; a fourth round is your word, "greploop". Then the pull request's description is checked, on every job. Each finding is checked, the builder makes the fixes, the tests run again every round, and the fixes are pushed with your permission.
 
-## Say it
+## When to reach for it
 
-- "merge"
-- "greploop"
-
-## When to use it
-
-On every pull request, right after it opens.
-
-## Not for
-
-The lens inspection (f-inspect) or the independent inspection (xreview); never merges.
+On every pull request, right after it opens. Not for: The lens inspection (f-inspect) or the independent inspection (xreview); never merges.
 
 ## It's working if
 
@@ -60,6 +46,6 @@ That is a halt. It shows you the conflict instead of changing a locked decision,
 
 No. It ends with "5/5, ready for your merge" or "stopped after round N: your call". The merge stays a separate step: your word, or covered by an autonomous run you started for this job.
 
-## Connections
+## Where it fits
 
 - Comes after: f-inspect

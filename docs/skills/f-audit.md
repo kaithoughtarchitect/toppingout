@@ -2,26 +2,13 @@
 
 Audit the whole codebase between two boards, and turn the findings you keep into their own board.
 
-Command: `/f-audit`
-
-Stage: Kit · Between boards
-Source: `skills/f-audit/SKILL.md`
-
-## On site
+## What it does
 
 Between boards, only when you pick it: a topping out offers it once 100 jobs have merged since the last audit, and "next head: audit" starts it in a fresh foreman session. Never in the middle of a board, never by itself. It reads main at one pinned commit: the repo's own tools first, then finders from two AI companies, then a script that checks every cited file, line and quote is real, then a skeptic from the other company who tries to disprove each serious finding. What survives is rated against your threat model and written to a run record. You strike or add in one reply, and the kept findings become an audit board, one job per root cause. No reader can write, and a finder's suggested check runs only when it is on a short list of git reads.
 
-## Say it
+## When to reach for it
 
-- "next head: audit"
-
-## When to use it
-
-After a topping out says the audit is due and you say "next head: audit". Never in the middle of a board.
-
-## Not for
-
-Reviewing one job's branch (f-inspect), not for checking a plan (f-plancheck), not for a ticket that asks for an audit document (that is a build job).
+After a topping out says the audit is due and you say "next head: audit". Never in the middle of a board. Not for: Reviewing one job's branch (f-inspect), not for checking a plan (f-plancheck), not for a ticket that asks for an audit document (that is a build job).
 
 ## It's working if
 
@@ -67,7 +54,7 @@ It goes into the rulings file with your words, quoted, and later audits drop any
 
 A HIGH or CRITICAL security finding is not filed as a job when the records repo or the target repo is public or shared, because the fix's pull request would disclose it too. It goes to you as an alert, and the run record carries one neutral line with the count.
 
-## Connections
+## Where it fits
 
 - Comes after: f-signoff
 - Uses: audit-finder, audit-refuter, f-board

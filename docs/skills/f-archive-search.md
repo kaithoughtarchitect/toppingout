@@ -2,24 +2,13 @@
 
 Search the archived Logbook cards.
 
-Command: `/f-archive-search`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-archive-search/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook: when f-search finds nothing and the lesson may be older. Searches foreman/logbook/archived/.
 
-## Say it
+## When to reach for it
 
-- "look in the archive"
-- "we knew this before"
-- "search the old cards"
-
-## When to use it
-
-When a normal Logbook search finds nothing and the lesson might be old.
+When a normal Logbook search finds nothing and the lesson might be old. 
 
 ## It's working if
 
@@ -43,6 +32,6 @@ Keep the terms simple. It matches text inside the card files, ignoring case.
 
 The Logbook has not been rotated yet, so `archived/` holds no numbered batches. Your cards are all still live.
 
-## Connections
+## Where it fits
 
 - Comes after: f-search

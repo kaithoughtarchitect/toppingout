@@ -2,16 +2,13 @@
 
 Trace how an existing feature works through the code.
 
-Stage: Kit · Agents that are optional
-Source: `agents/code-explorer.md`
+## What it does
 
-## On site
+Optional: the foreman can use it while planning. 
 
-Optional: the foreman can use it while planning.
+## When to reach for it
 
-## When to use it
-
-When the foreman needs to understand how an existing feature works.
+When the foreman needs to understand how an existing feature works. 
 
 ## It's working if
 
@@ -21,39 +18,6 @@ When the foreman needs to understand how an existing feature works.
 - It states what it searched for and did not find, and the open questions it could not settle from code.
 - It ends with the short list of files you need to understand the topic.
 - It describes the code and gives no verdict on whether something is a bug; it changed nothing.
-
-## How its report opens
-
-The exploration ledger the agent fills before any narrative, shown exactly as the agent's instructions give it.
-
-```
-[
-  {
-    "step": "1-discovery",
-    "files_examined": ["<path/to/file>", "..."],
-    "evidence_anchor_for_key_claim": "<path/to/file>:<LINE>",
-    "claims_inferred_not_verified": "none | <what you concluded without reading the code that proves it>"
-  },
-  {
-    "step": "2-flow-tracing",
-    "files_examined": ["..."],
-    "evidence_anchor_for_key_claim": "...",
-    "claims_inferred_not_verified": "..."
-  },
-  {
-    "step": "3-architecture",
-    "files_examined": ["..."],
-    "evidence_anchor_for_key_claim": "...",
-    "claims_inferred_not_verified": "..."
-  },
-  {
-    "step": "4-implementation",
-    "files_examined": ["..."],
-    "evidence_anchor_for_key_claim": "...",
-    "claims_inferred_not_verified": "..."
-  }
-]
-```
 
 ## Common questions
 
@@ -73,6 +37,6 @@ It reads on a budget: it maps the area first, then reads only the regions that m
 
 Not as a verdict. It returns the facts with their anchors and leaves the judgement to the caller, marking anything it could not anchor as inferred.
 
-## Connections
+## Where it fits
 
 - Used by: f-catchup, f-context

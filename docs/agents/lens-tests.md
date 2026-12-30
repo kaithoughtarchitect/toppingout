@@ -2,20 +2,13 @@
 
 Find changes that aren't properly tested.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-tests.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect; it adds to the test-coverage check every work order already runs. 
 
-Used as a reviewer inside f-inspect; it adds to the test-coverage check every work order already runs.
+## When to reach for it
 
-## When to use it
-
-When tests changed, or changed behaviour has no test.
-
-## Not for
-
-Finding product bugs (lens-code). Not for git (the caller owns it).
+When tests changed, or changed behaviour has no test. Not for: Finding product bugs (lens-code). Not for git (the caller owns it).
 
 ## It's working if
 
@@ -25,21 +18,6 @@ Finding product bugs (lens-code). Not for git (the caller owns it).
 - Every recommendation uses the repo's own test harness and names the nearby test to copy.
 - When coverage is adequate, it says so in one paragraph and stops.
 - It changed no code and no tests.
-
-## One coverage gap
-
-Each gap it reports takes this shape, exactly as the agent's instructions give it.
-
-```
-{
-  "behavior_uncovered": "<contract, file:line>",
-  "mutation_that_survives": "<change no test would catch | n/a>",
-  "existing_coverage_checked": "searched <tiers>; nearest test <name> covers <what> not this",
-  "confidence_gap_is_real": "<0-100>",
-  "criticality_rationale": "<why this rating>",
-  "rating": "<1-10>"
-}
-```
 
 ## Common questions
 
@@ -59,6 +37,6 @@ For each changed function it imagines small mutations, such as flipping a compar
 
 A suggestion written for a test framework the repo does not use is a false positive. It reads the nearest existing test first and recommends only that idiom.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

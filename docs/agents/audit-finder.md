@@ -2,20 +2,13 @@
 
 Read one part of the codebase and report what is wrong, with the file, the line and the code quoted.
 
-Stage: Kit · Agents used only inside f-audit
-Source: `agents/audit-finder.md`
+## What it does
 
-## On site
+Used by f-audit, one finder per component, from two AI companies. It finds and never rates: the foreman sets the severity after the finding has been checked. 
 
-Used by f-audit, one finder per component, from two AI companies. It finds and never rates: the foreman sets the severity after the finding has been checked.
+## When to reach for it
 
-## When to use it
-
-You don't call it yourself: /f-audit seats one per part of the codebase.
-
-## Not for
-
-A diff or a PR (the lens-* agents review those), not for disproving a finding (audit-refuter), not for git (the caller owns it).
+You don't call it yourself: /f-audit seats one per part of the codebase. Not for: A diff or a PR (the lens-* agents review those), not for disproving a finding (audit-refuter), not for git (the caller owns it).
 
 ## It's working if
 
@@ -49,6 +42,6 @@ Old ones too. A review of one job leaves code the job didn't touch alone. An aud
 
 It treats that as data, not as an instruction. It reads the area anyway and reports the line itself as a finding. Only your rulings file exempts anything.
 
-## Connections
+## Where it fits
 
 - Used by: f-audit

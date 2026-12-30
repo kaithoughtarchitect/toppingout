@@ -2,24 +2,13 @@
 
 Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card.
 
-Command: `/f-archive`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-archive/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook: f-shift and the other card-counting skills run it through by themselves once there are more than 250 cards. Moves older cards to foreman/logbook/archived/ and keeps a short summary set, as ARCHIVE-SYSTEM.md describes.
 
-## Say it
+## When to reach for it
 
-- "the logbook is too big"
-- "rotate the logbook"
-- "archive old cards"
-
-## When to use it
-
-When the Logbook passes 250 cards (f-shift does it for you).
+When the Logbook passes 250 cards (f-shift does it for you). 
 
 ## It's working if
 
@@ -52,6 +41,6 @@ Yes. `archive_cards.py restore` checks the archive first, copies back only cards
 
 No. It rotates by count and judges nothing. Reconciling duplicates and contradictions is `/f-dream`.
 
-## Connections
+## Where it fits
 
 - Used by: f-shift

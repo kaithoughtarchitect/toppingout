@@ -1,12 +1,9 @@
-"""Build docs/, the Topping Out website (the method whose roles are the foreman, the builder and the inspectors). Every page sits in one shell: a site-plan sidebar (a drawing
-index, one sheet per page) beside the page itself. The generated pages (the route, the Atlas, both
-playbooks, the board) are copied unchanged into docs/raw/ and shown inside a sheet of their own, so
-they get the site's navigation without being edited. Skill facts come from the Skill Atlas data
-(skills-wiki + each SKILL.md); the extra sections on a skill or agent page come from
-docs/content/<skills|agents>/<name>.md. The front page's copy lives here, in FRONT.
-Edit the sources, never the pages this writes.
+"""The drawings, tables and look of the Topping Out website, and the pages they were first drawn for.
 
-Usage: python scripts/build_site.py
+scripts/build_docs.py builds the site. It takes the moving parts of the front page from here as they are, and
+scripts/docs_parts.py cuts the rest out of the pages this module draws (the crew map, the Order of works, the kit check,
+the Logbook drawing and so on). Skill facts come from the Skill Atlas data (skills-wiki + each SKILL.md); the extra
+sections on a skill or agent page come from docs/content/<skills|agents>/<name>.md.
 """
 
 from __future__ import annotations
@@ -404,9 +401,9 @@ STEP_SHORT = {
     'Cut into tickets': ('The plan becomes jobs, in order.', 'Nothing written until you say go.'),
     'Start the shift': ('A fresh foreman reads the notes, then the code.', 'Where they disagree, the code wins.'),
     'Build': ('One small task at a time, test first.', 'A test that breaks stops the work.'),
-    'Inspect': ('Two reviews: a fresh AI session, then an AI from another company.', 'Both run, always.'),
+    'Inspect': ('Two reviews: a fresh AI session, then an AI from another company.', 'Both run, except on a small job.'),
     'Open the PR': ('The work goes up as a pull request.', 'Only under your /goal, or on your word.'),
-    'Review the PR': ('Greptile reviews it; findings get fixed.', 'Three rounds at most.'),
+    'Review the PR': ('Greptile reviews it; findings get fixed.', 'Three rounds, a fourth asks you.'),
     'Merge': ('Merged, then checked against what was reviewed.', 'Only under your /goal, or on your word.'),
     'Close': ('Every requirement checked, notes left for the next job.', 'Nothing left for later.'),
 }
@@ -424,8 +421,6 @@ STEP_ICONS = {
     "merge": '<circle cx="6" cy="5" r="2.5" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/><circle cx="18" cy="5" r="2.5" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/><circle cx="12" cy="19" r="2.8" fill="#3FAE6A" stroke="#101316" stroke-width="1.6"/><path d="M6 7.5c0 5 6 5 6 9M18 7.5c0 5-6 5-6 9" fill="none" stroke="#101316" stroke-width="1.6"/>',
     "flag": '<path d="M6 21V3" stroke="#101316" stroke-width="2"/><path d="M7 4h12l-3 3.5 3 3.5H7Z" fill="#3FAE6A" stroke="#101316" stroke-width="1.6" stroke-linejoin="round"/>',
 }
-
-
 
 
 # The front page is a site where each section's heading is set out but not yet delivered. As it scrolls into
@@ -553,7 +548,7 @@ BUILD_CSS = r"""
 @keyframes to-in{from{opacity:0}to{opacity:1}}@keyframes to-out{from{opacity:1}to{opacity:0}}
 @keyframes to-stamp{0%{opacity:0;transform:scale(1.35) rotate(-6deg)}60%{opacity:1;transform:scale(.98) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
 @keyframes to-shake{0%,100%{transform:none}25%{transform:translate(-1.5px,1px)}75%{transform:translate(1.5px,0)}}
-@media (prefers-reduced-motion:reduce){.topout .flag,.topout.kd svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.topout .flag,.topout.kd svg,.topout.go :is(.lw,.lift,.sling,.flagg,.stamp){animation:none}}
 @media (max-width:1100px){.topout{max-width:460px}}
 """
 
@@ -849,7 +844,7 @@ REPO_ALSO = [
     (".agents/skills/", "A mirror of the skills, for tools that read .agents/ instead of .claude/.", "/f-setup, only if the repo has .agents/ or the foreman runs in agy", "setup", "skills/f-setup/SKILL.md", ".agents/skills/"),
     ("foreman/burst/", "The Burst add-on: its scripts, and burst.json, your settings and your dated yes to the upload.", "/f-setup, only on your yes, for a slow pytest suite", "setup", "addons/burst/README.md", "`foreman/burst/`, written by `init`"),
     ("foreman/.burst", "This machine's Burst switch. No file, no cloud: every test runs here. Git ignores it, and its times file beside it.", "/f-setup, only after the proof on that machine", "setup", "addons/burst/README.md", "`foreman/.burst` is this machine's switch and git ignores it"),
-    (".gitignore", "One line added, scratch/, if git does not ignore it yet.", "the install", "setup", "skills/f-setup/install.mjs", "added scratch/ to .gitignore"),
+    (".gitignore", "Two lines added where git does not ignore them yet: scratch/, and the progress file of the running job. Burst and the agent starter add their own.", "the install", "setup", "skills/f-setup/install.mjs", "added scratch/ to .gitignore"),
     ("foreman/logbook/rebuild_index.py", "Rebuilds the Logbook's index and links from the cards. Installed with its test.", "the install", "setup", "METHOD.md", "foreman/logbook/rebuild_index.py"),
     ("<day folder>/JOB-<N>-SITE-WALK-GRADE.md", "Another model family's grade of the site-walk answers.", "the site walk", "Start the shift", "METHOD.md", "JOB-<N>-SITE-WALK-GRADE.md"),
     ("<day folder>/JOB-<N>-PAGE-<screen>.png", "A screenshot of each screen the job changed, saved beside the ledger.", "only when a job changes a page", "Inspect", "METHOD.md", "JOB-<N>-PAGE-<screen>.png"),
@@ -1061,74 +1056,6 @@ def gloss_hints(h: str, used: set) -> str:
         h = "".join(parts)
     return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], h)
 
-ORDER_CSS = r"""
-.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
-.ohead{padding:40px 0 18px}
-.ohead .eyebrow{font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.ohead h1{margin:12px 0 14px;font:800 clamp(44px,7vw,80px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase}
-.ohead .lede{max-width:66ch;color:var(--ink-2);margin:0;font-size:17px}
-.ostats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);margin:22px 0 0}
-.ostats div{padding:12px 14px;border-left:1px solid var(--line)}.ostats div:first-child{border-left:0}
-.ostats b{display:block;font:800 34px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--brand)}
-.ostats span{font-size:13px;color:var(--ink-2)}
-.obar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;margin:18px 0 6px;background:var(--ground);border-bottom:1px solid var(--line)}
-.obar .lbl{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
-.obar button{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.04em;padding:8px 10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.obar button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
-.obar button.word[aria-pressed="true"]{background:var(--hivis);color:#101316;border-color:#101316}
-.obar .sp{flex:1}
-.obar .sh{width:11px;height:11px;display:inline-block}
-.sh-you{background:#FBB401;transform:rotate(45deg);border:1.5px solid #101316}.sh-foreman{background:#5AA0F0;border-radius:50%}.sh-builder{background:#6FBF73}
-.sh-inspectors{width:0!important;height:0!important;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid #C38BD9}
-.opart{margin:30px 0 10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.opart h2{margin:0;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.opart span{color:var(--ink-3);font-size:14px}
-.olist{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
-.ostep{border-bottom:1px solid var(--line)}
-.ostep>summary{list-style:none;display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 8px 16px 0;cursor:pointer}
-.ostep>summary::-webkit-details-marker{display:none}
-.ostep .on{font:800 26px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--brand);padding-top:4px}
-.ostep .oi{width:40px;height:40px;padding:4px;background:#F4F4EF;border:2px solid #101316}
-.ostep h3{margin:2px 0 6px;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ostep .ow{display:inline-flex;gap:6px;margin-left:10px;vertical-align:4px}
-.ostep .ow b{font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 6px 3px;border:1.5px solid currentColor}
-.ostep .ow b.r-you{background:var(--hivis);color:#101316;border-color:#101316}
-.ostep .op{margin:0;font-size:15px;color:var(--ink);max-width:76ch}
-.ostep .orl{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
-.ostep .orl i{font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:6px}
-.ostep .oc{align-self:center;display:inline-flex;align-items:center;gap:8px;font:600 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-2);white-space:nowrap;padding:8px 10px;border:2px solid var(--line)}
-.ostep .oc::after{content:"+";font:700 15px/1 "Public Sans",sans-serif}
-.ostep[open] .oc{border-color:var(--ink);color:var(--ink)}.ostep[open] .oc::after{content:"\2212"}
-.ostep>summary:hover .oc,.ostep>summary:focus-visible .oc{border-color:var(--hivis);color:var(--ink)}
-.ostep>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.osubs{list-style:none;margin:0 0 18px 98px;padding:0 0 0 20px;border-left:2px dashed var(--line)}
-.osub{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
-.osub:last-child{border-bottom:0}
-.osub>.sh{position:absolute;left:-27px;top:17px;width:12px;height:12px}
-.osub .sn{font:700 11px/1.6 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
-.osub h4{margin:0 0 4px;font:700 16px/1.25 "Public Sans",system-ui,sans-serif}
-.osub h4 small{margin-left:8px;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);vertical-align:2px}
-.osub p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2);max-width:78ch}
-.otags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.otags a,.otags code,.otags em{font:500 11.5px/1.4 "Martian Mono",ui-monospace,monospace;padding:2px 6px;font-style:normal}
-.otags a{color:var(--ink);background:var(--panel-2);text-decoration:none;border-bottom:2px solid var(--brand)}
-.otags a:hover{background:var(--hivis);color:#101316}
-.otags em{color:var(--ink-3);border:1px dashed var(--line)}
-.oword{display:inline-flex;align-items:center;gap:8px;margin-top:8px;background:var(--hivis);color:#101316;padding:4px 8px;font:700 11.5px/1.3 "Martian Mono",ui-monospace,monospace}
-.oword i{font-style:normal;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
-.onote{margin:0 0 18px 98px;display:flex;gap:10px;align-items:baseline;padding:10px 14px;border:2px solid var(--ink);background:var(--panel);font-size:14px}
-.onote b{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;white-space:nowrap}
-.oglos{margin:44px 0 30px;border:3px solid var(--ink);background:var(--panel)}
-.oglos h2{margin:0;padding:12px 18px;border-bottom:2px solid var(--ink);font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.oglos dl{margin:0;padding:8px 18px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
-.oglos dl>div{padding:10px 0;border-bottom:1px dashed var(--line)}
-.oglos dt{font:700 14px/1.3 "Public Sans",system-ui,sans-serif}
-.oglos dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2)}
-.ostep.dim,.osub.dim{display:none}
-@media (max-width:860px){.obar{position:static}.wrap{padding:0 16px}.ostats{grid-template-columns:repeat(2,minmax(0,1fr))}.ostats div:nth-child(3){border-left:0}
- .ostep>summary{grid-template-columns:36px minmax(0,1fr);gap:10px}.ostep .oi{display:none}.ostep .oc{grid-column:2;justify-self:start}
- .ostep .ow{display:flex;margin:6px 0 0}.osubs{margin-left:12px}.onote{margin-left:12px;flex-direction:column}.oglos dl{grid-template-columns:minmax(0,1fr)}}
-"""
 
 ORDER_DESK_CSS = r"""
 .pane.full{grid-template-columns:minmax(0,1fr)}
@@ -1465,78 +1392,6 @@ OVERVIEW_CSS = r"""
 @media (max-width:640px){.otiles{grid-template-columns:minmax(0,1fr)}.otile{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto}.otile svg{grid-row:1;grid-column:2;justify-self:start}.otile b{grid-column:3;grid-row:1}.otile .ow{grid-column:1/-1}}
 """
 
-SKILLS_DESK_CSS = r"""
-.rhead2 .find{grid-column:2;display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 12px;border:2px solid var(--ink);background:var(--panel);max-width:520px}
-.rhead2 .find span{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.rhead2 .find input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:500 15px/1.2 "Public Sans",system-ui,sans-serif;color:var(--ink)}
-.rhead2 .find input:focus{outline:none}.rhead2 .find:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-.rhead2 .find output{font:600 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);white-space:nowrap}
-.tab svg.si{width:34px;height:34px;padding:3px;background:#F4F4EF;border:2px solid #101316}
-.tab .tn{display:inline-block;min-width:34px;padding:5px 4px 3px;text-align:center;font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;background:#FBB401;color:#101316;border:2px solid #101316}
-.sk .srow .sno{flex:none;width:22px;font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--brand)}
-.sk .srow b{flex:1;font:600 13.5px/1.2 "Martian Mono",ui-monospace,monospace;text-transform:none}
-.sk .srow small{display:block;margin-top:3px;font:500 11.5px/1.3 "Public Sans",system-ui,sans-serif;color:var(--ink-3)}
-.sk .srow small.bl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-weight:400;opacity:.9}
-.sk .srow small+small.bl{margin-top:2px}
-.sk .side .sgrp{list-style:none;margin:12px 18px 4px;font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.sk .side .sgrp:first-child{margin-top:8px}
-.sk>.wrap>.rmode{margin:12px 0 0;font-size:13px;color:var(--ink-3)}
-.sk .side h3{margin:14px 18px 4px}
-.shd2{display:flex;align-items:center;gap:14px;margin:0 0 10px}
-.shd2 .big{flex:none;width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FBB401;color:#101316;border:2px solid #101316}
-.shd2 .big b{font:800 28px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.shd2 .big span{font:700 8.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
-.shd2 svg.big{padding:8px;background:#F4F4EF}
-.shd2 h4{margin:0;font:700 26px/1.1 "Martian Mono",ui-monospace,monospace;text-transform:none}
-.shd2 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
-.reader .shd2 .meta code{display:inline-flex;align-items:center;padding:5px 8px!important;line-height:1}
-.shd2 .meta code{font:600 12px/1 "Martian Mono",ui-monospace,monospace;background:var(--ink);color:var(--panel);padding:5px 7px}
-.shd2 .meta a{font:600 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink);padding:5px 2px;text-decoration:underline;text-decoration-color:var(--brand);text-underline-offset:3px}
-.shd2 .meta em{font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:5px 7px 4px;border:1.5px solid var(--ink)}
-.kb{margin:0 0 12px}
-.kb h5{margin:0 0 6px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.kb p{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}
-.knot{display:flex;gap:10px;align-items:baseline;margin:0 0 12px;padding:10px 14px;border-left:3px solid #C42B1C;background:rgba(196,43,28,.07);font-size:14.5px}
-.knot b{flex:none;font:700 9.5px/1.6 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#C42B1C}
-:root[data-theme="dark"] .knot b{color:#FF7A6E}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .knot b{color:#FF7A6E}}
-.reader .body ul.kchk{display:block}
-.kchk{list-style:none;margin:0;padding:0!important;border-top:1px solid var(--line)}
-.kchk li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}
-.kchk li::before{content:"";width:12px;height:12px;margin-top:4px;border:2px solid var(--brand)}
-.kfull{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:16px 0 0}
-.kfull a.go{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border:2px solid #101316;background:var(--hivis);color:#101316;text-decoration:none}
-.kfull a.go:hover{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.kfull span{font-size:13px;color:var(--ink-3)}
-.pane.fnd .side li[hidden]{display:none}
-.fgl{margin:12px 18px 2px;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.fgl[hidden]{display:none}
-.fhint{color:var(--ink-3);font-size:15px}
-@media (max-width:1000px){.rhead2 .find{grid-column:1}}
-
-/* the site's language here: a does / when plate, "not for" as a prohibition sign, and a checklist you tick that stamps itself passed */
-.orw{display:grid;grid-template-columns:auto minmax(0,1fr);margin:10px 0 14px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.orw dt{display:flex;align-items:center;font:700 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#101316;color:#FBB401;padding:8px 10px;white-space:nowrap}
-.orw dd{margin:0;padding:8px 12px;font-size:14.5px;line-height:1.45;color:var(--ink);background:var(--panel)}
-.orw dt:not(:last-of-type){border-bottom:1px solid #3A4046}.orw dd:not(:last-of-type){border-bottom:2px solid var(--ink)}
-.knot{align-items:stretch;gap:0;padding:0;border:2px solid #101316;border-left:2px solid #101316;background:#F4F4EF;color:#101316;box-shadow:3px 3px 0 #101316;margin:0 0 16px}
-.knot i{flex:none;width:40px;display:grid;place-items:center;background:#C42B1C;border-right:2px solid #101316}
-.knot i::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:linear-gradient(45deg,transparent 42%,#fff 42% 58%,transparent 58%)}
-.knot b{display:flex;align-items:center;padding:0 10px;font:800 15px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;color:#C42B1C!important;white-space:nowrap}
-.knot span{padding:9px 12px 9px 0;font-size:14px;color:#101316}
-.knot code{background:#FBB401;color:#101316}
-.kins{position:relative}
-.rhead2 .rmode{grid-column:2;margin:2px 0 0;font-size:13px;color:var(--ink-3)}
-@media (max-width:1000px){.rhead2 .rmode{grid-column:1}}
-@media (max-width:560px){.knot{flex-wrap:wrap}.knot i{width:40px;min-height:36px}.knot span{flex:1 1 100%;padding:9px 12px;border-top:2px solid #101316}}
-/* the full page, offered at the top of every skill: no scrolling to find it */
-.shd2 .fullbtn{margin-left:auto;align-self:flex-start;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 10px;padding:8px 10px 8px 12px;background:#FBB401;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 #101316;text-decoration:none;transition:transform .12s,box-shadow .12s}
-.shd2 .fullbtn span{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.shd2 .fullbtn small{grid-column:1;font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#4A3A00}
-.shd2 .fullbtn i{grid-column:2;grid-row:1/span 2;font:800 22px/1 "Public Sans",sans-serif;font-style:normal}
-.shd2 .fullbtn:hover,.shd2 .fullbtn:focus-visible{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #101316}
-@media (max-width:640px){.shd2{flex-wrap:wrap}.shd2 .fullbtn{margin-left:0;width:100%;grid-template-columns:1fr auto}}
-"""
 
 COPY_JS = '<script>(function(){var tip;function say(t){if(!tip){tip=document.createElement("div");tip.className="cptip";tip.setAttribute("role","status");document.body.appendChild(tip)}tip.textContent="Copied: "+t;tip.classList.add("on");clearTimeout(say.t);say.t=setTimeout(function(){tip.classList.remove("on")},1400)}function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();return Promise.resolve()}function go(el){var t=el.getAttribute("data-copy");Promise.resolve(copy(t)).then(function(){say(t);el.classList.add("copied");setTimeout(function(){el.classList.remove("copied")},900)},function(){say(t)})}document.addEventListener("click",function(e){var el=e.target.closest("[data-copy]");if(el)go(el)});document.addEventListener("keydown",function(e){var el=e.target.closest&&e.target.closest("[data-copy]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(el)}})})()</script>'
 
@@ -2000,14 +1855,6 @@ main.lb .snav button{min-width:0;max-width:100%}main.lb .snav button small.navna
 .sbar .pth{text-transform:none;letter-spacing:0;font-weight:600}
 """
 
-OW_JS = """<script>(function(){var root=document.getElementById("order");if(!root)return;
-var bs=[].slice.call(root.querySelectorAll(".obar [data-f]")),steps=[].slice.call(root.querySelectorAll(".ostep")),subs=[].slice.call(root.querySelectorAll(".osub")),xa=root.querySelector("[data-all]");
-function apply(f){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===f?"true":"false")});
- subs.forEach(function(s){var ok=f==="all"||(f==="word"?s.classList.contains("has-word"):s.dataset.role===f);s.classList.toggle("dim",!ok)});
- steps.forEach(function(st){var any=st.querySelector(".osub:not(.dim)");st.classList.toggle("dim",!any);if(f!=="all")st.open=!!any})}
-bs.forEach(function(b){b.addEventListener("click",function(){apply(b.dataset.f)})});
-xa.addEventListener("click",function(){var open=xa.getAttribute("aria-pressed")!=="true";steps.forEach(function(st){st.open=open});xa.setAttribute("aria-pressed",open?"true":"false");xa.textContent=open?"Close all":"Open all"});
-var h=location.hash.slice(1),st=h&&document.getElementById(h);if(st&&st.tagName==="DETAILS")st.open=true;apply("all")})()</script>"""
 
 # the Skills and agents sheet: the route's skills under the same 11 steps as the landing page and the Order of works,
 # then the Logbook's skills, the toolkit, and the agents
@@ -2017,347 +1864,6 @@ KIND_ICONS = {
     "toolkit": '<path d="M14.5 3.5a5 5 0 0 0-5.6 6.7L3.5 15.6a2 2 0 0 0 2.9 2.9l5.4-5.4a5 5 0 0 0 6.7-5.6l-3 3-2.6-.6-.6-2.6Z" fill="#9AA4A8" stroke="#101316" stroke-width="1.6" stroke-linejoin="round"/>',
     "agents": '<circle cx="12" cy="8.5" r="4" fill="#E8C4A0" stroke="#101316" stroke-width="1.6"/><path d="M8 6.5c0-3 1.8-4.5 4-4.5s4 1.5 4 4.5Z" fill="#C38BD9" stroke="#101316" stroke-width="1.4"/><path d="M4 21c0-4.5 3.5-7.5 8-7.5s8 3 8 7.5Z" fill="#C38BD9" stroke="#101316" stroke-width="1.6"/>',
 }
-
-
-# ---------- the Skills and agents sheet (07), in the Order of works' language ----------
-# Each skill and agent's schedule row: (the Order of works steps it runs in, the words beside the chips, who runs it, what it hands on,
-# whether it shows you first and waits for your word). Who: "sess" the session that runs the job (the foreman, or the master builder),
-# "fore" the foreman only, "you" typed by hand, "others" a session of another model family, "boss" the night shift's own session,
-# "skill:<id>[,<id>]" called by those skills.
-# Sources: each skills/<id>/SKILL.md and agents/<id>.md, METHOD.md sections 4, 8, 10 and 12. The Logbook's eight skills take their
-# steps and who-runs lines from LG_TOOLS (the Logbook sheet's own rows), so the two sheets cannot disagree; only their OUT is here.
-SK_FACTS = {
-    "f-sketch": (["Shape the idea"], "", [("you", "Type it, or say \"capture this idea\". Nothing is decided and no job is opened.")],
-                 ("One idea file", "`foreman/ideas/IDEA-<date>_<slug>.md`, listed in the blueprints index"), False),
-    "f-survey": (["Shape the idea"], "", [("sess", "On a rough request, before any plan. It settles what it can from the code."),
-                                          ("you", "Answer what is left: three questions a round at most.")],
-                 ("A brief", "Every decision with its reason, returned in chat for `/f-blueprint`"), False),
-    "f-blueprint": (["Write the plan"], "", [("sess", "Once the survey leaves no choice open. It stops for `/f-survey` if one is.")],
-                    ("The blueprint", "`foreman/blueprints/ready/BLUEPRINT-<date>_<slug>.md`"), False),
-    "f-plancheck": (["Check the plan", "Build"], "", [("sess", "On the blueprint, then on each job's own plan at gate 1."),
-                                                       ("others", "The cold readers: one to five, never the session's own model family.")],
-                    ("Findings", "`findings.md` in the run's scratch folder, and the gate line in the plan. It never edits the plan."), False),
-    "f-schedule": (["Cut into tickets"], "", [("sess", "On a blueprint that carries its plan check's gate line."),
-                                              ("you", "It shows the cut and writes nothing until your go.")],
-                   ("Tickets and the board", "`PROJECT.md`, `tickets/`, `BOARD.json` and `board.html` in `foreman/projects/<slug>/`"), True),
-    "f-shift": (["Start the shift"], "", [("sess", "First thing in every fresh session, from the opener. Never the builder.")],
-                ("Cards in force", "Listed in its first reply. Then the site walk, and it stops for your go."), False),
-    "f-inspect": (["Inspect"], "not on a QUICK job", [("sess", "In its own session after gate 2, before any PR exists. It sends each lens off as a fresh agent.")],
-                  ("Lens findings", "`JOB-<N>-LENS-INSPECTION.md` in the day folder. Findings only: no fix, no verdict."), False),
-    "pack-review": (["Inspect"], "", [("sess", "After the lens inspection's fixes are in. On a QUICK job, after gate 2.")],
-                    ("One review brief", "In the day folder's `blind-pack/`, with every model and vendor name stripped"), False),
-    "xreview": (["Inspect"], "", [("others", "A fresh session of another model family. Never one that has seen the work."),
-                                  ("you", "Carry the brief over by hand, or the bundled dispatcher sends it.")],
-                ("Claims, never rewrites", "Returned for `/adjudicate`. It only reads: no file is changed."), False),
-    "adjudicate": (["Inspect"], "", [("sess", "Back in the main session, on what the outside reviewer returned.")],
-                   ("A verdict per claim", "Accept, reject, partly accept or can't verify, each one reproduced first"), False),
-    "f-greploop": (["Review the PR"], "", [("sess", "By itself, right after the PR opens. The yes that opened the PR covers rounds 1 to 3."),
-                                           ("you", "A fourth round needs your word.")],
-                   ("Reviewed fix commits", "Each round recorded in the job file. Pushes are never forced, and it never merges."), False),
-    "f-signoff": (["Close"], "", [("sess", "Without asking, once the merge is verified on main.")],
-                  ("A closed job", "The job file moved to `foreman/completed-jobs/<YYYY-MM>/`, its Logbook cards, and the upkeep line"), False),
-    "f-board": (["Start the shift", "Merge", "Close"], "or any time", [("sess", "At every board event: a job starts, may land, closes, halts or is added."),
-                                                                       ("you", "Or ask \"what's next?\"")],
-                ("An up-to-date board", "`BOARD.json` first, then `board.html` drawn from it"), False),
-    # the Logbook's eight: OUT only
-    "f-card": ("One card", "Shown to you first, then filed under `foreman/logbook/entries/` with the index and links"),
-    "f-search": ("Up to {HITS} cards", "Listed in chat, live cards only. Nothing is written."),
-    "f-archive": ("An archive batch", "`foreman/logbook/archived/NNN/` with its manifest. {KEEP} index cards and every ruled-out card stay live."),
-    "f-archive-search": ("Archived cards", "Listed in chat. Nothing is written."),
-    "f-catchup": ("Cards for past jobs", "Under `foreman/logbook/entries/`, with the index and links"),
-    "f-context": ("A picture of the repo", "In chat. It never edits, stages or commits."),
-    "f-distill": ("Proposed rules", "`DISTILL-PREVIEW.md` in the day folder. Nothing else until you approve the exact lines."),
-    "f-dream": ("A tidier Logbook", "Each dream's proposal and retired cards in `foreman/logbook/archived/dreams/<id>/`"),
-    # the toolkit
-    "f-setup": ([], "Before the first job", [("you", "Once per repo, and again to upgrade between jobs. Never mid-job.")],
-                ("An installed repo", "The skills and agents, `foreman/`, the repo profile, the test adapter and `INSTALL-RECEIPT.txt`"), False),
-    "orca-pi-connect": (["Build", "Inspect", "Review the PR"], "", [("fore", "Before work order 1, when the builder sits in the Orca pane beside it. A master builder job has no builder pane.")],
-                        ("A linked builder pane", "Each work order goes over as a one-line pointer, and the foreman knows when the builder stops"), False),
-    "f-night-shift": (["Start the shift", "Close"], "and every step between, for each job",
-                      [("you", "One typed line in a fresh session: `/goal night shift`. Nothing else starts it."),
-                       ("boss", "It opens a fresh foreman, or master builder, for each job, and does none of the job itself. It needs Orca.")],
-                      ("The shift record", "`foreman/handovers/NIGHT-SHIFT-<date>.md`, ending in the morning summary"), False),
-    "f-commission": (["Start the shift", "Close"], "and every step between, for each job of the board",
-                     [("you", "Type `/f-commission <the goal>`. It drafts the charter with you, asks at most four questions, and nothing starts until you paste the grant line it prints."),
-                      ("sess", "One session, the Superintendent, then runs each job of the board as its foreman, merges it, and checks in when it needs you. Hooks carry it across compactions.")],
-                     ("A charter and its grant line", "`foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md` at a commit, its record `COMMISSION.json`, and `/goal commission: <charter> @ <commit>`"), True),
-    "f-audit": ([], "Between boards", [("you", "Say \"next head: audit\" after a topping out that offers it. Never in the middle of a board, and never under a night shift, an autonomous run or a commission."),
-                                      ("sess", "A fresh foreman session runs it against main at one pinned commit. It asks you about seats and cost first."),
-                                      ("others", "Finders from two model families, then a skeptic from the family that did not raise the finding.")],
-                ("A run record and an audit board", "`foreman/audits/AUDIT-<date>.md`, then a board of the findings you keep, one job per root cause"), True),
-    "model-council": (["Shape the idea"], "or any time", [("skill:f-survey", "For a choice the survey cannot settle, only if you allowed it."),
-                                                          ("you", "Or type it. You pick two to five seats and an auditor first.")],
-                      ("A decision, with reasons", "Given in chat by the session that chairs it"), False),
-    "agent-council": (["Shape the idea"], "or any time", [("skill:f-survey", "Only with your permission to share the code."),
-                                                          ("you", "Or ask for it. No model is called until you approve the list of what is sent.")],
-                      ("A decision record", "Saved where you choose, with the evidence each agent read"), False),
-    "f-status": ([], "Any time", [("you", "Type it, or ask \"where are we\".")],
-                 ("About 200 words", "In chat, from what the session already knows. It reads no files and writes none."), False),
-    "f-comply": ([], "Any time", [("you", "Each run is opt-in. It measures a Claude builder or foreman, in throwaway repos.")],
-                 ("A result per rule", "A report in chat. The throwaway repos are deleted."), False),
-    "speak": ([], "Any time", [("you", "Type it, or say \"read that back\".")],
-              ("20 to 60 seconds of audio", "A rewrite for the ear, never the reply word for word"), False),
-    "converse": ([], "Any time", [("you", "`/converse on`, `off` or `status`. Each new session starts with it off.")],
-                 ("Audio after every reply", "A short spoken summary each time"), False),
-    # the helper agents
-    "agents/simplicity-critic": (["Cut into tickets", "Build"], "optional", [("skill:f-schedule", "On a cut of more than about 10 jobs."),
-                                                                           ("sess", "Beside the plan check, on a job's own plan.")],
-                                 ("Justified, trim or rethink", "A report. It changes nothing."), False),
-    "agents/handoff-builder": (["Close"], "", [("sess", "At the end of every job that has a next job. A topping out has none.")],
-                               ("The handover", "`AGENT-HANDOFF-<date>-job-<N>-<slug>.md` and its site-walk answer key, in `foreman/handovers/`"), False),
-    "agents/spec-validator-fixer": (["Write the plan", "Close"], "", [("skill:f-blueprint", "On every blueprint: its accuracy pass."),
-                                                                     ("skill:f-signoff", "When the job file needs more than a line or two corrected.")],
-                                    ("A corrected file", "Safe fixes made in the plan or job file, the rest listed. Never product code."), False),
-    "agents/plan-validator": (["Check the plan", "Build"], "", [("skill:f-plancheck", "Its six checks are every cold reader's checklist. Never called on its own.")],
-                              ("Findings", "A report. It changes nothing."), False),
-    "agents/code-explorer": (["Shape the idea", "Write the plan"], "or any time",
-                             [("skill:f-survey,f-blueprint,f-context,f-catchup", "Optional: one bounded question the session cannot answer quickly itself.")],
-                             ("A trace through the code", "A report. It changes nothing."), False),
-    "agents/audit-finder": ([], "Between boards", [("skill:f-audit", "One for each part of the codebase, from two model families. It finds and never rates.")],
-                            ("Findings with evidence", "Each with its file, line and quoted code at the pinned commit. It changes nothing."), False),
-    "agents/audit-refuter": ([], "Between boards", [("skill:f-audit", "On every serious finding and a random sample of the rest, always from another model family than the finder's.")],
-                             ("A verdict per finding", "Confirmed, refuted with a cited defence, or unverifiable. It changes nothing."), False),
-}
-# The nine lenses: when /f-inspect sends each one (its SKILL.md table, section 2, said short). The build checks the names and takes the order from that table.
-SK_LENS = {
-    "lens-code": "Always.",
-    "lens-tests": "Tests changed, or changed behaviour has no test.",
-    "lens-errors": "Error handling, fallbacks, catches or partial-failure paths changed.",
-    "lens-types": "Types, schemas or invariants changed.",
-    "lens-comments": "Lasting comments or documentation changed.",
-    "lens-instructions": "Skills, agents, prompts or templates changed.",
-    "lens-migrations": "The changes touch the repo profile's database change paths.",
-    "lens-loose-ends": "The changes add functions or edit existing code: nearly every job. The one lens that reads beyond the diff.",
-    "lens-simplify": "Last, in every lens inspection. Report only: it writes nothing.",
-}
-# Where this sheet's line differs from the skills wiki's, because the skill's own file says otherwise: {id: {"blurb" or "when": the line}}.
-SK_FIX = {
-    # f-archive/SKILL.md: "Keep 50 index cards", "Every ruled-out card is also kept, on top of the 50"; /f-card and the close run it too
-    "f-archive": {"blurb": "Move old Logbook cards to the archive past {LIVE} live cards, keeping {KEEP} index cards and every ruled-out card",
-                  "when": "When the Logbook passes {LIVE} live cards: the job start, `/f-card` and the close each run it for you."},
-    "f-context": {"blurb": "Get a full picture of a repo you arrive at cold, before working in it"},  # its SKILL.md calls it expensive, not quick
-    "f-dream": {"blurb": "Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening",
-                "when": "Automatically every {N}th close, with guards; by hand any time."},
-    "converse": {"blurb": "Speak a short summary of every reply until you turn it off"},  # its SKILL.md: "Rewrite, do not read the reply verbatim"
-    "f-comply": {"when": "Before you trust a Claude builder or foreman with real work, or before turning a rule into an automatic check."},
-    "pack-review": {"when": "Once the lens inspection's fixes are in (on a QUICK job, after gate 2), to prepare the brief for the outside reviewer."},
-    "f-inspect": {"when": "When a job's build is finished and gate 2 has passed, before the pull request is opened."},
-    "agents/spec-validator-fixer": {"blurb": "Correct statements in a plan or job file that the code proves wrong",
-                                    "when": "In `/f-blueprint`'s accuracy pass, and at close when the job file needs more than a line or two corrected."},
-    "agents/plan-validator": {"when": "You don't call it yourself: `/f-plancheck` gives its six checks to every cold reader."},
-    "agents/simplicity-critic": {"when": "Optional: beside the plan check on a job's plan, or in `/f-schedule` when a cut has more than about 10 jobs."},
-    "agents/code-explorer": {"when": "When `/f-survey`, `/f-blueprint`, `/f-context` or `/f-catchup` has one bounded question about existing code."},
-    "agents/lens-instructions": {"when": "When skills, agents, prompts or templates changed."},
-    "agents/lens-tests": {"blurb": "Find changed behaviour no test would catch, and new tests that prove nothing more"},
-    "agents/lens-code": {"when": "In every lens inspection; it always runs."},
-    "agents/lens-simplify": {"when": "Last in every lens inspection, as a report only."},
-}
-# A step with no skill of its own: what happens there instead, with either crew (METHOD.md sections 7 and 10).
-SK_NOSKILL = {
-    "Build": ("The builder builds each work order test-first.", "The master builder builds its own plan test-first."),
-    "Open the PR": ("The foreman pushes the branch and opens the pull request, on your yes.", "The master builder pushes the branch and opens the pull request, on your yes."),
-    "Merge": ("The foreman merges on your yes, then checks what landed.", "The master builder merges on your yes, then checks what landed."),
-}
-# The toolkit in zones: (chip, line with {n} for the count in words, the ids). The Logbook's zones are LG_TOOLS' own, with these lines.
-SK_TOOLKIT = [("Run", "{n} skills set a repo up and keep the work moving.", ["f-setup", "orca-pi-connect", "f-night-shift", "f-commission"]),
-              ("Decide", "{n} councils help settle a design choice, and only when you allow it.", ["model-council", "agent-council"]),
-              ("Check", "{n} skills tell you where things stand, by eye or by ear.", ["f-status", "f-comply", "speak", "converse"]),
-              ("Audit", "{n} skill audits the whole codebase between two boards, when you pick it.", ["f-audit"])]
-SK_MEMORY_LINE = {"Write": "{n} skills write cards.", "Read": "{n} skills read them.", "Keep": "{n} skills keep the Logbook small and true."}
-# drawn on the whole picture beside the steps, not inside two of them: it runs whole jobs
-SK_SPANS = {"f-night-shift", "f-commission"}
-NUM_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen"]
-
-SK_SHEET_CSS = r"""
-/* Skills and agents (sheet 07) only. The switches, key, hats, zones, step chips and schedule rows are the Order of works', Your repo's
-   and the Logbook's (ROUTE_CSS, CREWS_CSS, REPO_SHEET_CSS, LOGBOOK_SHEET_CSS, loaded before this) */
-#roles.skx [hidden]{display:none!important}
-#roles.skx .rhead2 .lede{max-width:62ch}
-#roles.skx .find{max-width:560px}
-#roles.skx .tab span span{white-space:normal;line-height:1.25}
-#roles.skx .find kbd{flex:none;padding:3px 6px 2px;border:1.5px solid var(--line);font:600 10px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
-#roles.skx .skshow .rsw button i{font-style:normal;margin-left:6px;opacity:.6}
-#roles.skx .skshow p{display:none}
-#roles[data-run="all"] .skshow p.s-all,#roles[data-run="sess"] .skshow p.s-sess,#roles[data-run="you"] .skshow p.s-you,#roles[data-run="call"] .skshow p.s-call{display:block}
-#roles[data-run="sess"] .skr:not(.r-sess),#roles[data-run="you"] .skr:not(.r-you),#roles[data-run="call"] .skr:not(.r-call){display:none}
-#roles[data-run="sess"] .skz:not(:has(.skr.r-sess)),#roles[data-run="you"] .skz:not(:has(.skr.r-you)),#roles[data-run="call"] .skz:not(:has(.skr.r-call)){display:none}
-#roles[data-run="sess"] .skgap,#roles[data-run="you"] .skgap,#roles[data-run="call"] .skgap,#roles.finding .skgap{display:none}
-#roles.skx .rset{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
-#roles.skx .rsw button:disabled{opacity:.38;cursor:default;background:var(--ground)}
-#roles.skx a.rps{color:#101316}#roles.skx a.rps:hover{color:#FBB401}
-#roles.skx .ropt>.rsw.plain>span{margin:0;padding:11px 0 10px}
-/* find: every schedule at once, only the rows that match */
-.skfind{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 24px;background:#FBB401;color:#101316;border-bottom:3px solid var(--ink)}
-.skfind b{font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.skfind span{font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em}
-.skfind button{margin-left:auto;padding:8px 10px 7px;border:2px solid #101316;background:#101316;color:#FBB401;cursor:pointer;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-.skfind button:hover{background:#F4F4EF;color:#101316}
-.skfind button:focus-visible{outline:3px solid #101316;outline-offset:2px}
-.sknone{margin:0;padding:26px 24px 30px;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.sknone b{display:block;margin-bottom:4px;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
-#roles.finding .pane .rset,#roles.finding .pane:not([data-role="route"]) .rvkey,#roles.finding .skfoot{display:none}
-#roles.finding .pane .skz:not([hidden]){border-top-width:1px}
-/* the whole picture: a card a step, with the skills that run there */
-.sks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px;align-items:stretch}
-.skc{min-width:0;display:flex;flex-direction:column;background:var(--ground);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.skch{display:flex;align-items:stretch;gap:0;border-bottom:2px solid var(--ink);background:var(--panel-2)}
-.skn{flex:none;display:grid;place-items:center;min-width:54px;padding:6px 6px 4px;background:#FBB401;color:#101316!important;border-right:2px solid #101316;text-decoration:none;font:800 34px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.skn:hover{background:#101316;color:#FBB401!important}
-.skn:focus-visible,.skch h5 a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.skch>div{flex:1;min-width:0;padding:8px 10px 8px 11px;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.rv .skch h5{margin:0}
-.rv .skch h5 a{font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--ink);text-decoration:none}
-.rv .skch h5 a:hover{text-decoration:underline;text-decoration-color:#FBB401;text-decoration-thickness:3px;text-underline-offset:3px}
-.skch .rvwho{gap:4px 10px}
-.skch .ry{font-size:8.5px}
-.skcl{list-style:none;margin:0;padding:0;flex:1}
-.skc>.rvo{border-top:2px solid var(--ink)}.skc>.rvo b{font-size:17px}.skc>.rvo span{padding:7px 10px 7px}
-.skcl li+li{border-top:1px solid var(--line)}
-.skc.wide{grid-column:span 2}.skc.wide .skcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.skc.wide .skcl li:nth-child(2){border-top:0}.skc.wide .skcl li:nth-child(even){border-left:1px solid var(--line)}
-.skb1{display:block;width:100%;padding:9px 11px 10px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-.skb1 b{display:inline;font:700 13.5px/1.3 "Martian Mono",ui-monospace,monospace;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
-.skb1 small{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
-.skb1:hover,.skb1:focus-visible{background:#FBB401;color:#101316;outline:none}
-.skb1:hover small,.skb1:focus-visible small{color:#30363B}
-.skb1:hover b,.skb1:focus-visible b{text-decoration-color:#101316}
-.skb1:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
-.skno{flex:1;margin:0;padding:10px 11px 12px;font-size:13px;line-height:1.45;color:var(--ink-2)}
-.skno .sky{display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:12.5px;line-height:1.42}.skno .sky .ry{flex:none;margin-top:2px}
-.skno b{display:block;margin-bottom:3px;font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.ska{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 11px 10px;border-top:1px dashed var(--ink-3);background:var(--panel)}
-.ska>span{flex:1 1 100%;font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.skchip{padding:4px 6px 3px;border:1.5px solid var(--ink);background:var(--ground);color:var(--ink);cursor:pointer;font:600 10.5px/1.2 "Martian Mono",ui-monospace,monospace}
-.skchip.ag{border-style:dashed}
-.skchip:hover,.skchip:focus-visible{background:#FBB401;color:#101316;border-color:#101316;border-style:solid}
-.skchip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.skany{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px}
-.skany li{min-width:0;display:flex;background:var(--ground);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.skany .skb1{display:flex;flex-direction:column;padding:10px 12px 11px}
-.skany li.snd{flex-direction:column}.skany li.snd .skb1{flex:1}
-.skany .skb1 i{margin-bottom:6px;font:700 9px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.skany .skb1:hover i,.skany .skb1:focus-visible i{color:#30363B}
-.sklegend{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;line-height:1.3;color:var(--ink-2)}
-.sklegend li{display:inline-flex;align-items:center;gap:8px}
-.sklegend .skchip{cursor:default;pointer-events:none}
-.sklegend u{font:700 12px/1 "Martian Mono",ui-monospace,monospace;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
-@container (max-width:1020px){.sks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:760px){.skany{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:560px){.sks,.skany{grid-template-columns:minmax(0,1fr)}.skc.wide{grid-column:auto}.skc.wide .skcl{display:block}.skc.wide .skcl li:nth-child(2){border-top:1px solid var(--line)}.skc.wide .skcl li:nth-child(even){border-left:0}.sks{gap:18px}.skn{min-width:48px;font-size:30px}}
-/* the schedules: a row a skill */
-.skt .rpcols,.skt .rpr{grid-template-columns:164px minmax(0,1fr) minmax(0,1.22fr) minmax(0,1.02fr) 92px;gap:6px 20px}
-.skl .rpcols,.skl .rpr{grid-template-columns:164px minmax(0,1fr) minmax(0,1.3fr) 92px;gap:6px 20px}
-.skr{padding-top:11px;padding-bottom:0}
-.skr .rpn{flex-direction:column;gap:6px}
-.skr .rpn .rpk{font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
-.skr .rpn .ry{font-size:8.5px}
-.skr .rpd{color:var(--ink);font-size:14px;padding-left:0}.skr .skw,.skr .skoc{padding-left:0}
-.skb{display:none;margin-bottom:3px;font:700 9px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.skw{min-width:0;display:flex;flex-direction:column;gap:8px}
-.skw>div{min-width:0}
-.skw .skwh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.skw .skwh .c-fb,.skw .skwh .c-mb{display:contents}
-.skw p{margin:3px 0 0;font-size:13px;line-height:1.42;color:var(--ink-2)}
-.skw p code,.sko small code,.skuse code{font:500 .88em "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:0 3px;color:var(--ink);overflow-wrap:anywhere}
-#roles[data-crew="mb"] .skr.fbo .rpd,#roles[data-crew="mb"] .skr.fbo .rpn .rpk,#roles[data-crew="mb"] .skr.fbo .skoc{opacity:.5}
-.skw .skx0{display:none;font:700 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#E0442F}
-#roles[data-crew="mb"] .skr.fbo .skx0{display:inline}
-#roles[data-crew="mb"] .skr.fbo .skwh .rw{opacity:.45}
-.skboss{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.skboss::before{content:"";width:9px;height:9px;border:2px solid var(--ink-2);border-radius:50%}
-.skl .skw p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
-.skoc{min-width:0}
-.sko{display:flex;align-items:stretch;min-width:0;border:2px solid var(--ink);background:var(--panel)}
-.sko>i{flex:none;display:flex;align-items:center;justify-content:center;padding:0 5px;background:#101316;color:#FBB401;font:700 8.5px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg)}
-.sko>span{min-width:0;padding:6px 9px 7px}
-.sko b{display:block;font:800 16.5px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
-.sko small{display:block;margin-top:3px;font-size:12px;line-height:1.38;color:var(--ink-2);overflow-wrap:anywhere}
-.skr .rpq{align-content:flex-start}
-.skr .rpq .rpwn{flex:1 1 100%;font-size:11.5px;line-height:1.3}
-.skgap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px;border-top:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 9px,var(--line-2) 9px 10px)}
-.skgap b{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
-.skgap>span:not(.vh){font-size:13px;line-height:1.4;color:var(--ink-2)}
-.skgap em{font:700 9px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-/* a row opens: how to tell it worked */
-.skd{grid-column:2/-1;min-width:0;margin-top:2px}
-.skd>summary{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:2px 0;cursor:pointer;list-style:none;font:700 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.skd>summary::-webkit-details-marker{display:none}
-.skd>summary::before{content:"+";flex:none;width:15px;height:15px;display:grid;place-items:center;border:1.5px solid var(--ink);background:var(--ground);color:var(--ink);font:700 12px/1 "Martian Mono",ui-monospace,monospace}
-.skd[open]>summary::before{content:"\2212";background:#FBB401;color:#101316;border-color:#101316}
-.skd>summary i{font-style:normal;font-weight:500;color:var(--ink-3)}
-.skd>summary:hover{color:var(--ink)}.skd>summary:hover::before{background:#FBB401;color:#101316;border-color:#101316}
-.skd>summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.skdx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 26px;align-items:start;margin:0 0 16px;padding:14px 16px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
-.skdx h6{margin:0 0 6px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.skdx .kchk li{font-size:13.5px;line-height:1.5;padding:7px 0;color:var(--ink)}
-.skdx .kchk li::before{content:"";width:11px;height:6px;margin:5px 0 0 1px;border:0;border-left:2.5px solid #3FAE6A;border-bottom:2.5px solid #3FAE6A;transform:rotate(-45deg)}
-.skdx .kchk code{font:500 .86em "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:0 3px;color:var(--ink);overflow-wrap:anywhere}
-.skdr{min-width:0;display:flex;flex-direction:column;gap:12px}
-.skuse{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
-.skdr .knot{margin:0;box-shadow:none;flex-wrap:wrap}
-.skdr .knot i{min-height:34px}
-.skdr .knot b{padding:8px 10px}
-.skdr .knot span{flex:1 1 100%;padding:8px 11px 9px;border-top:2px solid #101316;font-size:13px;line-height:1.45}
-.skfull{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:8px 10px 8px 12px;background:#FBB401;color:#101316!important;border:2px solid #101316;box-shadow:3px 3px 0 var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
-.skfull span{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.skfull small{grid-column:1;font:600 9px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#4A3A00}
-.skfull i{grid-column:2;grid-row:1/span 2;font:800 22px/1 "Public Sans",sans-serif;font-style:normal}
-.skfull:hover,.skfull:focus-visible{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
-.skfull:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.skmd{align-self:flex-start;font:600 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink-2)!important}
-.sklout{display:flex;margin:0 0 18px;max-width:640px}
-.sklout .rvo{flex:1;border:2px solid #101316;box-shadow:4px 4px 0 var(--ink)}
-.skfoot{padding:16px 24px 20px;border-top:3px solid var(--ink)}
-.skfoot .rvnote{margin:0}
-@container (max-width:940px){
- .skt .rpcols,.skl .rpcols{display:none}
- .skt .rpl,.skl .rpl{border-top:2px solid var(--ink)}.skt .rpl>.rpr:first-child,.skl .rpl>.rpr:first-child{border-top:0}
- .skt .rpr{grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 78px;grid-template-areas:"n d d q" "n w o q" "n x x x";gap:8px 18px}
- .skl .rpr{grid-template-columns:150px minmax(0,1fr) 78px;grid-template-areas:"n d q" "n w q" "n x x";gap:8px 18px}
- .skr .rpn{grid-area:n}.skr .rpd{grid-area:d}.skr .skw{grid-area:w}.skr .skoc{grid-area:o}.skr .rpq{grid-area:q;justify-content:flex-end;max-width:none}.skr .skd{grid-area:x}
- .skr .rpq .rpwn{text-align:right}
- .skb{display:block}
-}
-@container (max-width:700px){
- .skt .rpr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n q" "d d" "w w" "o o" "x x";padding:11px 12px 0}
- .skl .rpr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n q" "d d" "w w" "x x";padding:11px 12px 0}
- .skr .rpn{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
- .skr .rpq{max-width:170px}.skr .rpq .rpwn{flex:0 1 auto}
- .skdx{grid-template-columns:minmax(0,1fr);padding:12px 12px 14px}
- .skgap{padding:8px 12px}
- .skfind{padding:11px 14px}.sknone{padding:22px 14px 26px}.skfoot{padding:14px 14px 18px}
-}
-@media (max-width:1000px){#roles.skx .rset{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){.skfull{transition:none}}
-"""
-
-# Skills and agents: Find shows every schedule at once with only the rows that match; a skill pressed on the whole picture, or named
-# in the address, opens its row in its own tab. The Show switch is CREWS_JS's (data-set="run").
-SK_SHEET_JS = """<script>(function(){var o=document.getElementById("roles");if(!o||!o.classList.contains("skx"))return;
-var box=document.getElementById("findbox"),out=document.getElementById("findn"),bar=o.querySelector(".skfind"),msg=bar.querySelector("span"),none=o.querySelector(".sknone");
-function all(s){return[].slice.call(o.querySelectorAll(s))}
-var rows=all(".skr[data-find]"),zones=all(".skz"),panes=all(".pane"),tabs=all("[role=tab]"),last=null;
-function showAll(){var a=o.querySelector('[data-set="run"][data-v="all"]');if(a&&o.getAttribute("data-run")!=="all")a.click()}
-function stop(){if(last===null)return null;var t=last;last=null;o.classList.remove("finding");rows.forEach(function(r){r.hidden=false});zones.forEach(function(z){z.hidden=false});
- bar.hidden=true;none.hidden=true;out.textContent="";box.value="";return t}
-function find(){var q=box.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);
- if(!q.length){var t=stop();if(t)t.click();return}
- if(last===null){last=tabs.filter(function(t){return t.getAttribute("aria-selected")==="true"})[0]||tabs[0];o.classList.add("finding");
-  tabs.forEach(function(t){t.setAttribute("aria-selected","false")});panes.forEach(function(p){p.hidden=p.getAttribute("data-role")==="overview"});showAll()}
- var n=0;rows.forEach(function(r){var ok=q.every(function(w){return r.getAttribute("data-find").indexOf(w)>=0});r.hidden=!ok;if(ok)n++});
- zones.forEach(function(z){z.hidden=!z.querySelector(".skr:not([hidden])")});
- bar.hidden=false;none.hidden=n>0;msg.textContent=n+" of "+rows.length+" match \\u201C"+box.value.trim()+"\\u201D";out.textContent=n+" of "+rows.length}
-box.addEventListener("input",find);
-box.addEventListener("keydown",function(e){if(e.key==="Escape"&&box.value){e.preventDefault();box.value="";find()}});
-bar.querySelector("button").addEventListener("click",function(){box.value="";find();box.focus()});
-document.addEventListener("keydown",function(e){if(e.key!=="/"||e.altKey||e.ctrlKey||e.metaKey)return;var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();box.focus()});
-o.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[role=tab]"))stop()},true);
-function open(id){var r=document.getElementById(id);if(!r||!r.classList.contains("skopen"))return;var was=stop();
- var t=document.getElementById("g-"+r.closest(".pane").getAttribute("data-role"));if(t&&(was||t.getAttribute("aria-selected")!=="true"))t.click();
- if(!r.offsetParent)showAll();
- var d=r.querySelector("details");if(d)d.open=true;r.classList.remove("hit");void r.offsetWidth;r.classList.add("hit");r.scrollIntoView({block:d?"center":"start"});try{r.focus({preventScroll:true})}catch(x){}}
-o.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-open]");if(b)open(b.getAttribute("data-open"))});
-function hash(){var h=decodeURIComponent(location.hash.slice(1));if(h)open(h)}
-window.addEventListener("hashchange",hash);hash()})();</script>"""
 
 
 def step_of_skill() -> dict:
@@ -2376,95 +1882,7 @@ def kind_of(pid: str, n: dict, steps: dict) -> str:
         return "agents"
     return "memory" if pid in MEMORY_SKILLS else "toolkit"
 
-FIND_JS = """<script>(function(){var box=document.getElementById("findbox"),out=document.getElementById("findn"),none=document.getElementById("findnone");if(!box)return;
-var rows=[].slice.call(document.querySelectorAll("[data-find]")),grps=[].slice.call(document.querySelectorAll(".grp"));
-box.addEventListener("input",function(){var q=box.value.trim().toLowerCase().split(/\\s+/).filter(Boolean),shown=0;
- rows.forEach(function(r){var ok=q.every(function(w){return r.dataset.find.indexOf(w)>=0});r.hidden=!ok;if(ok)shown++});
- grps.forEach(function(g){g.hidden=!g.querySelector("li:not([hidden])")});
- out.textContent=q.length?shown+" of "+rows.length:"";none.hidden=shown>0})})()</script>"""
 
-PBK_JS = """<script>(function(){var tabs=[].slice.call(document.querySelectorAll("[data-book]"));if(!tabs.length)return;
-function show(k,scroll){tabs.forEach(function(b){var on=b.dataset.book===k;b.setAttribute("aria-selected",on?"true":"false");document.getElementById("book-"+b.dataset.book).hidden=!on});}
-tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.book);try{history.replaceState(null,"","#tab-"+b.dataset.book)}catch(e){}})});
-function fromHash(){var h=location.hash.slice(1);if(!h)return;var k=h==="tab-b"||h.indexOf("b-")===0?"b":(h==="tab-f"||h.indexOf("f-")===0?"f":null);if(!k)return;show(k);
- var el=document.getElementById(h);if(el&&h.indexOf("tab-")!==0)setTimeout(function(){el.scrollIntoView()},60)}
-window.addEventListener("hashchange",fromHash);fromHash()})()</script>"""
-
-PBK_CSS = ORDER_CSS + r"""
-.phead{padding:40px 0 10px}
-.phead .eyebrow{font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.phead h1{margin:12px 0 14px;font:800 clamp(44px,7vw,80px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase}
-.phead .lede{max-width:70ch;color:var(--ink-2);margin:0;font-size:17px}
-.phead .lede a{color:var(--ink)}
-.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
-.who div{border:2px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
-.who b{font:800 19px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.who span{font-size:14px;color:var(--ink-2)}
-.pbk .tabs{display:flex;gap:0;margin:26px 0 0;border-bottom:3px solid var(--ink)}
-.pbk .tabs button{font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:12px 18px 10px;border:2px solid var(--line);border-bottom:0;background:var(--panel);color:var(--ink-2);cursor:pointer;margin-right:6px}
-.pbk .tabs button[aria-selected="true"]{background:var(--hivis);color:#101316;border-color:#101316}
-.book{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-top:28px}
-.book[hidden]{display:none}
-.toc{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:2px;font:500 12px/1.4 "Martian Mono",ui-monospace,monospace}
-.toc .lab{letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-size:10.5px}
-.toc a{color:var(--ink-2);text-decoration:none;padding:5px 0 5px 10px;border-left:2px solid var(--line-2)}
-.toc a:hover,.toc a:focus-visible{color:var(--ink);border-left-color:var(--hivis);outline:none}
-.bk{display:flex;flex-direction:column;gap:48px;min-width:0}
-.bk section{scroll-margin-top:20px}
-.btop{display:flex;flex-direction:column;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--line)}
-.btop .bt{margin:0;font:800 34px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.btop .lede{margin:0;font-size:17px;color:var(--ink-2);max-width:66ch}
-.btop .note{margin:0;font:500 12px/1.6 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
-.bk h2{font:800 30px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;margin:0}
-.bk section>p{max-width:68ch;margin:0 0 12px;color:var(--ink-2)}
-.bk .kicker{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:2px 0 6px}
-.bk code{font:500 .86em "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:1px 5px;color:var(--ink)}
-.bk .sign{display:flex;gap:14px;align-items:stretch;margin:0 0 14px}
-.bk .sign .sn{flex:none;display:grid;place-items:center;width:58px;min-height:58px;background:var(--ink);color:var(--ground);font:800 34px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.thesis{background:#15181A;color:#ECEEEA;border:3px solid var(--ink);border-left:8px solid var(--hivis);padding:24px 26px;display:flex;flex-direction:column;gap:14px}
-.thesis .big{font:800 clamp(30px,5vw,46px)/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
-.thesis .big em{font-style:normal;color:#FBB401}
-.thesis p{margin:0;max-width:68ch;color:#ECEEEA;opacity:.92}.thesis ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;max-width:68ch}
-.thesis li{color:#ECEEEA;opacity:.9}.thesis code{background:rgba(251,180,1,.2);color:#ECEEEA}
-.bk .rules{list-style:none;margin:6px 0 18px;padding:0;display:flex;flex-direction:column;gap:8px}
-.bk .rules li{display:grid;grid-template-columns:52px minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--hivis)}
-.bk .rules .rn{display:flex;justify-content:center;padding-top:13px;border-right:1px dashed var(--line);font:800 24px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ink-3)}
-.bk .rules .rt{padding:13px 16px 11px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.bk .rules .rr{font-size:15.5px;line-height:1.45;color:var(--ink)}
-.bk .rules .rw{display:flex;gap:10px;align-items:baseline;border-top:1px dashed var(--line);padding-top:8px}
-.bk .rules .rw b{flex:none;font:600 10px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.bk .rules .rw span{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-.bk ol.check{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.bk .check li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2)}
-.bk .check li::before{content:"";width:16px;height:16px;border:2px solid var(--brand);margin-top:4px}
-.bk ol.steps{list-style:none;margin:0;padding:0;counter-reset:st;border-top:1px solid var(--line)}
-.bk ol.steps li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2)}
-.bk ol.steps li::before{content:counter(st,decimal-leading-zero);font:800 17px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:#101316;background:var(--hivis);align-self:start;justify-self:start;padding:2px 6px;margin-top:3px}
-.bk ul.plain{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;max-width:72ch}
-.bk ul.plain li{position:relative;padding-left:22px;color:var(--ink-2)}
-.bk ul.plain li::before{content:"";position:absolute;left:0;top:.8em;width:12px;height:3px;background:var(--hivis)}
-.bk .tw{overflow-x:auto;border:1px solid var(--line)}
-.bk table{border-collapse:collapse;width:100%;background:var(--panel);font-size:15px}
-.bk th,.bk td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line-2)}
-.bk th{font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);background:var(--panel-2)}
-.bk td:first-child{font-weight:600;min-width:240px}.bk td:last-child{color:var(--ink-2)}
-.bk h3.sub{margin:22px 0 8px;font:800 20px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;border-left:4px solid var(--hivis);padding-left:10px}
-.bk .src{margin:0;font:500 12px/1.6 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);border-top:1px solid var(--line);padding-top:12px}
-@media (max-width:860px){.who{grid-template-columns:minmax(0,1fr)}.book{grid-template-columns:minmax(0,1fr);gap:20px}.toc{position:static;display:none}
- .pbk .tabs button{font-size:16px;padding:10px 12px 8px}.bk td:first-child{min-width:180px}}
-"""
-
-# ---------- the Playbooks sheet: the handover loop, each playbook section pinned where it bites ----------
-# station: (key, label, where on the loop, x, y). Sections are matched by their heading in the Markdown; the build checks every
-# section of both playbooks is placed once ("The one idea" of each opens the page instead).
-PB_STATIONS = [
-    ("before", "Before", "Before any plan or work order", 150, 236),
-    ("plan", "Plan", "The foreman settles every decision", 250, 108),
-    ("write", "Write", "The foreman writes the work order", 450, 70),
-    ("hand", "Hand over", "A pointer to the file, never pasted text", 650, 108),
-    ("build", "Build", "The builder builds, test-first", 750, 236),
-    ("review", "Review", "Back to the foreman: disk before words", 450, 372),
-]
 PB_MAP = {
     ("F", "Before you plan"): "before", ("B", "Before the job"): "before",
     ("F", "Planning (the scoping and the plan)"): "plan",
@@ -2475,7 +1893,6 @@ PB_MAP = {
     ("F", "The end game"): "always", ("F", "Talking to the owner"): "always", ("F", "Tool hygiene (small things that cost time)"): "always",
     ("F", "Your own scorecard"): "always", ("F", "When you write code yourself (the converged case)"): "always",
 }
-PB_ALWAYS = ("always", "Around the loop", "The end game, talking to you, tool hygiene, the foreman's scorecard, and the rare case it writes code itself")
 
 
 def pb_sections():
@@ -2498,263 +1915,7 @@ def pb_sections():
     return out, ideas
 
 
-PB_REAL = re.compile(r"\b(once|on one job|in one job|on one ticket|one real)\b", re.I)
 PB_MISS = re.compile(r"\s*\((?:a )?real miss:\s*(.+?)\)", re.I)
-PB_SHOW = 6
-
-
-def pb_card(rule, because="", label="Because", num=""):
-    """One rule as a card: the rule, an optional reason, and the playbook's own 'a real miss' lifted out of its bracket."""
-    miss = PB_MISS.search(rule)
-    if miss:
-        rule = PB_MISS.sub("", rule)
-    real = bool(PB_REAL.search(because)) or bool(miss)
-    find = re.sub(r"[*`]", "", " ".join([rule, because, miss.group(1) if miss else ""])).lower()
-    return (f'<article class="rc{" real" if real else ""}" data-find="{esc(find)}">'
-            + (f'<span class="rtag">From a real job</span>' if real and not miss else "")
-            + f'<div class="rcr">{f"<i class=rnum>{num}</i>" if num else ""}{PBK.inline(rule)}</div>'
-            + (f'<div class="rcm"><b>Real miss</b><span>{PBK.inline(miss.group(1))}</span></div>' if miss else "")
-            + (f'<div class="rcw"><b>{label}</b><span>{PBK.inline(because)}</span></div>' if because else "") + "</article>")
-
-
-def pb_cards(blocks):
-    """A section's blocks as cards: rule tables, checklists, numbered steps and lists all become cards; prose and wide tables stay as written."""
-    items, n = [], 0
-    for k, ls in blocks:
-        if k == "table":
-            rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in ls if not re.match(r"^\|[\s|:-]+\|$", ln.strip())]
-            head, body = rows[0], rows[1:]
-            if len(head) == 2 and all(len(r) == 2 for r in body):
-                label = "Aim for" if head[1].lower().startswith("aim") else "Because"
-                for r in body:
-                    n += 1
-                    items.append(pb_card(r[0], r[1], label))
-                continue
-        if k in ("check", "bullets"):
-            for ln in ls:
-                n += 1
-                items.append(pb_card(ln[6:] if k == "check" else ln[2:]))
-            continue
-        if k == "steps":
-            for i, ln in enumerate(ls, 1):
-                n += 1
-                items.append(pb_card(re.sub(r"^\d+\. ", "", ln), num=f"{i:02d}"))
-            continue
-        items.append(f'<div class="rx" data-find="{esc(re.sub(r"<[^>]+>|[*`]", "", " ".join(ls)).lower())}">{PBK.render_block(k, ls)}</div>')
-    cards = [x for x in items if x.startswith("<article")]
-    extra = len(cards) - PB_SHOW
-    out, seen = [], 0
-    for x in items:
-        if x.startswith("<article"):
-            seen += 1
-        hide = seen > PB_SHOW and not (x.startswith('<div class="rx"') and seen == 0)
-        out.append(x.replace(' class="', ' class="more ', 1) if hide else x)
-    more = f'<button type="button" class="pmore">Show all {len(cards)} rules</button>' if extra > 0 else ""
-    return "".join(out) + more, n
-
-def old_books_html(self) -> str:
-    """Both playbooks, rendered from their Markdown by the playbook script's own reader, in the site's layout."""
-    books = []
-    for key, book, label in (("f", PBK.BOOKS[0], "The foreman's rules"), ("b", PBK.BOOKS[1], "The builder's rules")):
-        md = (ROOT / book["src"]).read_text(encoding="utf-8")
-        head, _, rest = md.partition("\n---\n")
-        hl = [ln for ln in head.splitlines() if ln.strip()]
-        title, lede, note = hl[0].lstrip("# ").strip(), hl[1], " ".join(hl[2:])
-        toc, body, num = [], [], 0
-        for sec in re.split(r"^## ", rest, flags=re.M)[1:]:
-            name, _, text = sec.partition("\n")
-            name = name.strip()
-            text = re.sub(r"\n---\s*$", "", text.strip())
-            anchor, kicker = book["kickers"].get(name, (re.sub(r"[^a-z]+", "-", name.lower()).strip("-"), ""))
-            anchor = f"{key}-{anchor}"
-            short = re.sub(r"\s*\(.*\)$", "", name)
-            toc.append(f'<a href="#{anchor}">{esc(short)}</a>')
-            bl = PBK.blocks(text.splitlines())
-            if anchor.endswith("-idea"):
-                words = re.sub(r"\*\*", "", bl[0][1][0]).split()
-                big = esc(" ".join(words[:3])) + "<br><em>" + esc(" ".join(words[3:])) + "</em>"
-                inner = "".join(PBK.render_block(k, ls) for k, ls in bl[1:]).replace('<ul class="plain">', "<ul>")
-                body.append(f'<section id="{anchor}" class="thesis" aria-label="The one idea"><div class="big">{big}</div>{inner}</section>')
-                continue
-            num += 1
-            kick = f'<div class="kicker">{esc(kicker)}</div>' if kicker else ""
-            body.append(f'<section id="{anchor}"><div class="sign"><span class="sn">{num:02d}</span><div>{kick}<h2>{esc(short)}</h2></div></div>'
-                        + "".join(PBK.render_block(k, ls) for k, ls in bl) + "</section>")
-        books.append((key, label, title, lede, note, toc, body, book["src"]))
-    tabs = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="book-{k}" data-book="{k}" aria-selected="{"true" if k == "f" else "false"}">{esc(lbl)}</button>'
-                   for k, lbl, *_ in books)
-    panes = "".join(
-        f'<div class="book" id="book-{k}" role="tabpanel" aria-labelledby="tab-{k}"{"" if k == "f" else " hidden"}>'
-        f'<nav class="toc" aria-label="Sections"><span class="lab">{esc(title)}</span>{"".join(toc)}</nav>'
-        f'<div class="bk"><header class="btop"><h2 class="bt">{esc(title)}</h2><p class="lede">{inline(lede)}</p><p class="note">{inline(note)}</p></header>'
-        f'{"".join(body)}<p class="src">Shown exactly as written in <code>{esc(src)}</code>.</p></div></div>'
-        for k, _lbl, title, lede, note, toc, body, src in books)
-    gl = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in GLOSSARY)
-    gl = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in GLOSSARY)
-    return (f'<div class="tabs" role="tablist" aria-label="Playbooks">{tabs}</div>{panes}'
-            f'<section class="oglos" id="words" aria-labelledby="words-h"><h2 id="words-h">Words used in the playbooks</h2><dl>{gl}</dl></section>')
-
-
-PB_LOOP_JS = PBK_JS + """<script>(function(){var root=document.getElementById("pbk");if(!root)return;root.classList.add("js");
-var stns=[].slice.call(root.querySelectorAll("[data-st]")).filter(function(e){return !e.classList.contains("pp")}),pans=[].slice.call(root.querySelectorAll(".pp")),
- box=document.getElementById("pfind"),out=document.getElementById("pfn"),none=document.getElementById("pnone"),cur="write";
-function pick(k,scroll){cur=k;box.value="";out.textContent="";none.hidden=true;root.classList.remove("finding");
- stns.forEach(function(s){var on=s.dataset.st===k;s.classList.toggle("on",on);s.setAttribute("aria-pressed",on?"true":"false")});
- pans.forEach(function(p){p.hidden=p.dataset.st!==k});[].forEach.call(root.querySelectorAll(".panels [data-find]"),function(c){c.hidden=false});
- [].forEach.call(root.querySelectorAll(".ps"),function(s){s.hidden=false});
- if(scroll){var p=document.getElementById("pb-"+k);if(p)p.scrollIntoView({behavior:"smooth",block:"start"})}}
-[].forEach.call(root.querySelectorAll(".pmore"),function(b){b.addEventListener("click",function(){var s=b.closest(".ps");s.classList.add("all");b.hidden=true})});
-stns.forEach(function(s){s.addEventListener("click",function(){pick(s.dataset.st,true)});s.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(s.dataset.st,true)}})});
-box.addEventListener("input",function(){var q=box.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);if(!q.length){pick(cur);return}
- root.classList.add("finding");var n=0;stns.forEach(function(s){s.classList.remove("on")});
- [].forEach.call(root.querySelectorAll(".panels [data-find]"),function(c){var ok=q.every(function(w){return c.dataset.find.indexOf(w)>=0});c.hidden=!ok;if(ok)n++});
- [].forEach.call(root.querySelectorAll(".ps"),function(s){s.hidden=!s.querySelector("[data-find]:not([hidden])")});
- pans.forEach(function(p){p.hidden=!p.querySelector(".ps:not([hidden])")});out.textContent=n+" found";none.hidden=n>0});
-var h=location.hash.slice(1),hit=h&&document.getElementById(h);
-if(hit&&hit.classList.contains("ps")){var pp=hit.closest(".pp");pick(pp.dataset.st);setTimeout(function(){hit.scrollIntoView()},60)}
-else if(h.indexOf("pb-")===0)pick(h.slice(3));else pick("write");
-var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,svg=root.querySelector("svg.loop");
-if(svg&&svg.pauseAnimations){if(still)svg.pauseAnimations();else if(window.IntersectionObserver)new IntersectionObserver(function(es){es[0].isIntersecting?svg.unpauseAnimations():svg.pauseAnimations()}).observe(svg)}})()</script>"""
-
-PB_LOOP_CSS = r"""
-.phead{padding-bottom:4px}
-.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 0}
-.idea{background:#15181A;color:#ECEEEA;border:3px solid var(--ink);border-top:8px solid var(--hivis);padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
-.idea.b-b{border-top-color:#6FBF73}
-.idea .pb{align-self:flex-start;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:5px 7px;background:#FBB401;color:#101316}
-.idea.b-b .pb{background:#6FBF73}
-.idea h2{margin:0;font:800 clamp(26px,3.2vw,38px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.idea h2 em{font-style:normal;color:#FBB401}.idea.b-b h2 em{color:#8FD694}
-.idea .il{margin:0;font-size:14px;color:#C9D1D9}
-.inc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.inc li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;background:#F4F4EF;color:#101316;border:2px solid #101316;border-left:6px solid #C42B1C;padding:9px 12px;font-size:14px;line-height:1.45}
-.inc .in{font:800 18px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:#C42B1C;padding-top:2px}
-.inc code{background:rgba(16,19,22,.1);color:#101316}
-.idea .ip{margin:auto 0 0;font-size:15px;color:#ECEEEA}.idea .ip b{color:#FBB401}.idea.b-b .ip b{color:#8FD694}
-.ringbox{position:relative;margin:30px 0 0;border:3px solid var(--ink);background:var(--panel);padding:10px 10px 12px}
-.loop{display:block;width:100%;height:auto;color:var(--ink)}
-.loop .ring{fill:none;stroke:var(--ink);stroke-width:4}
-.loop .ring-dash{fill:none;stroke:var(--hivis);stroke-width:2;stroke-dasharray:2 14;stroke-linecap:round}
-.loop .o-cab{fill:#1F5FA8;stroke:#101316;stroke-width:2.5}
-.loop .lt{font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;fill:var(--ink)}
-.loop .stn{cursor:pointer;outline:none}
-.loop .sc{fill:var(--panel);stroke:var(--ink);stroke-width:3}
-.loop .sn{font:800 22px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;fill:var(--ink)}
-.loop .sl{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;fill:var(--ink)}
-.loop .stn:hover .sc,.loop .stn:focus-visible .sc{stroke:var(--brand)}
-.loop .stn.on .sc{fill:var(--hivis);stroke:#101316}.loop .stn.on .sn{fill:#101316}
-.loop .mid{font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.06em;fill:var(--ink)}
-.loop .mid2{font:500 13px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink-3)}
-.always{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:8px auto 0;max-width:640px;width:100%;text-align:left;font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;padding:12px 14px;border:2px dashed var(--ink-3);background:none;color:var(--ink);cursor:pointer}
-.always small{font:500 12.5px/1.4 "Public Sans",system-ui,sans-serif;text-transform:none;color:var(--ink-2)}
-.always.on{border-style:solid;border-color:#101316;background:var(--hivis);color:#101316}.always.on small{color:#101316}
-.find{display:flex;align-items:center;gap:12px;margin-top:22px;max-width:640px;border:2px solid var(--ink);background:var(--panel);padding:0 0 0 14px}
-.find span{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.find input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:500 15px/1 "Public Sans",system-ui,sans-serif;padding:13px 0;outline:none}
-.find:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-.find output{font:600 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);padding-right:12px;white-space:nowrap}
-.pfind{margin-top:22px}
-.panels{margin-top:22px}
-.pp{scroll-margin-top:72px}
-.pp[hidden],.ps[hidden],.panels [data-find][hidden]{display:none}
-.pph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
-.pph h2{margin:0;font:800 34px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.pph span{font-size:14px;color:var(--ink-3)}
-#pbk.finding .pph{display:none}
-.ps{margin:22px 0 0;scroll-margin-top:72px}
-.ps header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:12px}
-.ps .pb{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:5px 7px;background:#FBB401;color:#101316}
-.ps.b-b .pb{background:#6FBF73}
-.ps h3{margin:0;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.ps .pk{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pcards .rx{grid-column:1/-1}
-#pbk:not(.finding) .ps:not(.all) .more{display:none}
-#pbk.finding .pmore{display:none}
-.pmore{grid-column:1/-1;justify-self:start;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
-.pmore:hover,.pmore:focus-visible{background:var(--hivis);color:#101316;border-color:#101316}
-.rc{position:relative}
-.rc .rtag{position:absolute;top:-6px;right:10px;font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;background:#C42B1C;color:#fff}
-.rc.real{border-top-color:#C42B1C!important}
-.rc .rnum{font-style:normal;font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:#101316;background:var(--hivis);padding:2px 6px;margin-right:8px;vertical-align:1px}
-.rcm{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-top:2px solid #C42B1C;background:rgba(196,43,28,.1)}
-.rcm b{flex:none;font:700 9.5px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#C42B1C}
-:root[data-theme="dark"] .rcm b{color:#FF7A6E}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rcm b{color:#FF7A6E}}
-.rcm span{font-size:13.5px;line-height:1.5;color:var(--ink)}
-.pbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;margin:16px 0 0;background:var(--ground);border-bottom:1px solid var(--line)}
-.pbar button{display:inline-flex;align-items:center;gap:7px;font:800 15px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:8px 11px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.pbar button b{font:800 14px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--ink-3)}
-.pbar button.on{background:var(--hivis);color:#101316;border-color:#101316}.pbar button.on b{color:#101316}
-#pbk.finding .pbar button{opacity:.6}
-@media (max-width:860px){.pbar{position:static}}
-.rc{display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--ink);border-top:6px solid #FBB401}
-.ps.b-b .rc{border-top-color:#6FBF73}
-.rcr{padding:13px 14px 12px;font-size:15px;line-height:1.45;color:var(--ink)}
-.rcw{margin-top:auto;display:flex;gap:10px;align-items:baseline;padding:10px 14px 12px;border-top:1px dashed var(--line);background:var(--panel-2)}
-.rcw b{flex:none;font:700 9.5px/1.5 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.rcw span{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-.rc code,.rx code{font:500 .86em "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:1px 5px;color:var(--ink)}
-.rx p{margin:0 0 10px;max-width:72ch;color:var(--ink-2)}
-.rx ol.check,.rx ol.steps{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--line)}
-.rx .check li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line-2)}
-.rx .check li::before{content:"";width:16px;height:16px;border:2px solid var(--brand);margin-top:4px}
-.rx ol.steps{counter-reset:st}.rx ol.steps li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line-2)}
-.rx ol.steps li::before{content:counter(st,decimal-leading-zero);font:800 17px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:#101316;background:var(--hivis);align-self:start;justify-self:start;padding:2px 6px;margin-top:3px}
-.rx ul.plain{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;max-width:76ch}
-.rx ul.plain li{position:relative;padding-left:22px;color:var(--ink-2)}.rx ul.plain li::before{content:"";position:absolute;left:0;top:.8em;width:12px;height:3px;background:var(--hivis)}
-.rx .tw{overflow-x:auto;border:1px solid var(--line)}.rx table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14.5px}
-.rx th,.rx td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line-2)}.rx th{font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);background:var(--panel-2)}
-.rx h3.sub{margin:16px 0 8px;font:800 19px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;border-left:4px solid var(--hivis);padding-left:10px}
-.full{margin:40px 0 20px;border:3px solid var(--ink)}
-.full>summary{cursor:pointer;padding:14px 18px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;list-style:none}
-.full>summary::-webkit-details-marker{display:none}
-.full>summary::after{content:" +";color:var(--brand)}.full[open]>summary::after{content:" \2212"}
-.full[open]>summary{border-bottom:3px solid var(--ink)}
-.full>.tabs,.full>.book,.full>.oglos{margin-left:18px;margin-right:18px}
-#pbk:not(.js) .pp{display:block!important}
-@media (max-width:860px){.ideas,.pcards{grid-template-columns:minmax(0,1fr)}.loop .sl{font-size:22px}.loop .sn{font-size:26px}}
-@media (prefers-reduced-motion:reduce){.loop .wot{display:none}}
-"""
-
-# the Example board sheet: the real /f-board page, unchanged, with how to read it above and what moves it below
-BOARD_KEYS = [
-    ("The head", "The outcome the whole project builds to, in one sentence, with the test it is judged by. The spine runs into it.",
-     '<rect x="24" y="10" width="46" height="34" fill="#FBB401" stroke="#101316" stroke-width="2"/><path d="M24 14h46" stroke="#101316" stroke-width="4" stroke-dasharray="4 4"/><path d="M2 27h18" stroke="currentColor" stroke-width="3"/><path d="M16 21l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5"/>'),
-    ("One bone, one job", "Numbered in board order, above and below the spine. Green and ticked is merged or decided, dotted is blocked, amber waits on your decision.",
-     '<path d="M4 40h64" stroke="currentColor" stroke-width="3.5"/><path d="M22 40L12 18" stroke="currentColor" stroke-width="2.5"/><rect x="2" y="4" width="16" height="13" fill="none" stroke="currentColor" stroke-width="2"/><text x="10" y="14" text-anchor="middle" font-size="10" font-family="Martian Mono,monospace" fill="currentColor">3</text><path d="M48 40L38 18" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 4"/>'),
-    ("Yellow is the job in hand", "The job the last close named as next. Once you say go it is the one being built. Also named under Now.",
-     '<path d="M4 40h64" stroke="currentColor" stroke-width="3.5"/><path d="M36 40L22 12" stroke="#FBB401" stroke-width="4"/><rect x="12" y="2" width="20" height="13" fill="#FBB401" stroke="#101316" stroke-width="1.6"/>'),
-    ("Each job's card", "Pick a bone, a number on the tape or a row: its work docket opens, with what it needs, its record, and its notes.",
-     '<rect x="4" y="8" width="64" height="38" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 18h64" stroke="currentColor" stroke-width="2"/><rect x="4" y="8" width="16" height="10" fill="#FBB401" stroke="#101316" stroke-width="1.4"/><path d="M12 28h40M12 36h28" stroke="currentColor" stroke-width="2"/>'),
-    ("What it needs to run", "Tags on a job not yet done: a browser, you, a screen, a login (its name, never its value). A job about to run gets a Set up line under Needs you.",
-     '<rect x="4" y="14" width="20" height="16" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="40" cy="22" r="7" fill="none" stroke="#FBB401" stroke-width="2.5"/><path d="M47 22h20M60 22v7M66 22v5" stroke="#FBB401" stroke-width="2.5"/>'),
-]
-# what moves the board (skills/f-board/SKILL.md, "The events"): (command, who gives the word, when, what it records)
-BOARD_EVENTS = [
-    ("start", "you", "You say go on a job", "The job is in progress, with its run and the start date. Only a ready job can start."),
-    ("close", "foreman", "The merge is verified", "The job is merged and the next job is named. Ready and blocked are worked out again."),
-    ("halt", "foreman", "A job stops", "It goes back to open to retry later, or waits on a decision, with the question written on it."),
-    ("decided", "you", "You decide", "A decision job is resolved, and the jobs that waited on it can go ready."),
-    ("add", "foreman", "Work turns up a new job", "A new job, with the jobs it really needs. Under an autonomous run or a night shift, adding one waits for your word; a commission's grant covers it, within its charter. Ids are never reused."),
-    ("topout", "you", "The head is reached", "Every job merged or decided: the board is frozen as the project's record. With jobs left, only on your own words."),
-]
-
-
-def example_board_figures() -> dict:
-    """The example board's own figures, read from its BOARD.json with the renderer's rules, so this sheet can't drift from it."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("render_board_for_site", ROOT / "skills" / "f-board" / "render_board.py")
-    rb = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rb)
-    board = json.loads((ROOT / "examples" / "example-board" / "BOARD.json").read_text(encoding="utf-8"))
-    by_id = {b["id"]: b for b in board["jobs"]}
-    count = {s: 0 for s in rb.SHOWN}
-    for b in board["jobs"]:
-        count[rb.shown_state(b, by_id)] += 1
-    nxt = by_id.get(board.get("next"))
-    return {"jobs": len(board["jobs"]), "count": count, "version": board["version"], "title": board["project"]["title"],
-            "next": (nxt["id"], nxt["title"], rb.LABEL[rb.shown_state(nxt, by_id)]) if nxt else None}
 
 
 SUP_CSS = r"""
@@ -3188,93 +2349,6 @@ ABOUT_CSS = r"""
 @media (prefers-reduced-motion:reduce){.alink,.abjump,.abgo{transition:none}}
 """
 
-BOARD_CSS = r"""
-.bsw{display:inline-flex;border:2px solid var(--ink)}
-.bsw button{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
-.bsw button+button{border-left:2px solid var(--ink)}
-.bsw button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
-.bsw button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.bsw[hidden]{display:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
-.bhead{padding:40px 0 10px}
-.bhead .eyebrow{font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.bhead .bt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:12px 0 14px}
-.bhead h1{margin:0;font:800 clamp(44px,7vw,80px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase}
-/* synthetic data, said loudly: a rubber stamp by the title and a plate on the frame */
-.bsyn{--st:#C42B1C;display:inline-block;padding:7px 12px 5px;border:3px double var(--st);color:var(--st);font:800 22px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-3deg);white-space:nowrap}
-:root[data-theme="dark"] .bsyn{--st:#FF7A6E}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bsyn{--st:#FF7A6E}}
-.bhead .lede{max-width:70ch;color:var(--ink-2);margin:0;font-size:17px}
-.bhead .lede code,.bkeep code{font:500 .86em "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:1px 5px;color:var(--ink)}
-/* the example's own figures, counted from its BOARD.json at build time */
-.bfig{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
-.bfig li{flex:1 1 auto;display:flex;align-items:baseline;gap:8px;padding:10px 14px 8px;border-right:2px solid var(--ink);border-bottom:5px solid var(--c,var(--line));margin-right:-2px;min-width:0}
-.bfig li:last-child{border-right:0;margin-right:0}
-.bfig b{font:800 30px/.9 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
-.bfig span{font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.bfig .f-all{background:var(--ink);color:var(--ground);--c:var(--ink)}.bfig .f-all span{color:var(--ground)}
-.bfig .f-merged{--c:#3FAE6A}.bfig .f-run{--c:#5AA0F0}.bfig .f-blocked{--c:var(--ink-3)}.bfig .f-ready{--c:var(--ink-2)}
-.bfig .f-dec{--c:#101316;background:#FBB401;color:#101316}.bfig .f-dec span{color:#101316}
-.bfig .f-next{flex:3 1 260px;--c:#FBB401;align-items:center;flex-wrap:wrap}
-.bfig .f-next b{font:800 22px/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;background:#FBB401;color:#101316;padding:4px 7px 2px}
-.bfig .f-next i{font-style:normal;font-weight:700;font-size:15px}
-.bhow{margin:34px 0 0;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.bhow small{display:none;margin-left:10px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:none;color:var(--ink-3);vertical-align:middle}
-.bhow.live small{display:inline}
-.bkeys{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.bkeys li{position:relative;border:2px solid var(--ink);background:var(--panel);padding:30px 12px 12px;display:flex;flex-direction:column;gap:8px}
-.bkeys svg{width:60px;height:40px;color:var(--ink);flex:none}
-.bkeys li>div{display:flex;flex-direction:column;gap:6px}
-.bkeys b{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.bkeys .kn{position:absolute;left:-2px;top:-2px;padding:5px 8px 3px;background:var(--ink);color:var(--ground);font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.bkeys span{font-size:13px;line-height:1.42;color:var(--ink-2)}
-.bkeys.live li[data-hl]{cursor:pointer;transition:transform .12s,box-shadow .12s}
-.bkeys.live li[data-hl]:hover,.bkeys.live li[data-hl]:focus-visible,.bkeys li.on{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #FBB401}
-.bkeys li:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.bkeys li.on .kn{background:#FBB401;color:#101316}
-.bframe{margin:22px 0 0;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);background:var(--ground)}
-.bframe .bfh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 12px 0 0;border-bottom:3px solid var(--ink);background:var(--panel);font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.bframe .bfn{align-self:stretch;display:flex;align-items:center;padding:9px 12px;background:var(--ink);color:var(--ground)}
-.bframe .bfs{padding:5px 9px;background:#FBB401;color:#101316;border:2px solid #101316;font-weight:700}
-.bframe .bfv{flex:1 1 120px;min-width:0}
-.bframe .bfh a{color:var(--ink);font-weight:700;padding:8px 0 8px 12px;white-space:nowrap;margin-left:auto}
-.bframe .bfh a:hover,.bframe .bfh a:focus-visible{color:var(--brand)}
-.bframe iframe{display:block;width:100%;height:2300px;border:0;background:var(--ground)}
-/* what moves it: one event, one command, one version */
-.bev{margin:44px 0 0}
-.bev h2{margin:0;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.bev>p{margin:8px 0 0;max-width:74ch;color:var(--ink-2)}
-.bevs{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.bevs li{border:2px solid var(--ink);background:var(--panel);display:flex;flex-direction:column}
-.bevs .eh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-bottom:2px solid var(--ink)}
-.bevs code{font:600 13px/1 "Martian Mono",ui-monospace,monospace;background:var(--ink);color:var(--ground);padding:5px 8px}
-.bevs .who{display:inline-flex;align-items:center;gap:6px;font:600 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.bevs .hh{width:24px;height:17px;flex:none}
-.bevs .eb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
-.bevs b{font:800 19px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.bevs span.ed{font-size:14px;line-height:1.45;color:var(--ink-2)}
-.bkeep{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:20px 0 0;font-size:14.5px;color:var(--ink-2)}
-.bkeep a{color:var(--ink);font-weight:600}
-.bsign{display:inline-flex;align-items:stretch;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink);max-width:100%}
-.bsign::before{content:"";flex:none;width:10px;background:repeating-linear-gradient(-45deg,#101316 0 5px,#FBB401 5px 10px);border-right:2px solid #101316}
-.bsign b{display:flex;align-items:center;padding:0 9px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401}
-.bsign span{padding:8px 12px;font:800 15px/1.15 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.btop{margin:18px 0 48px;padding:12px 14px;border:2px solid var(--ink);border-left:10px solid #FBB401;background:var(--panel);font-size:14.5px;color:var(--ink-2);max-width:92ch}.btop b{color:var(--ink)}
-@media (max-width:1100px){.bkeys{grid-template-columns:minmax(0,1fr);gap:8px}.bkeys li{flex-direction:row;align-items:flex-start;gap:12px;padding:12px 12px 12px 44px}.bkeys svg{width:48px;height:32px}.bevs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){.wrap{padding:0 16px}
-.bevs{grid-template-columns:minmax(0,1fr)}.bframe{box-shadow:4px 4px 0 var(--ink)}.bframe iframe{height:3900px}.bhow.live small{display:block;margin:6px 0 0}
-.bfig li{flex:1 1 30%}.bfig .f-next{flex-basis:100%}.bsyn{font-size:18px}}
-@media (prefers-reduced-motion:reduce){.bkeys.live li[data-hl]{transition:none}.bkeys.live li[data-hl]:hover,.bkeys.live li[data-hl]:focus-visible,.bkeys li.on{transform:none}}
-"""
-
-# the Example board's switch: the same shop without and under a commission. Without script the switch stays hidden and the
-# plain board shows; the link under "What moves it" still opens the commission's board.
-BOARD_SWITCH_JS = ('<script>(function(){var g=document.querySelector(".bsw"),f=document.getElementById("boardframe"),o=document.querySelector(".bfo");'
-                   'if(!g||!f)return;g.hidden=false;var bs=g.querySelectorAll("button");'
-                   '[].forEach.call(bs,function(b){b.addEventListener("click",function(){if(b.getAttribute("aria-pressed")==="true")return;'
-                   '[].forEach.call(bs,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});var s=b.getAttribute("data-src");'
-                   'f.src=s;if(o)o.href=s;f.title=b===bs[0]?"Example project board, synthetic data":"Example project board under a commission, synthetic data"})})})()</script>')
-BOARD_JS = '<script>(function(){var f=document.getElementById("boardframe");if(!f)return;\n/* the frame is sized to the board, and again whenever the board changes height (a different job card opens) */\nfunction fit(){try{var d=f.contentDocument;if(d&&d.body){var w=d.querySelector(".wrap"),h=w?Math.ceil(w.getBoundingClientRect().height):d.documentElement.scrollHeight;if(h>200)f.style.height=(h+4)+"px"}}catch(e){}}\nfunction doc(){try{return f.contentDocument}catch(e){return null}}\nfunction live(){var d=doc();if(!d||!d.body||!d.querySelector(".wrap"))return;fit();var hw=document.querySelector(".bhow");hw&&hw.classList.add("live");var ks=document.querySelector(".bkeys");ks&&ks.classList.add("live");try{if(window.ResizeObserver){new ResizeObserver(fit).observe(d.querySelector(".wrap"))}}catch(e){}setTimeout(fit,400)}\nf.addEventListener("load",live);if(doc()&&doc().readyState==="complete")live();\nwindow.addEventListener("resize",function(){setTimeout(fit,200)});\n/* the key lights its part of the board: hover or focus to light, click or Enter to light and bring it into view */\nvar parts={1:"section.headsign, svg#fish g.head",2:"svg#fish g.rib",3:"svg#fish g.rib.next, .nowrow, .jc.isnext",4:"section.cards",5:"svg#fish text.ribtags, li.need.setup, .jobp:not([hidden]) .tag"};\nfunction ready(d){if(!d||d.getElementById("to-hl"))return;var st=d.createElement("style");st.id="to-hl";\n st.textContent=".to-hl{outline:4px solid #FBB401!important;outline-offset:3px;box-shadow:0 0 0 9px rgba(251,180,1,.28)!important}.headsign.to-hl{outline-color:#101316!important;outline-style:dashed!important}svg .to-hl{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 3px #FBB401) drop-shadow(0 0 7px #FBB401)}";d.head.appendChild(st)}\nvar still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;\nfunction light(k,show){var d=doc();if(!d||!d.body)return;ready(d);[].forEach.call(d.querySelectorAll(".to-hl"),function(e){e.classList.remove("to-hl")});[].forEach.call(document.querySelectorAll(".bkeys li"),function(l){l.classList.toggle("on",!!k&&l.getAttribute("data-hl")===String(k)&&!!show)});if(!k)return;\n var els=d.querySelectorAll(parts[k]);[].forEach.call(els,function(e){e.classList.add("to-hl")});\n if(show&&els[0]){var r=els[0].getBoundingClientRect(),fr=f.getBoundingClientRect(),y=fr.top+r.top;if(y<60||y>innerHeight-120)scrollBy({top:y-innerHeight/3,behavior:still?"auto":"smooth"})}}\n[].forEach.call(document.querySelectorAll(".bkeys [data-hl]"),function(li){var k=li.getAttribute("data-hl");\n li.addEventListener("mouseenter",function(){light(k)});li.addEventListener("mouseleave",function(){light(0)});\n li.addEventListener("focus",function(){light(k)});li.addEventListener("blur",function(){light(0)});\n li.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();light(k,true)}});\n li.addEventListener("click",function(){light(k,true)})})})()</script>'
 
 # the Playbooks sheet: who does what. The roles come from METHOD.md section 0's table, the rules from each role's playbook.
 def method_roles() -> dict:
@@ -4066,12 +3140,12 @@ FRONT = {
     "pillars": [
         ("One goal, every job", "Give it a goal for a whole board. One session runs every job toward it and merges each one, and stops only for the calls that are yours.",
          ["You type:", "/f-commission <the goal>"]),
-        ("Checked by a rival", "Three separate reviews before anything merges, one by a model from another company. A ledger proves every requirement.",
-         ["1 Lens inspectors", "2 Rival model", "3 Greptile", "Ledger: all PASS"]),
+        ("Checked by a rival", "Fresh inspectors, a model from another company and, if you have it, Greptile read every job before it merges. Every requirement needs its evidence.",
+         ["Fresh inspectors", "Rival model", "Greptile"]),
         ("Any model builds", "Frontier, fast or cheap. One strong model plans and builds, or a foreman plans and checks every step while a builder codes.",
          ["Master builder", "Foreman + builder"]),
-        ("Nothing forgotten", "Every job starts a fresh session from files, not from a long chat. Lessons are checked against the repo, so nothing drifts.",
-         ["Handover", "Quiz", "Logbook"]),
+        ("All on record", "What a job decides and learns is kept in files in your project. The next job starts from those files and checks them against the code.",
+         ["Decisions", "Lessons", "Proof"]),
     ],
     # the hero's run, one caption per step: (clock from, clock to, step, what happens), hours past midnight of the first day
     "night_caps": [
@@ -4109,9 +3183,9 @@ FRONT = {
         "The merge not matching what was reviewed",
         "Spend reaching the cap you named",
         "A job past 16 hours, or one idle for 90 minutes",
-        "An answer beyond the board&rsquo;s entry, with no option inside it",
-        "Main&rsquo;s CI red after a merge",
-        "A next job that isn&rsquo;t the next one on your list",
+        "An answer beyond the board’s entry, with no option inside it",
+        "Main’s CI red after a merge",
+        "A next job that isn’t the next one on your list",
     ],
     "shift_never": [
         "A force push",
@@ -4141,7 +3215,7 @@ FRONT = {
          "`/f-board`, one event at a time.", "You, on `board.html`; each close, to pick the next job.", "The project", "project"),
         ("card", "From lesson to card", "skills/f-card/ and /f-signoff step 3.2", "A lesson is found and checked for a twin. `/f-card` shows it to you before filing; at a close, `/f-signoff` files the job's cards itself.",
          "`/f-card` any time; `/f-signoff` at the close.", "Filed without its evidence.", "", "process"),
-        ("logbook", "The Logbook", "foreman/logbook/", "Every lasting lesson as a card, with its evidence. Each job checks the cards it loads against the repo.",
+        ("logbook", "The Logbook", "foreman/logbook/", "Every lasting lesson as a card, with its evidence. Each job checks the cards it loads against the repo, unless that was done in the last seven days.",
          "`/f-card` any time; `/f-signoff` at the close.", "`/f-shift` at every job start; `/f-search` any time.", "The project", "project"),
         ("search", "/f-search", "skills/f-search/", "Finds the cards on a topic.",
          "Any time.", "Current cards only. For older ones: `/f-archive-search`.", "", "tool"),
@@ -4150,7 +3224,7 @@ FRONT = {
         ("catchup", "/f-catchup", "skills/f-catchup/", "Writes cards for past jobs that never got any.",
          "By itself at every close, up to three past jobs; by hand to seed many.", "By hand: waits for your yes.", "", "tool"),
         ("dream", "/f-dream", "skills/f-dream/", "Merges repeated lessons, spots repeat mistakes and updates stale cards.",
-         "By itself every 10th close; by hand any time.", "Only safe changes by itself, never a critical card; every change can be undone.", "", "tool"),
+         "By itself every 10th close, or the number you set; by hand any time.", "Only safe changes by itself, never a critical card. Retiring a stale card is yours to say.", "", "tool"),
         ("rules", "The foundations", "AGENTS.md or CLAUDE.md, and RULES.md", "Lessons that keep coming back, made firm rules.",
          "`/f-distill`, with your approval: a preview waits for you every 10th close.", "Every session, before any work.", "For good", "forever"),
         ("archive", "The archive", "foreman/logbook/archived/", "Old cards moved aside, with an index to find them.",
@@ -4301,154 +3375,7 @@ INSTALL = {
 # which sends any coding agent to skills/f-setup/SKILL.md
 NEW_HERE_SETUP = ("Install Topping Out into this project: clone https://github.com/kaithoughtarchitect/toppingout into scratch/topping-out-package, "
                   "then read its AGENTS.md and follow it.")
-NEW_HERE_LEARN = ("Read github.com/kaithoughtarchitect/toppingout and explain Topping Out to me like a beginner, "
-                  "with a simple flowchart from my idea to a finished project, showing where I have to say yes, "
-                  "and what it needs to run and why. Don't install anything yet.")
 
-START_CSS = r"""
-/* New here: the site's induction desk. One column, big type, nothing that moves. The paste plates and the kit rack are the
-   home page's own (their rules are read from FRONT_CSS in start()); the rest is this sheet's */
-#newhere .wrap{max-width:1180px;margin:0 auto;padding:30px 32px 64px}
-.nh{max-width:940px;margin:0 auto}
-.nh .al{display:inline-block;background:#101316;color:#FBB401;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px}
-/* the hero plate */
-.nhhero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:center;border:2px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);padding:36px 32px 28px;margin:6px 0 0}
-.nhhero::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:repeating-linear-gradient(-45deg,#101316 0 12px,#FBB401 12px 24px);border:2px solid #101316}
-.nhhero .eyebrow{display:block;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.nhhero h1{margin:10px 0 14px;font:800 clamp(44px,6.6vw,76px)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
-.nhhero h1 em{font-style:normal;color:var(--brand);white-space:nowrap}
-.nhhero .lede{margin:0;max-width:56ch;font-size:19px;line-height:1.5;color:var(--ink-2)}
-.nhstamp{justify-self:end;transform:rotate(5deg);margin:0 6px 0 0;padding:10px 14px 8px;border:4px double var(--brand);color:var(--brand);text-align:center;font:800 44px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.nhstamp small{display:block;margin-top:6px;font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em}
-.nhworks{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line)}
-.nhworks>span{font:700 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.nhworks b{display:inline-flex;align-items:center;gap:8px;font:800 20px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhworks .lg{flex:none;width:32px;height:32px;display:grid;place-items:center;border:2px solid #101316;background:#fff}
-.nhworks .lg svg{width:18px;height:18px}.nhworks .lg.mono svg path{fill:#101316}
-.nhworks a{margin-left:auto;font:700 12px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:10px 14px;border:2px solid #101316;background:#FBB401;color:#101316;box-shadow:3px 3px 0 var(--ink)}
-.nhworks a:hover,.nhworks a:focus-visible{background:var(--ink);color:var(--ground)}
-/* sections: the home page's head (a hi-vis number, a big title, a rule), then the content */
-.nhs{margin:54px 0 0}
-.nhh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
-.nhh .n{align-self:center;display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;background:#FBB401;color:#101316;font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.nhh h2{margin:0;font:800 clamp(34px,4.6vw,46px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhh .k{margin-left:auto;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.nhs p,.nhs li{font-size:17px;line-height:1.6;color:var(--ink)}
-.nhs p{margin:0 0 12px}
-.nhs .lead{max-width:62ch;font-size:20px;line-height:1.5;margin-bottom:20px}
-.nhs .soft{color:var(--ink-2);font-size:15.5px}
-.nhs code{font:500 .86em/1.4 "Martian Mono",ui-monospace,monospace;background:var(--panel-2);padding:1px 5px}
-.nhs a.more{font:600 12.5px/1.3 "Martian Mono",ui-monospace,monospace;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:4px;white-space:nowrap}
-.nhs a.more:hover,.nhs a.more:focus-visible{background:var(--hivis);color:#101316}
-/* 01 the flow: once, then every job, then topped out */
-.nhflow{border:2px solid var(--ink);background:var(--panel-2);box-shadow:5px 5px 0 var(--ink)}
-.nhflow .fb{padding:18px 20px 22px}
-.nhflow .fb+.fb{border-top:2px solid var(--ink)}
-.fbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
-.fbh h3{margin:0;font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.frow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-.frow.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.frow li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:start;align-items:center;padding:14px 14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink)}
-.frow li>svg{width:44px;height:44px}
-.frow li>svg.si{padding:5px;background:#F4F4EF;border:2px solid #101316}
-.frow li b{font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.frow li b small{display:block;margin-top:5px;font:700 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;color:var(--ink-3)}
-.frow li p{grid-column:1/-1;margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
-.frow li:not(:last-child)::after{content:"";position:absolute;right:-22px;top:34px;width:14px;height:2px;background:var(--ink)}
-.frow li:not(:last-child)::before{content:"";position:absolute;right:-24px;top:29px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid var(--ink)}
-.frow.four li:not(:last-child)::after{right:-18px;width:10px}.frow.four li:not(:last-child)::before{right:-20px}
-.frow li.you{background:#FBB401;border-color:#101316;box-shadow:4px 4px 0 var(--ink)}
-.frow li.you b,.frow li.you p,.frow li.you b small{color:#101316}
-.frow li.you code{background:#101316;color:#FBB401}
-.frow li.c1{background-image:linear-gradient(#3FAE6A,#3FAE6A)}.frow li.c2{background-image:linear-gradient(#C38BD9,#C38BD9)}
-.frow li.c1,.frow li.c2{background-size:100% 5px;background-repeat:no-repeat}
-.nhflow .back{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
-.nhflow .back::before{content:"\21BA";flex:none;display:grid;place-items:center;width:26px;height:26px;border:2px dashed var(--brand);color:var(--brand);font:700 15px/1 "Martian Mono",ui-monospace,monospace}
-.nhflow .ftop{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 16px;padding:16px 20px;border-top:2px solid var(--ink);background:#101316}
-.nhflow .ftop svg{width:44px;height:44px;padding:5px;background:#F4F4EF;border:2px solid #101316}
-.nhflow .ftop b{font:800 30px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#FBB401}
-.nhflow .ftop p{margin:0;font-size:16px;line-height:1.45;color:#F4F4EF}
-.nhflow+p{margin-top:18px}
-/* 02 is it for you */
-.nhfit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
-.nhfit>div{border:2px solid var(--ink);background:var(--panel);padding:0 18px 12px;box-shadow:4px 4px 0 var(--ink)}
-.nhfit h3{margin:0 -18px 10px;padding:9px 18px 8px;border-bottom:2px solid var(--ink);font:800 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.nhfit .y h3{background:#1E7B4A;color:#fff}.nhfit .n h3{background:var(--panel-2)}
-.nhfit ul{margin:0;padding:0;list-style:none}
-.nhfit li{position:relative;padding-left:30px;margin:9px 0;font-size:16.5px;line-height:1.45}
-.nhfit li::before{position:absolute;left:0;top:.05em;font:800 17px/1.3 "Public Sans",system-ui,sans-serif}
-.nhfit .y li::before{content:"\2713";color:#3FAE6A}
-.nhfit .n li::before{content:"\2715";color:#D9534F}
-[data-theme="light"] .nhfit .y li::before{color:#1E7B4A}[data-theme="light"] .nhfit .n li::before{color:#B3261E}
-/* 03 the kit rack, a size up from the home page's */
-.nh .krack{gap:16px;margin-bottom:16px}
-.nh .kbay{padding:0 12px 12px}.nh .kbh{margin:0 -12px 12px;padding:8px 12px}
-.nh .kbh b{font-size:11.5px}.nh .kbh small{font-size:10.5px}
-.nh .kbay ul{gap:8px}
-.nh .kbay li{font-size:14.5px;line-height:1.25;padding:4px 12px 4px 4px;gap:9px}
-.nh .krack .lg{width:30px;height:30px}.nh .krack .lg svg{width:18px;height:18px}.nh .krack .lg img{width:21px;height:21px}
-.nhkn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:baseline}
-.nhkn p{margin:0}
-/* 04 try it: the one loud board on the sheet */
-.nhtry{position:relative;border:2px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink);padding:32px 24px 24px}
-.nhtry::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:12px;background:repeating-linear-gradient(-45deg,#101316 0 12px,#FBB401 12px 24px);border:2px solid #101316}
-.nhtry .where{margin:0 0 16px;font-size:18px;line-height:1.5}
-.nhtry .where small{display:block;margin-top:2px;font-size:15px;color:var(--ink-2)}
-.nh .tplate{margin:0 6px 0 0!important}
-.nh .tplate q{font-size:14.5px}
-.nh .tplate.go q{font-size:17px;line-height:1.6;padding:18px 20px 20px}
-.nh .tplate .talt q{font-size:13px}
-.nhticks{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
-.nhticks li{position:relative;padding-left:26px;font-size:15px;line-height:1.45;color:var(--ink-2)}
-.nhticks li b{display:block;color:var(--ink);font-weight:700}
-.nhticks li::before{content:"";position:absolute;left:0;top:.3em;width:11px;height:11px;border:2px solid var(--ink)}
-.nhticks li::after{content:"";position:absolute;left:5px;top:.02em;width:6px;height:13px;border:solid #3FAE6A;border-width:0 3px 3px 0;transform:rotate(40deg)}
-.nhlearn{margin:26px -24px -24px;padding:20px 24px 24px;border-top:2px dashed var(--ink);background:var(--panel-2)}
-.nhlearn .fbh{margin-bottom:12px}
-.nhlearn>p{margin:12px 0 0;font-size:15px;color:var(--ink-2)}
-/* 05 your agent is your guide, then a first job as three steps down the page */
-.nhguide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 28px;align-items:center;padding:22px 24px;border:2px solid var(--ink);border-left:12px solid #FBB401;background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
-.nhguide .big{margin:0 0 10px;font:800 clamp(28px,3.6vw,38px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhguide .big em{font-style:normal;color:var(--brand)}
-.nhguide p{margin:0;font-size:16px;line-height:1.55}
-.nhguide .tplate q{font-size:17px;padding:18px 16px 20px}
-.nhsub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:34px 0 4px}
-.nhsub h3{margin:0;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.nhjob{list-style:none;margin:0;padding:0}
-.nhjob>li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.05fr);gap:8px 20px;align-items:start;padding:22px 0}
-.nhjob>li+li{border-top:1px dashed var(--line)}
-.nhjob .sn{display:grid;place-items:center;width:44px;height:44px;border:2px solid #101316;background:#FBB401;color:#101316;font:800 26px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif}
-.nhjob h4{margin:8px 0 8px;font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.nhjob p{margin:0 0 8px;font-size:16px;line-height:1.55;color:var(--ink-2)}
-.nhjob p:last-child{margin-bottom:0}
-.nhjob .say{margin:0 6px 0 0;padding:12px 14px 13px;border:2px solid var(--ink);border-top:0;background:var(--panel-2);box-shadow:5px 5px 0 var(--ink);font-size:15px;line-height:1.45;color:var(--ink)}
-.nhjob .say span{display:block;margin-bottom:4px;font:700 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.nhback{position:relative;margin:0 6px 0 0;padding:16px 16px 12px;border:2px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink)}
-.nhback .stamp{position:absolute;right:12px;top:-18px;transform:rotate(4deg);border:4px double var(--run);color:var(--run);font:800 17px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px}
-.nhback b{display:block;margin:12px 0 2px;font:800 22px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.nhback .nhticks{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:2px dashed var(--ink);gap:8px 16px}
-.nhback .nhticks li{font-size:14.5px}
-/* 06 where next */
-#newhere section[id]{scroll-margin-top:16px}
-@media (max-width:900px){#newhere section[id]{scroll-margin-top:76px}}
-.nhnext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
-.nhnext a{display:flex;flex-direction:column;height:100%;padding:14px 16px;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none}
-.nhnext a:hover,.nhnext a:focus-visible{background:#FBB401;color:#101316;border-color:#101316}
-.nhnext b{display:block;font:800 23px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.nhnext span{display:block;margin:6px 0 12px;font-size:14.5px;line-height:1.4;color:inherit;opacity:.85}
-.nhnext i{display:block;margin-top:auto;font:700 11px/1 "Martian Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase}
-@media (max-width:1100px){.frow.four{grid-template-columns:repeat(2,minmax(0,1fr))}.frow.four li:nth-child(2)::after,.frow.four li:nth-child(2)::before{display:none}
- .nhnext{grid-template-columns:repeat(2,minmax(0,1fr))}.nhticks{grid-template-columns:minmax(0,1fr)}.nhback .nhticks{grid-template-columns:repeat(2,minmax(0,1fr))}
- .nhguide{grid-template-columns:minmax(0,1fr)}.nhjob>li{grid-template-columns:44px minmax(0,1fr)}.nhjob>li>.art{grid-column:2}}
-@media (max-width:760px){#newhere .wrap{padding:20px 16px 44px}.nhhero{grid-template-columns:minmax(0,1fr);padding:30px 18px 20px}.nhstamp{display:none}.nhhero .lede{font-size:17.5px}
- .nhworks a{margin-left:0}.nhs{margin-top:42px}.nhs .lead{font-size:18px}.nhh .k{display:none}
- .frow,.frow.four{grid-template-columns:minmax(0,1fr);gap:12px}.frow li::after,.frow li::before{display:none!important}.frow li p{grid-column:2;margin-top:2px}.frow li{align-items:start}.frow li>svg{grid-row:span 2}
- .nhflow .fb{padding:16px 14px 18px}.nhflow .ftop{grid-template-columns:auto minmax(0,1fr);padding:14px}.nhflow .ftop p{grid-column:1/-1}
- .nhfit{grid-template-columns:minmax(0,1fr)}.nh .krack{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nh .kbay.need{grid-column:1/-1}.nhkn{grid-template-columns:minmax(0,1fr)}
- .nhtry{padding:28px 14px 16px}.nhlearn{margin:22px -14px -16px;padding:18px 14px 20px}.nh .tplate.go q,.nhguide .tplate q{font-size:14.5px;padding:14px 12px 16px}.nh .tplate q{font-size:13px}
- .nhguide{padding:18px 16px;border-left-width:8px}.nhjob>li{grid-template-columns:38px minmax(0,1fr);gap:10px 14px}.nhjob>li>.art{grid-column:1/-1}.nhjob .sn{width:38px;height:38px;font-size:22px}.nhjob h4{margin-top:6px}}
-@media (max-width:520px){.nh .krack{grid-template-columns:minmax(0,1fr)}.nhnext{grid-template-columns:minmax(0,1fr)}.nhback .nhticks{grid-template-columns:minmax(0,1fr)}.nhback .stamp{position:static;display:inline-block}}
-"""
 
 # D14: the Deep Agents add-on, one tile per part of addons/deep-agents/README.md (the build checks the parts still match, and
 # that the README still holds each tile's phrases). (icon, what it is, name, what lands in the repo, one line, the detail
@@ -4594,12 +3521,6 @@ def shift_html() -> str:
         'r.classList.add("arm");new IntersectionObserver(function(es,o){if(!es[0].isIntersecting)return;o.disconnect();r.classList.add("go")},{threshold:.35}).observe(r)})()</script>')
 
 
-
-# Sample jobs for the paste plates on the front page and New here.
-OJ_JOBS = (11, 12, 13)
-OJ_GOAL = f"/goal night shift: jobs {', '.join(map(str, OJ_JOBS))}, until done or stopped"
-
-
 def try_plate(label: str, line: str, cls: str = "", alt: str = "") -> str:
     """A paste plate (the home page's Try it, and New here): the line to select in one click (user-select:all); a URL may
     break after a slash, a <placeholder> shows in hi-vis."""
@@ -4623,11 +3544,6 @@ def kit_rack() -> str:
             ("night", "Unattended", "runs and night shifts", [("img:orca", "", "Orca")])]
     return "".join(f'<div class="kbay {k}"><span class="kbh"><b>{t}</b>' + (f"<small>{sub}</small>" if sub else "") + "</span><ul>"
                    + "".join(f"<li>{brand_mark(m, c)}<span>{esc(n)}</span></li>" for m, c, n in items) + "</ul></div>" for k, t, sub, items in bays)
-
-
-# The reviewer from another company in New here.
-RIVAL_HAT = _hat("#C38BD9", '<circle cx="35" cy="38" r="6" fill="#EFE3F5" stroke="#101316" stroke-width="2.4"/>'
-                            '<path d="M39.5 42.5l5 5" stroke="#101316" stroke-width="3.2" stroke-linecap="round"/>')
 
 
 # Day and time are illustrative. Stop using history at the held merge. The last two
@@ -4907,7 +3823,6 @@ new IntersectionObserver(function(entries){
  var e=entries[entries.length-1];visible=e.isIntersecting&&e.intersectionRatio>=.3;sync()
 },{threshold:.3}).observe(root.querySelector(".sw-show"))
 })()</script>"""
-
 
 
 def addon_parts() -> list:
@@ -5244,7 +4159,7 @@ CREW_CARDS = {
           "Never", ["Makes design decisions", "Pushes or merges on its own"],
           ("Commits, one per task", "A test that breaks stops the work."), "Its job and playbook"),
     "m": ("master", "#F07D1A", "Master builder", "Plans and builds, in one session",
-          ["Plans the job, then builds it test-first", "Has its plan read by every other model family before any code",
+          ["Plans the job, then builds it test-first", "Has its plan read by other model families before any code",
            "Runs both inspections, each read by someone else", "Does the foreman&rsquo;s end game: the ledger, the report, the close"],
           "Never", ["Reviews its own work: every review is someone else&rsquo;s"],
           ("Commits, one per task", "No work orders, so no handoffs."), "Its job, step by step"),
@@ -5260,7 +4175,7 @@ CREW_CARDS = {
 }
 # a foreman and builder job, seat by seat, to set beside the README's master builder charts: METHOD.md sections 4 to 10
 CREW_FB_LANE = [("foreman", "Plan", "Foreman", "every decision, before any code"),
-                ("others", "Plan check", "Other model families", "every family but the foreman&rsquo;s"),
+                ("others", "Plan check", "Other model families", "never the foreman&rsquo;s own"),
                 ("builder", "Build", "Builder", "work order by work order, test-first"),
                 ("lens", "Lens inspection", "Up to 9 inspectors", "fresh agents, run by the foreman"),
                 ("others", "Independent inspection", "Another model family", "in a fresh session"),
@@ -5368,14 +4283,14 @@ def crews_pane() -> str:
             + '</div><p class="rvnote">Your first job asks which you want, with no recommendation. Your answer holds for the jobs after it until you say another. '
             'An autonomous run or a night shift with no crew on record can&rsquo;t ask, so that job runs as foreman and builder.</p></div>'
             # C: one job, seat by seat
-            + zone("The same checks", "No model family checks its own work.")
+            + zone("The same checks", "The plan check and the last inspection come from another model family.")
             + '<div class="crlh c-fb"><p>A foreman and builder job, seat by seat. The plan check and the independent inspection always go to a model family that is not the foreman&rsquo;s.</p></div>'
             f'<div class="crlh c-mb"><div class="rsw" role="group" aria-label="Master builder in"><span>Master builder in</span>{hosts}</div>'
-            '<p>The same route in each tool, each in its own Orca pane. Only the seats change.</p></div>'
+            '<p>The same route in each tool, each in its own Orca pane. Only the seats change. The lens inspectors are fresh agents, on the master builder&rsquo;s own model.</p></div>'
             + lanes +
             '<ul class="crloop"><li>plan-check findings go back to the plan</li>'
             '<li><span class="c-fb">every accepted fix goes back to the builder, as a test-first work order</span><span class="c-mb">every accepted fix goes back to the build, test-first</span></li>'
-            '<li>Greptile: three rounds at most</li></ul>'
+            '<li>Greptile: three rounds, a fourth asks you</li></ul>'
             '<p class="rvnote">Every step in order, and what each one hands on: <a href="route.html">Order of works &rarr;</a></p></div>'
             '</section>')
 
@@ -5430,10 +4345,10 @@ def enforced_html() -> str:
             raise SystemExit(f"build_site: README enforced table row {promise!r} names no file or skill")
         if kind == "ins" and script:
             raise SystemExit(f"build_site: README enforced table row {promise!r} is an instruction but names a script: check its label")
-        what = "Script" if script else "Skill" if held.startswith("/") else "Written in"
+        what = "Script" if script else "Skill" if held.startswith("/") else "In" if held.endswith("/") else "Written in"
         # under the promise, the README's own "enforced by" words (who runs it), unless the plate already says exactly that
         words = "" if by.lower() == label.lower() else f"<small>{inline(cap(by))}</small>"
-        name = held if held.startswith("/") else held.rsplit("/", 1)[-1]
+        name = held if held.startswith("/") else re.search(r"[^/]+/?$", held).group(0)
         cls = "rule" if kind == "ins" else "full" if label == "Enforced" else "part"
         li = (f'<li class="{cls}"><details><summary><span class="em">{post if kind == "ins" else lock}{label}</span><b>{inline(promise)}{words}</b>'
               f'<span class="eh">{what}<code>{esc(name)}</code></span><i aria-hidden="true"></i></summary>'
@@ -6026,26 +4941,6 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 :root[data-theme="dark"] .kins ul.kchk li::before{color:#5FC98A}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kins ul.kchk li::before{color:#5FC98A}}
 """
 
-FRAME_CSS = r"""
-html,body{height:100%}
-body{overflow:hidden}
-.mainc{display:flex;flex-direction:column;height:100vh;height:100dvh}
-.frame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--ground)}
-.fhead{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding:18px 28px 14px;border-bottom:2px solid var(--ink);background:var(--ground)}
-.fhead .eyebrow{flex-basis:100%;font:600 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.fhead h1{margin:6px 0 0;font:800 clamp(34px,4.4vw,52px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase}
-.fhead p{margin:0;max-width:62ch;font-size:15px;color:var(--ink-2)}
-@media (max-width:640px){.fhead{padding:12px 16px 10px}.fhead p{font-size:13.5px}}
-.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--ink);background:var(--panel)}
-.tabs button{font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:14px 20px 12px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--hivis);color:#101316}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]:hover{color:#101316}
-@media (max-width:900px){
- .mainc{height:calc(100dvh - 54px)}
- .tabs button{flex:1;font-size:16px;padding:12px 10px 10px}
-}
-"""
 
 FRONT_CSS = r"""
 /* The Superintendent's site office, as one sign: the pictogram panel, then the docket and the goals bolted to the
@@ -6499,7 +5394,7 @@ FRONT_CSS = r"""
  .nx-jobs .jn{grid-row:1}
  .nx-jobs .sp{grid-column:2;grid-row:2;margin-top:6px}.nx-jobs .ow{grid-column:2;grid-row:3}
  .nx-jobs .st{grid-column:3;grid-row:2/span 2;align-self:center}
- .nx-jobs small{position:static;width:auto;height:auto;clip-path:none;display:inline-block;min-width:108px;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#5A6266}
+ .nx-jobs small{position:static;width:auto;height:auto;clip-path:none;display:block;margin:0 0 5px;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#5A6266}
 }
 /* the rules board: a printed site board, red header, a pictogram per rule */
 .nx-rules{position:relative;margin-top:30px;background:#F4F4EF;color:#101316;border:3px solid #101316;box-shadow:6px 6px 0 var(--ink-3)}
@@ -7266,140 +6161,6 @@ FRONT_CSS = r"""
 }
 """
 
-LIST_CSS = r"""
-.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
-.lhead{padding:40px 0 30px}
-.lhead h1{margin:12px 0 14px;font:800 clamp(44px,7vw,80px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase}
-.lhead .lede{max-width:66ch;color:var(--ink-2);margin:0;font-size:17px}
-.grp{margin-top:40px;scroll-margin-top:16px}
-.gh{border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-.gh span{font-size:14px;color:var(--ink-3)}
-.gh h2{margin:4px 0 0;font:800 clamp(24px,3.4vw,32px)/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.grp ul{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:52px 230px minmax(0,1fr);gap:14px;align-items:baseline;padding:11px 8px;border-bottom:1px solid var(--line-2);text-decoration:none;color:inherit}
-.row:hover{background:var(--panel)}
-.row b{font:800 22px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-align:center;padding:4px 0 2px}
-.row b.on{background:var(--hivis);color:#101316}
-.row .ki{width:32px;height:32px;padding:3px;justify-self:center;background:#F4F4EF;border:2px solid #101316;align-self:center}
-.row .st{display:block;margin-top:3px;font:500 11px/1.2 "Public Sans",system-ui,sans-serif;color:var(--ink-3);letter-spacing:0}
-.find{display:flex;align-items:center;gap:12px;margin-top:22px;max-width:640px;border:2px solid var(--ink);background:var(--panel);padding:0 0 0 14px}
-.find span{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.find input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:500 15px/1 "Public Sans",system-ui,sans-serif;padding:13px 0;outline:none}
-.find:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-.find output{font:600 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);padding-right:12px;white-space:nowrap}
-.none{margin:30px 0;font-size:15px;color:var(--ink-2)}
-.grp[hidden]{display:none}
-.row .nm{font:600 14px/1.3 "Martian Mono",ui-monospace,monospace;overflow-wrap:anywhere}
-.row .bl{color:var(--ink-2);font-size:14.5px}
-.row em{font:600 9.5px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--c);border:1px solid var(--c);padding:4px 6px}
-@media (max-width:720px){
- .wrap{padding:0 16px}
- .row{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}
- .row .ki{width:28px;height:28px}
- .row b{grid-row:span 2}
- .row em{display:none}
-}
-"""
-
-REPO_CSS = r"""
-.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
-.rhead{padding:40px 0 22px}
-.rhead h1{margin:12px 0 14px;font:800 clamp(44px,7vw,80px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase}
-.rhead .lede{max-width:70ch;color:var(--ink-2);margin:0;font-size:17px}
-.rhead .mode-note{max-width:70ch;margin:10px 0 0;color:var(--ink-3);font-size:14px}
-.modes{display:inline-flex;border:2px solid var(--ink);margin:6px 0 18px}
-.modes button{font:800 17px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:12px 18px 10px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
-.modes button+button{border-left:2px solid var(--ink)}
-.modes button[aria-pressed="true"]{background:var(--hivis);color:#101316}
-.rp{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.bar2{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 16px}
-.bar2 .modes{margin:0}
-.bar2 .never{flex:1;min-width:280px;margin:0}
-.fp{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:10px;padding:10px}
-.fp .side{display:flex;flex-direction:column;gap:10px}
-@media (max-width:1450px) and (min-width:981px){.fp{grid-template-columns:1fr}.fp .side{flex-direction:row;align-items:flex-start}.fp .side>.room{flex:1 1 0;min-width:0}}
-.room{border:1.5px solid var(--ink-3);background:var(--ground)}
-.room.top{border:2px solid var(--ink)}
-.room .rb{padding:4px 0 6px}
-.room .rb.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;gap:10px;padding:10px}
-.room .rb.grid .loose{border:1px dashed var(--line);padding:4px 0}
-.room .span2{grid-row:span 2}
-.room.sub{align-self:start}
-.nd.rh{border-bottom:1px solid var(--line);font-weight:700}
-.room.top>.nd.rh{border-bottom:2px solid var(--ink);font:700 13.5px/1.3 "Martian Mono",ui-monospace,monospace;padding-top:6px;padding-bottom:6px}
-.room.top>.nd.rh .nm{font:inherit}
-.dwg{border:2px solid var(--ink);background:var(--panel)}
-.dwg .dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:9px 14px;border-bottom:2px solid var(--ink);font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.dwg .dh b{color:var(--ink)}
-.dwg ul{list-style:none;margin:0;padding:8px 0}
-.nd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-left:4px solid transparent;background-color:transparent;color:var(--ink);cursor:pointer;padding:3px 10px 3px calc(8px + var(--i,0) * 16px);font:500 12.5px/1.35 "Martian Mono",ui-monospace,monospace}
-.nd .nm{overflow-wrap:break-word}
-.nd.dir .nm{font-weight:600}
-.nd.file .nm{color:var(--ink-2)}
-.nd.moment .nm{font-family:"Public Sans",system-ui,sans-serif;font-weight:600;font-size:14px}
-.nd:hover{background-color:var(--ground)}
-.nd[aria-pressed="true"]{border-left-color:var(--hivis);background-color:var(--ground)}
-.wh{font:500 11px/1 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);white-space:nowrap}
-.wh.w-you{background:var(--hivis);color:#101316;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:4px 6px 3px}
-.inc{padding:0 14px 6px calc(36px + var(--d) * 22px);font:500 11px/1.5 "Martian Mono",ui-monospace,monospace;color:var(--ink-3)}
-.follow .nd{color:var(--ink-3)}
-.follow .nd .nm{color:var(--ink-3)}
-.follow .nd.was,.follow .nd.was .nm{color:var(--ink)}
-.follow .nd.was{background-color:var(--panel-2)}
-.follow .nd.lit{color:#101316;background-color:var(--hivis);border-left-color:#101316}
-.follow .nd.lit .nm{color:#101316}
-.follow .nd.lit .wh{color:#101316;background:transparent}
-.follow .nd:not(.lit) .wh.w-you{background:transparent;color:var(--ink-3)}
-.panel{border:2px solid var(--ink);background:var(--panel)}
-.pc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:8px 28px;align-content:start}
-.pc dl{margin:0}
-.pf .nav2{max-width:560px}
-.panel .ph2{padding:9px 14px;border-bottom:2px solid var(--ink);background:#101316;color:#FBB401;font:600 10.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-.panel .pb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px}
-.pc{overflow:auto;min-height:0}
-.pf{flex:none;display:flex;flex-direction:column;justify-content:flex-end}
-.hint{margin:0;font-size:13.5px;color:var(--ink-3)}
-.hint button{display:block;font:600 11px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
-.panel h2{margin:0 0 4px;font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;overflow-wrap:anywhere}
-.panel .pth{font:500 12px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);overflow-wrap:anywhere}
-.panel dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px}
-.panel dt{font:600 10px/1.6 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.panel dd{margin:0;font-size:14.5px}
-.panel dd a{color:var(--ink)}
-.panel .steps-in{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.panel .steps-in button{font:500 13.5px/1.35 "Public Sans",sans-serif;text-align:left;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
-.stepno{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin-bottom:4px}
-.stepno h2{margin:0;font-size:24px}
-.panel h2.long{font:600 14px/1.4 "Martian Mono",ui-monospace,monospace}
-.sn{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.sn button{border:0;background:none;padding:0;color:var(--ink);font:500 14px/1.4 "Public Sans",sans-serif;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
-.sn button:hover{text-decoration-color:var(--hivis)}
-.places{display:flex;flex-wrap:wrap;gap:4px}
-.stepno b{font:800 36px/.9 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;background:var(--hivis);color:#101316;padding:4px 8px 2px}
-.stepno span{font:600 11px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.ticks{display:flex;gap:2px;margin:16px 0 0;border-left:2px solid var(--ink-3);border-right:2px solid var(--ink-3);padding:0 2px}
-.ticks button{flex:1;height:26px;border:0;background:var(--panel-2);color:var(--ink-3);font:700 10px "Martian Mono",monospace;cursor:pointer;padding:0}
-.ticks button.past{background:var(--line);color:var(--ink-2)}
-.ticks button.here{background:#FBB401;color:#101316}
-.nav2{display:flex;align-items:stretch;gap:6px}
-.nav2 .ticks{flex:1;margin:0}
-.nav2>button{font:700 14px/1 "Public Sans",sans-serif;padding:0 12px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);cursor:pointer}
-.nav2>button:disabled{opacity:.4;cursor:default}
-.never{margin:0 0 18px}
-@media (max-width:980px){
- .wrap{padding:0 16px}
- .rp{grid-template-columns:1fr}
- .fp{grid-template-columns:1fr}
- .room .rb.grid{grid-template-columns:1fr}
- .room .span2{grid-row:auto}
- .pc{grid-template-columns:1fr}
- .panel{position:sticky}
- .panel{order:-1;top:62px;z-index:5}
- .pc{max-height:30vh}
- .nd{grid-template-columns:minmax(0,1fr);gap:3px;padding-right:12px}
- .nd .wh{justify-self:start}
-}
-"""
 
 DOCKET_CSS = r"""
 .page{max-width:820px;margin:0 auto;padding:24px 24px 0}
@@ -7567,10 +6328,15 @@ links.forEach(function(a){a.addEventListener("click",function(){setTimeout(soon,
 addEventListener("resize",function(){place()});c.style.opacity=w.style.opacity="0";
 setTimeout(function(){spy();c.style.opacity=w.style.opacity=""},0)})();
 (function(){
-var site=document.querySelector(".site");
-document.querySelectorAll("[data-plan]").forEach(function(b){b.addEventListener("click",function(){var o=site.classList.toggle("open");document.querySelectorAll("[data-plan]").forEach(function(x){x.setAttribute("aria-expanded",o?"true":"false")})})});
-document.querySelectorAll(".plan a").forEach(function(a){a.addEventListener("click",function(){site.classList.remove("open")})});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")site.classList.remove("open")});
+/* the phone menu lies over the page: what it covers can't be reached until it closes, and then you are back where you were */
+var site=document.querySelector(".site"),plan=document.querySelector(".plan"),btns=[].slice.call(document.querySelectorAll("[data-plan]")),from=null;
+function menu(o){if(!site||!plan||site.classList.contains("open")===o)return;site.classList.toggle("open",o);
+ btns.forEach(function(x){x.setAttribute("aria-expanded",o?"true":"false")});[].forEach.call(site.children,function(x){if(x!==plan)x.inert=o});
+ if(o){from=document.activeElement;var x=plan.querySelector("[data-plan]");if(x)x.focus()}else if(from){from.focus();from=null}}
+btns.forEach(function(b){b.addEventListener("click",function(){menu(!site.classList.contains("open"))})});
+document.querySelectorAll(".plan a").forEach(function(a){a.addEventListener("click",function(){menu(false)})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")menu(false)});document.addEventListener("menu-close",function(){menu(false)});
+addEventListener("resize",function(){if(innerWidth>900)menu(false)});
 var root=function(u){return u.split("/").slice(0,3).join("/")};
 document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){var r=document.referrer;if(r&&root(r)===root(location.href)&&history.length>1){e.preventDefault();history.back()}})});
 function sync(f){try{var d=f.contentDocument;if(!d||!d.documentElement)return;var t=document.documentElement.getAttribute("data-theme");if(t)d.documentElement.setAttribute("data-theme",t);else d.documentElement.removeAttribute("data-theme");if(!d.getElementById("site-frame")){var s=d.createElement("style");s.id="site-frame";s.textContent="[data-theme-toggle],.theme-toggle{display:none!important}"+(/atlas/.test(f.getAttribute("src"))?"header .kick{display:none!important}":"");(d.head||d.documentElement).appendChild(s)}}catch(e){}}
@@ -7584,7 +6350,6 @@ if(tabs.length){var fr=frames[0];var pick=function(k){tabs.forEach(function(t){v
 })();</script>"""
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Martian+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap">')
-FAMILY_CODE = {"plan": "PL", "run": "RN", "inspect": "IN", "close": "CL", "kit": "KT"}
 
 
 def esc(s) -> str:
@@ -7693,7 +6458,6 @@ def cmd(text: str) -> str:
     return f'<div class="cmdbox"><pre class="cmd"><code>{esc(text)}</code></pre></div>'
 
 
-
 def repo_plan() -> dict:
     """SETUP.md section 2, read as data: the tree under "What Foreman adds to your repo" (each line: a name,
     what it holds, who or which step creates it) and the table under "A job's files, start to finish" (each row
@@ -7756,53 +6520,6 @@ def repo_plan() -> dict:
     tail = next((p.strip() for p in reversed(after) if p.strip() and not p.strip().startswith("|")), "")
     mode = re.search(r"(In single-repo mode[^.]*\.[^.]*\.)", intro)
     return {"root": root, "nodes": nodes, "steps": rows, "mode": mode.group(1) if mode else "", "tail": tail}
-
-
-JS_REPO = r'''<script>(function(){const D=__DATA__;
-const dwg=document.getElementById("dwg"),ph=document.getElementById("ph2"),pb=document.getElementById("pb");
-pb.innerHTML='<div class="pc" id="pc"></div><div class="pf" id="pf"></div>';const pc=document.getElementById("pc"),pf=document.getElementById("pf");
-const btns=[...dwg.querySelectorAll(".nd")];let mode="explore",sel=D.nodes.findIndex(n=>n.path==="foreman/"),step=0;
-if(sel<0)sel=0;
-function nodeHTML(i){const n=D.nodes[i];const loc=n.kind==="moment"?D.root+D.day:D.root+n.path;
- return '<div class="pa"><h2'+(n.long?' class="long"':'')+'>'+n.name+'</h2><div class="pth">'+loc+'</div></div><dl>'+
- (n.kind==="moment"?'<dt>Files</dt><dd class="places">'+n.files.map(f=>'<code>'+f+'</code>').join(" ")+'</dd>':
-  (n.desc||n.kind==="dir"?'<dt>Holds</dt><dd>'+(n.desc||"the folders listed under it")+'</dd>':''))+
- (n.who?'<dt>Made by</dt><dd>'+n.who+'</dd>':'')+
- (n.when?'<dt>When</dt><dd>'+n.when+'</dd>':'')+
- (n.steps.length?'<dt>In a job</dt><dd class="sn">'+n.steps.map(k=>'<button type="button" data-step="'+k+'">'+(k+1)+' &middot; '+D.steps[k].when+'</button>').join("")+'</dd>':'')+'</dl>'}
-function stepHTML(i){const s=D.steps[i];return '<div class="pa"><div class="stepno"><b>'+String(i+1).padStart(2,"0")+'</b><h2>'+s.when+'</h2></div></div><dl>'+
- '<dt>Appears</dt><dd>'+s.what+'</dd><dt>Where</dt><dd class="places">'+s.nodes.map(k=>'<code>'+D.nodes[k].short+'</code>').join(" ")+'</dd></dl>'}
-function footHTML(i){return '<div class="nav2"><button type="button" data-go="'+(i-1)+'"'+(i===0?" disabled":"")+' aria-label="Back">&larr;</button><div class="ticks">'+
- D.steps.map((x,k)=>'<button type="button" class="'+(k<i?"past":k===i?"here":"")+'" data-go="'+k+'" title="'+x.when.replace(/<[^>]+>/g,"")+'">'+(k+1)+'</button>').join("")+'</div>'+
- '<button type="button" data-go="'+(i+1)+'"'+(i===D.steps.length-1?" disabled":"")+' aria-label="Next">&rarr;</button></div>'}
-const EXPLORE_FOOT='<p class="hint"><button type="button" data-follow>Follow a job, step by step &rarr;</button></p>';
-// one box size, compact: the content area fits nearly every entry (the 85th percentile); the few longer ones
-// scroll inside it; the foot is one row; measured once, and again only when the width or the fonts change
-function size(){const m=document.createElement("div");m.className="pb";m.style.cssText="position:absolute;visibility:hidden;left:-9999px;top:0;width:"+pb.clientWidth+"px;height:auto";
- m.innerHTML='<div class="pc"></div><div class="pf"></div>';pb.parentNode.appendChild(m);const mc=m.firstChild,mf=m.lastChild;const hs=[];let hf=0;
- D.nodes.forEach((_,i)=>{mc.innerHTML=nodeHTML(i);hs.push(mc.scrollHeight)});
- D.steps.forEach((_,i)=>{mc.innerHTML=stepHTML(i);hs.push(mc.scrollHeight);mf.innerHTML=footHTML(i);hf=Math.max(hf,mf.scrollHeight)});
- mf.innerHTML=EXPLORE_FOOT;hf=Math.max(hf,mf.scrollHeight);m.remove();hs.sort((x,y)=>x-y);
- pc.style.height=hs[Math.floor((hs.length-1)*0.85)]+"px";pf.style.height=hf+"px"}
-function paint(){btns.forEach(b=>{const id=+b.dataset.id;b.setAttribute("aria-pressed",mode==="explore"&&id===sel?"true":"false");
- const lit=mode==="follow"&&D.steps[step].nodes.includes(id),was=mode==="follow"&&!lit&&D.steps.slice(0,step).some(s=>s.nodes.includes(id));
- b.classList.toggle("lit",lit);b.classList.toggle("was",was)});
- dwg.classList.toggle("follow",mode==="follow");
- document.querySelectorAll("[data-mode]").forEach(m=>m.setAttribute("aria-pressed",m.dataset.mode===mode?"true":"false"));
- if(mode==="explore"){ph.textContent="What is here";pc.innerHTML=nodeHTML(sel);pf.innerHTML=EXPLORE_FOOT;
-  pc.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>{mode="follow";step=+b.dataset.step;paint()}));
-  pf.querySelector("[data-follow]").addEventListener("click",()=>{mode="follow";paint()})}
- else{ph.textContent="Follow a job";pc.innerHTML=stepHTML(step);pf.innerHTML=footHTML(step);
-  pf.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{step=Math.max(0,Math.min(D.steps.length-1,+b.dataset.go));paint()}))}
- pc.scrollTop=0;
- try{history.replaceState(null,"",mode==="follow"?"#follow":"#explore")}catch(e){}}
-btns.forEach(b=>b.addEventListener("click",()=>{mode="explore";sel=+b.dataset.id;paint()}));
-document.querySelectorAll("[data-mode]").forEach(m=>m.addEventListener("click",()=>{mode=m.dataset.mode;paint()}));
-if(location.hash==="#follow")mode="follow";
-size();paint();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
-let rz,lastW=pb.clientWidth;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(pb.clientWidth!==lastW){lastW=pb.clientWidth;size()}},120)});
-})();</script>'''
 
 
 # The jackhammer on the site board: a low-poly breaker drilling a concrete slab, built from primitives in
@@ -8517,10 +7234,6 @@ def share_tags(rel: str, title: str, description: str) -> str:
 
 
 SHARE_MARK = "<!--share-->"
-# a generated page in raw/ shares as the site page that frames it
-RAW_SHARE = {"raw/route.html": "route.html", "raw/atlas.html": "atlas.html", "raw/board.html": "board.html",
-             "raw/foreman-playbook.html": "playbooks.html", "raw/builder-playbook.html": "playbooks.html",
-             "raw/commission-board.html": "superintendent.html"}
 
 
 def readme_lead() -> str:
@@ -8533,60 +7246,13 @@ def readme_lead() -> str:
     return plain(m.group(1)) + " " + plain(m.group(2))
 
 
-def site_json_ld() -> str:
+def site_json_ld(description: str) -> str:
     """schema.org SoftwareSourceCode for the front page."""
     data = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Topping Out",
-            "description": FRONT["description"], "url": SITE_URL.rstrip("/"),
+            "description": description, "url": SITE_URL.rstrip("/"),
             "codeRepository": "https://github.com/" + INSTALL["repo"], "license": "https://opensource.org/licenses/MIT",
             "programmingLanguage": ["JavaScript", "Python"], "author": {"@type": "Person", "name": "Kai Thought Architect"}}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
-
-
-PLAIN_PAGE = ("Topping Out, on one page", "Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof.")
-
-
-def plain_page() -> str:
-    """plain.html: the whole method on one calm page, for readers the full site loses. Its text lives in
-    scripts/plain_page.html; the goal lines and the install line come from the same constants as the front page."""
-    t = (ROOT / "scripts" / "plain_page.html").read_text(encoding="utf-8")
-    slots = {"{{TITLE_DESC}}": f'<title>{esc(PLAIN_PAGE[0])}</title><meta name="description" content="{esc(PLAIN_PAGE[1])}">' + SHARE_MARK,
-             "{{ICON}}": '<link rel="icon" type="image/png" href="assets/brand/topping-out-icon-128.png">',
-             "{{ONE_GOAL}}": esc(ONE_GOAL), "{{OJ_GOAL}}": esc(OJ_GOAL),
-             "{{INSTALL}}": esc(NEW_HERE_SETUP).replace("/", "/<wbr>").replace("https:/<wbr>/<wbr>", "https://")}
-    for k, v in slots.items():
-        if t.count(k) != 1:
-            raise SystemExit(f"build_site: scripts/plain_page.html must hold {k} exactly once")
-        t = t.replace(k, v)
-    for f in ("assets/brand/topping-out-icon-128.png",):
-        if not (OUT / f).exists():
-            raise SystemExit(f"build_site: plain.html needs docs/{f}")
-    return t
-
-
-def find_files(pages: dict) -> dict:
-    """llms.txt, llms-full.txt, sitemap.xml and robots.txt from the pages written. `pages` maps each html path to (title, description)."""
-    def name(rel: str) -> str:
-        return pages[rel][0].removesuffix(" · Topping Out")
-
-    def url(rel: str) -> str:
-        return SITE_URL + ("" if rel == "index.html" else rel)
-
-    main_pages = [rel for rel, _ in SHEETS] + ["about.html", "plain.html"]
-    twins = sorted(rel for rel in pages if rel.startswith(("skills/", "agents/")))
-    llms = ["# Topping Out", "", "> " + readme_lead(), "",
-            f"Topping Out is open source (MIT): https://github.com/{INSTALL['repo']}. Every skill and agent page has a Markdown twin, linked below.", "",
-            "## Pages", ""]
-    llms += [f"- [{name(rel)}]({url(rel)}): {pages[rel][1]}" for rel in main_pages]
-    llms += ["", "## Skills and agents (Markdown)", "", f"- [All skills and agents]({SITE_URL}skills.md): the full list, one line each"]
-    llms += [f"- [{name(rel)}]({SITE_URL}{rel[:-5]}.md): {pages[rel][1]}" for rel in twins]
-    llms += ["", "## Optional", "", f"- [Every skill and agent page in one file]({SITE_URL}llms-full.txt): the Markdown twins above, concatenated", ""]
-    full = ["# Topping Out: every skill and agent page", "", "> " + readme_lead(), ""]
-    for rel in twins:
-        full += ["", "---", "", f"Source: {SITE_URL}{rel[:-5]}.md", "", (OUT / (rel[:-5] + ".md")).read_text(encoding="utf-8").strip(), ""]
-    urls = "".join(f"<url><loc>{esc(url(rel))}</loc></url>\n" for rel in main_pages + twins)
-    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n"
-    robots = f"# every crawler is welcome, AI crawlers included\nUser-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n"
-    return {"llms.txt": "\n".join(llms), "llms-full.txt": "\n".join(full), "sitemap.xml": sitemap, "robots.txt": robots}
 
 
 def memmap_html() -> str:
@@ -8794,384 +7460,6 @@ def audit_every() -> int:
     return int(m.group(1))
 
 
-# ---------- the Skill Atlas (sheet 08) ----------
-# Every link between two skills or agents, each with the words in a source file that say so. The build finds those words
-# (and stops if a file no longer has them), takes the line number from where they sit, and counts everything from this list.
-# The nine lens links are not typed: they are read from /f-inspect's own lens table. Kinds: "run" (A runs skill B, sends
-# agent B, or follows B's steps), "tool" (A runs a script or pipeline kept with B), "next" (what A leaves is what B starts from).
-# (from, to, kind, source file, the words that must be in it, the note shown beside the link)
-ATLAS_LINKS = [
-    ("f-plancheck", "agents/plan-validator", "run", "skills/f-plancheck/SKILL.md", "the full plan-validator check contract",
-     "Its six checks are every cold reader's checklist. It is never called on its own."),
-    ("f-schedule", "agents/simplicity-critic", "run", "skills/f-schedule/SKILL.md", "run `simplicity-critic` on the cut", "On a cut of more than about 10 jobs."),
-    ("f-blueprint", "agents/code-explorer", "run", "skills/f-blueprint/SKILL.md", "one bounded `code-explorer` question", "One bounded question about the code, when the scope is small."),
-    ("f-blueprint", "agents/spec-validator-fixer", "run", "skills/f-blueprint/SKILL.md", "Call `spec-validator-fixer` on the plan", "The accuracy pass, on every blueprint."),
-    ("f-survey", "agents/code-explorer", "run", "skills/f-survey/SKILL.md", "Ask `code-explorer` only bounded questions", "Only bounded questions the session cannot answer quickly itself."),
-    ("f-survey", "f-search", "run", "skills/f-survey/SKILL.md", "Logbook first (`/f-search`", "Looks in the Logbook first, ruled-out cards included."),
-    ("f-survey", "model-council", "run", "skills/f-survey/SKILL.md", "use `/model-council`", "For a choice the survey cannot settle that needs no code, if you allowed it."),
-    ("f-survey", "agent-council", "run", "skills/f-survey/SKILL.md", "use `/agent-council`", "For a choice that depends on the repo, only with your permission to share the code."),
-    ("f-survey", "f-card", "run", "skills/f-survey/SKILL.md", "(`/f-card`, tag `ruled-out`)", "Proposes a ruled-out card for each option dropped. Written on your yes."),
-    ("f-context", "agents/code-explorer", "run", "skills/f-context/SKILL.md", "Root may call `code-explorer`", "Bounded questions that do not overlap."),
-    ("f-context", "f-archive", "run", "skills/f-context/SKILL.md", "run `/f-archive` as a dry run only", "Past {LIVE} live cards, as a dry run only: it reports that an archive is due."),
-    ("f-catchup", "agents/code-explorer", "run", "skills/f-catchup/SKILL.md", "root may dispatch bounded `code-explorer` batches", "In bounded batches, after your go."),
-    ("f-catchup", "f-card", "run", "skills/f-catchup/SKILL.md", "as `/f-card` Step 9 does", "Brings the index and links up to date the way its Step 9 does."),
-    ("f-shift", "f-search", "run", "skills/f-shift/SKILL.md", "Search the Logbook (`/f-search`)", "At every job start, for the job's area: the cards in force."),
-    ("f-shift", "f-archive", "run", "skills/f-shift/SKILL.md", "run `/f-archive` first", "First, when the Logbook is past {LIVE} live cards."),
-    ("f-shift", "f-board", "run", "skills/f-shift/SKILL.md", "at \"go\" you record the `start` event", "Checks the board, then records the start event at your go."),
-    ("f-shift", "f-card", "run", "skills/f-shift/SKILL.md", "**When you learn something durable mid-job:** `/f-card`", "Mid-job, when the session learns something that will last."),
-    ("f-signoff", "agents/spec-validator-fixer", "run", "skills/f-signoff/SKILL.md", "the `spec-validator-fixer` agent scoped to the job file", "When the job file needs more than a line or two corrected."),
-    ("f-signoff", "f-card", "run", "skills/f-signoff/SKILL.md", "each ruled-out card through `/f-card`'s steps", "Each ruled-out card is written through its steps."),
-    ("f-signoff", "f-search", "run", "skills/f-signoff/SKILL.md", "with existing cards (`/f-search`)", "Compares the job's discoveries with the cards already there, to avoid a twin."),
-    ("f-signoff", "f-catchup", "run", "skills/f-signoff/SKILL.md", "get their cards now, following `/f-catchup", "Every close: up to {CATCH} finished jobs that no card names."),
-    ("f-signoff", "f-dream", "run", "skills/f-signoff/SKILL.md", "`/f-dream`'s automatic mode", "Every {N}th close, in its automatic mode, under its guards."),
-    ("f-signoff", "f-distill", "run", "skills/f-signoff/SKILL.md", "`/f-distill`'s preview mode", "Every {N}th close, as a preview only."),
-    ("f-signoff", "f-archive", "run", "skills/f-signoff/SKILL.md", "run `/f-archive` here through to the end", "Once, last, when the Logbook is past {LIVE} live cards."),
-    ("f-signoff", "f-board", "run", "skills/f-signoff/SKILL.md", "Hand over to `/f-board`'s **close** event", "Hands over to the board's close event."),
-    ("f-card", "f-archive", "run", "skills/f-card/SKILL.md", "run `/f-archive` through to the end", "After a write, past {LIVE} live cards. Not during a close."),
-    ("f-distill", "f-board", "run", "skills/f-distill/SKILL.md", "the way `/f-board` says", "Adds a job to the board for each product check you approve."),
-    # a script or pipeline kept with the other skill
-    ("f-schedule", "f-board", "tool", "skills/f-schedule/SKILL.md", "the `f-board` skill's `render_board.py`", "Writes the new board with `render_board.py`."),
-    ("f-setup", "f-board", "tool", "skills/f-setup/SKILL.md", "f-board/render_board.py <each>/BOARD.json render", "Redraws every board after an upgrade that replaced `render_board.py`."),
-    ("f-setup", "f-signoff", "tool", "skills/f-setup/SKILL.md", "f-signoff/names-check.mjs --self-test", "Runs its names check on a fresh install."),
-    ("f-setup", "orca-pi-connect", "tool", "skills/f-setup/SKILL.md", "`claude-builder.mjs --check` (READY) (`orca-pi-connect`", "Checks a Claude Code or agy builder with the scripts kept in its folder."),
-    ("f-shift", "f-signoff", "tool", "skills/f-shift/SKILL.md", "f-signoff/endgame.mjs check", "First of all, checks the end-game lock: `endgame.mjs check`."),
-    ("f-survey", "f-signoff", "tool", "skills/f-survey/SKILL.md", "f-signoff/endgame.mjs check", "First of all, checks the end-game lock: `endgame.mjs check`."),
-    ("f-blueprint", "f-signoff", "tool", "skills/f-blueprint/SKILL.md", "f-signoff/endgame.mjs check", "First of all, checks the end-game lock: `endgame.mjs check`."),
-    ("f-schedule", "f-signoff", "tool", "skills/f-schedule/SKILL.md", "f-signoff/endgame.mjs check", "First of all, checks the end-game lock: `endgame.mjs check`."),
-    ("f-night-shift", "f-signoff", "tool", "skills/f-night-shift/SKILL.md", "f-signoff/endgame.mjs check", "Before the first job, checks that the end-game lock is clear."),
-    ("f-shift", "f-setup", "tool", "skills/f-shift/SKILL.md", "skills/f-setup/install.mjs --repo", "Reads the installed version with `install.mjs --check`. It changes nothing."),
-    ("f-signoff", "f-setup", "tool", "skills/f-signoff/SKILL.md", "skills/f-setup/install.mjs --repo", "Reads the installed version with `install.mjs --check`. It changes nothing."),
-    ("f-night-shift", "f-setup", "tool", "skills/f-night-shift/SKILL.md", "skills/f-setup/install.mjs --repo", "Reads the installed version for the morning summary. It changes nothing."),
-    ("f-night-shift", "f-board", "tool", "skills/f-night-shift/SKILL.md", "`render_board.py BOARD.json preflight", "Checks what each job needs with the board's `preflight`."),
-    ("agents/lens-loose-ends", "f-inspect", "tool", "agents/lens-loose-ends.md", "f-inspect/loose-ends/loose-ends.mjs", "Runs the loose-ends script kept in its folder."),
-    ("f-audit", "agents/audit-finder", "run", "skills/f-audit/SKILL.md", "host subagents of type `audit-finder`", "One finder for each part of the codebase, from two model families."),
-    ("f-audit", "agents/audit-refuter", "run", "skills/f-audit/SKILL.md", "host subagents of type `audit-refuter`", "A skeptic on every serious finding and a random sample of the rest, from the other family."),
-    ("f-audit", "f-signoff", "tool", "skills/f-audit/SKILL.md", "f-signoff/endgame.mjs check", "First of all, checks the end-game lock: `endgame.mjs check`."),
-    ("f-audit", "f-plancheck", "tool", "skills/f-audit/SKILL.md", "f-plancheck/plancheck-dispatch.mjs", "Its dispatcher is built on the plan check's runner, and seats come from the plan check's roster."),
-    ("f-audit", "f-board", "tool", "skills/f-audit/SKILL.md", "f-board/render_board.py foreman/projects/audit-<date>/BOARD.json init", "Starts the audit board with `init --audit`, then adds one job for each root cause you kept."),
-    ("f-survey", "speak", "tool", "skills/f-survey/SKILL.md", "run `npx tsx scripts/speak.ts scratch/survey-voice.txt`", "A voice survey speaks each turn with the voice add-on's script, never through `/speak` itself."),
-    ("converse", "speak", "tool", "skills/converse/SKILL.md", "Uses the same engine as `/speak`", "Speaks each summary with the same voice engine."),
-    # what one leaves is what the other starts from
-    ("f-sketch", "f-survey", "next", "skills/f-sketch/SKILL.md", "/f-sketch → more discussion → /f-survey", "The sketch's open questions are closed in the survey."),
-    ("f-survey", "f-blueprint", "next", "METHOD.md", "`/f-survey` → `/f-blueprint` → `/f-plancheck` → `/f-schedule`", "The plan is written from the survey's decisions."),
-    ("f-blueprint", "f-plancheck", "next", "skills/f-blueprint/SKILL.md", "After writing it: `/f-plancheck <plan>`", "The blueprint gets its cold read."),
-    ("f-plancheck", "f-schedule", "next", "METHOD.md", "`/f-schedule` refuses a plan without it", "The cut needs the plan check's gate line."),
-    ("f-inspect", "pack-review", "next", "METHOD.md", "and the **independent inspection** (`/pack-review`", "The independent inspection follows the lens inspection."),
-    ("pack-review", "xreview", "next", "skills/pack-review/SKILL.md", "`/pack-review` (this session) → `/xreview` (reviewer session)", "The brief goes to a fresh session of another model family."),
-    ("xreview", "adjudicate", "next", "skills/xreview/SKILL.md", "so `/adjudicate` can consume it", "The reviewer's claims come back to the main session."),
-    ("f-search", "f-archive-search", "next", "skills/f-search/SKILL.md", "point at `/f-archive-search`", "When a search of the live cards finds nothing."),
-    ("f-archive", "f-archive-search", "next", "skills/f-archive/SKILL.md", "Search leftovers with `/f-archive-search`", "What it moves away is searched there."),
-    ("f-card", "f-distill", "next", "skills/f-card/SKILL.md", "run `/f-distill` for that", "A card can become a rule, on your word."),
-    ("f-catchup", "f-distill", "next", "skills/f-catchup/SKILL.md", "Offer `/f-distill` as a separate owner step", "Offered afterwards, as a separate step of yours."),
-    ("f-shift", "f-dream", "next", "METHOD.md", "`/f-dream` fixes or retires stale cards", "The stale marks it writes on cards are what the dream fixes or retires."),
-    ("f-signoff", "f-night-shift", "next", "skills/f-signoff/SKILL.md", "/goal night shift: jobs <id>", "Its last message offers a night shift as one way to run the next jobs."),
-    ("f-signoff", "f-audit", "next", "skills/f-signoff/SKILL.md", "To run it, say: next head: audit", "At a topping out it counts the jobs merged since the last audit, and offers the audit when it is due."),
-    ("f-signoff", "f-commission", "next", "skills/f-signoff/SKILL.md", "📋 D: /f-commission <the goal, in one sentence>", "Its last message offers a commission as one way to run the rest of the board."),
-    ("f-schedule", "f-commission", "next", "skills/f-schedule/SKILL.md", "(`/f-commission <the outcome>`", "Its report names a commission as one way to run the new board."),
-    ("f-commission", "f-board", "tool", "skills/f-commission/SKILL.md", "`.claude/skills/f-commission/commission.py`", "Keeps the commission's record, which the board page shows."),
-    ("f-setup", "f-sketch", "next", "skills/f-setup/SKILL.md", "`/f-sketch` for an idea", "Named as a way into the first job: an idea."),
-    ("f-setup", "f-schedule", "next", "skills/f-setup/SKILL.md", "`/f-schedule` for a big plan", "Named as a way into the first job: a big plan."),
-]
-# One file tells another to run a skill or agent, and the Atlas draws no link: why. The build stops on any other such line.
-ATLAS_NOT_LINKS = {
-}
-# kind -> (the switch's and the key's word, from A's side, from B's side, the key's line)
-ATLAS_KINDS = {
-    "run": ("Runs", "Runs", "Run by", "one runs the other, sends it as an agent, or follows its steps"),
-    "tool": ("Tools", "Uses a tool kept with", "Lends a tool to", "one runs a script kept with the other"),
-    "next": ("Hands on", "Hands on to", "Picks up from", "what one leaves is what the other starts from"),
-}
-
-
-def atlas_links(ids, lens_rows, fill) -> list:
-    """The Atlas's links: (from, to, kind, file, line, note). Every one is found in its source file, or the build stops."""
-    texts = {}
-
-    def text(rel):
-        if rel not in texts:
-            texts[rel] = (ROOT / rel).read_text(encoding="utf-8")
-        return texts[rel]
-    rows = [("f-inspect", f"agents/{lens}", "run", "skills/f-inspect/SKILL.md", f"| `{lens}` |", "When: " + when[0].lower() + when[1:]) for lens, when in lens_rows]
-    out, seen = [], set()
-    for a, b, k, rel, words, note in rows + ATLAS_LINKS:
-        if a not in ids or b not in ids or k not in ATLAS_KINDS or a == b:
-            raise SystemExit(f"build_site: the Skill Atlas has a link the site cannot place: {a} -> {b} ({k})")
-        if (a, b) in seen:
-            raise SystemExit(f"build_site: the Skill Atlas lists {a} -> {b} twice")
-        seen.add((a, b))
-        at = text(rel).find(words)
-        if at < 0:
-            raise SystemExit(f"build_site: the Skill Atlas draws {a} -> {b}, and {rel} no longer says {words!r}")
-        for key, v in fill.items():
-            note = note.replace("{" + key + "}", v)
-        if re.search(r"\{[A-Z]+\}", note) or "—" in note:
-            raise SystemExit(f"build_site: the Skill Atlas note for {a} -> {b} has an unfilled number or a dash")
-        out.append((a, b, k, rel, text(rel)[:at].count("\n") + 1, note))
-    # a source that plainly tells its reader to run another skill or agent must be a link here, or be explained
-    linked = {(a, b) for a, b, *_r in out} | {(b, a) for a, b, *_r in out}
-    for a in ids:
-        rel = f"{a}.md" if a.startswith("agents/") else f"skills/{a}/SKILL.md"
-        body = re.sub(r"\A---\r?\n.*?\r?\n---", "", text(rel), flags=re.S)
-        for b in ids:
-            nm = re.escape(b.split("/")[-1])
-            if a == b or (a, b) in linked or (a, b) in ATLAS_NOT_LINKS:
-                continue
-            m = re.search(r"\b(?:[Rr]uns?|[Cc]alls?|[Dd]ispatch(?:es)?|[Ii]nvokes?|[Ss]pawns?)\s+(?:the\s+)?`/?" + nm + r"`", body)
-            if m:
-                line = body[:m.start()].count("\n") + 1 + (text(rel).count("\n") - body.count("\n"))
-                raise SystemExit(f"build_site: {rel}:{line} says {m.group(0)!r} and the Skill Atlas has no link {a} -> {b}: add it to ATLAS_LINKS, or to ATLAS_NOT_LINKS with why")
-    return out
-
-
-# The map's columns: (family, heading, its steps of the Order of works). The build checks every step sits in one column.
-ATLAS_PHASES = [("plan", "Plan", ["Shape the idea", "Write the plan", "Check the plan", "Cut into tickets"]),
-                ("run", "Run a job", ["Start the shift", "Build"]),
-                ("inspect", "Inspect", ["Inspect"]),
-                ("close", "PR, merge, close and Logbook", ["Open the PR", "Review the PR", "Merge", "Close"]),
-                ("kit", "Kit", [])]
-
-ATLAS_SHEET_CSS = r"""
-/* Skill Atlas (sheet 08) only. The head, Find box, tabs, switches, key, step chips and hats are the Skills and agents sheet's. The map
-   itself is the first Atlas's: one compact drawing, a column a phase in the phase's colour, every link a thin line. */
-#roles.atl{--plan:#1D4E89;--run:#3B6D2F;--inspect:#8A3B8F;--close:#A5650F;--kit:#5E676C}
-:root[data-theme="dark"] #roles.atl{--rest:.7;--plan:#80AFE9;--run:#8FCB7C;--inspect:#D79DDB;--close:#F0B04A;--kit:#9AA4A8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #roles.atl{--rest:.7;--plan:#80AFE9;--run:#8FCB7C;--inspect:#D79DDB;--close:#F0B04A;--kit:#9AA4A8}}
-.f-plan{--c:var(--plan)}.f-run{--c:var(--run)}.f-inspect{--c:var(--inspect)}.f-close{--c:var(--close)}.f-kit{--c:var(--kit)}
-#roles.atl.js .wrap{height:auto}#roles.atl.js .desk{display:block}
-#roles.atl .rhead2{padding-bottom:0}
-#roles.atl .tabs{margin-top:14px}
-#roles.atl .pane .reader{padding:0;overflow:visible;max-height:none}
-#roles.atl .rsw button i{font-style:normal;margin-left:6px;opacity:.6}
-#roles.atl .atshow p{display:none}
-#roles[data-show="all"] .atshow p.s-all,#roles[data-show="run"] .atshow p.s-run,#roles[data-show="tool"] .atshow p.s-tool,#roles[data-show="next"] .atshow p.s-next{display:block}
-#roles.atl .rvkey ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--ink-2);align-items:center}
-#roles.atl .rvkey li{display:flex;align-items:center;gap:8px;min-width:0}
-#roles.atl .rvkey li b{white-space:nowrap;font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
-.atln{flex:none;width:30px;height:0;border-top:2.5px solid var(--ink)}
-.atln.k-tool{border-top-style:dotted}.atln.k-next{border-top-style:dashed}
-.atsw{flex:none;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;padding:5px 7px 4px;border:2px solid var(--ink);background:var(--ground);color:var(--ink)}
-.atsw.ag{border-style:dashed}
-/* the bar over the map: the two switches, Play the route, then the legend */
-.attb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding:7px 18px;background:var(--panel)}
-.attb .rsw button{padding:8px 10px 7px;min-height:32px}
-.atplay{margin-left:auto;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px 8px;min-height:32px;border:2px solid #FBB401;background:none;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-.atplay:hover,.atplay[aria-pressed="true"]{background:#FBB401;color:#101316;border-color:#101316}
-.atplay:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.atleg{list-style:none;margin:0;padding:6px 18px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;border-top:1.5px solid var(--line);background:var(--panel-2);font-size:12.5px;color:var(--ink-2)}
-.atleg li{display:flex;align-items:center;gap:6px}
-.atleg .dot{width:11px;height:11px;border-radius:50%;background:var(--c)}
-.atleg .sep{width:0;height:16px;border-left:1.5px solid var(--line);margin:0 2px}
-.atleg .ring{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--ink-2)}.atleg .ring.sq{border-radius:0}
-.atleg .rps{font-size:12px;min-width:22px;padding:2px 3px 1px;border-width:1.5px}
-/* the map and the panel beside it */
-.atgrid{display:grid;grid-template-columns:minmax(0,1fr) 272px;border-top:3px solid var(--ink)}
-.atmap{position:relative;min-width:0;padding:8px 26px 12px 14px;background:var(--ground)}
-.atw{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
-.atw path{fill:none;stroke:var(--c);stroke-width:1;opacity:var(--rest,.72);stroke-linejoin:round}
-.atw path.k-tool{stroke-dasharray:1 2.6}.atw path.k-next{stroke-dasharray:5 2.5}
-.atw path.on{opacity:1;stroke-width:2}.atw path.k-tool.on{stroke-dasharray:2 3}.atw path.k-next.on{stroke-dasharray:6 3}.atw path.off{opacity:.12}
-.atw marker path{fill:var(--c);stroke:none;opacity:1}
-#roles[data-show="run"] .atw path:not(.k-run),#roles[data-show="tool"] .atw path:not(.k-tool),#roles[data-show="next"] .atw path:not(.k-next){display:none}
-.atcols{display:grid;grid-template-columns:186fr 114fr 164fr 166fr 134fr;gap:0 26px;align-items:start}
-.atcol{min-width:0}
-.atcol h4{position:relative;z-index:2;margin:0 0 8px;padding:0 0 4px;border-bottom:3px solid var(--c);font:800 21px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--c);min-height:46px;display:flex;align-items:flex-end}
-.atcol h5{position:relative;z-index:2;display:table;margin:9px 0 2px;padding-right:5px;background:var(--ground);font:600 9px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.atcol h4+h5{margin-top:0}
-.atl1{list-style:none;margin:0;padding:0}
-.atl1 li{display:grid;grid-template-columns:21px minmax(0,1fr);align-items:center;min-height:24px}
-.f-kit .atl1 li{grid-template-columns:0 minmax(0,1fr)}
-.atl1 li>a.atp{position:relative;z-index:2;justify-self:start;min-width:19px;padding:2px 2px 1px;text-align:center;text-decoration:none;font:800 12.5px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;background:var(--c);color:var(--ground);border:1.5px solid var(--c)}
-.atl1 li>a.atp:hover{background:var(--ground);color:var(--c)}.atl1 li>a.atp:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.atl1 li>*:last-child{grid-column:2}
-.atl1 li>em{position:relative;z-index:2;justify-self:start;font:500 10.5px/1.2 "Martian Mono",ui-monospace,monospace;font-style:normal;color:var(--ink-3);padding:2px 5px 2px 0;background:var(--ground)}
-.atl1 li>em{white-space:nowrap}
-.atn{position:relative;z-index:2;justify-self:start;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 1px;border:0;background:var(--ground);color:var(--ink);font:600 10.5px/1.15 "Martian Mono",ui-monospace,monospace;text-align:left;cursor:pointer}
-.atn::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--c);background:var(--ground)}
-.atn.ag::before{border-radius:0}
-.f-run .atn>span:first-of-type{white-space:nowrap}
-.atn>span:first-of-type{min-width:0;overflow-wrap:break-word}
-.atn i{flex:none;font:700 12px/1 "Public Sans",system-ui,sans-serif;font-style:normal;display:none}
-.atn:hover{background:var(--panel-2)}.atn:hover::before{background:var(--c)}
-.atn:focus-visible{outline:3px solid var(--focus);outline-offset:1px;z-index:3}
-.atn[aria-pressed="true"],.atn.me{background:#FBB401;color:#101316}
-.atn[aria-pressed="true"]::before,.atn.me::before{background:#101316;border-color:#101316}
-.atmap.lit .atn.dim{color:var(--ink-3)}.atmap.lit .atn.dim::before{opacity:.45}
-.atn.nb{background:var(--panel-2);box-shadow:inset 0 -2.5px 0 var(--c)}.atn.nb::before{background:var(--c)}.atn.nb i{display:inline}
-#roles.atfind .atn.miss{color:var(--ink-3)}#roles.atfind .atn.miss::before{opacity:.4}#roles.atfind .atn:not(.miss){outline:2.5px solid var(--focus);outline-offset:1px}
-.atdock{border-left:2px solid var(--ink);background:var(--panel);min-width:0}
-.atdi{position:sticky;top:0;max-height:100vh;overflow:auto}
-.atpick{display:none}#roles.picked .atpick{display:block}#roles.picked .atroute{display:none}
-.atdh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 16px 8px;background:#101316;color:#FBB401;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
-.atdh button{font:700 10px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px 5px;border:2px solid #FBB401;background:none;color:#FBB401;cursor:pointer}
-.atdh button:hover{background:#FBB401;color:#101316}.atdh button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-/* the route, in order: what the panel shows until a name is picked */
-.atroute{padding:12px 14px 12px}
-.atroute>span{font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.atroute h3{margin:5px 0 4px;white-space:nowrap;font:800 23px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
-.atroute>p{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
-.atroute kbd{font:600 10px/1 "Martian Mono",ui-monospace,monospace;padding:1px 4px;border:1.5px solid var(--line);color:var(--ink)}
-.atroute ol{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
-.atroute ol li{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:baseline;gap:0 4px;padding:4px 4px 3px 0;border-bottom:1px solid var(--line)}
-.atroute ol li.cur{background:#FBB401}.atroute ol li.cur *{color:#101316!important}
-.atroute ol li>b{font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;color:var(--c)}
-.atroute ol li>div{display:flex;align-items:baseline;gap:8px;min-width:0}
-.atroute ol li small{flex:1;min-width:0;font-size:11.5px;line-height:1.3;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.atroute ol li strong{flex:none;font:600 11.5px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink-2)}
-.atroute .atgo{flex:none;text-decoration:none;font-size:11.5px}.atroute .atgo:hover{text-decoration:underline;text-decoration-color:#FBB401;text-decoration-thickness:2px}
-.atgo:focus-visible,.atc a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.atdock [data-map]{display:none}
-#roles.atl:not(.js) .pane[hidden]{display:block!important}#roles.atl:not(.js) .atpick,#roles.atl:not(.js) .atw,#roles.atl:not(.js) .atplay{display:none}
-/* a card: one skill or agent and each of its links, in words */
-.atc{padding:13px 16px 15px;min-width:0}
-.atck{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:600 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.atck .rps{font-size:13px;min-width:24px;padding:2px 3px 1px;text-decoration:none}
-.atc h3:focus{outline:none}
-.atc h3{margin:7px 0 4px;font:700 17px/1.15 "Martian Mono",ui-monospace,monospace;overflow-wrap:anywhere}
-.atc h3 a{color:var(--ink);text-decoration:underline;text-decoration-color:#FBB401;text-decoration-thickness:3px;text-underline-offset:4px}
-.atc .atb{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
-.atwho{display:grid;gap:7px;padding:9px 0 2px;border-top:1.5px dashed var(--line)}
-.atwho>div{display:grid;gap:3px}.atwho p{margin:0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
-.atwho .rpk{font:600 11px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink);margin-right:8px}
-.atwho .skx0{display:none;margin-left:8px;font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-#roles[data-crew="mb"] .atwho .skx0{display:inline}
-#roles:not([data-crew="mb"]) .atl .c-mb,#roles[data-crew="mb"] .atl .c-fb,#roles.atl:not([data-crew="mb"]) .c-mb,#roles.atl[data-crew="mb"] .c-fb{display:none}
-.atwho .skboss{font:600 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.atlk section{margin-top:12px}
-.atlk h6,.atc h6{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
-.atlk h6::before{content:"";width:22px;border-top:2.5px solid var(--ink)}
-.atlk section[data-k="tool"] h6::before{border-top-style:dotted}.atlk section[data-k="next"] h6::before{border-top-style:dashed}
-.atlk h6 i{font-style:normal;color:var(--ink-3)}
-.atlk ul{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
-.atlk li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:7px 0 6px;border-bottom:1px solid var(--line)}
-.atgo{justify-self:start;font:600 12px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink);text-decoration:underline;text-decoration-color:#FBB401;text-decoration-thickness:2px;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
-.atgo.ag{text-decoration-style:dashed}
-.atlk li span{font-size:12.5px;line-height:1.4;color:var(--ink-2)}
-.atlk li span code{font:500 11px "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:1px 3px;color:var(--ink)}
-.atsrc{justify-self:start;font:500 10px/1.3 "Martian Mono",ui-monospace,monospace;color:var(--ink-3);text-decoration:none;overflow-wrap:anywhere}
-.atsrc:hover{color:var(--ink);text-decoration:underline}
-.atnone{margin:12px 0 0;padding:9px 10px;border:1.5px dashed var(--line);font-size:12.5px;line-height:1.4;color:var(--ink-2)}
-#roles[data-show="run"] .atlk section:not([data-k="run"]),#roles[data-show="tool"] .atlk section:not([data-k="tool"]),#roles[data-show="next"] .atlk section:not([data-k="next"]){display:none}
-.atcf{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font:600 10px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
-.atcf a,.atcf .atgo{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#FBB401;text-decoration-thickness:auto;text-underline-offset:3px}
-/* the list: every card */
-.atlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start;list-style:none;margin:0;padding:0}
-.atlist>li{border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
-.atlist>li:target,.atlist>li.hit{outline:4px solid #FBB401;outline-offset:2px}
-.atlnone{margin:22px 24px;font-size:14px;color:var(--ink-2)}
-#roles.atl .rvnote{max-width:none;margin:0;padding:11px 18px 13px;border-top:2px solid var(--ink);font-size:13px;color:var(--ink-2)}
-#roles.atl .rvnote a{color:var(--ink);text-decoration-color:#FBB401;text-underline-offset:3px}
-@media (max-width:1560px){
- .atgrid{grid-template-columns:minmax(0,1fr)}.atroute h3{font-size:27px}
- .atdock{border-left:0;border-top:2px solid var(--ink)}
- .atdi{position:static;max-height:none;overflow:visible}
- #roles.picked .atroute{display:block}
- .atroute ol{columns:2;column-gap:26px}.atroute ol li{break-inside:avoid}
- .atpick{position:fixed;left:var(--atl,0px);right:0;bottom:0;z-index:40;background:var(--panel);border-top:3px solid var(--ink);box-shadow:0 -6px 0 rgba(16,19,22,.25);max-height:min(52vh,460px);overflow:auto}
- #roles.picked .atgrid{padding-bottom:min(52vh,460px)}
- .atpick .atc{max-width:900px}
- .atpick .atlk{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 22px}
- .atlist{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:1250px){.atcols{gap:0 18px}.atn{font-size:10px}.atcol h4{font-size:19px}}
-@media (max-width:1000px){#roles.atl .tabs[role=tablist]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}#roles.atl .tabs .tab{grid-column:auto!important;min-width:0}}
-@media (max-width:900px){
- .atw{display:none}
- .atcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}.atcol h4{min-height:0}
- .atn{padding-top:6px;padding-bottom:6px;font-size:12px}.atl1 li{min-height:32px}
- .atroute ol{columns:1}
- .atlist{grid-template-columns:minmax(0,1fr)}
- .atplay{margin-left:0}
-}
-@media (max-width:520px){.atcols{grid-template-columns:minmax(0,1fr)}.atpick{max-height:54vh}#roles.picked .atgrid{padding-bottom:54vh}.attb,.atleg{padding-left:14px;padding-right:14px}.atmap{padding:14px}
- #roles.atl .rvkey li{flex-wrap:wrap}}
-@media (prefers-reduced-motion:no-preference){.atw path{transition:opacity .15s}}
-"""
-
-ATLAS_SHEET_JS = r"""<script>(function(){var o=document.getElementById("roles");if(!o||!o.classList.contains("atl"))return;
-function all(s,el){return[].slice.call((el||o).querySelectorAll(s))}
-var map=o.querySelector(".atmap"),svg=map.querySelector(".atw"),dock=o.querySelector(".atdock"),pk=dock.querySelector(".atpick"),body=dock.querySelector(".atdb"),say=o.querySelector(".atsay"),
- E=JSON.parse(document.getElementById("atdata").textContent),NS="http://www.w3.org/2000/svg",nodes={},fam={},sel=null,hov=null,
- box=document.getElementById("findbox"),out=document.getElementById("findn"),cards=all(".atlist>li"),none=o.querySelector(".atlnone"),letgo=dock.querySelector(".atdh button"),
- play=o.querySelector(".atplay"),steps=all(".atroute ol li"),timer=null,at=-1,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-var cols=all(".atcol",map),col={};
-all(".atn").forEach(function(b){var id=b.getAttribute("data-id");nodes[id]=b;fam[id]=b.getAttribute("data-f");col[id]=cols.indexOf(b.closest(".atcol"))});
-function shown(k){var s=o.getAttribute("data-show")||"all";return s==="all"||s===k}
-function rect(el,m){var r=el.getBoundingClientRect();return{x:r.left-m.left,y:r.top-m.top,w:r.width,h:r.height}}
-function route(A,B,L,right,same){var ay=A.y+A.h/2,by=B.y+B.h/2,r=function(n){return Math.round(n*10)/10},sx=right||same?A.x+A.w+2:A.x-1,ex=right?B.x-3:B.x+B.w+3,
- q=Math.min(5,Math.abs(by-ay)/2),v=by>ay?1:-1,h1=L>sx?1:-1,h2=ex>L?1:-1;
- if(Math.abs(by-ay)<1.5&&!same)return"M"+r(sx)+" "+r(ay)+"H"+r(ex);
- return"M"+r(sx)+" "+r(ay)+"H"+r(L-h1*q)+"Q"+r(L)+" "+r(ay)+" "+r(L)+" "+r(ay+v*q)+"V"+r(by-v*q)+"Q"+r(L)+" "+r(by)+" "+r(L+h2*q)+" "+r(by)+"H"+r(ex)}
-function draw(){while(svg.lastChild&&svg.lastChild.nodeName!=="defs")svg.removeChild(svg.lastChild);if(!svg.getClientRects().length||map.closest("[hidden]"))return;
- var m=map.getBoundingClientRect(),f=hov||sel,W=map.clientWidth;svg.setAttribute("width",W);svg.setAttribute("height",map.clientHeight);svg.setAttribute("viewBox","0 0 "+W+" "+map.clientHeight);
- var R={},late=[],C=cols.map(function(c){return rect(c,m)}),G=[],plan=[];Object.keys(nodes).forEach(function(k){R[k]=rect(nodes[k],m)});
- /* one lane a source and side, in the gutter beside the source's column: its links leave together and split at each target's row */
- E.forEach(function(e){if(!shown(e[2]))return;var ca=col[e[0]],cb=col[e[1]],right=cb>ca,same=cb===ca,g=right||same?ca+1:ca,key=e[0]+(right||same?">":"<");
-  G[g]=G[g]||{keys:[],at:{}};if(!(key in G[g].at)){G[g].at[key]=0;G[g].keys.push([key,R[e[0]].y])}plan.push([e,g,key,right,same])});
- G.forEach(function(g,i){if(!g)return;var hi=i<C.length?C[i].x-6:W-7,lo=Math.max(hi-(g.keys.length-1)*4.5,i>0?C[i-1].x+C[i-1].w-30:hi),sp=g.keys.length>1?(hi-lo)/(g.keys.length-1):0;
-  g.keys.sort(function(a,b){return a[1]-b[1]}).forEach(function(k,n){g.at[k[0]]=hi-n*sp})});
- plan.forEach(function(p){var e=p[0],mine=f&&(e[0]===f||e[1]===f),el=document.createElementNS(NS,"path");el.setAttribute("d",route(R[e[0]],R[e[1]],G[p[1]].at[p[2]],p[3],p[4]));
-  el.setAttribute("class","f-"+fam[e[0]]+" k-"+e[2]+(mine?" on":f?" off":""));if(mine){el.setAttribute("marker-end","url(#atm-"+fam[e[0]]+")");late.push(el)}else svg.appendChild(el)});
- late.forEach(function(p){svg.appendChild(p)})}
-function paint(){var f=hov||sel,rel={};
- if(f)E.forEach(function(e){if(!shown(e[2]))return;var k=e[0]===f?e[1]:e[1]===f?e[0]:null,a=e[0]===f?"→":"←";if(!k)return;if(!rel[k])rel[k]=a;else if(rel[k]!==a)rel[k]="↔"});
- map.classList.toggle("lit",!!f);
- Object.keys(nodes).forEach(function(k){var b=nodes[k],i=b.querySelector("i");b.className=b.className.replace(/ (me|nb|dim)\b/g,"");
-  b.setAttribute("aria-pressed",k===sel?"true":"false");i.textContent="";
-  if(!f)return;if(k===f)b.className+=" me";else if(rel[k]){b.className+=" nb";i.textContent=rel[k]}else b.className+=" dim"});
- draw()}
-function narrow(){return getComputedStyle(pk).position==="fixed"}
-function stop(){if(timer)clearTimeout(timer);timer=null;at=-1;steps.forEach(function(s){s.classList.remove("cur")});if(play){play.setAttribute("aria-pressed","false");play.lastChild.textContent="Play the route"}}
-function step(){at++;steps.forEach(function(s,i){s.classList.toggle("cur",i===at)});
- if(at>=steps.length){stop();hov=null;paint();return}
- var id=steps[at].getAttribute("data-id");hov=id&&nodes[id]?id:null;paint();
- if(!calm)timer=setTimeout(step,1500);else play.lastChild.textContent=at<steps.length-1?"Next step":"End the route"}
-function pick(id,from){if(id&&!nodes[id])return;stop();sel=id&&id!==sel||from==="dock"||from==="hash"?id:null;hov=null;
- var card=sel&&document.getElementById("lk-"+sel);body.innerHTML=card?card.innerHTML:"";o.classList.toggle("picked",!!sel);
- all("[id]",body).forEach(function(x){x.removeAttribute("id")});
- say.textContent=sel?nodes[sel].getAttribute("data-say"):"Nothing picked. The route, in order.";
- try{history.replaceState(null,"",sel?"#"+sel:location.pathname+location.search)}catch(x){}
- paint();
- if(sel&&from==="dock"){var h=body.querySelector("h3");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(x){}}
-  var b=nodes[sel].getBoundingClientRect();if(b.top<60||b.bottom>innerHeight-(narrow()?pk.offsetHeight:0)-20)nodes[sel].scrollIntoView({block:"center"})}
- pk.scrollTop=0;dock.firstElementChild.scrollTop=0}
-function mapTab(){var t=document.getElementById("g-map");if(t&&t.getAttribute("aria-selected")!=="true")t.click()}
-map.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".atn");if(!b)return;pick(b.getAttribute("data-id"),"map");
- if(sel&&e.detail===0){var h=body.querySelector("h3");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:!narrow()})}catch(x){}}}});
-map.addEventListener("focusin",function(e){var b=e.target.closest&&e.target.closest(".atn");if(b&&b.matches(":focus-visible")){stop();hov=b.getAttribute("data-id");paint()}});
-map.addEventListener("focusout",function(){if(hov&&at<0){hov=null;paint()}});
-dock.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(g){e.preventDefault();pick(g.getAttribute("data-go"),"dock")}});
-letgo.addEventListener("click",function(){var was=sel;pick(null);if(was&&nodes[was])try{nodes[was].focus({preventScroll:true})}catch(x){}});
-if(play)play.addEventListener("click",function(){if(at>=0&&!calm){stop();hov=null;paint();return}if(at<0){if(sel)pick(null);mapTab();play.setAttribute("aria-pressed","true");if(!calm)play.lastChild.textContent="Stop"}
- if(timer)clearTimeout(timer);step()});
-if(matchMedia("(hover:hover)").matches){map.addEventListener("mouseover",function(e){if(at>=0)return;var b=e.target.closest&&e.target.closest(".atn"),id=b?b.getAttribute("data-id"):null;if(id!==hov){hov=id;paint()}});
- map.addEventListener("mouseleave",function(){if(hov&&at<0){hov=null;paint()}})}
-map.addEventListener("keydown",function(e){var b=e.target.closest&&e.target.closest(".atn");if(!b||e.altKey||e.ctrlKey||e.metaKey)return;
- var d={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];if(!d)return;e.preventDefault();
- var a=b.getBoundingClientRect(),best=null,bs=1e9;
- Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n===b||n.classList.contains("miss")&&o.classList.contains("atfind"))return;var r=n.getBoundingClientRect(),x=r.left-a.left,y=r.top-a.top,
-  along=x*d[0]+y*d[1],across=Math.abs(x*d[1])+Math.abs(y*d[0]);if(along<6)return;var s=along+across*(d[1]?6:2.5);if(s<bs){bs=s;best=n}});
- if(best)best.focus()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&at>=0){stop();hov=null;paint();return}
- if(e.key==="Escape"&&sel&&!(e.target===box&&box.value)){var was=sel,back=document.activeElement&&dock.contains(document.activeElement);pick(null);if(nodes[was]&&back)nodes[was].focus()}
- if(e.key==="/"&&!e.altKey&&!e.ctrlKey&&!e.metaKey){var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();box.focus()}});
-function find(){var q=box.value.trim().toLowerCase().split(/\s+/).filter(Boolean),n=0,first=null;o.classList.toggle("atfind",q.length>0);
- Object.keys(nodes).forEach(function(k){var b=nodes[k],ok=q.every(function(w){return b.getAttribute("data-find").indexOf(w)>=0});b.classList.toggle("miss",!ok);if(ok){n++;first=first||k}});
- cards.forEach(function(c){c.hidden=q.length>0&&nodes[c.getAttribute("data-id")].classList.contains("miss")});
- all(".atlz").forEach(function(z){z.hidden=!z.querySelector(".atlist>li:not([hidden])")});
- none.hidden=!(q.length&&!n);out.textContent=q.length?n+" of "+cards.length:"";return first}
-box.addEventListener("input",find);
-box.addEventListener("keydown",function(e){if(e.key==="Escape"&&box.value){e.preventDefault();e.stopPropagation();box.value="";find()}
- if(e.key==="Enter"){var f=find();if(f&&box.value.trim()){mapTab();if(sel!==f)pick(f,"dock");nodes[f].focus()}}});
-o.addEventListener("click",function(e){if(!e.target.closest)return;if(e.target.closest("[data-set],[role=tab]"))setTimeout(paint,0);
- var j=e.target.closest(".atlist [data-go]");if(j){var c=document.getElementById("lk-"+j.getAttribute("data-go"));if(c&&c.hidden){box.value="";find()}
-  if(c){e.preventDefault();c.scrollIntoView({block:"start"});c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit");c.setAttribute("tabindex","-1");try{c.focus({preventScroll:true})}catch(x){}}}
- var m=e.target.closest("[data-map]");if(m){e.preventDefault();mapTab();pick(m.getAttribute("data-map"),"dock")}});
-function side(){var p=document.querySelector(".site>.plan"),w=p&&getComputedStyle(p).position!=="fixed"&&p.getBoundingClientRect().right>0&&innerWidth>1000?p.getBoundingClientRect().width:0;pk.style.setProperty("--atl",w+"px")}
-var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){side();draw()},100)});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);window.addEventListener("load",draw);
-function hash(){var h=decodeURIComponent(location.hash.slice(1));if(h&&nodes[h]&&h!==sel){mapTab();pick(h,"hash")}}
-window.addEventListener("hashchange",hash);side();paint();hash()})();</script>"""
-
 class Site:
     def __init__(self):
         self.data = build_data(ROOT / "skills-wiki")
@@ -9225,11 +7513,6 @@ class Site:
     def foot(self) -> str:
         return '<footer class="site-foot"><span>Topping Out</span><span>MIT licence</span><span>' + DOMAIN + '</span></footer>'
 
-    def framed(self, sheet: str, title: str, description: str, raw: str, lede: str = "") -> str:
-        head = (f'<header class="fhead"><span class="eyebrow">Sheet {sheet_no(sheet)} · {esc(title)}</span><h1>{esc(title)}</h1>'
-                + (f'<p>{lede}</p>' if lede else "") + '</header>')
-        body = head + f'<iframe class="frame" src="{raw}" title="{esc(title)}"></iframe>'
-        return self.page(f"{title} · Topping Out", description, FRAME_CSS, sheet, body)
 
     # ---------- the Order of works sheet ----------
 
@@ -9497,113 +7780,6 @@ class Site:
                          ROLES_CSS + ORDER_DESK_CSS + OVERVIEW_CSS + ROUTE_CSS, "route.html", body,
                          subs=[("#overview", "The whole picture"), ("#once", "Once per head"), ("#every", "For every ticket"), ("#words", "Words used")])
 
-    def start(self) -> str:
-        """New here: the calmest sheet on the site, read top to bottom in two minutes, nothing moving. What it is (the flow
-        from an idea to topped out, with the home scene's four stations), whether it's for you, the kit rack, the one paste
-        (or the prompt to learn it first), the agent as guide, a first job in three steps, and where next. The plates, the
-        rack, the goal lines and the crew's wording are the home page's own, so the two can't disagree."""
-        def sec(n, sid, title, inner, kick=""):
-            return (f'<section class="nhs" id="{sid}" aria-labelledby="{sid}-h"><div class="nhh"><span class="n" aria-hidden="true">{n:02d}</span>'
-                    f'<h2 id="{sid}-h">{title}</h2>' + (f'<span class="k">{kick}</span>' if kick else "") + f'</div>{inner}</section>')
-
-        def band(label, title):
-            return f'<div class="fbh"><span class="al">{label}</span><h3>{title}</h3></div>'
-        ic = lambda k: f'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">{STEP_ICONS[k]}</svg>'
-        step = lambda k, t, text: f"<li>{ic(k)}<b>{t}</b><p>{text}</p></li>"
-        gate = lambda cls, hat, t, who, text: f'<li{f" class={cls}" if cls else ""}>{hat}<b>{t}<small>{who}</small></b><p>{text}</p></li>'
-        # the plates' and the rack's rules are the home page's: read from its sheet, so a change there shows here too
-        shared = "\n".join(ln for ln in FRONT_CSS.splitlines() if ln.startswith((".tplate", ".krack", ".kbay", ".kbh")))
-        if ".tplate.go" not in shared or ".kbay.night" not in shared:
-            raise SystemExit("build_site: FRONT_CSS no longer has the Try it plates' or the kit rack's rules on their own lines (start)")
-        # what a finished job leaves on file: README's record row, as the home page's receipt shows it
-        rec = re.search(r"^record\s{2,}(.+)$", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)
-        if not rec:
-            raise SystemExit("build_site: README's finished job has no record row (start)")
-        kept = "".join(f"<li>{esc(x.strip())}</li>" for x in rec.group(1).split(","))
-        agents = [("claude", "#D97757"), ("openai", ""), ("gemini", "#4285F4")]
-        works = "".join(f"<b>{brand_mark(m, c)}{n}</b>" for (m, c), n in zip(agents, ("Claude Code", "codex", "agy")))
-        body = ('<main id="newhere"><div class="wrap"><div class="nh">'
-                '<header class="nhhero">'
-                f'<div><span class="eyebrow">Sheet {sheet_no("start.html")} · New here</span>'
-                '<h1>New here? <em>Start here.</em></h1>'
-                '<p class="lede">Topping Out is a method and a set of skills for your coding agent. It works through your tickets one job at a time, for hours or overnight, and leaves proof for each one.</p></div>'
-                '<p class="nhstamp">Short<small>version</small></p>'
-                f'<div class="nhworks"><span>Works with</span>{works}<a href="#try">Get the setup prompt &darr;</a></div></header>'
-                + sec(1, "what", "What it is",
-                      '<p class="lead">Every job is built tests first and checked by a model from another company before it merges; most get a second, fresh review too. '
-                      '<b>Nothing merges without your yes.</b></p>'
-                      '<div class="nhflow">'
-                      '<div class="fb">' + band("First, once", "Your idea becomes small jobs") + '<ol class="frow">'
-                      + step("idea", "Your idea", "Said in your own words. It asks a few questions.")
-                      + step("plan", "A plan", "Models from other companies read it cold, before any code.")
-                      + step("cut", "Small jobs", "Cut into tickets, on a board you can watch.") + '</ol></div>'
-                      '<div class="fb">' + band("Then, every job", "Built, checked, merged on your yes") + '<ol class="frow four">'
-                      + gate("", ROLE_ICONS["master"], "The job", "Your crew", "Planned with the proof it needs, then built test-first, by one AI or a foreman and a builder.")
-                      + gate("c1", ROLE_ICONS["inspectors"], "Check 1", "Fresh reviewers", "They read every change: up to nine kinds of check.")
-                      + gate("c2", RIVAL_HAT, "Check 2", "Another company&rsquo;s model", "Reads it cold. Nothing grades its own work.")
-                      + gate("you", ROLE_ICONS["you"], "Your yes", "The gate", "&ldquo;Merge&rdquo; said live, job by job, or given up front for named jobs in one <code>/goal</code> line.")
-                      + '</ol><p class="back">An accepted finding sends the job back: fixed, then checked again.</p></div>'
-                      f'<div class="ftop">{ic("flag")}<b>Topped out</b><p>Every job on the board is done. It suggests what to build next. You pick.</p></div></div>'
-                      '<p class="soft">Every job starts from files in your repo and leaves a record of what was asked, built, tested and found. How much proof it needs is its <a href="rehearsal.html">rehearsal level</a>. '
-                      'Each job gets a fresh session, unless <a href="superintendent.html">a Superintendent</a> runs the whole board in one, from the same files.</p>',
-                      "From an idea to topped out")
-                + sec(2, "fit", "Is it for you?",
-                      '<div class="nhfit"><div class="y"><h3>Yes, if</h3><ul><li>you already use a coding agent (Claude Code, codex or agy) on a real project</li>'
-                      '<li>you want it to keep going for hours, even overnight</li><li>you want proof each job works, not just &ldquo;done&rdquo;</li></ul></div>'
-                      '<div class="n"><h3>Not yet, if</h3><ul><li>you&rsquo;ve never used a coding agent: start there first</li>'
-                      '<li>you need a one-off script: this is more than you need</li></ul></div></div>')
-                + sec(3, "kit", "What you need",
-                      f'<div class="krack" aria-label="What you need">{kit_rack()}</div>'
-                      '<div class="nhkn"><p class="soft">Setup stops only if the folder isn&rsquo;t a git repo, or git, Node, Python or Bash is missing, and names it. Anything else gets a warning, and setup still finishes. '
-                      'The foreman is tested in Claude Code; a master builder can also run in codex or agy. The full checks put another company&rsquo;s model on every job.</p>'
-                      '<a class="more" href="requirements.html">The full list &rarr;</a></div>',
-                      "Setup checks each one")
-                + sec(4, "try", "Try it",
-                      '<div class="nhtry">'
-                      '<p class="where">Open your coding agent <b>inside your project&rsquo;s folder</b>, then paste this.'
-                      '<small>The folder must be a git repo. Not sure? Ask your agent: &ldquo;is this a git repo?&rdquo;</small></p>'
-                      + try_plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") +
-                      '<ul class="nhticks"><li><b>You see each step.</b>Your coding agent shows what it downloads and runs, and asks first if its settings say so.</li>'
-                      '<li><b>It finds out the rest.</b>It checks your tools, reads your repo, and asks only what it can&rsquo;t find.</li>'
-                      '<li><b>It never overwrites or commits.</b>It ends with a list of files for you to commit. It never pushes.</li></ul>'
-                      '<div class="nhlearn" id="learn">' + band("Not sure yet?", "Learn it first. Nothing is installed.")
-                      + try_plate("Paste into your coding agent", NEW_HERE_LEARN) + '</div></div>',
-                      "One paste")
-                + sec(5, "guide", "Then what?",
-                      '<div class="nhguide"><div><p class="big">You don&rsquo;t have to learn it all. <em>Your agent does.</em></p>'
-                      '<p>Once it&rsquo;s set up, your coding agent knows the steps, the rules, what&rsquo;s done and what&rsquo;s next. '
-                      'There is no memory or context for you to manage. When in doubt, ask.</p></div>'
-                      + try_plate("Ask your coding agent, any time", "What should I do next?", "go") + '</div>'
-                      '<div class="nhsub"><span class="al">A first job</span><h3>Three things you do</h3></div>'
-                      '<ol class="nhjob">'
-                      '<li><span class="sn" aria-hidden="true">1</span><div><h4>Tell it your idea</h4>'
-                      '<p>It asks a few questions, then writes up what to build and what &ldquo;done&rdquo; looks like. That becomes the job&rsquo;s ticket; a bigger idea becomes a plan, cut into jobs on a board.</p></div>'
-                      '<div class="art">' + try_plate("Type", "/f-survey")
-                      + '<p class="say"><span>Then say what you want, for example</span>&ldquo;Customers can book and pay for an appointment online.&rdquo;</p></div></li>'
-                      '<li><span class="sn" aria-hidden="true">2</span><div><h4>Start the job, and watch it</h4>'
-                      '<p>Paste the job&rsquo;s opener into a fresh session: the short file a job starts from, which setup points you to. It checks the job, then waits for your go. '
-                      'You give each word as it runs: <b>go</b>, <b>open the PR</b>, <b>merge</b>.</p>'
-                      '<p>Once you trust it and have a board, hand all of it over: <code>/f-commission &lt;the goal&gt;</code>. <a href="superintendent.html">The Superintendent</a> runs every job toward that goal, merges each one, and stops only for your calls.</p>'
-                      '<p>For one job without you, one line runs it to the merge; a few in a row is a night shift. Those two need Orca.</p></div>'
-                      '<div class="art">' + try_plate("Paste into a fresh session", "<the job's opener>", "go",
-                                                      alt=f'<div class="talt"><span>Once you trust it: one job, without you</span><q>{esc(ONE_GOAL)}</q></div>'
-                                                          f'<div class="talt"><span>Or several jobs, by board number</span><q>{esc(OJ_GOAL)}</q></div>') + '</div></li>'
-                      '<li><span class="sn" aria-hidden="true">3</span><div><h4>Come back to the proof</h4>'
-                      '<p>A merged pull request (the change), with what was asked, built, tested and found. After a night shift, a morning report lists every job.</p>'
-                      '<p>What runs next is your pick, unless a goal or a commission you gave already covers it.</p></div>'
-                      '<div class="art"><div class="nhback"><span class="al">What a finished job leaves</span><em class="stamp">Merged</em>'
-                      f'<b>On file, in your repo</b><ul class="nhticks">{kept}</ul></div></div></li></ol>',
-                      "Your agent is your guide")
-                + sec(6, "next", "Where next",
-                      '<ul class="nhnext"><li><a href="board.html"><b>Example board</b><span>what a project looks like while it runs</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="route.html"><b>Order of works</b><span>every step of a job, in order</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="rehearsal.html"><b>Rehearsal</b><span>how much proof a job needs, and why</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="playbooks.html"><b>Who does what</b><span>the two crews, and each role&rsquo;s job</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="superintendent.html"><b>The Superintendent</b><span>one goal for a whole board; it stops only for your calls</span><i>Open &rarr;</i></a></li>'
-                      '<li><a href="index.html#shift"><b>The night shift</b><span>what stops a shift and what the morning report says</span><i>Open &rarr;</i></a></li></ul>')
-                + '</div></div></main>' + self.foot())
-        return self.page("New here · Topping Out", "New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.",
-                         shared + START_CSS, "start.html", body)
 
     def about(self) -> str:
         """Who drew the plans. A title block (the badge, the name, where to find him), then the systems Topping Out grew from
@@ -9636,234 +7812,6 @@ class Site:
                 '</div></main>' + self.foot())
         return self.page("About · Topping Out", "Kai Thought Architect, who drew Topping Out, and the systems it grew from.", shared + "\n" + ABOUT_CSS, "about.html", body)
 
-    def cloud(self) -> str:
-        """Topping Out on a Linux server of your own, driven through Orca: two machines on one private line, the kit,
-        then SETUP.md section 8b as a numbered route, each step with its commands and how to tell it worked, and the
-        first night shift. Every command and file line on the page is checked against its source below, so the page
-        can't drift from SETUP.md. Owner's word (2026-11-11): no proof or test results on the page, no provider named.
-        SETUP.md states no times, so the page gives none."""
-        repo = INSTALL["repo"]
-        setup = f"https://github.com/{repo}/blob/main/SETUP.md#8b--running-in-the-cloud-a-linux-server"
-        text = (ROOT / "SETUP.md").read_text(encoding="utf-8")
-        sec = text[text.index("## 8b "):text.index("## 8c ")]
-        night_src = " ".join(((ROOT / "RULES.md").read_text(encoding="utf-8") + (ROOT / "skills" / "f-night-shift" / "SKILL.md").read_text(encoding="utf-8")).split())
-        for fact in ("Ubuntu 24.04 LTS", "about 4 cores, 8 GB of RAM and 50 GB of disk or more", "used 2 to 3 GB of RAM", "a free Tailscale account",
-                     "Agents never run `sudo`", 'ssh -t <user>@<ts-ip> "sudo ..."', "Node 22 (the official tarball, checksum checked)",
-                     "Server (streamed)", "Settings → Remote Orca Servers → Add Server", "Settings → Browser → Remote server workspaces",
-                     "`unattended-upgrades`", "`ufw` denies all incoming", "remove the public SSH rule", "~/.pi/agent/extensions/", "`chmod 600`",
-                     "`~/.bashrc` and `~/.profile`", "`cat -A <file>`", "`^M$`", "exits 0", "`free -h` and `uptime`", "--bind 0.0.0.0 --refuse-public",
-                     "`orca tab create`, `snapshot`, `click`", "claude auth status", "/etc/ssh/sshd_config", "/etc/apparmor.d/bwrap"):
-            assert fact in sec, f"build_site: the Cloud setup sheet says {fact!r}, SETUP.md section 8b no longer does"
-        for fact in ("waits up to 15 minutes", "Any stop in a job ends the shift, and so does a topping out", "a job past 16 hours",
-                     "foreman/handovers/NIGHT-SHIFT-<date>.md", "Never run `sudo`, and never install anything system-wide",
-                     "None named means no extra paid calls", "spend up to <n> USD (read, or a ceiling under it)", "Never reuse a foreman session for a second job"):
-            assert fact.lower() in night_src.lower(), f"build_site: the Cloud setup sheet says {fact!r}, RULES.md and f-night-shift no longer do"
-        tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>'
-        tags = {"sudo": "Server &middot; your sudo", "srv": "Server &middot; as &lt;user&gt;", "pc": "Your computer &middot; in Orca"}
-        shown = []
-
-        def toks(line):  # a command wraps between its words, never inside one
-            return re.sub(r"\S+", lambda m: f'<span class="tk">{esc(m.group())}</span>' if len(m.group()) <= 32 else esc(m.group()), line)
-
-        def plate(kind, body, label=""):
-            """A command or a file's lines, copied from the source: kind says where it is typed."""
-            shown.append((kind, body))
-            cls = kind if kind in tags else "file"
-            return (f'<div class="cplt"><span class="ctag {cls}">{label or tags.get(kind) or esc(kind)}</span>'
-                    f'<pre><code>{toks(body)}</code></pre></div>')
-
-        def item(*parts):
-            return "<li>" + "".join(parts) + "</li>"
-
-        P = "<p>{}</p>".format
-        bwrap = ("abi <abi/4.0>,\ninclude <tunables/global>\n\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n"
-                 "  include if exists <local/bwrap>\n}")
-        req = '<a href="requirements.html">Requirements</a>'
-        # a step: (title as SETUP.md words it, short name for the strip, the line under the title, its parts, a warning, how to tell it worked)
-        steps = [
-            ("Harden the server", "Harden", "Before anything else runs on it. All of this is yours: no agent is on the server yet.",
-             [item(P("Log in with an SSH key. Create <code>&lt;user&gt;</code> with sudo and give it the key.")),
-              item(P("In <code>/etc/ssh/sshd_config</code>, turn off passwords and root login:"),
-                   plate("/etc/ssh/sshd_config", "PasswordAuthentication no\nPermitRootLogin no")),
-              item(P("Turn on <code>unattended-upgrades</code>, and set <code>ufw</code> to deny all incoming.")),
-              item(P("Install Tailscale on the server and on your computer. Then allow SSH only on Tailscale, and remove the public SSH rule:"),
-                   plate("root", "sudo ufw allow in on tailscale0 to any port 22 proto tcp", "Server &middot; the firewall")),
-              item(P("Take a snapshot, if your provider offers one."))],
-             "Test each step in a second terminal before closing the first. The provider&rsquo;s web console is the way back in if you lock yourself out.",
-             P("A second terminal still gets in after every change, and at the end SSH answers only on the server&rsquo;s Tailscale address.")),
-            ("Install Orca", "Install Orca", "Orca is the workspace the foreman and the builder run in. Download Orca&rsquo;s Linux <code>.deb</code>, then run one line.",
-             [item(P("Install it with <code>xvfb</code>, open its port on Tailscale only, and turn on linger:"),
-                   plate("sudo", "sudo apt-get install -y xvfb ./orca-ide_<version>_amd64.deb && sudo ufw allow in on tailscale0 to any port 6768 proto tcp && sudo loginctl enable-linger <user>"),
-                   P("<code>xvfb</code> gives Orca&rsquo;s browser a virtual screen. Linger keeps your services running after you log out."))],
-             "",
-             P("On Linux the command is <code>orca-ide</code>, and the server now has it. Step 03 runs it.")),
-            ("Pair your computer", "Pair", "Orca on your computer becomes a window onto the server.",
-             [item(P("On the server, in the foreground:"), plate("srv", "orca-ide serve --port 6768 --pairing-address <ts-ip>"),
-                   P("It prints a pairing link: <b>a secret, like a password.</b>")),
-              item(P("Paste the link into Orca on your computer: Settings &rarr; Remote Orca Servers &rarr; Add Server. Then stop the server with Ctrl+C.")),
-              item(P("Install it as a service, so it always runs:"),
-                   plate("srv", "orca-ide serve service install --port 6768 --bind <ts-ip> --pairing-address <ts-ip>"),
-                   P("Binding to the Tailscale address keeps it off the public internet. The service also writes an <code>orca</code> command into <code>~/.local/bin</code>, which the skills call.")),
-              item(P("On your computer, set Settings &rarr; Browser &rarr; Remote server workspaces to <b>Server (streamed)</b>."),
-                   P("Pages then load on the server, so they work with your computer closed."))],
-             "",
-             P("Orca on your computer lists the server, and the server has an <code>orca</code> command in <code>~/.local/bin</code>.")),
-            ("Install the tools", "Tools", "As <code>&lt;user&gt;</code>, no sudo, under <code>~/.local</code>.",
-             [item(P("Node 22 (the official tarball, checksum checked) and <code>gh</code>.")),
-              item(P("Point npm at your home folder, then install Claude Code, the codex CLI and Pi (the version SETUP.md section 1 pins):"),
-                   plate("srv", "npm config set prefix ~/.local\nnpm install -g", "Server &middot; as &lt;user&gt; &middot; then the three packages")),
-              item(P("Copy Pi&rsquo;s stop extension to <code>~/.pi/agent/extensions/</code> (SETUP.md section 4).")),
-              item(P("Put <code>~/.local/bin</code> on <code>PATH</code> in <code>~/.bashrc</code>.")),
-              item(P("Python is the one system package here, so it is yours:"), plate("sudo", "sudo apt-get install -y python3-venv python3-pip"))],
-             "",
-             P("A new login finds Node 22, <code>gh</code> and the three agents on <code>PATH</code>, and only the Python line used sudo.")),
-            ("Sign in", "Sign in", "The agents, GitHub, then your API keys.",
-             [item(P("Add the two accounts. Each prints a link to open on your computer:"),
-                   plate("srv", "orca-ide account add --agent claude\norca-ide account add --agent codex"),
-                   P("Agents Orca starts use these accounts. A plain <code>claude auth status</code> over SSH may still say logged out: that&rsquo;s expected.")),
-              item(P("Sign in to GitHub, then let git use it:"), plate("srv", "gh auth login --web\ngh auth setup-git")),
-              item(P("API keys go in a file only you can read (<code>chmod 600</code>), sourced from <code>~/.bashrc</code> and <code>~/.profile</code>."),
-                   P("<b>Write it with Unix line endings.</b> A key copied from Windows can carry a trailing carriage return that breaks every call."))],
-             "",
-             P("Both links opened and signed in, and the key file is clean:") + plate("srv", "cat -A <file>") +
-             '<p class="sub">Its lines must end in <code>$</code>, not <code>^M$</code>.</p>'),
-            ("Your repo", "Your repo", "Bring the repo that holds your records.",
-             [item(P('Clone it, create its environment (a Python <code>.venv</code>, say), and install Topping Out as on <a href="start.html">New here</a>.')),
-              item(P("Register it with Orca:"), plate("srv", "orca-ide repo add --path <repo> --kind git")),
-              item(P("In the repo profile, set the <b>Foreman launch command</b> and the <b>Runs on</b> line."),
-                   P("Runs on says a Linux server through Orca, so every foreman knows it is on a server: no sudo, no browser extension, no Playwright."))],
-             "",
-             P("Orca has the repo, and its profile says where it runs and how to start a foreman. The night shift reads both before its first job.")),
-            ("The codex sandbox", "Sandbox", "Ubuntu 24.04 only. The independent inspection runs codex read-only, and its sandbox needs <code>bwrap</code>, "
-             "which Ubuntu 24.04&rsquo;s AppArmor setting blocks for ordinary users. Without this, codex stops with a sandbox error. Once, as you:",
-             [item(P("Install it:"), plate("sudo", "sudo apt-get install -y bubblewrap")),
-              item(P("Save this as <code>/etc/apparmor.d/bwrap</code>:"), plate("/etc/apparmor.d/bwrap", bwrap)),
-              item(P("Load it:"), plate("sudo", "sudo apparmor_parser -r /etc/apparmor.d/bwrap"))],
-             "",
-             P("This exits 0:") + plate("srv", "bwrap --unshare-user --ro-bind / / true")),
-            ("Start work", "Start work", "From Orca on your computer, in the server&rsquo;s workspace: a job, or a night shift. Then you can close your computer.",
-             [item(P('Start a job as on any machine: paste its opener into a fresh foreman session. See <a href="route.html">Order of works</a>.')),
-              item(P("Or hand it a night, with one line:"),
-                   plate("goal", "/goal night shift: 2 jobs, auto-pick, until done or stopped", "Your computer &middot; in Orca &middot; the server&rsquo;s workspace"),
-                   P('What that line covers is below, under <a href="#night">The first night</a>.'))],
-             "",
-             P("A job ends merged, with its records pushed. A night shift ends with one summary file:") +
-             plate("file", "foreman/handovers/NIGHT-SHIFT-<date>.md", "In your repo, in the morning")),
-        ]
-        heads = re.findall(r"^\d+\. \*\*", sec, re.M)
-        assert len(heads) == len(steps), "build_site: the Cloud setup sheet and SETUP.md section 8b count different steps"
-        for k, (title, *_r) in enumerate(steps, 1):
-            assert re.search(rf"^{k}\. \*\*{re.escape(title)}", sec, re.M), f"build_site: step {k} of the Cloud setup sheet is not SETUP.md's ({title})"
-        notes_cmd = plate("srv", "orca-ide pair --mobile --address <ts-ip>")
-        flat = " ".join(sec.split())
-        for kind, body in shown:  # every line shown as a command or a file's contents is in its source, word for word
-            src = night_src if kind in ("goal", "file") else flat
-            for ln in body.splitlines():
-                assert not ln.strip() or " ".join(ln.split()) in src, f"build_site: the Cloud setup sheet shows a line its source doesn't have: {ln!r}"
-        n = len(steps)
-        word = {6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}.get(n, str(n))
-        n_sudo = sum(1 for kind, _b in shown if kind == "sudo")
-        strip = "".join(f'<li><a href="#s{i}"><b>{i:02d}</b><span>{esc(short)}</span><i>{tick}</i></a></li>' for i, (_t, short, *_r) in enumerate(steps, 1))
-        steps_html = "".join(
-            f'<li class="cs" id="s{i}"><div class="cs-n"><b>{i:02d}</b><span>Step {i} of {n}</span></div>'
-            f'<div class="cs-b"><h3>{esc(title)}</h3><p>{lead}</p><ol class="cs-l">{"".join(parts)}</ol>'
-            + (f'<p class="cwarn"><b>Careful</b><span>{warn}</span></p>' if warn else "") + '</div>'
-            f'<div class="cs-ok"><div class="cs-in"><h4><i>{tick}</i>Worked when</h4>{ok}'
-            f'<div class="cs-done"><label><input type="checkbox" aria-label="Step {i} done: {esc(title)}"><span class="bx" aria-hidden="true">{tick}</span>Tick when done</label></div></div></div></li>'
-            for i, (title, _short, lead, parts, warn, ok) in enumerate(steps, 1))
-        mark = brand_mark
-        monitor = ('<span class="lg mono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v13H2ZM4.5 5.5v8h15v-8ZM8 19h8v2H8Z" fill-rule="evenodd"/></svg></span>')
-        cmap = ('<div class="cmap" id="site" aria-label="How it fits together">'
-                f'<section class="cm-box pc"><header>{monitor}<div><b>Your computer</b><small>A window onto the server</small></div></header>'
-                '<ul><li><b>Orca</b>, paired with the server.</li><li><b>You</b> start each job or night shift here.</li>'
-                '<li><b>Every sudo line</b> is typed here, by you, over SSH.</li></ul><p class="sleep">Close it and the work goes on</p></section>'
-                '<div class="cm-link two"><b>Tailscale</b><span>SSH, port 22<br>Orca, port 6768</span><i aria-hidden="true"></i></div>'
-                f'<section class="cm-box srv"><header>{mark("server", "#E95420")}<div><b>Your server</b><small>Ubuntu 24.04 LTS &middot; off the public internet</small></div></header>'
-                f'<div class="cm-crew" aria-label="Who works here">{crewman("foreman")}{crewman("builder")}{crewman("inspectors")}</div>'
-                '<ul><li><b>Orca, as a service</b>: the workspace, and the only browser.</li><li><b>Your repo</b> and its records.</li>'
-                '<li><b>The tools</b> under <code>~/.local</code>, installed with no sudo.</li><li><b>The firewall</b> denies all incoming, except those two ports on Tailscale.</li></ul>'
-                '<p class="sleep">Jobs and night shifts run here</p></section>'
-                '<div class="cm-link gh"><b>Pull requests</b><span>gh, signed in</span></div>'
-                f'<section class="cm-box gh"><header>{mark("github", "")}<div><b>GitHub</b><small>Where the work lands</small></div></header>'
-                '<ul><li>Work reaches <code>main</code> only by pull request.</li><li>Greptile reviews each one there.</li></ul></section></div>')
-        need = ('<div class="cspec"><div class="who">' + mark("server", "#E95420") + '<div><b>A small server</b><small>A VPS from any provider.</small></div></div>'
-                '<div class="n"><b>4</b><span>Cores, about</span></div><div class="n"><b>8<i>GB</i></b><span>RAM</span></div>'
-                '<div class="n"><b>50<i>GB</i></b><span>Disk, or more</span></div><div class="n"><b>24.04</b><span>Ubuntu LTS</span></div>'
-                '<div class="note">A job with its foreman, builder and tests used 2 to 3 GB of RAM.</div></div>'
-                '<ul class="cneed">'
-                f'<li>{mark("tailscale", "")}<b>A Tailscale account<small>Free</small></b><span>On the server and on your computer. The server is reached over it, and nowhere else.</span></li>'
-                f'<li>{mark("img:orca", "")}<b>Orca on your computer</b><span>It becomes a window onto the server: close it and the work goes on.</span></li>'
-                f'<li>{mark("claude", "#D97757")}<b>The usual kit<small>On the server</small></b><span>Node, <code>gh</code>, Python and the agents. Step 04 installs them; {req} says what each is for.</span></li></ul>')
-        route = ('<div class="crh"><div class="crh-t"><h2>The route <small>' + f'{n} steps' + '</small></h2>'
-                 f'<div class="cr-prog" role="status"><span class="cnt"><b class="cr-n">0</b><i> / {n}</i></span><span class="cr-bar" aria-hidden="true"><i></i></span>'
-                 '<span class="rdy">Ready for a night shift</span><button type="button" class="cr-reset">Start again</button></div></div>'
-                 '<div class="crh-k"><div><span class="lab">Key &middot; where each line is typed</span><ul class="ckey">'
-                 f'<li><span class="ctag sudo">Server &middot; your sudo</span>by you, never an agent</li>'
-                 f'<li><span class="ctag srv">Server &middot; as &lt;user&gt;</span>no sudo</li>'
-                 f'<li><span class="ctag pc">Your computer</span>in Orca</li><li><span class="ctag file">A file</span>its lines</li></ul></div>'
-                 '<div><span class="lab">The rule</span><p class="crule"><b>Agents never run sudo.</b> Every sudo line is yours, typed over '
-                 '<code>ssh -t &lt;user&gt;@&lt;ts-ip&gt; "sudo ..."</code></p>'
-                 '<p class="cph"><code>&lt;user&gt;</code> is the server user you create. <code>&lt;ts-ip&gt;</code> is the server&rsquo;s Tailscale address.</p></div></div></div>'
-                 f'<ol class="cr-strip" aria-label="The {n} steps">{strip}</ol><ol class="csteps">{steps_html}</ol>')
-        night = ('<div class="cnight"><div class="cn-h"><div><h2>The first night</h2>'
-                 '<p>One line, typed by you in a fresh session, inside Orca, in the server&rsquo;s workspace. <b>That line is the yes</b> for the jobs it names, and nothing else.</p></div>'
-                 '<div class="cn-goal"><span class="lab">Before bed &middot; you type</span>'
-                 '<pre><i aria-hidden="true">&gt;</i>' + toks("/goal night shift: 2 jobs, auto-pick, until done or stopped") + '</pre>'
-                 '<p>Or name them: <code>/goal night shift: jobs 13, 17, until done or stopped</code>. No spend cap named means no extra paid calls.</p></div></div>'
-                 '<div class="cn-g">'
-                 '<section><span class="lab">While you are still there</span><h3>It checks first</h3><ul>'
-                 '<li>A shift starts from an opener, and a job&rsquo;s end game writes the next one. So close one job before your first shift.</li>'
-                 '<li>The shift boss runs a pre-flight: can CI start, does the month&rsquo;s CI fit, do the paid keys and seats answer, is the machine ready.</li>'
-                 '<li>A shortfall is told in one line, with its number. It waits up to 15 minutes for your answer.</li></ul></section>'
-                 '<section><span class="lab">While you sleep</span><h3>One job at a time</h3><ul>'
-                 '<li>A fresh foreman for each job, in its own tab. Each job runs to its merge under the rules of an autonomous run.</li>'
-                 '<li>Any stop in a job ends the shift. So does a topping out, the cap, or a job past 16 hours.</li>'
-                 '<li>A job that needs a system package stops and asks you. No agent runs sudo.</li></ul></section>'
-                 '<section><span class="lab">In the morning</span><h3>One summary file</h3><ul>'
-                 '<li><code>foreman/handovers/NIGHT-SHIFT-&lt;date&gt;.md</code>: how many jobs merged, and why the shift ended.</li>'
-                 '<li>A row a job: its result, its PR and merge, its spend, and what it owes you.</li>'
-                 '<li>What runs next is always your pick.</li></ul></section></div>'
-                 '<p class="cn-f"><a href="skills/f-night-shift.html">How a night shift runs, step by step &rarr;</a>'
-                 '<a href="index.html#shift">What ends a shift, and what the line never covers &rarr;</a></p></div>')
-        tips = ('<ul class="ctips">'
-                '<li><b>Browser work</b><p>It uses Orca&rsquo;s browser: <code>orca tab create</code>, <code>snapshot</code>, <code>click</code>. '
-                'No browser extension runs there, and Playwright isn&rsquo;t needed.</p></li>'
-                '<li><b>Something needs installing system-wide?</b><p>The foreman stops and asks you. It never tries sudo.</p></li>'
-                '<li><b>Watching it</b><p><code>free -h</code> and <code>uptime</code> over SSH, or your provider&rsquo;s dashboard.</p></li>'
-                '<li class="tall"><b>Your phone, optional</b><p>Orca Mobile pairs with the server over Tailscale, with the phone on your tailnet. Then scan the QR code: a secret.</p>'
-                + notes_cmd +
-                '<p>Mobile pairing needs the service listening on every interface, so install it with <code>--bind 0.0.0.0 --refuse-public</code> instead. '
-                'The firewall still allows port 6768 only on Tailscale, and Orca refuses public addresses.</p></li></ul>')
-        foot = ('<div class="cfoot"><section class="cruns"><h2>Runs on</h2>'
-                f'<ul class="os"><li>{mark("windows", "#0078D4")}Windows 11</li><li>{mark("server", "#E95420")}Linux, Ubuntu 24.04</li></ul>'
-                '<p><b>Windows 11, with Claude Code as the foreman,</b> on real repos since September 2026.</p>'
-                '<p>And Linux: jobs and night shifts run on an Ubuntu 24.04 server through Orca. Nothing in the core method needs Windows.</p></section>'
-                '<section class="cmore"><h2>The source</h2><p>This sheet follows SETUP.md, section 8b, step for step. Every command here is copied from it.</p>'
-                f'<a href="{esc(setup)}">Read SETUP.md, section 8b &#8599;</a></section></div>')
-        js = ('<script>(function(){var r=document.getElementById("cloud");if(!r)return;r.classList.add("js");var K="to-cloud-steps",'
-              'bx=[].slice.call(r.querySelectorAll(".cs-done input")),n=r.querySelector(".cr-n"),bar=r.querySelector(".cr-bar i"),pg=r.querySelector(".cr-prog"),'
-              'ls=[].slice.call(r.querySelectorAll(".cr-strip a"));'
-              'function save(){try{localStorage.setItem(K,bx.map(function(b){return b.checked?1:0}).join(""))}catch(e){}}'
-              'function draw(){var d=0;bx.forEach(function(b,i){if(b.checked)d++;b.closest(".cs").classList.toggle("done",b.checked);ls[i]&&ls[i].classList.toggle("done",b.checked)});'
-              'n.textContent=d;bar.style.width=100*d/bx.length+"%";pg.classList.toggle("all",d===bx.length)}'
-              'try{var v=localStorage.getItem(K)||"";bx.forEach(function(b,i){b.checked=v.charAt(i)==="1"})}catch(e){}'
-              'bx.forEach(function(b){b.addEventListener("change",function(){save();draw()})});'
-              'r.querySelector(".cr-reset").addEventListener("click",function(){bx.forEach(function(b){b.checked=false});save();draw()});draw();'
-              'r.querySelector(".cr-strip").addEventListener("keydown",function(e){var i=ls.indexOf(document.activeElement);if(i<0)return;var k=e.key,'
-              'j=k==="ArrowRight"?i+1:k==="ArrowLeft"?i-1:k==="Home"?0:k==="End"?ls.length-1:-1;if(j<0||j>=ls.length)return;e.preventDefault();ls[j].focus()})})();</script>')
-        body = (f'<main class="cl" id="cloud"><div class="wrap"><header class="chead"><div class="chd"><div><span class="eyebrow">Sheet {sheet_no("cloud.html")} · Cloud setup</span>'
-                '<h1>Cloud setup</h1><p class="lede">Set up your own cloud software factory. Rent a small Linux server, put Orca on it, '
-                'and your jobs and night shifts run there while your computer sleeps.</p></div>'
-                f'<ul class="cstat" aria-label="At a glance"><li><b>{n}</b><span>Steps</span></li><li><b>2</b><span>Machines</span></li>'
-                f'<li class="hv"><b>0</b><span>Sudo lines<br>for agents</span></li></ul></div>{cmap}</header>'
-                f'<section class="csec" id="need"><div class="csh"><h2>What you need</h2><p>Three things, and the usual kit.</p></div>{need}</section>'
-                f'<section class="csec" id="steps">{route}</section>'
-                f'<section class="csec" id="night">{night}</section>'
-                f'<section class="csec" id="tips"><div class="csh"><h2>On a server</h2><p>What is different from a job on your own computer.</p></div>{tips}</section>'
-                f'{foot}</div></main>' + self.foot() + js)
-        return self.page("Cloud setup · Topping Out", "Set up your own cloud software factory: Topping Out on a small Linux server, driven through Orca, while your computer sleeps.",
-                         CLOUD_CSS, "cloud.html", body, subs=[("#site", "Two machines"), ("#need", "What you need"), ("#steps", f"{word} steps"),
-                                                              ("#night", "The first night"), ("#tips", "On a server")])
 
     def burst(self) -> str:
         """The Burst add-on: a slow pytest suite on many rented machines at once. One measured job drawn to scale, where
@@ -9905,7 +7853,7 @@ class Site:
                      "`build --replace` saves that time again", "Daytona puts the snapshot to sleep, and the next run wakes it",
                      "lists this project's machines, and `--delete` removes them", "Every run deletes its own, also when it is stopped, and each machine has an end time",
                      "delete `foreman/.burst`", "delete the Burst line from `foreman/test-adapter.sh`",
-                     "`burst_snapshot.py remove` deletes the snapshot. Daytona bills a snapshot's storage for as long as it exists",
+                     "deletes the snapshot, and says so. Daytona bills a snapshot's storage for as long as it exists",
                      "Split across machines, a test that needed another one to run first fails. That is a real fault in the test: fix it, never retry it to green.",
                      "The machines run Linux, as root, with no `.git` folder.", "A test that reads git history, needs a `.pem` fixture or expects not to be root fails there, and the proof says so.",
                      "can install a newer version in the cloud", "Pin it in your requirements; the proof shows it as a difference.",
@@ -10229,7 +8177,7 @@ class Site:
                 ("Reaching a budget is a stop, not an end", rules, "RULES.md"),
                 ("| A product decision, or a change to an accepted ADR |", book, "Superintendent-Playbook.md"),
                 ("| A security-class finding |", book, "Superintendent-Playbook.md"),
-                ("| Half of either budget spent, then each further quarter |", book, "Superintendent-Playbook.md"),
+                ("| Half of either budget spent, then each further quarter ", book, "Superintendent-Playbook.md"),
                 ("| No measured progress on a goal after N jobs (the charter sets N) |", book, "Superintendent-Playbook.md"),
                 ("| The board grown by more than N jobs since the grant |", book, "Superintendent-Playbook.md"),
                 ("| A finding you would defer to a later job |", book, "Superintendent-Playbook.md"),
@@ -10403,52 +8351,6 @@ class Site:
                          subs=[("#ways", "Four ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"),
                                ("#hooks", "The hooks"), ("#bot", "As an Orca bot"), ("#levels", "Rehearsal levels"), ("#board", "The board")])
 
-    def board(self) -> str:
-        fig = example_board_figures()
-        c = fig["count"]
-        if fig["jobs"] != 11 or not (c["merged"] and c["in-progress"] and c["blocked"]):
-            raise SystemExit("build_site: the example board no longer matches the home page's card (eleven jobs: merged, in progress, blocked)")
-        keys = "".join(f'<li data-hl="{i}" tabindex="0" role="button"><span class="kn">{i}</span><svg viewBox="0 0 72 48" aria-hidden="true">{svg}</svg><div><b>{esc(h)}</b><span>{esc(d)}</span></div></li>'
-                       for i, (h, d, svg) in enumerate(BOARD_KEYS, 1))
-        tiles = [("f-all", fig["jobs"], "jobs"), ("f-merged", c["merged"], "merged"), ("f-merged", c["resolved"], "decided"), ("f-run", c["in-progress"], "in progress"),
-                 ("f-ready", c["ready"], "ready"), ("f-blocked", c["blocked"], "blocked"), ("f-dec", c["decision"], "to decide")]
-        figs = "".join(f'<li class="{k}"><b>{n}</b><span>{esc(w)}</span></li>' for k, n, w in tiles if n or k == "f-all")
-        if fig["next"]:
-            figs += f'<li class="f-next"><span>Next</span><b>{esc(fig["next"][0])}</b><i>{esc(fig["next"][1])}</i><span>{esc(fig["next"][2])}</span></li>'
-        hat_fill = {"you": "#E0442F", "foreman": "#F4F4EF"}
-
-        def hat(r):
-            return ('<svg class="hh" viewBox="3 8 42 29" aria-hidden="true" focusable="false">'
-                    f'<path d="M9 30C9 18 16 11 24 11S39 18 39 30Z" fill="{hat_fill[r]}" stroke="#101316" stroke-width="2.6" stroke-linejoin="round"/>'
-                    f'<rect x="5" y="29.5" width="38" height="5.5" fill="{hat_fill[r]}" stroke="#101316" stroke-width="2.6" stroke-linejoin="round"/></svg>')
-        word = {"you": "your word", "foreman": "the foreman"}
-        events = "".join(f'<li><div class="eh"><code>{esc(cmd)}</code><span class="who">{hat(who)}{word[who]}</span></div>'
-                         f'<div class="eb"><b>{esc(when)}</b><span class="ed">{esc(what)}</span></div></li>' for cmd, who, when, what in BOARD_EVENTS)
-        raw = RAW["board"][0]
-        body = (f'<main><div class="wrap"><header class="bhead"><span class="eyebrow">Sheet {sheet_no("board.html")}</span>'
-                '<div class="bt"><h1>Example board</h1><span class="bsyn">Synthetic data</span></div>'
-                '<p class="lede">Your project board: one file, <code>BOARD.json</code>, drawn as a fishbone by <code>/f-board</code> after every event. '
-                f'Below is a made-up shop a few weeks in, drawn by the real renderer. Every job, number and commit on it is invented. '
-                'Switch it to the same shop under a commission to see the Superintendent on the board.</p>'
-                f'<ul class="bfig" aria-label="The example board, counted from its BOARD.json">{figs}</ul>'
-                '</header>'
-                f'<h2 class="bhow">How to read it <small>point at a card to light it up on the board</small></h2><ol class="bkeys">{keys}</ol>'
-                f'<div class="bframe"><div class="bfh"><span class="bfn">The board itself</span>'
-                f'<div class="bsw" role="group" aria-label="Which example" hidden><button type="button" aria-pressed="true" data-src="{raw}">Without a commission</button>'
-                f'<button type="button" aria-pressed="false" data-src="{RAW["commission"][0]}">Under a commission</button></div><span class="bfs">Synthetic data</span>'
-                f'<span class="bfv">{esc(fig["title"])} &middot; v{fig["version"]}</span><a class="bfo" href="{raw}">Open it full screen &#8599;</a></div>'
-                f'<iframe class="frame" id="boardframe" src="{raw}" title="Example project board, synthetic data"></iframe></div>'
-                '<section class="bev" id="events"><h2>What moves it</h2>'
-                '<p>Each change is one event: one command, one new version. The foreman runs every one of them; the hat shows whose word or whose check sets it off. '
-                'Ready and blocked are never typed in: the renderer works them out from what each job needs.</p>'
-                f'<ol class="bevs">{events}</ol>'
-                '<p class="bkeep"><span class="bsign"><b>Rule</b><span>Nobody edits it by hand: every change is an event, and bumps the version.</span></span>'
-                '<a href="skills/f-board.html">How /f-board keeps it &rarr;</a> <a href="raw/commission-board.html">The same board under a commission &#8599;</a></p>'
-                '<p class="btop"><b>When every job is merged or decided</b> the board tops out: it is frozen as the project&rsquo;s record, with a report '
-                'and three to five candidate next heads. You pick the next one. Under a commission the Superintendent never tops out a board: that waits for you.</p></section>'
-                '</div></main>' + self.foot() + BOARD_JS + BOARD_SWITCH_JS)
-        return self.page("Example board · Topping Out", "What a Topping Out project board looks like, and how to read it: a made-up project with synthetic data.",
-                         BOARD_CSS, "board.html", body, subs=[("#boardframe", "The board itself"), ("#events", "What moves it")])
 
     def playbooks(self) -> str:
         """Who does what. The first tab is the crew on one page: the Order of works' two switches (crew, your yes) and key, a
@@ -11803,492 +9705,9 @@ class Site:
 
     # ---------- the skills index: every skill and agent, grouped as skills-wiki/index.md groups them ----------
 
-    def listing(self) -> tuple[str, str]:
-        """Skills and agents, in the Order of works' language. The whole picture: the 11 steps as cards, each with the skills
-        and agents that run there, then the ones tied to no step. Four schedules (Order of works, Memory, Toolkit, Agents): a row
-        a skill with what it does, who runs it, what it hands on and at which step, opening into how to tell it worked. Find shows
-        every schedule at once with only the rows that match. Every count is worked out from the data (SK_FACTS, LG_TOOLS)."""
-        by = self.by
-        n_skill, n_agent = self.counts()
-        home = step_of_skill()
-        route = FRONT["route_once"] + FRONT["route_loop"]
-        steps = [s for s, *_r in route]
-        once = len(FRONT["route_once"])
-        icons = list(STEP_ICONS)[:len(steps)]
-        F = logbook_facts()
-        fill = {k: str(v) for k, v in F.items() if isinstance(v, int)}
-
-        def fx(s):
-            for k, v in fill.items():
-                s = s.replace("{" + k + "}", v)
-            if re.search(r"\{[A-Z]+\}", s):
-                raise SystemExit(f"build_site: the Skills and agents page has an unfilled number in {s!r}")
-            return s
-
-        def tx(s):
-            return inline(fx(s))
-
-        def nw(n):
-            return NUM_WORDS[n] if n < len(NUM_WORDS) else str(n)
-
-        lede = "Every skill and agent: what it does, who runs it and at which step, what it hands on, and how to tell it worked."
-        md = ["# Topping Out skills and agents", "", f"{n_skill} skills and {n_agent} agents. {lede}", ""]
-        groups = [("route", "Order of works", "steps 01 to 11"), ("memory", "Memory", "the Logbook"),
-                  ("toolkit", "Toolkit", "as needed"), ("agents", "Agents", "sent by skills")]
-        ids = [pid for g in self.data["groups"] for pid in g["ids"]]
-
-        # ---- the facts: one entry a skill or agent, the Logbook's eight from the Logbook sheet's own rows
-        lg = {s: (injob, hand, sts, words, needs) for _g, _l, rows_ in LG_TOOLS for s, injob, hand, sts, words, needs in rows_}
-        facts = {}
-        for pid in ids:
-            n = by[pid]
-            if pid in MEMORY_SKILLS:
-                injob, hand, sts, words, needs = lg[pid]
-                runs = ([("sess", injob)] if injob else []) + ([("you", hand)] if hand else [])
-                facts[pid] = (sts, words, runs, SK_FACTS[pid], needs)
-            elif n["type"] == "agent" and n["label"] in SK_LENS:
-                facts[pid] = (["Inspect"], "", [("skill:f-inspect", SK_LENS[n["label"]])], None, False)
-            else:
-                facts[pid] = SK_FACTS[pid]
-        if set(SK_FACTS) - set(ids) or set(MEMORY_SKILLS) - set(lg):
-            raise SystemExit(f"build_site: SK_FACTS names something that is not a skill or agent: {sorted(set(SK_FACTS) - set(ids))}")
-        for pid, (sts, _w, runs, _o, _n) in facts.items():
-            if set(sts) - set(steps) or not runs:
-                raise SystemExit(f"build_site: {pid} on the Skills and agents page names a step the Order of works does not have, or nobody runs it")
-            if pid in home and home[pid][1] not in sts:
-                raise SystemExit(f"build_site: {pid} is drawn at {home[pid][1]} on the home page, and SK_FACTS leaves that step out")
-        # the lenses, in the order /f-inspect's own table sends them
-        table = re.findall(r"^\| `(lens-[\w-]+)` \|", (ROOT / "skills" / "f-inspect" / "SKILL.md").read_text(encoding="utf-8"), re.M)
-        if sorted(table) != sorted(SK_LENS) or {f"agents/{x}" for x in table} - set(ids):
-            raise SystemExit(f"build_site: /f-inspect's lens table and SK_LENS disagree: {sorted(set(table) ^ set(SK_LENS))}")
-        for pid, fix in SK_FIX.items():
-            if pid not in by or set(fix) - {"blurb", "when"}:
-                raise SystemExit(f"build_site: SK_FIX has a line for {pid} that the page cannot place")
-
-        def blurb(pid):
-            return fx(SK_FIX.get(pid, {}).get("blurb") or by[pid]["blurb"])
-
-        def when_line(pid):
-            n = by[pid]
-            return fx(SK_FIX.get(pid, {}).get("when") or n.get("when") or says_and_when(n.get("use", ""))[1])
-
-        # ---- the four schedules' members, in the order they are read
-        mine = {"route": sorted((p for p in ids if p in home), key=lambda p: (home[p][0], ids.index(p))),
-                "memory": [s for _g, _l, rows_ in LG_TOOLS for s, *_r in rows_ if s in MEMORY_SKILLS],
-                "toolkit": [s for _c, _l, ss in SK_TOOLKIT for s in ss],
-                "agents": [p for p in ids if by[p]["type"] == "agent" and by[p]["label"] not in SK_LENS] + [f"agents/{x}" for x in table]}
-        flat = [(k, p) for k, *_r in groups for p in mine[k]]
-        if sorted(p for _k, p in flat) != sorted(ids):
-            raise SystemExit(f"build_site: the Skills and agents page's four schedules do not hold every skill and agent once: {sorted(set(ids) ^ {p for _k, p in flat})}")
-        kind = {p: k for k, p in flat}
-        sid = {p: re.sub(r"[^a-z0-9]+", "-", p.replace("agents/", "agent-")).strip("-") for p in ids}
-
-        def name(pid):
-            n = by[pid]
-            return n.get("slash") or n["label"]
-
-        def chip(st):
-            k = steps.index(st) + 1
-            return f'<a class="rps" href="route.html#{slug(st)}" title="Step {k:02d}: {esc(st)}"><span class="vh">Step </span>{k:02d}<span class="vh">, {esc(st)}</span></a>'
-
-        sess = f'<span class="c-fb">{crewman("foreman")}</span><span class="c-mb">{crewman("master")}</span>'
-        word = '<span class="ry ry-w"><i aria-hidden="true"></i><b>Your word</b></span>'
-        yes = '<span class="ry ry-g up"><i aria-hidden="true"></i><b>Your yes</b></span>'
-
-        def runner(role):
-            if role == "sess":
-                return sess
-            if role == "fore":
-                return crewman("foreman") + '<span class="skx0">Not on this crew</span>'
-            if role == "boss":
-                return '<span class="skboss">The shift boss</span>'
-            if role.startswith("skill:"):
-                return "".join(f'<a class="rpk" href="{self.href(s, "")}">/{s}</a>' for s in role[6:].split(","))
-            return crewman(role)
-
-        def run_class(runs):
-            cls = set()
-            for role, _t in runs:
-                cls.add("r-you" if role == "you" else "r-call" if role.startswith("skill:") else "r-sess")
-            return cls
-
-        def docket(o):
-            return f'<div class="sko"><i>Out</i><span><b>{tx(o[0])}</b><small>{tx(o[1])}</small></span></div>'
-
-        def row(pid, who_label="Who runs it"):
-            n = by[pid]
-            sts, words, runs, o, needs = facts[pid]
-            checks = read_content(pid)["checks"]
-            who = "".join(f'<div><div class="skwh">{runner(role)}</div><p>{tx(text)}</p></div>' for role, text in runs)
-            if o is None:  # a lens: when it is sent, and nothing else
-                who = f'<p>{tx(runs[0][1])}</p>'
-            hay = " ".join([n["label"], blurb(pid), when_line(pid), " ".join(t for _r, t in runs), " ".join(o or ()), " ".join(sts), words,
-                            " ".join(f"step {steps.index(s) + 1:02d}" for s in sts), n["type"], next(g[1] for g in groups if g[0] == kind[pid])])
-            hay = re.sub(r"[`<>]", "", fx(hay)).lower()
-            cls = " ".join(sorted(run_class(runs))) + (" fbo" if any(r == "fore" for r, _t in runs) else "")
-            more = (f'<details class="skd"><summary>How to tell it worked <i>{len(checks)} checks</i></summary><div class="skdx">'
-                    f'<div><h6>It&rsquo;s working if</h6><ul class="kchk">{"".join(f"<li><span>{inline(c)}</span></li>" for c in checks)}</ul></div>'
-                    f'<div class="skdr"><div><h6>Use it</h6><p class="skuse">{tx(when_line(pid))}</p></div>'
-                    + (f'<p class="knot"><i aria-hidden="true"></i><b>Not for</b><span>{inline(not_for(n["not"]))}</span></p>' if n.get("not") else "")
-                    + f'<a class="skfull" href="{self.href(pid, "")}"><span>Full page</span><small>sample, questions, links</small><i aria-hidden="true">&rarr;</i></a>'
-                    f'<a class="skmd" href="{page_path(pid)}.md">Plain text, for coding agents &rarr;</a></div></div></details>')
-            return (f'<li class="rpr d0 skr skopen {cls}" id="{sid[pid]}" tabindex="-1" style="--d:0" data-find="{esc(hay)}">'
-                    f'<div class="rpn"><a class="rpk" href="{self.href(pid, "")}">{esc(name(pid))}</a>{word if needs else ""}</div>'
-                    f'<div class="rpd">{tx(cap(blurb(pid)))}.</div>'
-                    f'<div class="skw"><b class="skb">{who_label}</b>{who}</div>'
-                    + (f'<div class="skoc">{docket(o)}</div>' if o else "")
-                    + '<div class="rpq">' + "".join(chip(s) for s in sts) + (f'<span class="rpwn">{esc(fx(words))}</span>' if words else "") + "</div>"
-                    + more + "</li>")
-
-        def gap(st):
-            k = steps.index(st) + 1
-            fb, mb = SK_NOSKILL[st]
-            return (f'<li class="rpr skgap">{chip(st)}<b>{esc(st)}</b><em>No skill of its own</em>'
-                    f'<span><span class="c-fb">{esc(fb)}</span><span class="c-mb">{esc(mb)}</span></span></li>')
-
-        def table_(rows_, who_label="Who runs it", lens=False):
-            cols = ('<span>Lens</span><span>Looks for</span><span>Sent when</span><span>When</span>' if lens else
-                    f'<span>{"Agent" if who_label != "Who runs it" else "Skill"}</span><span>Does</span><span>{who_label}</span><span>Hands on</span><span>When</span>')
-            return (f'<section class="rpb {"skl" if lens else "skt"}"><div class="rpcols" aria-hidden="true">{cols}</div>'
-                    f'<ul class="rpl">{"".join(rows_)}</ul></section>')
-
-        def zone(chip_, line, inner, cls=""):
-            return f'<div class="rvz skz{cls}"><div class="rvh"><b>{chip_}</b><h4>{line}</h4></div>{inner}</div>'
-
-        # ---- the schedules
-        def route_rows(sts):
-            out_ = []
-            for st in sts:
-                here = [p for p in mine["route"] if home[p][1] == st]
-                if not here and st not in SK_NOSKILL:
-                    raise SystemExit(f"build_site: {st} has no skill and no line in SK_NOSKILL")
-                out_ += [row(p) for p in here] or [gap(st)]
-            return out_
-        stray = {s for s in SK_NOSKILL if any(home[p][1] == s for p in mine["route"])}
-        if stray:
-            raise SystemExit(f"build_site: SK_NOSKILL names a step that has a skill: {sorted(stray)}")
-        n_once = sum(1 for p in mine["route"] if home[p][0] <= once)
-        panes_in = {
-            "route": zone("Once per head", f"{nw(n_once)} skills take an idea to a board of tickets. No code yet.", table_(route_rows(steps[:once])))
-                     + zone("For every ticket", f"{nw(len(mine['route']) - n_once)} skills run one ticket from a fresh session to a closed job.", table_(route_rows(steps[once:]))),
-            "memory": "".join(zone(g, SK_MEMORY_LINE[g].format(n=nw(len(ms))), table_([row(s) for s in ms]))
-                              for g, ms in ((g, [s for s, *_r in rows_ if s in MEMORY_SKILLS]) for g, _l, rows_ in LG_TOOLS) if ms),
-            "toolkit": "".join(zone(c, line.format(n=nw(len(ss))), table_([row(s) for s in ss])) for c, line, ss in SK_TOOLKIT),
-        }
-        helpers = [p for p in mine["agents"] if by[p]["label"] not in SK_LENS]
-        lenses = [p for p in mine["agents"] if by[p]["label"] in SK_LENS]
-        i_insp = steps.index("Inspect") + 1
-        panes_in["agents"] = (
-            zone("Helpers", f"{nw(len(helpers))} agents a skill sends off with one bounded job.", table_([row(p, "Called by") for p in helpers], "Called by"))
-            + f'<div class="rvz skz skopen" id="lenses" tabindex="-1"><div class="rvh"><b>Lenses</b><h4>{nw(len(lenses))} lenses read a finished job&rsquo;s changes, each from one angle.</h4></div>'
-            f'<div class="sklout"><div class="rvo"><i>Out</i><span><b>Findings, never fixes</b><small>Each lens is a fresh agent that knows nothing of the job. '
-            f'<a href="{self.href("f-inspect", "")}">/f-inspect</a> sends them one at a time at step {i_insp:02d}, and the session checks every finding before it is accepted.</small></span></div></div>'
-            + table_([row(p, "Sent when") for p in lenses], lens=True) + '</div>')
-        pane_note = {
-            "route": f'Every step in full, with its smaller steps: <a href="route.html">Order of works &rarr;</a>',
-            "memory": (f'Two more skills work the Logbook from inside a job: <a href="#f-shift" data-open="f-shift">/f-shift</a> loads the cards at step '
-                       f'{steps.index("Start the shift") + 1:02d} and <a href="#f-signoff" data-open="f-signoff">/f-signoff</a> writes them at step {len(steps):02d}. '
-                       'The cards, their life and their files: <a href="logbook.html">Logbook &rarr;</a>'),
-            "toolkit": 'What each one needs installed: <a href="requirements.html">Requirements &rarr;</a>',
-            "agents": 'An agent is never typed as a command. The install copies all of them into <code>.claude/agents/</code>: <a href="repo.html">Your repo &rarr;</a>',
-        }
-
-        # ---- the switches and the key
-        legend = "".join(f"<li>{crewman(r)}</li>" for r in CREW_NAME)
-        key = ('<div class="rvkey"><b>Key</b><ul class="rvhats">' + legend + '</ul><ul class="ykey rpkey">'
-               f'<li><span class="rps as">{steps.index("Inspect") + 1:02d}</span>the Order of works step it runs in: press to open the step</li>'
-               f'<li>{yes}the step waits for your yes</li><li>{word}the skill shows you first, and waits</li></ul></div>')
-        crew_opt = ('<div class="ropt">' + crew_switch("Crew", "crew", [("fb", "Foreman + builder"), ("mb", "Master builder")])
-                    + '<p class="c-fb">The foreman runs the skills and sends the agents. The builder is given neither: its work order is its whole instruction.</p>'
-                    '<p class="c-mb">One session plans and builds, and runs every skill the foreman would. Every review is still someone else&rsquo;s.</p></div>')
-
-        def show_opt(k):
-            c = {v: sum(1 for p in mine[k] if v in run_class(facts[p][2])) for v in ("r-sess", "r-you", "r-call")}
-            what = "agents" if k == "agents" else "skills"
-            return ('<div class="ropt skshow">' + crew_switch("Show", "run", [("all", f'Everything <i>{len(mine[k])}</i>'), ("sess", f'A session runs it <i>{c["r-sess"]}</i>'),
-                                                                               ("you", f'You type it <i>{c["r-you"]}</i>'), ("call", f'A skill calls it <i>{c["r-call"]}</i>')]).replace(' aria-pressed="false">A skill calls it <i>0<', ' aria-pressed="false" disabled>A skill calls it <i>0<').replace(' aria-pressed="false">You type it <i>0<', ' aria-pressed="false" disabled>You type it <i>0<')
-                    + f'<p class="s-all">{len(mine[k])} {what}, a row each: what it does, who runs it, what it hands on, and at which step. Open a row for how to tell it worked.</p>'
-                    '<p class="s-sess">Run by the session doing the job, or by a fresh session of another model family, as a step comes up. Nothing for you to type.</p>'
-                    '<p class="s-you">You can type these yourself, or answer when one asks. Some also run by themselves inside a job.</p>'
-                    '<p class="s-call">Never started on their own: another skill calls them when it needs them.</p></div>')
-
-        # ---- the whole picture: a card a step, then the ones tied to no step
-        wflat = {t: w for _p, _n, _s, _o, st in flow_phases() for _a, t, _d, _tags, w in st}
-        word_steps = {step for step, *_r in route if any(ORDER_WORDS.get(ft, wflat[ft]) for ft in ORDER_MAP[step])}
-        lead = {"foreman": sess, "builder": f'<span class="c-fb">{crewman("builder")}</span><span class="c-mb">{crewman("master")}</span>',
-                "inspectors": crewman("inspectors"), "you": crewman("you")}
-        placed = set()
-
-        def card(st, who):
-            k = steps.index(st) + 1
-            here = [p for p in mine["route"] if home[p][1] == st]
-            also = [p for _k, p in flat if st in facts[p][0] and p not in here and p not in SK_SPANS]
-            placed.update(here + also)
-            body = ('<ul class="skcl">' + "".join(f'<li><button type="button" class="skb1" data-open="{sid[p]}"><b>{esc(name(p))}</b><small>{tx(cap(blurb(p)))}.</small></button></li>' for p in here) + '</ul>'
-                    if here else f'<p class="skno"><b>No skill of its own</b><span class="c-fb">{esc(SK_NOSKILL[st][0])}</span><span class="c-mb">{esc(SK_NOSKILL[st][1])}</span>'
-                            + (f'<span class="sky"><span class="ry ry-g up"><i aria-hidden="true"></i></span><span>{esc(ROUTE_YES[st][1])}</span></span>' if st in ROUTE_YES else "") + '</p>')
-            chips = "".join(f'<button type="button" class="skchip{" ag" if by[p]["type"] == "agent" else ""}" data-open="{sid[p]}">{esc(name(p))}</button>'
-                            for p in also if by[p]["label"] not in SK_LENS)
-            if any(by[p]["label"] in SK_LENS for p in also):
-                chips += f'<button type="button" class="skchip ag" data-open="lenses">{len(lenses)} lenses</button>'
-            return (f'<li class="skc{" wide" if len(here) > 3 else ""}"><div class="skch"><a class="skn" href="route.html#{slug(st)}" title="Step {k:02d} on the Order of works"><span class="vh">Step </span>{k:02d}</a>'
-                    f'<div><h5><a href="route.html#{slug(st)}">{esc(st)}</a></h5><div class="rvwho">{lead[who]}{yes if st in word_steps else ""}</div></div></div>'
-                    + body + (f'<div class="ska"><span>Also runs here</span>{chips}</div>' if chips else "")
-                    + f'<div class="rvo"><i>Out</i><span><b>{esc(ROUTE_OUT[st])}</b></span></div></li>')
-        cards_once = "".join(card(st, who) for st, who, _w, _i in FRONT["route_once"])
-        cards_loop = "".join(card(st, who) for st, who, _w, _i in FRONT["route_loop"])
-        loose = [p for _k, p in flat if p not in placed]
-        if any(facts[p][0] for p in loose if p not in SK_SPANS):
-            raise SystemExit("build_site: a skill with a step is missing from the whole picture's step cards")
-        # an agent tied to no step (the audit's two) is never typed: it shows as a chip under the skill that sends it
-        sent_by = {p: [r[6:] for r, _t in facts[p][2] if r.startswith("skill:")] for p in loose if by[p]["type"] == "agent"}
-        if any(len(v) != 1 or v[0] not in loose for v in sent_by.values()):
-            raise SystemExit(f"build_site: an agent with no step must be sent by exactly one skill that has no step either: {sent_by}")
-        loose = [p for p in loose if p not in sent_by]
-        gname = {k: t for k, t, _s in groups}
-
-        def span_words(p):
-            sts = facts[p][0]
-            return f"steps {steps.index(sts[0]) + 1:02d} to {steps.index(sts[-1]) + 1:02d}" if sts else fx(facts[p][1]).lower()
-        def sends(p):
-            mine_ = [a for a, v in sent_by.items() if v[0] == p]
-            return ('<div class="ska"><span>Sends</span>' + "".join(f'<button type="button" class="skchip ag" data-open="{sid[a]}">{esc(name(a))}</button>' for a in mine_) + '</div>') if mine_ else ""
-        snd = {True: ' class="snd"', False: ""}
-        anyt = "".join(f'<li{snd[bool(sends(p))]}><button type="button" class="skb1" data-open="{sid[p]}"><i>{esc(gname[kind[p]])} &middot; {esc(span_words(p))}</i><b>{esc(name(p))}</b>'
-                       f'<small>{tx(cap(blurb(p)))}.</small></button>{sends(p)}</li>' for p in loose)
-        overview = ('<section class="spage ovw rv rpv" id="sk-overview">'
-                    f'<div class="rset">{crew_opt}<div class="ropt"><div class="rsw plain"><span>{n_skill} skills, {n_agent} agents</span></div>'
-                    '<p>A skill is a written procedure a session follows: a step runs it, or you type its name. An agent is a helper a skill sends off with one bounded job. '
-                    'Press any name for what it hands on and how to tell it worked.</p></div></div>'
-                    + key
-                    + f'<div class="rvz"><div class="rvh"><b>Once per head</b><h4>{nw(once)} steps plan the work, and {nw(n_once).lower()} skills run them.</h4></div><ol class="sks">{cards_once}</ol></div>'
-                    f'<div class="rvz"><div class="rvh"><b>For every ticket</b><h4>{nw(len(steps) - once)} steps take one ticket from a fresh session to a closed job.</h4></div>'
-                    f'<ol class="sks" start="{once + 1}">{cards_loop}</ol>'
-                    '<ul class="sklegend"><li><u>/f-shift</u>a skill at its own step</li><li><span class="skchip">/f-search</span>a skill that also runs here</li>'
-                    '<li><span class="skchip ag">plan-validator</span>an agent a skill calls here</li></ul></div>'
-                    f'<div class="rvz"><div class="rvh"><b>Any time</b><h4>{nw(len(loose))} skills belong to no one step: you type them when you need them.</h4></div><ul class="skany">{anyt}</ul>'
-                    '<p class="rvnote">The same skills and agents as one map, with every link between them: <a href="atlas.html">Skill Atlas &rarr;</a></p></div></section>')
-
-        def pane(k, title):
-            return (f'<div class="pane full" data-role="{k}" role="tabpanel" aria-label="{title}" hidden><div class="reader">'
-                    f'<section class="spage ovw rv rpv" id="sk-{k}"><div class="rset">{crew_opt}{show_opt(k)}</div>{key}{panes_in[k]}'
-                    f'<div class="skfoot"><p class="rvnote">{pane_note[k]}</p></div></section></div></div>')
-
-        def tabb(k, title, sub, first=False):
-            ic = '<span class="tn" aria-hidden="true">01</span>' if k == "route" else f'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">{KIND_ICONS[k]}</svg>'
-            return (f'<button type="button" class="tab {"b" if k in ("overview", "route") else "f"}" role="tab" id="g-{k}" data-rtab="{k}" aria-selected="{"true" if first else "false"}">'
-                    f'{ic}<span><b>{title}</b><span>{sub}</span></span></button>')
-        KIND_ICONS.setdefault("overview", '<rect x="3" y="3" width="7.5" height="7.5" fill="#FBB401" stroke="#101316" stroke-width="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/>'
-                              '<rect x="3" y="13.5" width="7.5" height="7.5" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/>')
-        unit = {"route": "skills", "memory": "skills", "toolkit": "skills", "agents": "agents"}
-        # the Skill Atlas draws the same skills and agents, grouped and worded the same way: it reads them from here
-        self.sk = dict(by=by, home=home, steps=steps, mine=mine, kind=kind, sid=sid, facts=facts, blurb=blurb, name=name, tx=tx, runner=runner, nw=nw,
-                       groups=groups, crew_opt=crew_opt, lenses=lenses, helpers=helpers, once=once)
-        body = (f'<main id="roles" class="lgk skx" data-desk data-crew="fb" data-run="all"><div class="wrap"><header class="rhead2"><span class="eyebrow">Sheet {sheet_no("skills.html")} · '
-                f'{n_skill} skills · {n_agent} agents</span><h1>Skills and agents</h1>'
-                f'<p class="lede">{esc(lede)}</p>'
-                '<label class="find" for="findbox"><span>Find</span><input type="search" id="findbox" placeholder="Try: review, plan, lesson, step 07" autocomplete="off" spellcheck="false" aria-describedby="findn">'
-                '<output id="findn" for="findbox" aria-live="polite"></output><kbd aria-hidden="true">/</kbd></label></header>'
-                '<div class="tabs" role="tablist" aria-label="Skills and agents">'
-                + tabb("overview", "The whole picture", f"All {len(flat)}, by step", True)
-                + "".join(tabb(k, ti, f"{len(mine[k])} {unit[k]}, {su}") for k, ti, su in groups) + "</div>"
-                '<div class="desk"><div class="skfind" hidden><b>Found</b><span></span><button type="button">Clear</button></div>'
-                f'<div class="pane full" data-role="overview" role="tabpanel" aria-label="The whole picture"><div class="reader">{overview}</div></div>'
-                + "".join(pane(k, ti) for k, ti, _s in groups)
-                + '<p class="sknone" hidden><b>Nothing matches.</b>Try another word, or look on the <a href="atlas.html">Skill Atlas</a>.</p></div>'
-                '</div></main>' + self.foot() + ROLES_JS + CREWS_JS + SK_SHEET_JS)
-
-        for k, title, _s in groups:
-            md += [f"## {title if k != 'route' else 'The order of works'}", ""]
-            md += [f"- [{by[p]['label']}]({page_path(p)}.md): {cap(blurb(p))}." for p in mine[k]] + [""]
-        subs = [("#g-overview", "The whole picture")] + [(f"#g-{k}", ti) for k, ti, _s in groups]
-        page = self.page("Skills and agents · Topping Out", f"Every Topping Out skill and agent: {n_skill} skills and {n_agent} agents.",
-                         ROLES_CSS + SKILLS_DESK_CSS + OVERVIEW_CSS + ROUTE_CSS + CREWS_CSS + REPO_SHEET_CSS + LOGBOOK_SHEET_CSS + SK_SHEET_CSS, "skills.html", body, subs=subs)
-        return page, "\n".join(md)
 
     # ---------- the Skill Atlas sheet ----------
 
-    def atlas(self) -> str:
-        """The Skill Atlas: every skill and agent on one map, and every link between two of them. The map is laid out the way
-        Skills and agents is (the 11 steps, then Memory, Toolkit and the agents); picking a name lights its links and lists each
-        one with the source line that says so. The second tab is the same links in words, a card each. Every link and count
-        comes from ATLAS_LINKS and /f-inspect's lens table, checked against the source files (atlas_links)."""
-        sk = self.sk
-        by, home, steps, mine, kind, sid, facts = sk["by"], sk["home"], sk["steps"], sk["mine"], sk["kind"], sk["sid"], sk["facts"]
-        blurb, name, tx, runner, nw = sk["blurb"], sk["name"], sk["tx"], sk["runner"], sk["nw"]
-        ids = [p for k, *_r in sk["groups"] for p in mine[k]]
-        fill = {k: str(v) for k, v in logbook_facts().items() if isinstance(v, int)}
-        links = atlas_links(ids, [(by[p]["label"], SK_LENS[by[p]["label"]]) for p in sk["lenses"]], fill)
-        gname = {k: t for k, t, _s in sk["groups"]}
-        deg = {p: sum(1 for a, b, *_r in links if p in (a, b)) for p in ids}
-        n_kind = {k: sum(1 for l in links if l[2] == k) for k in ATLAS_KINDS}
-        n_skill, n_agent = self.counts()
-        repo = INSTALL["repo"]
-
-        fam = {}
-
-        def is_agent(p):
-            return by[p]["type"] == "agent"
-
-        def chip(st):
-            k = steps.index(st) + 1
-            return f'<a class="rps" href="route.html#{slug(st)}" title="Step {k:02d}: {esc(st)}"><span class="vh">Step </span>{k:02d}<span class="vh">, {esc(st)}</span></a>'
-
-        def hay(p):
-            sts = facts[p][0]
-            h = " ".join([by[p]["label"], blurb(p), by[p]["type"], gname[kind[p]], " ".join(sts), " ".join(f"step {steps.index(s) + 1:02d}" for s in sts)])
-            return esc(re.sub(r"[`<>]", "", h).lower())
-
-        def counts_of(p):
-            parts = []
-            for k, (_sw, out_w, in_w, _l) in ATLAS_KINDS.items():
-                for words, n in ((out_w, sum(1 for l in links if l[0] == p and l[2] == k)), (in_w, sum(1 for l in links if l[1] == p and l[2] == k))):
-                    if n:
-                        parts.append(f"{words.lower()} {n}")
-            return ", ".join(parts)
-
-        def node(p):
-            n = deg[p]
-            said = f'{by[p]["label"]}, {by[p]["type"]}: ' + (f'{n} link{"s" if n != 1 else ""}: {counts_of(p)}.' if n else "no links.")
-            return (f'<button type="button" class="atn{" ag" if is_agent(p) else ""}" id="n-{sid[p]}" data-id="{sid[p]}" data-f="{fam[p]}" aria-pressed="false" data-find="{hay(p)}" data-say="{esc(said)}">'
-                    f'<span>{esc(name(p))}</span><i aria-hidden="true"></i><span class="vh">, {by[p]["type"]}, {n} link{"s" if n != 1 else ""}</span></button>')
-
-        def card(p):
-            sts, words, runs, _o, _needs = facts[p]
-            where = "".join(chip(s) for s in sts) + (f'<span>{esc(tx(words))}</span>' if words else "")
-            who = "".join(f'<div><div class="skwh">{runner(role)}</div><p>{tx(text)}</p></div>' for role, text in runs)
-            secs = []
-            for k, (_sw, out_w, in_w, _l) in ATLAS_KINDS.items():
-                for way, words_, mine_ in (("out", out_w, [(b, rel, ln, note) for a, b, kk, rel, ln, note in links if a == p and kk == k]),
-                                           ("in", in_w, [(a, rel, ln, note) for a, b, kk, rel, ln, note in links if b == p and kk == k])):
-                    if not mine_:
-                        continue
-                    rows = "".join(f'<li><a class="atgo{" ag" if is_agent(q) else ""}" href="#lk-{sid[q]}" data-go="{sid[q]}">{esc(name(q))}</a><span>{tx(note)}</span>'
-                                   f'<a class="atsrc" href="https://github.com/{repo}/blob/main/{rel}#L{ln}" rel="noopener" target="_blank" title="The line that says so, on GitHub">{esc(rel)}:{ln} &#8599;</a></li>'
-                                   for q, rel, ln, note in mine_)
-                    secs.append(f'<section data-k="{k}" data-way="{way}"><h6>{words_} <i>{len(mine_)}</i></h6><ul>{rows}</ul></section>')
-            lk = (f'<div class="atlk">{"".join(secs)}</div>' if secs else
-                  '<p class="atnone">No link to another skill or agent: no source file has one run it, and it runs none.</p>')
-            return (f'<article class="atc"><div class="atck"><span>{esc(gname[kind[p]])} &middot; {by[p]["type"]}</span>{where}</div>'
-                    f'<h3><a href="{self.href(p, "")}">{esc(name(p))}</a></h3><p class="atb">{tx(cap(blurb(p)))}.</p>'
-                    f'<div class="atwho">{who}</div>{lk}'
-                    f'<div class="atcf"><button type="button" class="atgo" data-map="{sid[p]}">Show on the map</button>'
-                    f'<a href="skills.html#{sid[p]}">How to tell it worked &rarr;</a><a href="{self.href(p, "")}">Full page &rarr;</a></div></article>')
-
-        # ---- the map: a column a phase, in the order of the 11 steps, then the kit. Each column is its steps (a chip a step),
-        # then the skills and agents that work for that phase, under Skills and agents' own zone names.
-        phase_of = {st: f for f, _t, sts in ATLAS_PHASES for st in sts}
-        if sorted(phase_of) != sorted(steps) or sum(len(sts) for _f, _t, sts in ATLAS_PHASES) != len(steps):
-            raise SystemExit("build_site: ATLAS_PHASES does not hold every step of the Order of works once")
-        zone = {c: ss for c, _l, ss in SK_TOOLKIT}
-        mem = [(g, [s for s, *_r in rows_ if s in mine["memory"]]) for g, _l, rows_ in LG_TOOLS]
-        plan_helpers = [p for p in sk["helpers"] if set(facts[p][0]) & set(ATLAS_PHASES[0][2])]
-        audit_helpers = [p for p in sk["helpers"] if not facts[p][0]]   # tied to no step: the two /f-audit sends
-        extra = {"plan": [("Decide", zone["Decide"]), ("Helpers", plan_helpers)],
-                 "inspect": [("Lenses", sk["lenses"])],
-                 "close": [("Helper", [p for p in sk["helpers"] if p not in plan_helpers and p not in audit_helpers])] + [(f"Logbook: {g.lower()}", ps) for g, ps in mem if ps],
-                 "kit": [("Run", zone["Run"]), ("Check", zone["Check"]), ("Audit", zone["Audit"] + audit_helpers)]}
-        fam.update({p: phase_of[home[p][1]] for p in mine["route"]})
-        fam.update({p: f for f, groups_ in extra.items() for _l, ps in groups_ for p in ps})
-        if sorted(fam) != sorted(ids):
-            raise SystemExit(f"build_site: the Skill Atlas map does not place every skill and agent once: {sorted(set(ids) ^ set(fam))}")
-
-        def step_rows(st):
-            k = steps.index(st) + 1
-            here = [p for p in mine["route"] if home[p][1] == st]
-            chip_ = (f'<a class="atp" href="route.html#{slug(st)}" title="Step {k:02d}, {esc(st)}: open it on the Order of works"><span class="vh">Step </span>{k:02d}'
-                     f'<span class="vh">, {esc(st)}</span></a>')
-            if not here:
-                return f'<li>{chip_}<em title="No skill of its own">{esc(st)}<span class="vh">: no skill of its own</span></em></li>'
-            return "".join(f'<li>{chip_ if i == 0 else ""}{node(p)}</li>' for i, p in enumerate(here))
-
-        def column(f, title, sts):
-            out_ = f'<h4>{esc(title)}</h4>'
-            if sts:
-                label = f"Step {steps.index(sts[0]) + 1:02d}" if len(sts) == 1 else f"Steps {steps.index(sts[0]) + 1:02d} to {steps.index(sts[-1]) + 1:02d}"
-                out_ += f'<h5>{label}</h5><ul class="atl1">{"".join(step_rows(s) for s in sts)}</ul>'
-            for label, ps in extra.get(f, []):
-                if ps:
-                    out_ += f'<h5>{esc(label)}</h5><ul class="atl1">{"".join(f"<li>{node(p)}</li>" for p in ps)}</ul>'
-            return f'<div class="atcol f-{f}">{out_}</div>'
-        once = sk["once"]
-        markers = "".join(f'<marker id="atm-{f}" class="f-{f}" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>'
-                          for f, _t, _s in ATLAS_PHASES)
-        lone = [p for p in ids if not deg[p]]
-
-        def route_row(st):
-            k = steps.index(st) + 1
-            here = [p for p in mine["route"] if home[p][1] == st]
-            if not here:
-                fb, mb = SK_NOSKILL[st]
-                return (f'<li class="f-{phase_of[st]}"><b>{k:02d}</b><div><strong>{esc(st)}</strong>'
-                        f'<small><span class="c-fb">{esc(fb)}</span><span class="c-mb">{esc(mb)}</span></small></div></li>')
-            return "".join(f'<li class="f-{phase_of[st]}" data-id="{sid[p]}"><b>{k:02d}</b><div><button type="button" class="atgo" data-go="{sid[p]}">{esc(name(p))}</button>'
-                           f'<small>{tx(cap(blurb(p)))}.</small></div></li>' for p in here)
-        route_panel = ('<div class="atroute"><span>The route, in order</span><h3>From sketch to sign&#8209;off</h3>'
-                       '<p>Pick a step here, or any name on the map, for its links and the source line behind each. '
-                       '<kbd>Tab</kbd> or the arrow keys move, <kbd>Enter</kbd> picks, <kbd>Esc</kbd> lets go.</p>'
-                       f'<ol>{"".join(route_row(s) for s in steps)}</ol></div>')
-        the_map = ('<div class="atgrid"><div class="atmap">'
-                   f'<svg class="atw" aria-hidden="true" focusable="false"><defs>{markers}</defs></svg>'
-                   f'<div class="atcols">{"".join(column(f, t, sts) for f, t, sts in ATLAS_PHASES)}</div></div>'
-                   f'<aside class="atdock" aria-label="The route in order, or the picked name and its links"><div class="atdi">{route_panel}'
-                   '<div class="atpick"><div class="atdh"><span>Links</span><button type="button">Let go <span aria-hidden="true">&times;</span></button></div>'
-                   '<div class="atdb"></div></div></div></aside></div>')
-        links_sw = crew_switch("Links", "show", [("all", f'All <i>{len(links)}</i>')] + [(k, f'{v[0]} <i>{n_kind[k]}</i>') for k, v in ATLAS_KINDS.items()])
-        bar = ('<div class="attb">' + crew_switch("Crew", "crew", [("fb", "Foreman + builder"), ("mb", "Master builder")]) + links_sw
-               + '<button type="button" class="atplay" aria-pressed="false"><span aria-hidden="true">&#9654; </span>Play the route</button></div>'
-               '<ul class="atleg" aria-label="Key">'
-               + "".join(f'<li class="f-{f}"><span class="dot" aria-hidden="true"></span>{esc(t)}</li>' for f, t, _s in ATLAS_PHASES)
-               + '<li class="sep" aria-hidden="true"></li>'
-               + "".join(f'<li title="{esc(cap(v[3]))}"><span class="atln k-{k}" aria-hidden="true"></span>{v[0]}</li>' for k, v in ATLAS_KINDS.items())
-               + '<li class="sep" aria-hidden="true"></li><li><span class="ring" aria-hidden="true"></span>skill</li><li><span class="ring sq" aria-hidden="true"></span>agent</li>'
-               f'<li><span class="rps as">{steps.index("Inspect") + 1:02d}</span>step</li></ul>')
-
-        # ---- the switches and the key
-        show = ('<div class="ropt atshow">' + crew_switch("Links", "show", [("all", f'All <i>{len(links)}</i>')] + [(k, f'{v[0]} <i>{n_kind[k]}</i>') for k, v in ATLAS_KINDS.items()])
-                + f'<p class="s-all">{len(links)} links between {len(ids) - len(lone)} of the {len(ids)}. Each one is a line in a skill&rsquo;s or agent&rsquo;s own file, or in <code>METHOD.md</code>.</p>'
-                + "".join(f'<p class="s-{k}">{n_kind[k]} links where {v[3]}.</p>' for k, v in ATLAS_KINDS.items()) + '</div>')
-        key = ('<div class="rvkey"><b>Key</b><ul>'
-               + "".join(f'<li><span class="atln k-{k}" aria-hidden="true"></span><b>{v[0]}</b>{v[3]}</li>' for k, v in ATLAS_KINDS.items())
-               + '<li><span class="atsw">/f-shift</span>a skill</li><li><span class="atsw ag">lens-code</span>an agent</li>'
-               f'<li><span class="rps as">{steps.index("Inspect") + 1:02d}</span>its step on the Order of works</li></ul></div>')
-        sets = f'<div class="rset">{sk["crew_opt"]}{show}</div>{key}'
-
-        def lzone(k, title):
-            return (f'<div class="rvz atlz"><div class="rvh"><b>{esc(title)}</b><h4>{len(mine[k])} {"agents" if k == "agents" else "skills"}, a card each</h4></div>'
-                    f'<ul class="atlist">{"".join(f"<li id=lk-{sid[p]} data-id={sid[p]}>{card(p)}</li>" for p in mine[k])}</ul></div>')
-        the_list = "".join(lzone(k, t) for k, t, _s in sk["groups"]) + '<p class="atlnone" hidden><b>Nothing matches.</b> Try another word, or look on <a href="skills.html">Skills and agents</a>.</p>'
-        data = json.dumps([[sid[a], sid[b], k] for a, b, k, *_r in links], separators=(",", ":"))
-        KIND_ICONS.setdefault("atlas", '<path d="M5 6h4M15 6h4M9 6c4 0 2 12 6 12M9 18h-4M15 18h4" fill="none" stroke="#101316" stroke-width="1.8"/>'
-                              '<rect x="2.5" y="3.5" width="5" height="5" fill="#FBB401" stroke="#101316" stroke-width="1.6"/><rect x="16.5" y="15.5" width="5" height="5" fill="#F4F4EF" stroke="#101316" stroke-width="1.6"/>')
-        KIND_ICONS.setdefault("atlist", '<path d="M9 6h12M9 12h12M9 18h12" stroke="#101316" stroke-width="2.2"/><rect x="3" y="4" width="4" height="4" fill="#FBB401" stroke="#101316" stroke-width="1.4"/>'
-                              '<rect x="3" y="10" width="4" height="4" fill="#F4F4EF" stroke="#101316" stroke-width="1.4"/><rect x="3" y="16" width="4" height="4" fill="#F4F4EF" stroke="#101316" stroke-width="1.4"/>')
-
-        def tabb(k, role, title, sub_, first=False):
-            return (f'<button type="button" class="tab b" role="tab" id="g-{k}" data-rtab="{role}" aria-selected="{"true" if first else "false"}">'
-                    f'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">{KIND_ICONS["atlas" if k == "map" else "atlist"]}</svg><span><b>{title}</b><span>{sub_}</span></span></button>')
-        lede = "Every skill and agent on one map, and every link between two of them: who runs whom, whose tool is used, and what is handed on."
-        body = (f'<main id="roles" class="lgk skx atl" data-desk data-crew="fb" data-show="all"><div class="wrap"><header class="rhead2"><span class="eyebrow">Sheet {sheet_no("atlas.html")} · '
-                f'{n_skill} skills · {n_agent} agents · {len(links)} links</span><h1>Skill Atlas</h1>'
-                f'<p class="lede">{esc(lede)}</p>'
-                '<label class="find" for="findbox"><span>Find</span><input type="search" id="findbox" placeholder="Try: f-signoff, lens, board, step 07" autocomplete="off" spellcheck="false" aria-describedby="findn">'
-                '<output id="findn" for="findbox" aria-live="polite"></output><kbd aria-hidden="true">/</kbd></label></header>'
-                '<div class="tabs" role="tablist" aria-label="Skill Atlas">'
-                + tabb("map", "overview", "The map", f"All {len(ids)}, with every link", True)
-                + tabb("list", "list", "The list", f"The same {len(links)} links, in words") + '</div>'
-                '<div class="desk"><p class="vh atsay" role="status" aria-live="polite"></p>'
-                f'<div class="pane full" data-role="overview" role="tabpanel" aria-label="The map"><div class="reader"><section class="spage ovw rv rpv" id="at-map">{bar}{the_map}'
-                f'<p class="rvnote">{len(links)} links between {len(ids) - len(lone)} of the {len(ids)}, each one a line in a skill&rsquo;s or agent&rsquo;s own file or in <code>METHOD.md</code>. '
-                + (nw(len(lone)) + ' have none: ' + ", ".join(esc(name(p)) for p in lone) + '. ' if lone else "")
-                + 'What each one does and how to tell it worked: <a href="skills.html">Skills and agents &rarr;</a></p></section></div></div>'
-                f'<div class="pane full" data-role="list" role="tabpanel" aria-label="The list" hidden><div class="reader"><section class="spage ovw rv rpv" id="at-list">{sets}{the_list}'
-                '<p class="rvnote">Every step in full: <a href="route.html">Order of works &rarr;</a></p></section></div></div>'
-                '</div></div>'
-                f'<script type="application/json" id="atdata">{data}</script></main>' + self.foot() + ROLES_JS + CREWS_JS + ATLAS_SHEET_JS)
-        return self.page("Skill Atlas · Topping Out", "Every Topping Out skill and agent as a map, with the links between them.",
-                         ROLES_CSS + SKILLS_DESK_CSS + OVERVIEW_CSS + ROUTE_CSS + CREWS_CSS + REPO_SHEET_CSS + LOGBOOK_SHEET_CSS + SK_SHEET_CSS + ATLAS_SHEET_CSS,
-                         "atlas.html", body, subs=[("#g-map", "The map"), ("#g-list", "The list")])
 
     # ---------- a skill or agent page, and its Markdown twin ----------
 
@@ -12419,19 +9838,6 @@ class Site:
         return page, "\n".join(md)
 
 
-def stale_previews() -> list:
-    """Sheets whose page changed since its preview was taken (previews.mjs records each page's hash in sources.json)."""
-    man = OUT / "assets" / "see" / "sources.json"
-    seen = json.loads(man.read_text(encoding="utf-8")) if man.exists() else {}
-    out = []
-    for _h, name, _w, _f, prev, src in FRONT["see"]:
-        page = OUT / src
-        now = hashlib.sha1(page.read_bytes()).hexdigest() if page.exists() else ""
-        if not (OUT / "assets" / "see" / f"{prev}-light.webp").exists() or seen.get(src) != now:
-            out.append(name)
-    return out
-
-
 # Search terms the owner chose on purpose (2026-11-02). Each must stay in every place listed, so a
 # wording pass cannot quietly drop one. To change this list, ask the owner first (DESIGN.md, Writing).
 LOCKED_TERMS = {
@@ -12441,9 +9847,9 @@ LOCKED_TERMS = {
 }
 
 
-def check_locked_terms() -> None:
-    """Stop the build before it touches docs/ if a locked search term went missing."""
-    places = {"README lead": readme_lead(), "front description": FRONT["description"], "board kicker": FRONT["board_kicker"]}
+def check_locked_terms(description: str) -> None:
+    """Stop the build before it touches docs/ if a locked search term went missing. `description`: the front page's."""
+    places = {"README lead": readme_lead(), "front description": description, "board kicker": FRONT["board_kicker"]}
     missing = [f"'{term}' in the {place}" for term, where in LOCKED_TERMS.items() for place in where
                if term.lower() not in places[place].lower()]
     if missing:
@@ -12451,95 +9857,34 @@ def check_locked_terms() -> None:
                          + ". These were chosen on purpose; ask the owner before changing LOCKED_TERMS.")
 
 
-def main() -> int:
-    check_locked_terms()
-    site = Site()
-    # the build owns everything in docs/ but docs/content/ and docs/assets/ (the preview images): clear the rest, then write it all again
-    OUT.mkdir(exist_ok=True)
-    for child in OUT.iterdir():
-        if child.name not in ("content", "assets"):
-            shutil.rmtree(child) if child.is_dir() else child.unlink()
-    for d in ("skills", "agents", "raw"):
-        (OUT / d).mkdir()
-    (OUT / ".nojekyll").write_text("", encoding="utf-8")
-    (OUT / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8", newline="\n")
-    # search engine ownership files at the site root, kept forever; not pages, so never in sitemap.xml or llms.txt
-    for name, text in SITE_KEYS.items():
-        (OUT / name).write_text(text, encoding="utf-8", newline="\n")
-
-    written = []
-    pages = {}
-
-    def write(rel: str, text: str) -> None:
-        if rel.endswith(".html"):
-            m = re.search(r'<title>(.*?)</title><meta name="description" content="(.*?)">' + SHARE_MARK, text)
-            if not m:
-                raise SystemExit(f"build_site: {rel} has no title and description to share")
-            pages[rel] = (html.unescape(m.group(1)), html.unescape(m.group(2)))
-            text = text.replace(SHARE_MARK, share_tags(rel, *pages[rel]) + (site_json_ld() if rel == "index.html" else ""), 1)
-        (OUT / rel).write_text(text, encoding="utf-8", newline="\n")
-        written.append(OUT / rel)
-
+def write_raw(out: Path, frames: dict, description: str) -> None:
+    """raw/: the pages other scripts build, each opened in a frame or on its own. `frames`: the site page each one shares as."""
+    (out / "raw").mkdir(parents=True, exist_ok=True)
     for raw, src in RAW.values():
         if src == RAW["atlas"][1]:
-            (OUT / raw).write_text(atlas_site_copy((ROOT / src).read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+            (out / raw).write_text(atlas_site_copy((ROOT / src).read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
         else:
-            shutil.copyfile(ROOT / src, OUT / raw)
+            shutil.copyfile(ROOT / src, out / raw)
         # every generated page opens dark first too, also when opened on its own (D23), and in standards mode, not quirks
-        text = (OUT / raw).read_text(encoding="utf-8").replace(OLD_THEME_HEAD, "")
-        frame = RAW_SHARE[raw]
+        text = (out / raw).read_text(encoding="utf-8").replace(OLD_THEME_HEAD, "")
         m = re.search(r"<title>(.*?)</title>", text)
-        text = (share_tags(frame, html.unescape(m.group(1)) + " · Topping Out", FRONT["description"]) if m else "") + text
+        text = (share_tags(frames[raw], html.unescape(m.group(1)) + " · Topping Out", description) if m else "") + text
         # a phone gets the page's own narrow layout, not a 980px desktop render
         head = THEME_HEAD + ("" if 'name="viewport"' in text else '<meta name="viewport" content="width=device-width,initial-scale=1">')
+        # in a frame the page around it has the light switch, and this one follows
+        head += '<script>if(self!==top)document.documentElement.classList.add("framed")</script><style>.framed [data-theme-toggle]{display:none!important}</style>'
         if raw in (RAW["board"][0], RAW["commission"][0]):
             head = '<meta charset="utf-8">' + head   # first in the page, so a server that names no encoding can't garble the board
         if not text.lstrip().lower().startswith("<!doctype"):
             text = "<!doctype html>" + head + text
         else:
             text = text.replace(">", ">" + head, 1)
-        (OUT / raw).write_text(text, encoding="utf-8", newline="\n")
-        written.append(OUT / raw)
-    write("index.html", site.front())
-    write("plain.html", plain_page())
-    listing, listing_md = site.listing()
-    write("skills.html", listing)
-    write("skills.md", listing_md)
-    write("route.html", site.order())
-    write("atlas.html", site.atlas())
-    write("board.html", site.board())
-    write("start.html", site.start())
-    write("playbooks.html", site.playbooks())
-    write("repo.html", site.repo())
-    write("logbook.html", site.logbook())
-    write("requirements.html", site.requirements())
-    write("cloud.html", site.cloud())
-    write("burst.html", site.burst())
-    write("rehearsal.html", site.rehearsal())
-    write("superintendent.html", site.superintendent())
-    write("about.html", site.about())
-    for pid in sorted(site.built):
-        page, md = site.skill(pid)
-        write(f"{page_path(pid)}.html", page)
-        write(f"{page_path(pid)}.md", md)
-    for rel, text in find_files(pages).items():
-        write(rel, text)
+        (out / raw).write_text(text, encoding="utf-8", newline="\n")
 
-    missing = sorted(set(site.by) - site.built)
-    print(f"wrote {OUT.relative_to(ROOT).as_posix()}/: {len(SHEETS)} sheets, {len(site.built)} skill and agent pages with their Markdown twins, {len(RAW)} generated pages in raw/")
-    if missing:
-        print(f"no content file yet (these link to the Atlas): {', '.join(missing)}")
-    if not INSTALL["confirmed"]:
-        print("WARN install commands on the front page are not confirmed yet (requests file, entry 4): do not launch until they work")
-    stale = stale_previews()
-    if stale:
-        print(f"WARN previews taken before their pages last changed (run: node scripts/previews.mjs, then build again): {', '.join(stale)}")
-    # DESIGN.md: no em dashes anywhere. The build never rewrites source text; it names each file still carrying one.
-    for path in written:
-        count = path.read_text(encoding="utf-8").count(chr(0x2014))
-        if count:
-            print(f"WARN em dash x{count} in {path.relative_to(ROOT).as_posix()}: fix at its source, then log it in the requests file")
-    return 0
+
+def main() -> int:
+    print("The site is built by scripts/build_docs.py: --out <a new folder> for a preview, --live for docs/. It takes its drawings from here.")
+    return 1
 
 
 if __name__ == "__main__":

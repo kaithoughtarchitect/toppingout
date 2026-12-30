@@ -2,22 +2,13 @@
 
 Ask AI agents that can read the code to help settle a design choice.
 
-Command: `/agent-council`
-
-Stage: Plan · Settling a fork
-Source: `skills/agent-council/SKILL.md`
-
-## On site
+## What it does
 
 Before a job, optional: f-survey can ask it about a choice only the code can answer, if you allow the code to be shared. A heavier version of model-council: the agents run on your AI subscriptions and can read the repo.
 
-## When to use it
+## When to reach for it
 
-When a design choice depends on what's in the code and you've agreed to let agents read it.
-
-## Not for
-
-A decision a written brief can carry without repo access, that is the cheaper model-council.
+When a design choice depends on what's in the code and you've agreed to let agents read it. Not for: A decision a written brief can carry without repo access, that is the cheaper model-council.
 
 ## It's working if
 
@@ -51,6 +42,6 @@ The smallest that fits the cost of being wrong. Focused for bounded choices that
 
 Yes. Name them in chat and they become `--seat`, `--prefer-seat` or `--exclude-seat` flags, or open the picker to browse. The picker only chooses who sits; approving the disclosure stays a separate step.
 
-## Connections
+## Where it fits
 
 - Used by: f-survey

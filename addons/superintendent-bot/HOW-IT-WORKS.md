@@ -33,14 +33,14 @@ A commission normally starts with a line the owner pastes, which is both the gra
 
 | Step | By |
 |---|---|
-| `ready.mjs <commission>` says whether the charter can be granted as it stands: committed, with its goals and budgets, and no other commission open. It prints what the owner has to see | the bot runs it |
+| `ready.mjs <commission>` says whether the charter can be granted as it stands: committed, with its goals and budgets, and no other commission open. It prints what the owner has to see, and notes which plan that was | the bot runs it |
 | The plan in plain words, ending with `Say "go" to start.` | the bot |
-| The charter's commit is noted as that message ends, since the message is what the owner reads | a hook |
+| As that message ends, the plan is compared with the one that was printed: the charter's commit, the goals, the money, who merges. Any difference, and the bot has to show it again | a hook |
 | `go` | the owner |
 | The grant line is written out, with that commit, and handed to Topping Out's own hook, which binds the chat. The words log keeps the line, that a hook wrote it and why, and what the owner did type | a hook |
 
-- **It is a grant of what they were shown.** The commit is compared again at the go. A charter that changed in between starts nothing, and is shown first.
-- **It answers what they read last.** When the last message asked for the go, any yes will do. When it asked nothing, or the go and something else, only a plain `go`, `start` or `begin`. When it asked only something else, neither. "Yes, but ..." is another answer.
+- **It is a grant of what they were shown.** The same comparison is made again at the go. A charter that changed in between starts nothing, nor does a goal or a limit changed in the record alone: the new plan is shown first.
+- **It answers what they read last.** When the last message asked for the go, any yes will do. When it asked nothing, or the go and something else, before or after it, only a plain `go`, `start` or `begin`. When it asked only something else, or can't be read, neither. "Yes, but ..." is another answer.
 - **It has to be typed, in that chat.** A voice message, a wake, another agent's message or a helper's order is no go.
 - **The same `go`** starts a commission, accepts a changed charter, and brings one that runs in another session into this chat. A change is written down at once, in the owner's words. Only going on with the work waits.
 - **After a switch of program, or a cleared chat,** no `go` is needed: the grant was given in this chat, so the owner's next typed message there carries it over. Only when Orca's own ids say that it is the same chat; else it takes a `go`.
@@ -66,7 +66,7 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 
 - **It gives up after three wakes that moved nothing,** 10, 30 and 90 minutes apart. Then it records a stop with the reason and tells the owner.
 - **A fault is never "nothing to do".** A file it can't read is a fault, and after three in a row the owner is told that nothing is waking the bot.
-- **Telling the owner** is an Orca item under "Needs you", once for each thing, marked done when it is over. What the bot has asked in its chat gets one at the first look after 10 minutes without an answer, what the timer finds out by itself at once. They answer in the chat: an answer on the item isn't their typed word.
+- **Telling the owner** is an Orca item under "Needs you", once for each thing, marked done when it is over. What the bot has asked in its chat gets one at the first look after 10 minutes without an answer, what the timer finds out by itself at once. All of this begins with the first go: while a board is still being planned, no timer looks and no item is made, so a question waits in the chat only. They answer in the chat: an answer on the item isn't their typed word.
 
 ## 4. The guard
 
@@ -116,15 +116,22 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 - GPT and Gemini each taking a commission over from Claude, with the owner's next message;
 - a force push, a push by a helper and an edit of `SOUL.md`, each refused.
 
+**From a wish, with no board,** 30 December 2026, in two throwaway bookshops. Helper agents played the bot from its `SOUL.md`, without Orca and without its hooks, up to `Say "go" to start.`:
+
+- "Take the bookshop to launch. A customer can find a book, pay for it and get a refund": two answers and about eight minutes of its time later there were a plan, a board of three jobs and a charter. The plan check, by models from two other companies, took about two minutes of that and found three serious gaps, among them a refund that could be paid twice and a list of orders without a password. It rewrote the plan to close them.
+- "Typing cafe should find a book called Café": a board of one job, its ticket and a charter.
+- What it showed: nothing sends the bot on before the go, so its instructions now tell it to carry on by itself. And "no extra money" couldn't be recorded, because `commission.py` took no budget of 0. It does now.
+
 **The guard on past commands:** about 71,000 different ones from past work with Claude Code and Codex, with a grant assumed. It let through the merges and pushes a grant covers, and refused five others by mistake.
 
-**The tests:** about 850, against Topping Out's real hook and tool and real git repositories, on Windows and on Linux (Debian, Node 22). The rules were also broken on purpose, one spot at a time, to see that a test notices.
+**The tests:** about 850, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
 
 **Not tried:**
 
 1. A switch to GPT inside Orca.
-2. A master builder's job.
-3. macOS, and a live run on Linux.
+2. The way from a wish to a board inside Orca, with the bot's hooks (above).
+3. A master builder's job.
+4. A live run on Linux or macOS: only its tests have run there.
 
 **Orca updates itself.** The texts by which a machine's message is told from the owner's were checked against Orca 1.4.326. One it words differently one day would be taken for the owner's.
 

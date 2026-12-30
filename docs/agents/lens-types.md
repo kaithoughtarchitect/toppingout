@@ -2,16 +2,13 @@
 
 Check that the data types can't hold invalid values.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-types.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect. 
 
-Used as a reviewer inside f-inspect.
+## When to reach for it
 
-## When to use it
-
-When the changes touch data types, schemas or rules about valid values.
+When the changes touch data types, schemas or rules about valid values. 
 
 ## It's working if
 
@@ -40,6 +37,6 @@ Whether a type's shape forbids the states the business forbids, and whether outs
 
 No. Its examples are TypeScript, and it is told to translate each check to the type system and validation library of the language in front of it.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

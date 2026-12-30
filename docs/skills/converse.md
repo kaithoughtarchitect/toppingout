@@ -2,27 +2,13 @@
 
 Speak a short summary of every reply until you turn it off.
 
-Command: `/converse`
-
-Stage: Kit · Voice
-Source: `skills/converse/SKILL.md`
-
-## On site
+## What it does
 
 Any time: like speak, but it keeps going for every reply until you stop it. Uses the same voice setup as speak.
 
-## Say it
+## When to reach for it
 
-- "start converse mode"
-- "converse on"
-- "stop converse"
-- "converse off"
-- "stop auto speak"
-- "stop speaking every reply"
-
-## When to use it
-
-When you want every reply read aloud for a stretch of work.
+When you want every reply read aloud for a stretch of work. 
 
 ## It's working if
 
@@ -32,17 +18,6 @@ When you want every reply read aloud for a stretch of work.
 - `/converse status` reports on or off in one line, without changing the mode or speaking.
 - Turns that only run tools, with no message for you, are not spoken.
 - After two failed speech attempts in a row it notes it once and carries on in text.
-
-## How to call it
-
-The four forms it takes, shown exactly as the skill lists them.
-
-```
-/converse              # turn ON (default)
-/converse on           # turn ON
-/converse off          # turn OFF
-/converse status       # report whether mode is on
-```
 
 ## Common questions
 
@@ -66,6 +41,6 @@ The same setup as `/speak`: `scripts/speak.ts`, `npx tsx` and the voice settings
 
 Yes. `/speak` runs as a one-off, and converse carries on speaking later replies.
 
-## Connections
+## Where it fits
 
 - Uses: speak

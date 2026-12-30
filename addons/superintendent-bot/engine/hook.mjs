@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { approval, grantable, homeOf, guardFacts, loadConfig, log, nowIso, openRecord, otherChat, pathsOf, readJson, readLines, readRecord, readState, sameChat, sameCommit, tidyState, turnNow, unitMark, writeState } from './crew.mjs'
-import { aside, behindLine, classify, isGo, standing } from './message.mjs'
+import { aside, classify, hasLine, isGo, standing } from './message.mjs'
 import { judge } from './guard.mjs'
 import { TOOLS, callsOf, context, grantLine, onwardAnswer, read, textOf, verdict } from './tools.mjs'
 import { LIMITS } from './wake.mjs'
@@ -56,6 +56,13 @@ function earlier(cfg, active, chat) {
 const readyFor = (slug) => `\`node "${join(home, 'engine', 'ready.mjs').replace(/\\/g, '/')}" ${slug}\``
 const askAgain = (slug) => `Run ${readyFor(slug)} and ask for the owner's go (SOUL.md, "Starting").`
 
+// why a go of the owner's, or a yes, started nothing, by what their last message from the Superintendent asked
+const UNCLEAR = {
+  question: 'The owner\'s go answers your last message, and that asked them something else',
+  none: 'The owner\'s yes may answer something else in your last message, and only a plain go is clear',
+  unread: 'The owner said go, and your last message can\'t be read here, so nobody can say what it answers'
+}
+
 /**
  * What a message of the owner's does to the commission: { words, note }. `words` is what Topping Out's hook is given, and
  * `note` what the Superintendent is told once that has bound this session. It takes something they typed, one of three:
@@ -75,12 +82,12 @@ function meaning(cfg, { session, words, typed, ask, before, mine, chat }) {
   if (go && meant) {
     writeState(home, session, { ask: null })
     const g = grantable(cfg, ask.slug)
-    if (g.ok && sameCommit(g.commit, ask.commit)) {
+    if (g.ok && g.mark === ask.mark) {
       const more = ask.more ? ' They said more since they were shown the plan. If any of it changes the plan, or this go answers something else, don\'t start: record that with `wait stop`, and ask them.' : ''
       const next = g.recorded ? 'Your first reply is the recovery report.' : `Record it first (\`${cfg.python || 'python'} .claude/skills/f-commission/commission.py foreman/commissions/${g.slug}/COMMISSION.json grant\`), then ${g.again ? 'go on with the work' : 'run the playbook\'s first hour'}.`
       return { words: written(g, 'the owner was shown this charter and asked for their go'), note: `[crew] The owner's go is the grant: this chat runs the commission ${g.slug} now, on ${g.charter} @ ${g.commit}.${more} ${next}` }
     }
-    say(`[crew] The owner said go, and nothing was granted: ${g.ok ? `the charter was at ${ask.commit} when you asked, and is at ${g.commit} now.` : g.why} Tell them, and put that right. ${askAgain(ask.slug)}`)
+    say(`[crew] The owner said go, and nothing was granted: ${!g.ok ? g.why : sameCommit(g.commit, ask.commit) ? 'the goals, the money or who merges have changed in the record since you asked.' : `the charter was at ${ask.commit} when you asked, and is at ${g.commit} now.`} Tell them, and put that right. ${askAgain(ask.slug)}`)
     return { words }
   }
   const from = mine ? null : earlier(cfg, before, chat)
@@ -89,7 +96,7 @@ function meaning(cfg, { session, words, typed, ask, before, mine, chat }) {
     return { words: written(from, `the owner ${did}, and the grant they gave goes on in it`), note: `[crew] The commission ${from.slug} goes on here with this message: the owner ${did}, and the grant stays as it was. What you were handed of the chat before is a lead, not memory. Your first reply is the recovery report.` }
   }
   // left to itself the model answers, and forgets to ask again
-  if (ask) say(`[crew] ${go && ask.last === 'question' ? `The owner's go answers your last message, and that asked them something else, so the commission ${ask.slug} has not started.` : `The owner has not said go, so the commission ${ask.slug} has not started.`} Answer them. If what they say changes the plan, change the charter first, and show them the plan again: run ${readyFor(ask.slug)}. If not, the plan they were shown still stands, so end your message with its line: ${ask.line}`)
+  if (ask) say(`[crew] ${(go && UNCLEAR[ask.last]) || 'The owner has not said go'}, so the commission ${ask.slug} has not started. Answer them. If what they say changes the plan, change the charter first, and show them the plan again: run ${readyFor(ask.slug)}. If not, the plan they were shown still stands, so end your message with its line: ${ask.line}`)
   else if (from) say(`[crew] The commission ${from.slug} is still bound to the session that answered in this chat before you${from.tool === tool ? '' : `, on ${TOOLS[from.tool]?.name ?? from.tool}`}, so no grant covers anything here yet. Do no work on it, whatever the chat before this says. ${from.amended ? 'Its charter was changed since the owner\'s last grant, so say what changed. ' : ''}${from.same && !from.amended ? 'Ask the owner to type any message here: with that it goes on in this chat.' : askAgain(from.slug)}`)
   else if (go && !mine) say('[crew] This go started nothing: the owner had not just been shown a charter and asked for it. If you need it, show them the plan and ask again (SOUL.md, "Starting"). If it answers something else, go on.')
   return { words }
@@ -158,17 +165,20 @@ const lastSaid = (i) => (tool === 'agy' ? readLines(i.transcript_path).filter((l
 
 /**
  * A turn is ending: the plan the owner's next words answer, as { ask }, and what is wrong with this message when their go
- * to it would start nothing. This message is what they read, so a plan it asks for is taken as the charter is now, and not
- * as it was when the guard saw ready.mjs: the same command may have changed it first. One it doesn't ask for again stays
- * as they were shown it.
+ * to it would start nothing. A plan it asks for has to be the one ready.mjs printed last, word for word as it would print
+ * it now: the goals and the money stand in the record, and can change without the charter. One it doesn't ask for again
+ * stays as they were shown it.
  */
 function asking(was, said) {
-  const noted = was?.ask, asks = behindLine(said) !== undefined
+  const noted = was?.ask, asks = hasLine(said)
   if (!noted) return { ask: null, wrong: asks && 'asks for that, and it would start nothing: the check didn\'t run' }
-  const g = grantable(loadConfig(home), noted.slug), same = g.ok && sameCommit(g.commit, noted.commit), ask = standing(noted, said), { slug } = noted
-  if (!ask) return { ask, slug, wrong: g.ok && 'doesn\'t ask for that' }
-  if (noted.last && !asks) return { ask, slug, wrong: !same && 'doesn\'t tell them that the charter was changed since they were shown it' }
-  return g.ok ? { ask: { ...ask, commit: g.commit, line: g.line } } : { ask: null, slug, wrong: `asks for that, and it would start nothing. ${g.why} Put that right`, fix: true }
+  const g = grantable(loadConfig(home), noted.slug), ask = standing(noted, said), { slug } = noted
+  if (!ask) return { ask, slug, wrong: g.ok && (said === undefined ? 'can\'t be read here, so their go to it would start nothing' : 'doesn\'t ask for that') }
+  if (noted.last && !asks) return { ask, slug, wrong: !(g.ok && g.mark === noted.mark) && 'doesn\'t tell them that the plan was changed since they were shown it' }
+  if (!g.ok) return { ask: null, slug, wrong: `asks for that, and it would start nothing. ${g.why} Put that right`, fix: true }
+  const printed = readJson(join(home, 'shown.json'))
+  if (printed?.slug !== slug || printed.mark !== g.mark) return { ask: null, slug, wrong: 'asks for that, and it would start nothing: something in the plan was changed after the check printed it' }
+  return { ask: { ...ask, commit: g.commit, mark: g.mark, line: g.line } }
 }
 /** What sends a turn on that leaves the owner with nothing their go would count for, once for each message of theirs: what
  *  is wrong with a plan (above), a line to paste, or a changed charter they weren't asked about. Else null. */

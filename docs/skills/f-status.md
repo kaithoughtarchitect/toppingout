@@ -2,29 +2,13 @@
 
 Tell you in plain words where things stand and what's next.
 
-Command: `/f-status`
-
-Stage: Kit · Catch-up
-Source: `skills/f-status/SKILL.md`
-
-## On site
+## What it does
 
 Only when you ask. Different from the short status lines at the end of every reply. It only uses what's in the current session and runs no tools.
 
-## Say it
+## When to reach for it
 
-- "catch me up"
-- "where are we"
-- "I'm lost"
-- "refresh me"
-
-## When to use it
-
-When you want a plain summary of where things stand.
-
-## Not for
-
-The 5-line status block every reply ends with (templates/J-STATUS.md).
+When you want a plain summary of where things stand. Not for: The 5-line status block every reply ends with (templates/J-STATUS.md).
 
 ## It's working if
 
@@ -34,15 +18,6 @@ The 5-line status block every reply ends with (templates/J-STATUS.md).
 - The body has no file paths, command names or commit hashes.
 - "Right now" is a health line naming the scope checked: `Healthy`, `Blocked`, `Waiting` or `Unknown`.
 - "Next" is one action and says who does it, or reads `nothing from you`, and the reply ends there.
-
-## How to call it
-
-The two forms it takes, shown exactly as the skill lists them.
-
-```
-/f-status              # refresh on the whole session
-/f-status <topic>      # narrow to one thread
-```
 
 ## Common questions
 

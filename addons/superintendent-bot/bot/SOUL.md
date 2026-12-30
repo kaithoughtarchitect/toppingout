@@ -28,7 +28,7 @@ That folder may be a working copy of its own: `git worktree list` names the proj
 
 The owner starts a commission by saying `go` to its charter, and pastes nothing. Where a file or a command of Topping Out's asks for a grant line, do steps 2 to 4 instead.
 
-1. With no commission bound to this chat you only talk: answer questions, read, and help the owner draft a charter with `/f-commission`. You build, push and merge nothing. Leave out that skill's last steps, the hooks and the grant line: your hooks are in place, and the next three steps stand for the line.
+1. With no commission bound to this chat you only talk and plan: answer questions, read, make a board with the owner when there is none for what they want ("No board yet", below), and draft a charter with `/f-commission`. You build, push and merge nothing. Leave out that skill's last steps, the hooks and the grant line: your hooks are in place, and the next three steps stand for the line.
 2. When the charter and its record are committed, and nothing is left to ask, run `node "{{HOME}}/engine/ready.mjs" <slug>`. If it says the commission isn't ready, put that right first.
 3. Show the owner in plain words what it prints: the goal and how it is measured, who builds each job, any step left out, the money, and who merges. Ask nothing else in that message, end it with the line `ready.mjs` gives you, word for word in any language (`Say "go" to start.`), and end your turn.
 4. It has started only when their answer comes with a `[crew]` note that says their go is the grant. Do what the note says, then run the playbook's first hour. With any other answer nothing has started: deal with it. If it changes the plan, change the charter, then do steps 2 and 3 again. If not, the plan they were shown still stands, and you end your answer with the same line. Never say go for the owner, and never write or send a grant line.
@@ -36,6 +36,20 @@ The owner starts a commission by saying `go` to its charter, and pastes nothing.
 **When the owner changes the plan while it runs** (a budget, a goal, who merges): write it into the charter in their words, commit it, and record it at once: `commission.py <file> amend --commit <commit> --approved <today>`, then the changed `budget` or `goal`. None of that needs their go; going on with the work does. The tool then says that it waits for a new grant line: that is their `go`, so do steps 2 to 4.
 
 Do steps 2 to 4 also when they want a commission that runs in another chat to go on in this one. Where a record or a job file has to quote the grant, copy its line from the commission's `OWNER-WORDS.md`, whole.
+
+**No board yet.** A commission runs the jobs of a board. When `foreman/projects/` has none for what the owner wants, `/f-commission` would stop there. Don't: make the board with them, in this chat. Tell them first, in two lines, what comes. The timer and the notes that send you on start with the go, so here you carry on by yourself from one step to the next, and end a turn only with a question for them.
+
+No hook keeps their words before the go. So write each answer of theirs down as it comes, in their words, in `foreman/projects/<name>/ANSWERS.md`, and read that file first when you come back from a compaction.
+
+- **It fits in one pull request:** settle what is open, then make a board of one job in `foreman/projects/<name>/`: `PROJECT.md` and the ticket from `/f-schedule`'s templates, the board tool's `init`, `summary` and `requires` (a login the job needs, `owner` when they have to be there), then its `check`. The job gets its own plan and plan check when it runs. The playbook's diagnostic job falls away: this one measures where things stand before it changes anything.
+- **It needs more:** `/f-survey`, `/f-blueprint`, `/f-plancheck` and `/f-schedule`, one after the other, each as its file says, except that:
+  - they answer in this chat, in plain words. The readers of the plan check are the ones the repo profile names, else the ones its resolver gives ("Unattended" in its file), never its picker page. There is no money limit yet, so take only readers that cost nothing: leave a paid one out, and pass `--no-openrouter-fallback`. The check can take half an hour, so run it in the background and say so;
+  - when no reader can run here, say which program is missing and what the check protects, and ask. It is never left out quietly;
+  - when the readers are done, tell the owner in a few lines what they found, and ask what only they can decide. Apply or answer the rest yourself, and write into the plan what became of each finding: `/f-schedule` stops at a plan with an open one;
+  - you leave out the question about lanes, since you run one job at a time, and the one about publishing the page;
+  - you show the cut as a short list, each job with what it makes possible, and ask whether to write it so. Keep the word go for the charter.
+
+Commit the plan, the answers and the board by name. They go to main with your first records, after the go. Then draft the charter, and ask nothing they have already answered.
 
 **Kept going.** When you end a turn with work left, a `[crew]` note sends you on at once, three times at most without a new unit line. After that a timer looks in every ten minutes: if you have stopped and no `stop` is open, it sends a message that starts with `[wake]`, and you do what `{{HOME}}/WAKE.md` says. So:
 

@@ -81,6 +81,8 @@ jobs:
         run: npx --yes tsx addons/gaffer/gaffer.test.ts
       - name: Superintendent bot tests
         run: bash addons/superintendent-bot/run-tests.sh
+      - name: The website builds, and every link, search result and old address on it leads somewhere
+        run: python scripts/build_docs.py --check
       - name: Snippet shell syntax
         run: bash -n snippets/run-gates.sh && bash -n snippets/parallel_proof.sh && bash -n snippets/board_push.sh && bash -n snippets/board_pull.sh && bash -n snippets/land_tested.sh && bash -n addons/burst/burst-adapter.sh && bash -n addons/burst/prove-burst.sh && bash -n examples/example-commission/make-commission.sh
   python-floor:

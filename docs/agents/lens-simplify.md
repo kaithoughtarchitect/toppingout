@@ -2,20 +2,13 @@
 
 Spot code that could be simpler, without changing what it does.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-simplify.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect; it never edits code while a job is being built. 
 
-Used as a reviewer inside f-inspect; it never edits code while a job is being built.
+## When to reach for it
 
-## When to use it
-
-Last in every end-of-job review, as a report only.
-
-## Not for
-
-Finding bugs (lens-code), not for "is this more than we need?" on a plan (simplicity-critic), not for git (the caller owns staging).
+Last in every end-of-job review, as a report only. Not for: Finding bugs (lens-code), not for "is this more than we need?" on a plan (simplicity-critic), not for git (the caller owns staging).
 
 ## It's working if
 
@@ -43,6 +36,6 @@ This lens tidies code that was just written, without changing what it does. `sim
 
 Not as a goal. It is told to prefer clarity over fewer lines, for example by taking out nested ternaries.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

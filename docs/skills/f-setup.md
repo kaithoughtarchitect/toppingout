@@ -2,26 +2,13 @@
 
 Install the method into a repo or upgrade it, write the repo profile, and prove the install.
 
-Command: `/f-setup`
-
-Stage: Kit · Setting up
-Source: `skills/f-setup/SKILL.md`
-
-## On site
+## What it does
 
 Before the first job, once per repo, and again for each upgrade (never while a job is open). The first time, the skill isn't in the repo yet: tell the session to read the package's skills/f-setup/SKILL.md and follow it. It reads the repo for the gates, remotes and keys before asking you anything, never overwrites a file the repo already has, and never commits.
 
-## Say it
+## When to reach for it
 
-- "set up Topping Out here"
-- "install the method"
-- "upgrade Topping Out"
-- "update Topping Out"
-- "is there a new version"
-
-## When to use it
-
-When a repo should start running the method, or a newer package should go over an existing install.
+When a repo should start running the method, or a newer package should go over an existing install. 
 
 ## It's working if
 
@@ -59,6 +46,6 @@ It reads the names of keys in `.env` files, never their values, and never prints
 
 The receipt, `foreman/INSTALL-RECEIPT.txt`, lists every file the package installed. Delete those you haven't adapted, then the receipt. Your records stay yours.
 
-## Connections
+## Where it fits
 
 - Uses: f-board, f-signoff

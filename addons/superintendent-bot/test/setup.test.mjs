@@ -279,6 +279,19 @@ test('deleting the bot\'s whole folder leaves the project alone', async () => {
   await install({ ...o, records: p.records, apply: true })
   rmSync(p.bot, { recursive: true, force: true }); assert.deepEqual(shot(), before)
 })
+test('every skill and file the bot is told to use is in the package', () => {
+  const top = join(import.meta.dirname, '..', '..', '..'), here = (f) => existsSync(join(top, f)); let seen = 0
+  for (const f of ['SOUL.md', 'WAKE.md', 'FRESH-LOOK.md']) {
+    const text = readFileSync(join(import.meta.dirname, '..', 'bot', f), 'utf8')
+    for (const [, name] of text.matchAll(/`\/(f-[a-z-]+)/g)) { seen++; assert.ok(here(`skills/${name}/SKILL.md`), `${f} names /${name}`) }
+    for (const [, name] of text.matchAll(/foreman\/method\/([\w./-]+\.\w+)/g)) { seen++; assert.ok(here(name), `${f} names ${name}`) }
+  }
+  assert.ok(seen > 8, `only ${seen} names found`)
+  assert.match(readFileSync(join(top, 'skills/f-plancheck/SKILL.md'), 'utf8'), /^### Unattended/m)   // SOUL.md sends the bot to that part
+  // before the go there is no money limit, so the plan check may use no reader that costs money: the bot is told so, and the option is there
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'bot', 'SOUL.md'), 'utf8'), /There is no money limit yet[^\n]*`--no-openrouter-fallback`/)
+  assert.match(readFileSync(join(top, 'skills/f-plancheck/plancheck-dispatch.mjs'), 'utf8'), /hasFlag\("no-openrouter-fallback"\)/)
+})
 test('the command line', () => {
   assert.equal(script('setup/setup.mjs', []).code, 2)
   const r = script('setup/setup.mjs', ['status', '--bot', 'Nobody'], { env: { CREW_BOTS_ROOT: root } }); assert.equal(r.code, 2); assert.match(r.err, /^setup: Orca has no bot called Nobody/)

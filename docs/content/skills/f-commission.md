@@ -2,9 +2,9 @@
 
 - It reads your records before it asks you anything, and asks at most four questions, each with its recommendation and the evidence behind it.
 - Every field of the charter that states a decision quotes your own words.
-- It commits the charter and prints one grant line naming the charter and its commit. It never types, pastes or sends that line itself.
-- It installs the hooks for the tool the Superintendent will run in, and for Codex tells you to trust them with `/hooks`.
-- Nothing starts until you paste the grant line.
+- It commits the charter, then asks for your yes: a typed `go` in the Superintendent bot's chat, or a grant line to paste in any other session. It never gives that yes itself.
+- Outside the bot, it installs the hooks for the tool the Superintendent will run in, and for Codex tells you to trust them with `/hooks`.
+- Nothing starts before your yes.
 
 ## Common questions
 
@@ -14,7 +14,7 @@ A written charter you approve, for one goal across a board's jobs. One session, 
 
 ### How do I start one?
 
-Once the board exists, type `/f-commission <the goal, in one sentence>` in a foreman session. Answer its questions, read the summary, and paste the grant line it prints: `/goal commission: <charter> @ <commit>, until done or stopped`. The job-close card offers it as option D.
+Once the board exists, tell the Superintendent bot what you want done, read the plan it shows you and type `go`. Without the bot, type `/f-commission <the goal, in one sentence>` in a foreman session, answer its questions, read the summary, and paste the grant line it prints: `/goal commission: <charter> @ <commit>, until done or stopped`. The job-close card offers it as option D.
 
 ### What does the grant cover, and what never?
 
@@ -34,7 +34,7 @@ The board page shows the commission while it holds the board: who runs it and si
 
 ### Can I change the charter later?
 
-Yes: `/f-commission --amend <slug>`, for a raised budget, a changed goal or trigger, or an act you want back. It takes your change in your words, commits it, records it, and prints a new grant line. The commission waits until you paste the new line; the board page shows it ready to paste.
+Yes, for a raised budget, a changed goal or trigger, or an act you want back. Tell the bot, and it shows you what is different and waits for your `go`. Without the bot, `/f-commission --amend <slug>` takes your change in your words, commits it, records it, and prints a new grant line. The commission waits until you paste it; the board page shows it ready to paste.
 
 ### Is it ready to rely on?
 

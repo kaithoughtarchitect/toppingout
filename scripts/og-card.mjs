@@ -1,8 +1,8 @@
 // The link preview: draws the 1200x630 card at docs/assets/brand/og-card.png, dark first.
-// The words come from the built front page (its h1 and the line under it), so the card never says something the site doesn't.
+// The words come from the built front page (its h1, the plate and the lines under it), so the card never says something the site doesn't.
 // The headline's size steps down until the line under it clears the hazard band.
 //
-// Run, after `python scripts/build_site.py` (it reads docs/index.html), from anywhere:
+// Run, after `python scripts/build_docs.py --live` (it reads docs/index.html), from anywhere:
 //   node scripts/og-card.mjs
 // Needs Node 22+ (global fetch and WebSocket) and Google Chrome. Set CHROME_PATH to use another Chrome or Chromium.
 import { spawn } from "node:child_process";
@@ -17,8 +17,8 @@ const CHROME_DEFAULT = process.platform === "win32" ? "C:/Program Files/Google/C
 const chrome = process.env.CHROME_PATH || CHROME_DEFAULT;
 const front = readFileSync(join(DOCS, "index.html"), "utf8");
 const h1 = [...front.match(/<h1 id="h">(.*?)<\/h1>/)[1].matchAll(/<span>(.*?)<\/span>/g)].map((m) => m[1]);
-const sub = front.match(/<p class="sub">(.*?)<\/p>/)[1];
-if (h1.length !== 2 || !sub) throw new Error("og-card: the front page's headline or promise moved");
+const sub = front.match(/<p class="sub">(.*?)<\/p>/)[1], who = front.match(/class="orcab".*?<b>(.*?)<\/b>/)[1];
+if (h1.length !== 2 || !sub || !who) throw new Error("og-card: the front page's headline or promise moved");
 const icon = "data:image/png;base64," + readFileSync(join(DOCS, "assets/brand/topping-out-icon-512.png")).toString("base64");
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
@@ -33,13 +33,13 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#101316;
 .wm b{color:#FBB401}
 h1{margin:34px 0 0;font:900 104px/.94 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:-.005em}
 h1 span{display:block}h1 span+span{color:#FBB401}
-p{margin:24px 0 0;max-width:1040px;font:500 26px/1.35 "Public Sans",sans-serif;color:#C9CEC8}
+p{margin:24px 0 0;max-width:1040px;font:500 26px/1.35 "Public Sans",sans-serif;color:#C9CEC8}p b{color:#FBB401;font-weight:700}
 .url{position:absolute;right:72px;top:80px;font:700 22px/1 "Martian Mono",monospace;letter-spacing:.06em;color:#8A938D}
 </style></head><body><div class="c">
 <div class="top"><img src="${icon}" alt=""><div class="wm">Topping <b>Out</b></div></div>
 <div class="url">toppingout.dev</div>
 <h1><span>${h1[0]}</span><span>${h1[1]}</span></h1>
-<p>${sub}</p>
+<p><b>${who}.</b> ${sub}</p>
 <div class="haz"></div></div></body></html>`;
 
 const port = 9400 + Math.floor(Math.random() * 90);

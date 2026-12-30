@@ -1,0 +1,16 @@
+:where(.p-levels) .blist{list-style:none;margin:0;padding:0;border:2px solid var(--ink);background:var(--panel)}
+:where(.p-levels) .blist li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);border-top:2px solid var(--ink)}
+:where(.p-levels) .blist li:first-child{border-top:0}
+:where(.p-levels) .blist b{padding:10px 14px;border-right:8px solid #FBB401;font:800 19px/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+:where(.p-levels) .blist span{padding:10px 14px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+@media (max-width:760px){:where(.p-levels) .blist li{grid-template-columns:minmax(0,1fr)}
+:where(.p-levels) .blist b{border-right:0;border-left:8px solid #FBB401;padding-bottom:4px}
+:where(.p-levels) .blist span{padding-top:2px}}
+:where(.p-levels) .rq{margin:30px 0 0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:20px;align-items:stretch}
+:where(.p-levels) .rq-sign{background:#101316;color:#F4F4EF;border:2px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+:where(.p-levels) .rq-sign span{font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#FBB401}
+:where(.p-levels) .rq-sign q{font:800 30px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;quotes:none}
+:where(.p-levels) .rq-sign p{margin:0;font-size:14.5px;line-height:1.45;color:#C9D0CB}
+:where(.p-levels) .rq .blist{margin:0}
+@media (max-width:900px){:where(.p-levels) .rq{grid-template-columns:minmax(0,1fr)}
+:where(.p-levels) .rq-sign q{font-size:26px}}

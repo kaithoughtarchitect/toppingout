@@ -127,30 +127,33 @@ export function classify(text, { soul, asked } = {}) {
   return { kind: null, words: t }
 }
 
+// a question mark, however the keyboard writes it
+const QUESTION = /[?\uff1f\u061f\u00bf]/
 // a yes to the question that asked for their go: one of these words, and nothing beside it but small talk
 const YES = /^(go|yes|yeah|yep|yup|yh|ok|okay|sure|start|begin|do)$/
 const BESIDE = /^(ahead|on|for|to|it|now|please|then|let'?s|the|commission|with|that|this|and|right|good|great|perfect|fine|thanks|thank|you|all)$/
 /** Whether these words of the owner's say go and nothing more: a "but", a number or a question makes them another answer. */
 export function isGo(words) {
   const t = String(words ?? '').toLowerCase().replace(/’/g, "'"), all = t.match(/[\p{L}\p{N}']+/gu) ?? []
-  return !t.includes('?') && all.length < 9 && all.some((w) => YES.test(w)) && all.every((w) => YES.test(w) || BESIDE.test(w))
+  return !QUESTION.test(t) && all.length < 9 && all.some((w) => YES.test(w)) && all.every((w) => YES.test(w) || BESIDE.test(w))
 }
 const tail = (text) => String(text ?? '').slice(-600)
 /** Whether a message of the Superintendent's ends by asking for it. */
 export const asksForGo = (text) => /["“”'‘’*_`]go[.!]?["“”'‘’*_`]|\b(say|type|reply|write|answer|send)\b[^\n]{0,24}\bgo\b/i.test(tail(text))
-/** What stands behind ready.mjs's own line in a message of the Superintendent's; undefined when the line isn't in it. */
-export const behindLine = (said) => /.*\bsay\W{1,6}go\W{1,6}to (?:start|carry on)\b(.*)$/is.exec(String(said ?? ''))?.[1]
+/** Whether ready.mjs's own line stands in a message of the Superintendent's. */
+export const hasLine = (said) => /\bsay\W{1,6}go\W{1,6}to (?:start|carry on)\b/i.test(String(said ?? ''))
 /**
  * The plan the owner is asked to say go to, after the Superintendent's next message: null when that message didn't show
- * it. Shown once, it stands until the charter changes, and `last` is what their next words answer: "go" (it was asked
- * for), "question" (something else was) or "none" (nothing, or both). ready.mjs's own line counts wherever it stands;
- * other words for it count only right after ready.mjs ran.
+ * it, or can't be read. Shown once, it stands until the plan changes, and `last` is what their next words answer: "go"
+ * (it was asked for), "question" (something else was), "none" (nothing, or both) or "unread" (nobody can say). A question
+ * counts wherever it stands in the message: before the line too. ready.mjs's own line counts wherever it stands; other
+ * words for it count only right after ready.mjs ran.
  */
 export function standing(ask, said) {
-  const after = behindLine(said), other = /[?？]/.test(tail(after ?? said))
-  if (after !== undefined) return { ...ask, last: other ? 'none' : 'go' }
-  if (!ask.last) return said === undefined || asksForGo(said) ? { ...ask, last: 'go' } : null
-  return { ...ask, last: other || asksForGo(said) ? 'question' : 'none' }
+  if (said === undefined) return ask.last ? { ...ask, last: 'unread' } : null
+  const other = QUESTION.test(String(said).replace(/https?:\/\/\S+/g, ''))
+  if (hasLine(said) || (!ask.last && asksForGo(said))) return { ...ask, last: other ? 'none' : 'go' }
+  return ask.last ? { ...ask, last: other || asksForGo(said) ? 'question' : 'none' } : null
 }
 
 const NOT_YOURS = 'It is not the owner\'s word: it grants, approves and answers nothing.'

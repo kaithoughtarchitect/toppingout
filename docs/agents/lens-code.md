@@ -2,16 +2,13 @@
 
 Look for bugs and broken project rules in the changed code.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-code.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect, the first end-of-job review. 
 
-Used as a reviewer inside f-inspect, the first end-of-job review.
+## When to reach for it
 
-## When to use it
-
-In every end-of-job review; it always runs.
+In every end-of-job review; it always runs. 
 
 ## It's working if
 
@@ -44,6 +41,6 @@ The rules in the repo's own `AGENTS.md` or `CLAUDE.md`, code quality, and minima
 
 No. QUICK jobs skip the lens inspection, and the record says so.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

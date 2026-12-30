@@ -254,10 +254,25 @@ export function mergingReads(cfg, slug) {
   return cell ? `for the owner, PR by PR ("${cell}")` : 'covered by the grant'
 }
 
+/** What the owner is shown of a commission before their go. The goals and the money are the record's, not the charter's. */
+function planLines(cfg, c) {
+  const merging = mergingReads(cfg, c.slug), cap = (b) => (b.none ? 'none (anything that costs extra stops and asks them)' : b.limit)
+  const line = (k, v) => `  ${k.padEnd(12)}${v}`
+  return [
+    line('Commission', `${c.name} (${c.slug}): ${c.outcome}`),
+    ...c.goals.map((x, n) => line(n ? '' : 'Goals', `${x.id}. ${x.name}: ${x.start} -> ${x.target} ${x.unit} (${x.how})`)),
+    line('Budgets', `spend cap ${cap(c.budgets.extras)}, rehearsals ${cap(c.budgets.testing)}`),
+    line('Merging', !hosted(cfg) ? 'not possible here: this project has no repository on GitHub, and code lands only through a pull request there. Branches can be built and pushed'
+      : merging === 'covered by the grant' ? 'by itself, once every check has passed' : merging.replace(/^for the owner/, 'yours')),
+    line('Charter', `${c.charter.path} @ ${c.charter.commit}`)
+  ]
+}
+
 /**
- * Whether a commission's charter can be granted as it stands: { ok, slug, charter, commit, again, recorded, line }, or
- * { ok: false, why }. again: it was changed since the owner's last grant. recorded: a grant of this very charter is on
- * record. line: what asks the owner for their go.
+ * Whether a commission's charter can be granted as it stands: { ok, slug, charter, commit, again, recorded, line, plan,
+ * mark }, or { ok: false, why }. again: it was changed since the owner's last grant. recorded: a grant of this very
+ * charter is on record. line: what asks the owner for their go. plan: what they are shown first, and mark says whether it
+ * still reads the same.
  */
 export function grantable(cfg, slug) {
   const no = (why) => ({ ok: false, why })
@@ -266,7 +281,7 @@ export function grantable(cfg, slug) {
   if (c.closed) return no('This commission is closed. A new goal takes a new one.')
   // commission.py refuses to record a grant for these two, and by then the owner has said go
   if (!c.goals?.length) return no('It has no goals yet.')
-  if (!['extras', 'testing'].every((b) => c.budgets?.[b]?.limit > 0)) return no('Its record has a budget without a limit, and both budgets need a limit first.')
+  if (!['extras', 'testing'].every((b) => c.budgets?.[b]?.limit > 0 || c.budgets?.[b]?.none === true)) return no('Its record has a budget without a limit, and both budgets need a limit first.')
   const a = readJson(pathsOf(cfg).active)
   if (a && a.slug !== slug) { let other = null; try { other = readRecord(cfg, a.slug) } catch {} if (other && !other.closed) return no(`The commission ${a.slug} is still open in this project, and a project has one at a time. Close that one first.`) }
   const { path, commit } = c.charter
@@ -275,7 +290,9 @@ export function grantable(cfg, slug) {
   const file = `foreman/commissions/${slug}/COMMISSION.json`
   if (d.status === 1) return no(`The charter file differs from the commit in its record (${commit}). Commit it, and ${c.state === 'ready' ? `put that commit in the record: its "commit" under "charter", in ${file}` : `record it: \`commission.py ${file} amend --commit <commit> --approved <today>\``}. Put a changed goal or budget into the record too. None of this needs the owner's go.`)
   const again = !!c.amend, recorded = c.state !== 'ready' && !again
-  return d.status === 0 ? { ok: true, slug, charter: path, commit, again, recorded, line: `Say "go" to ${again ? 'carry on with the change' : recorded ? 'carry on with it in this chat' : 'start'}.` } : no(`Git couldn't compare the charter with the commit in its record (${commit}).`)
+  if (d.status !== 0) return no(`Git couldn't compare the charter with the commit in its record (${commit}).`)
+  const plan = planLines(cfg, c), mark = createHash('sha256').update(plan.join('\n')).digest('hex').slice(0, 16)
+  return { ok: true, slug, charter: path, commit, again, recorded, line: `Say "go" to ${again ? 'carry on with the change' : recorded ? 'carry on with it in this chat' : 'start'}.`, plan, mark }
 }
 
 // ---------- files the Superintendent reads and never writes ----------

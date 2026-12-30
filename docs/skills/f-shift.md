@@ -2,28 +2,13 @@
 
 Start a session as the foreman: read the role, the rules and the playbook first.
 
-Command: `/f-shift`
-
-Stage: Run a job · Starting and running a job · step 5 of 11 in the order of works (Start the shift)
-Source: `skills/f-shift/SKILL.md`
-
-## On site
+## What it does
 
 Job start: the first command of every new session. It loads the lessons from past jobs that apply to this one. It reads the method, the rules, the playbook and the builder's notes, checks the job's facts for itself, then looks over the repo before any work starts.
 
-## Say it
+## When to reach for it
 
-- "you are the foreman"
-- "be the foreman"
-- "set up as foreman"
-
-## When to use it
-
-At the start of every foreman session, before looking at any ticket.
-
-## Not for
-
-The builder's side (the builder gets work orders, never this skill), not for cutting a plan into tickets (f-schedule), not for updating the board (f-board).
+At the start of every foreman session, before looking at any ticket. Not for: The builder's side (the builder gets work orders, never this skill), not for cutting a plan into tickets (f-schedule), not for updating the board (f-board).
 
 ## It's working if
 
@@ -58,6 +43,6 @@ The foreman makes every design decision and writes every work order, and the bui
 
 More than 250 live cards means it runs `/f-archive` first.
 
-## Connections
+## Where it fits
 
 - Uses: f-archive, f-board, f-search

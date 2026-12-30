@@ -19,7 +19,7 @@
 
 Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
-Prefer it plain? [The whole method on one page](https://toppingout.dev/plain.html).
+New here? Read [what it is](https://toppingout.dev/start/what-it-is.html) in plain words, then run [your first board](https://toppingout.dev/start/first-board.html).
 
 | | |
 |---|---|
@@ -124,7 +124,7 @@ Runs on Windows 11 and on Linux (an Ubuntu 24.04 server through Orca); nothing i
 | Plan check | a cold read of the plan by 1 to 5 readers from model families other than its author's, before any code (`/f-plancheck`) |
 | Lens inspection | nine review agents, one per angle: tests, errors, types, code, comments, simplify, loose ends, migrations, instructions (`agents/lens-*.md`) |
 | Independent inspection | a fresh session from another model family |
-| Acceptance ledger | every requirement with its evidence; every row PASS before the merge |
+| Acceptance ledger | every requirement with its evidence, each PASS before the merge |
 | Board and head | the project's jobs drawn as a fishbone; the head is what the product must do |
 | Topping out | when a building's last beam goes on; here, when a board reaches its head |
 | Pane link | Orca running the foreman and the builder side by side (`skills/orca-pi-connect`) |
@@ -207,7 +207,7 @@ The deciding question: **if this went live and failed, would we only find out by
 - **What it spends:** exams make paid model calls. With you there, on your word. In an autonomous run or a night shift, only if the goal names the spend; without it the job stops before the exams. Under a commission, from the charter's rehearsal budget.
 - **Honest status:** choosing a level is adopted in Topping Out; its effect is not measured yet.
 
-[Rehearsal on one sheet](https://toppingout.dev/rehearsal.html) · [REHEARSAL.md](REHEARSAL.md)
+[Rehearsal in one lesson](https://toppingout.dev/learn/rehearsal.html) · [REHEARSAL.md](REHEARSAL.md)
 
 ## Two ways to staff a job: foreman and builder, or a master builder
 
@@ -313,7 +313,7 @@ It also stops for a redesign call, a rehearsal exception, and every stop an auto
 - **In use:** it is how boards are run now. [The Playbook](Superintendent-Playbook.md) says what it has run, and what isn't measured yet.
 - **Or as an Orca bot (optional):** you type `go` to the plan it shows you instead of pasting a line. It goes on by itself when a turn ends with work left, a timer wakes it when it has stopped, a guard refuses any merge or push your grant doesn't cover, and you can switch the same chat to GPT or Gemini. [Set it up in three steps](addons/superintendent-bot/README.md).
 
-[The Superintendent on one sheet](https://toppingout.dev/superintendent.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
+[The commission in one lesson](https://toppingout.dev/learn/commission.html) · [Set up the bot](https://toppingout.dev/superintendent/set-up-the-bot.html) · [The Playbook](Superintendent-Playbook.md) · [The grant, act by act](RULES.md) · [The hooks, and what they proved](skills/f-commission/hooks/README.md) · [An example commission's board](examples/example-commission/)
 
 ## Site rules
 
@@ -334,12 +334,12 @@ It also stops for a redesign call, a rehearsal exception, and every stop an auto
 
 **Your slow pytest suite, on many rented machines at once, back as one answer.** Burst is an optional add-on. On one project's job, 9,672 tests went from 9 min 23 s on one machine to 1 min 33 s on 25 machines, about 6 times faster, with the same failing tests, for about $0.16 of machine time.
 
-- **Off until you say yes twice:** once to install it, once to the upload after you've seen the file list. Your code goes to [Daytona](https://www.daytona.io), which rents the machines. Secrets, your job records and anything git ignores never do.
+- **Off until you say yes twice:** once to install it, once to the upload after you've seen the file list. Your code goes to [Daytona](https://www.daytona.io), which rents the machines. Secrets and anything git ignores never do, and your job records stay too, unless a test names the file or a page in `docs/` links to it.
 - **It proves itself first.** The whole suite runs once on your machine and twice in the cloud, and only the same failing tests, at least twice as fast, switch it on.
 - **Some runs always stay on your machine:** a few test files, coverage, tests that need your database, and any run the cloud can't answer whole (the output's first line then says why).
 - **`/f-setup` offers it only when it would help:** when the whole suite takes over 5 minutes, and after your own machine's workers, which are free.
 
-[Burst on one sheet](https://toppingout.dev/burst.html) · [What it sends, and its limits](addons/burst/README.md)
+[Burst, step by step](https://toppingout.dev/guides/rented-test-machines.html) · [What it sends, and its limits](addons/burst/README.md)
 
 ## What it is not
 
@@ -349,7 +349,7 @@ It also stops for a redesign call, a rehearsal exception, and every stop an auto
 
 ## What software enforces, and what is only instructed
 
-🔒 **Locked by a script:** the end-game lock, the merge-on-main check, the reviewer seated on another vendor's CLI (when used), the names check on records, the voice add-on's refusal of a bare "merge", and under a commission, the order guard (a hook in Claude Code, Codex or agy, while its hooks run).
+🔒 **Locked by a script:** the end-game lock, the merge-on-main check, the reviewer seated on another vendor's CLI (when used), the names check on records, the voice add-on's refusal of a bare "merge", under a commission the order guard (a hook in Claude Code, Codex or agy, while its hooks run), and with the optional bot its guard on every push and merge.
 
 📋 **Site rule (the agents follow it):** waiting for your word (plus your tool's own permission prompts), and the acceptance ledger's PASS rows.
 
@@ -358,13 +358,14 @@ It also stops for a redesign call, a rehearsal exception, and every stop an auto
 
 | Promise | Enforced today by | What is not prevented |
 |---|---|---|
-| Gated acts (push, merge, messages) wait for your word | **instruction** (`RULES.md`), plus your coding tool's own permission prompts. The package ships no hook that blocks a gated act | an agent with push rights and pre-allowed commands can push; nothing in the package blocks it technically. `SETUP.md` §5 suggests a hook for migrations only, and `SETUP.md` §7 asks you to pre-allow `git push`, `gh pr create` and `gh pr merge` for an autonomous run |
+| Gated acts (push, merge, messages) wait for your word | **instruction** (`RULES.md`), plus your coding tool's own permission prompts. Without the optional bot, no hook blocks a gated act | an agent with push rights and pre-allowed commands can push; without the bot nothing in the package blocks it technically. `SETUP.md` §5 suggests a hook for migrations only, and `SETUP.md` §7 asks you to pre-allow `git push`, `gh pr create` and `gh pr merge` for an autonomous run |
 | A voice message never stands in for your word | **a script in the voice add-on, plus instruction:** Topping Out Gaffer refuses to send a message that is only a gated act ("merge", "push", "open the PR", "greploop") and marks every message it sends `[voice]` (`addons/gaffer/brain.ts`); `RULES.md` says a `[voice]` message is never the owner's word | the refusal covers only a message that is the gated act alone; any other `[voice]` message reaches the session, where only the instruction stops it |
 | What merged is what was reviewed | **a check the foreman runs:** the merged commit's tree must equal the reviewed and tested tree (`METHOD.md` §10 step 3), and `skills/f-signoff/endgame.mjs verify-merge` refuses a close whose merge isn't on the main branch | with one lane the tree comparison is not scripted (in lane mode `snippets/land_tested.sh` refuses to push a merge whose tree differs from the proven head's, and its `verify` checks the landed merge), and `verify-merge` checks only that the merge commit is on main (and runs because `/f-signoff` calls it); an edit after the final re-run invalidates the acceptance and is caught only if the foreman re-runs, as the rules require |
 | Nothing new starts until a closed job's end game is done | **a script the skills run:** `endgame.mjs` keeps a lock file (one per lane with two lanes); the planning skills and work order 1 run its `check` and stop while it exists | an agent that skips the `check` call isn't stopped |
 | The review is independent | **a script, when used:** `scripts/cross-review-dispatch.mjs` seats the reviewer on another vendor's CLI, in a separate process, from a brief (`/pack-review`) | the foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation |
-| The whole ask is done | **instruction plus a record:** the acceptance ledger lists every requirement and check with its evidence, and `/f-signoff` refuses unless every row is PASS. A change to the ask is recorded in the owner's own words (`METHOD.md` §2) | the ledger is written and checked by agents; a wrong PASS is caught only by the reviews or by you |
+| The whole ask is done | **instruction plus a record:** the acceptance ledger lists every requirement and check with its evidence, and `/f-signoff` refuses unless every requirement and verification point is PASS. A page check or an exam the project has no tool for may stand as owed. A change to the ask is recorded in the owner's own words (`METHOD.md` §2) | the ledger is written and checked by agents; a wrong PASS is caught only by the reviews or by you |
 | Under a commission, each order to the builder follows a fresh read of the job record and the charter | **a hook** in Claude Code, Codex or agy (`skills/f-commission/hooks/`), installed with the charter; the audit at each job close counts any send it didn't check | a hook that crashed, timed out or was never trusted lets the send through (the audit reports it); a read proves the text entered the session, not that it was weighed |
+| With the optional bot, no push, merge or release goes out that the grant doesn't cover | **a hook, when used:** the bot's guard (`addons/superintendent-bot/engine/guard.mjs`) compares each one with the grant, the charter, the repository and what still waits for the owner, and refuses the rest | it doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones |
 | Builder names stay out of the records | **a script the foreman runs:** `skills/f-signoff/names-check.mjs` checks every staged record at the records push and exits non-zero on a hit | it runs only when the foreman calls it at the records push; it checks only the names in your names file, and skips allowed contexts and rendered board pages |
 
 </details>
@@ -410,7 +411,7 @@ Between jobs, type **`/f-setup`** in your project. It takes the newest Topping O
 | `addons/burst/` | optional: a slow pytest suite on many rented machines, only on your yes |
 | `addons/gaffer/` | optional, in this repo only: Topping Out Gaffer, a voice agent for your boards and live sessions (`SETUP.md` §8c) |
 | `addons/superintendent-bot/` | optional, in this repo only: the Superintendent as an Orca bot (`SETUP.md` §8d) |
-| `docs/`, `assets/` | the site at toppingout.dev, generated by `scripts/build_site.py`, and its images |
+| `site/`, `docs/`, `assets/` | the texts of toppingout.dev, the site `scripts/build_docs.py` makes of them, and its images |
 
 **When two sources disagree:** the owner's own words → `RULES.md` → `METHOD.md` → `OVERRIDES.md` → `SETUP.md` → the playbooks → `templates/` → the bundled `skills/` and `agents/`.
 

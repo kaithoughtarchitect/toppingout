@@ -67,7 +67,7 @@ Also kept here: <none, or list>
 
 ## Check-in triggers
 
-- Half of either budget spent, then each further quarter
+- Half of either budget spent, then each further quarter (a budget of 0: none, its first cost is a stop)
 - No measured progress after <N> jobs
 - The board grown by more than <N> jobs since the grant
 - <anything else>
@@ -76,4 +76,4 @@ Also kept here: <none, or list>
 
 ## End
 
-Done when the measure shows every goal at target and the owner has watched the end-to-end walk. Also ends on <date, optional>, or when the owner says stop. Reaching either budget is a stop, not an end: the owner raises it (a charter change) or ends the commission.
+Done when the measure shows every goal at target and the owner has watched the end-to-end walk. Also ends on <date, optional>, or when the owner says stop. Reaching either budget is a stop, not an end: the owner raises it (a charter change) or ends the commission. A budget of 0 is reached by the first thing that would cost.

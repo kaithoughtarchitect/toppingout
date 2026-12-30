@@ -1,15 +1,6 @@
 {
- "route.html": "975c5ee9405cc55490bdcf1e97014dbc3b7decbe",
- "repo.html": "c75db97b7cc8b43e70e574327ec6987ae27da04c",
- "skills.html": "758b23e42b321ab40b89134d24268df319fb8bda",
- "raw/atlas.html": "016bfa7088adf4b0a4ab70ed5c2e2dc6840c90d5",
- "raw/foreman-playbook.html": "9847eb71ddc6e99ebf6c72931c4836aece72372a",
- "raw/board.html": "335cd4d0851c9c0be3c16230a65b6ec73b52a79a",
- "logbook.html": "c270c0c27e6da17fc5b7b786b5aebae21aec70bd",
- "requirements.html": "369179bfe8d7333f0f836f92b16fa560f46287e3",
- "playbooks.html": "e3e8a68980e4365c10697aaa02a3f8f3bb6e90d0",
- "cloud.html": "c1a3a491da1d4213b6043dfdd9f456eef3ee82bc",
- "burst.html": "7d3bd8b52140d0bccaa2361c5d35ab015e69924a",
- "superintendent.html": "3ff6c0dda9d1355d1f77d71ab164ec8d1cd3e859",
- "rehearsal.html": "28ad383c2c5a0e08e89cfde024e0b913cf721de5"
+ "raw/commission-board.html": "65cafb88d0e56231f57c297d267fa65005fcd7ae",
+ "guides/one-job-by-hand.html": "49d78217241ad97939d9b42dbe4a59d6ba374027",
+ "raw/atlas.html": "5a01d75b9de9a66b21e876b5174a9d0ce82378be",
+ "reference/files.html": "398c260686f96c861162c82e0fa61909a8a338d6"
 }

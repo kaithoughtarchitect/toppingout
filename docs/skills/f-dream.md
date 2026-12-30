@@ -2,28 +2,13 @@
 
 Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening.
 
-Command: `/f-dream`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-dream/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook: automatically every 10th close, applying only merges and supersessions its guards allow and leaving the rest for you; or by hand any time, dry run first. Every change can be undone, and it never removes a card marked critical.
 
-## Say it
+## When to reach for it
 
-- "reflect across the jobs"
-- "are we repeating mistakes"
-- "clean up contradictions in the logbook"
-
-## When to use it
-
-Automatically every 10th close, with guards; by hand any time.
-
-## Not for
-
-Reconciles content: not for promoting knowledge upward (f-distill), nor for rotating by count (f-archive).
+Automatically every 10th close, with guards; by hand any time. Not for: Reconciles content: not for promoting knowledge upward (f-distill), nor for rotating by count (f-archive).
 
 ## It's working if
 

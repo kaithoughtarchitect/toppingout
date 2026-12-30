@@ -1,0 +1,16 @@
+:where(.p-built-twice) .dl-box{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
+:where(.p-built-twice) .dl-box>header{padding:10px 14px 9px;border-bottom:2px solid var(--ink)}
+:where(.p-built-twice) .dl-box h2{margin:0;font:800 27px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+:where(.p-built-twice) .dl-box small{display:block;margin-top:5px;font:600 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+:where(.p-built-twice) .dl-box.hv>header{background:#FBB401;color:#101316;border-bottom-color:#101316}
+:where(.p-built-twice) .dl-box.hv small{color:#30363B}
+:where(.p-built-twice) .dl-box ul{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:8px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+:where(.p-built-twice) .dl-box li{position:relative;padding-left:16px}
+:where(.p-built-twice) .dl-box li::before{content:"";position:absolute;left:0;top:.48em;width:7px;height:7px;background:var(--ink)}
+:where(.p-built-twice) .rstory{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:28px 0 0}
+:where(.p-built-twice) .rstory .dl-box ul{padding-bottom:10px}
+:where(.p-built-twice) .rstory .dl-box li::before{background:var(--ok,#2F6B3A)}
+:where(.p-built-twice) .rs-out{margin:auto 0 0;padding:11px 14px 12px;border-top:2px solid var(--ink);font:700 12px/1.35 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+:where(.p-built-twice) .rs-out.bad{background:#101316;color:#FF8A7E}
+:where(.p-built-twice) .rs-out.good{background:#101316;color:#8FCB7C}
+@media (max-width:900px){:where(.p-built-twice) .rstory{grid-template-columns:minmax(0,1fr)}}

@@ -2,22 +2,13 @@
 
 Go through a review point by point: accept, reject, partly accept, or can't verify.
 
-Command: `/adjudicate`
-
-Stage: Inspect · The end game · step 7 of 11 in the order of works (Inspect)
-Source: `skills/adjudicate/SKILL.md`
-
-## On site
+## What it does
 
 The second review: the foreman goes through the outside reviewer's findings, and the accepted fixes go to the builder as a work order. Every point is checked against the code first. How sure the reviewer sounded doesn't count as evidence.
 
-## When to use it
+## When to reach for it
 
-When the outside reviewer's findings come back.
-
-## Not for
-
-Reviewing (xreview, f-inspect) and not for a review this session wrote itself.
+When the outside reviewer's findings come back. Not for: Reviewing (xreview, f-inspect) and not for a review this session wrote itself.
 
 ## It's working if
 
@@ -50,6 +41,6 @@ In an unattended run it applies the accept and partial list in order, drops the 
 
 The builder. When adjudicating and fixing are separate jobs, "apply" means handing the apply list, in order, to whoever makes the fixes, and this session edits nothing.
 
-## Connections
+## Where it fits
 
 - Comes after: xreview

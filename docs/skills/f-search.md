@@ -2,18 +2,13 @@
 
 Find Logbook cards about a topic.
 
-Command: `/f-search`
-
-Stage: Merge, close and Logbook · The Logbook
-Source: `skills/f-search/SKILL.md`
-
-## On site
+## What it does
 
 The Logbook: any time. f-shift uses it to load the lessons that apply to a job. Searches current cards only; older ones are in f-archive-search.
 
-## When to use it
+## When to reach for it
 
-When you want to know what past jobs learned about a topic.
+When you want to know what past jobs learned about a topic. 
 
 ## It's working if
 
@@ -41,7 +36,7 @@ It reads live cards only. If the card was rotated out by `/f-archive`, search fo
 
 No. It is told to read only the live Logbook files, even if the repo has its own card database or search service.
 
-## Connections
+## Where it fits
 
 - Leads to: f-archive-search
 - Used by: f-shift

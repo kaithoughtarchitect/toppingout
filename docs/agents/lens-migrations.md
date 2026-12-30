@@ -2,20 +2,13 @@
 
 Review database changes: migrations, queries and access rules.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-migrations.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect when the changes touch the database. Every database change also needs your approval. 
 
-Used as a reviewer inside f-inspect when the changes touch the database. Every database change also needs your approval.
+## When to reach for it
 
-## When to use it
-
-When the changes touch the database.
-
-## Not for
-
-General logic bugs (lens-code), not for swallowed errors (lens-errors), not for git (the caller owns it).
+When the changes touch the database. Not for: General logic bugs (lens-code), not for swallowed errors (lens-errors), not for git (the caller owns it).
 
 ## It's working if
 
@@ -25,14 +18,6 @@ General logic bugs (lens-code), not for swallowed errors (lens-errors), not for 
 - A policy finding cites the repo's own rule it breaks; where the rule is silent, it says so instead of inventing one.
 - It lists what it could not check, such as a database it could not reach or a plan it did not run.
 - It applied no migration and wrote to no database.
-
-## One finding
-
-Each finding is one row in this shape, exactly as the agent's instructions give it.
-
-```
-<file:line> | CRITICAL | IMPORTANT | NOTE | <trap or rule> | <what breaks, concretely> | <fix>
-```
 
 ## Common questions
 
@@ -52,6 +37,6 @@ Not this agent. Applying a migration anywhere but a disposable database needs yo
 
 No. If the SQL is correct and the traps are avoided, it returns zero rows, and run on its own it closes with `APPROVE`. It is told not to manufacture findings.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

@@ -2,22 +2,13 @@
 
 Review another session's work with fresh eyes: list each claim, never rewrite it.
 
-Command: `/xreview`
-
-Stage: Inspect · The end game · step 7 of 11 in the order of works (Inspect)
-Source: `skills/xreview/SKILL.md`
-
-## On site
+## What it does
 
 The second review: run in a new session from a different AI company (codex when the foreman is Claude), by hand or with scripts/cross-review-dispatch.mjs. It starts by confirming it hasn't seen the work before, and it never counts on work the same session wrote.
 
-## When to use it
+## When to reach for it
 
-When the brief is ready and a session from a different AI company can review the work.
-
-## Not for
-
-Ordinary in-session code review (f-inspect, lens-code) and not for work this session wrote.
+When the brief is ready and a session from a different AI company can review the work. Not for: Ordinary in-session code review (f-inspect, lens-code) and not for work this session wrote.
 
 ## It's working if
 
@@ -55,7 +46,7 @@ Only when style causes a real defect. It doesn't praise by default or invent nit
 
 It goes back to the session that did the work, where `/adjudicate` judges each claim.
 
-## Connections
+## Where it fits
 
 - Comes after: pack-review
 - Leads to: adjudicate

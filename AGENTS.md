@@ -12,7 +12,7 @@ Don't copy files by hand. In the repo that will hold the user's records, read `s
 
 - Needs `git`, Node 18+, Python 3.9+ and Bash (`/f-setup` checks each).
 - Runs on Windows 11 with Claude Code as the foreman, and on a Linux server through Orca (`SETUP.md` §8b). Nothing in the core method needs Windows (`SETUP.md`, "Tested setup").
-- The installer copies only what a project needs (skills, agents, templates, the method). It never copies `docs/`, the wiki, `.github/` or this file.
+- The installer copies only what a project needs (skills, agents, templates, the method). It never copies `site/`, `docs/`, the wiki, `.github/` or this file.
 - **The Superintendent as an Orca bot** (optional, once the project has Topping Out): follow `addons/superintendent-bot/README.md`, "Set it up". Only the user can make the bot in Orca and set its permission there; the command in between is yours to run when they ask.
 
 ## Where things are
@@ -28,7 +28,7 @@ Don't copy files by hand. In the repo that will hold the user's records, read `s
 | `agents/` | the review lenses and helper agents the skills call |
 | `templates/` | work orders, reviews, ledgers, handovers |
 | `addons/` | optional parts, each with its README: the Superintendent as an Orca bot, a cloud test runner, a voice agent, a reference for LangChain agents |
-| `docs/` | the website at toppingout.dev, **generated** by `scripts/build_site.py`: edit the sources, never the pages |
+| `site/`, `docs/` | the website at toppingout.dev: its texts are Markdown in `site/`, and `docs/` is **generated** from them by `scripts/build_docs.py`. Edit the texts, never the pages |
 
 ## If you are changing this package
 

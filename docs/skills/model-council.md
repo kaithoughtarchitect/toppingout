@@ -2,22 +2,13 @@
 
 Ask a panel of AI models, each answering on its own, to help settle a design choice.
 
-Command: `/model-council`
-
-Stage: Plan · Settling a fork
-Source: `skills/model-council/SKILL.md`
-
-## On site
+## What it does
 
 Before a job, when you allow it: f-survey can ask it to settle a design choice that doesn't need the code. The panel only sees a written brief, never the code. It needs an OpenRouter key.
 
-## When to use it
+## When to reach for it
 
-When a design choice is stuck between options and you've agreed to let AI models weigh in.
-
-## Not for
-
-Panels that must inspect the codebase (agent-council). Not for what tests or an evaluation should decide.
+When a design choice is stuck between options and you've agreed to let AI models weigh in. Not for: Panels that must inspect the codebase (agent-council). Not for what tests or an evaluation should decide.
 
 ## It's working if
 
@@ -50,6 +41,6 @@ The agent is told to keep the outbound prompts clean: no methodology bodies, use
 
 For empirical thresholds, tuning, or anything a test or an evaluation can decide. Those go to the evaluation.
 
-## Connections
+## Where it fits
 
 - Used by: f-survey

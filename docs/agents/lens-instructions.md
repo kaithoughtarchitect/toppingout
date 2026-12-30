@@ -2,16 +2,13 @@
 
 Check prompts, skills and templates for contradictions and broken references.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-instructions.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect when skills, prompts or templates change; also used to check Topping Out itself after an edit. 
 
-Used as a reviewer inside f-inspect when skills, prompts or templates change; also used to check Topping Out itself after an edit.
+## When to reach for it
 
-## When to use it
-
-When skills, prompts, agents or templates changed. It also runs on demand, outside any job, whenever you decide: ask the session "run lens-instructions over <files or folder>" (/f-setup installs it in .claude/agents/).
+When skills, prompts, agents or templates changed. It also runs on demand, outside any job, whenever you decide: ask the session "run lens-instructions over <files or folder>" (/f-setup installs it in .claude/agents/). 
 
 ## It's working if
 
@@ -40,6 +37,6 @@ An agent file is rewritten and the skill that calls it keeps the old contract, s
 
 No. It keeps a list of pairs that look like drift but are intentional. For Topping Out, "ticket" and "job", and "blueprint" and "plan", are on that list.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

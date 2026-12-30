@@ -2,31 +2,13 @@
 
 Turn a rough request into clear decisions, one round of questions at a time.
 
-Command: `/f-survey` (old name `/f-groom`)
-
-Stage: Plan · Before a job · step 1 of 11 in the order of works (Shape the idea)
-Source: `skills/f-survey/SKILL.md`
-
-## On site
+## What it does
 
 Before a job, step 1: turning an idea into decisions. It settles each choice by checking the actual code, so the plan written next has no open questions.
 
-## Say it
+## When to reach for it
 
-- "survey this"
-- "groom this"
-- "this is still vague"
-- "tighten this before we build"
-- "what am I missing"
-- "survey this out loud"
-
-## When to use it
-
-When a request is still vague or has open choices, before anyone writes the plan.
-
-## Not for
-
-The site walk (the machine check at the start of a job, METHOD §2). Not for writing the plan (f-blueprint) or cutting it into tickets (f-schedule).
+When a request is still vague or has open choices, before anyone writes the plan. Not for: The site walk (the machine check at the start of a job, METHOD §2). Not for writing the plan (f-blueprint) or cutting it into tickets (f-schedule).
 
 ## It's working if
 
@@ -37,29 +19,6 @@ The site walk (the machine check at the start of a job, METHOD §2). Not for wri
 - It stops asking once another answer would only tune implementation detail.
 - It ends with one self-contained brief: in scope, out of scope, acceptance criteria, decisions with their reasons, the likely size (QUICK, STANDARD or FULL) and the exact next action (`/f-blueprint <topic>`, or park it).
 - It created no job, plan, code or commit along the way.
-
-## What a round looks like
-
-Every round uses this layout, exactly as the skill prints it. The markers are the skill's own.
-
-```
-👷 SURVEY · <topic> · round <n> of <expected>
-
-🚧 YOUR CALL (<count>)
- 1. <the question, one line>
-    ★ A  <option, one line>   ← recommended
-      B  <option, one line>
-      C  <option, one line>
-    Why A: <one line>
-
-✅ SETTLED BY THE FOREMAN (no answer needed)
- · <a choice made on evidence, one line, with the evidence named>
-
-📐 ON SITE (facts that shape the ticket)
- · <a measured fact, one line>
-
-🔜 NEXT ROUND: <what comes after the owner answers, one line>
-```
 
 ## Common questions
 
@@ -87,7 +46,7 @@ There is no one to ask, so it answers each question itself with its recommended 
 
 The site walk is the check at the start of a job. The survey comes before any job exists, and settles what the work should be.
 
-## Connections
+## Where it fits
 
 - Comes after: f-sketch
 - Leads to: f-blueprint

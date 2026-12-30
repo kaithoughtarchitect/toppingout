@@ -178,7 +178,35 @@ class Merges(Base):
 
 class Budgets(Base):
     def test_spend_past_the_limit_is_a_stop_never_a_record(self):
-        self.refused("spend", "extras", "--spent", "39", "--reserved", "2", says="would pass the limit")
+        before = self.data()
+        for says in ("39 + 2 would pass the limit 40", "`wait call` when other work can go on", "`wait stop` when none can"):
+            self.refused("spend", "extras", "--spent", "39", "--reserved", "2", says=says)
+        self.assertEqual(self.data(), before)
+        self.ok("wait", "stop", "--text", "The spend cap is reached.")
+        self.assertEqual(self.status()["state"], "stopped")
+
+    def test_a_budget_of_zero_is_the_owners_and_any_spend_is_a_stop(self):
+        self.assertIn("none, so any spend is a stop", self.ok("budget", "extras", "--limit", "0"))
+        self.refused("budget", "testing", "--limit", "-1", says="0 or more")
+        self.ok("grant", "--at", "2026-10-02T09:00:00+00:00")
+        b = self.status()["budgets"]["extras"]
+        self.assertEqual((b["none"], b["limit"], b["percent"], b["next_check"]), (True, 0, 0, None))
+        self.assertIs(self.status()["budgets"]["testing"]["none"], False)
+        self.ok("spend", "extras", "--spent", "0", "--reserved", "0")
+        self.refused("spend", "extras", "--spent", "0", "--reserved", "0.10", says="would pass the limit 0")
+        # raising it is a change of the charter, like any other, and leaves no mark of the zero behind
+        self.ok("amend", "--commit", "9e8d7c6", "--approved", "2026-10-20")
+        self.ok("budget", "extras", "--limit", "15")
+        self.ok("grant", "--at", "2026-10-20T09:00:00+00:00")
+        self.assertNotIn("none", self.data()["budgets"]["extras"])
+        self.ok("spend", "extras", "--spent", "0", "--reserved", "0.10")
+
+    def test_a_budget_nobody_set_stops_the_grant(self):
+        d = self.data()
+        d["budgets"]["testing"]["limit"] = 0        # as `init` leaves it
+        with open(self.f, "w", encoding="utf-8") as fh:
+            json.dump(d, fh)
+        self.refused("grant", says="both budgets need a limit")
 
     def test_percent_counts_spent_plus_reserved_and_names_the_next_check(self):
         self.ok("spend", "testing", "--spent", "23.10", "--reserved", "4.20")

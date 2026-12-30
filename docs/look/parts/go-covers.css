@@ -1,0 +1,17 @@
+:where(.p-go-covers) .cwarn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:12px 0 0;padding:10px 12px;max-width:760px;background:#F4F4EF;color:#101316;border:2px solid #101316;box-shadow:3px 3px 0 #C42B1C;font-size:14px;line-height:1.45}
+:where(.p-go-covers) .cwarn b{padding:4px 7px;background:#C42B1C;color:#fff;font:700 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+:where(.p-go-covers) .bup-c p{margin:0;font-size:14px;color:var(--ink-2)}
+:where(.p-go-covers) .bup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:16px;align-items:start}
+:where(.p-go-covers) .bup section{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--ink);min-width:0}
+:where(.p-go-covers) .bup h3{margin:0;padding:9px 14px;border-bottom:2px solid var(--ink);font:800 24px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+:where(.p-go-covers) .bup .go h3{background:#FBB401;color:#101316;border-bottom-color:#101316}
+:where(.p-go-covers) .bup .no h3{background:#101316;color:#F4F4EF}
+:where(.p-go-covers) .bup ul{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:8px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+:where(.p-go-covers) .bup li{position:relative;padding-left:21px}
+:where(.p-go-covers) .bup li b{color:var(--ink)}
+:where(.p-go-covers) .bup .go li::before{content:"";position:absolute;left:0;top:.38em;width:9px;height:9px;background:#FBB401;border:1.5px solid #101316}
+:where(.p-go-covers) .bup .no li::before{content:"\00D7";position:absolute;left:0;top:-.08em;font:800 19px/1 "Public Sans",sans-serif;color:#C42B1C}
+:root[data-theme="dark"] :where(.p-go-covers) .bup .no li::before{color:#FF6B5B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :where(.p-go-covers) .bup .no li::before{color:#FF6B5B}}
+:where(.p-go-covers) .bup-c{margin-top:auto;padding:10px 14px 14px;border-top:2px dashed var(--line)}
+@media (max-width:1000px){:where(.p-go-covers) .bup{grid-template-columns:minmax(0,1fr)}}

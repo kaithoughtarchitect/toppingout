@@ -1,0 +1,167 @@
+:where(.p-folders) .tabs{display:flex;align-items:stretch;gap:10px;margin-top:20px}
+:where(.p-folders) .tab{display:flex;align-items:center;gap:12px;padding:9px 16px 9px 12px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;text-align:left;
+ box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .15s}
+:where(.p-folders) .tab:not([aria-selected="true"]):hover,:where(.p-folders) .tab:not([aria-selected="true"]):focus-visible{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink);background:var(--panel-2)}
+:where(.p-folders) .tab:not([aria-selected="true"]):active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+:where(.p-folders) .tab svg{width:38px;height:38px;flex:none}
+:where(.p-folders) .tab b{display:block;font:800 28px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+:where(.p-folders) .tab span span{display:block;margin-top:2px;font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+:where(.p-folders) .tab:hover{border-color:var(--hivis)}
+:where(.p-folders) .tab.b[aria-selected="true"]{background:#FBB401;color:#101316;border-color:#101316}
+:where(.p-folders) .tab[aria-selected="true"]{transform:translate(5px,5px);box-shadow:inset 0 -5px 0 #FBB401;cursor:default}
+:where(.p-folders) .tab.b[aria-selected="true"]{box-shadow:inset 0 -5px 0 #101316}
+@media (prefers-reduced-motion:reduce){:where(.p-folders) .tab{transition:none}}
+:where(.p-folders) .desk{margin:14px 0 28px;border:3px solid var(--ink);background:var(--panel)}
+:where(.p-folders) .spage[hidden]{display:none}
+:where(.p-folders) .spage h4{margin:0 0 14px;font:800 32px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+:where(.p-folders) .spage{max-width:860px}
+@media (min-width:1001px) and (min-height:620px){:where(.p-folders) [data-desk].js .desk{flex:1;min-height:0;display:flex}}
+@media (max-width:1000px){:where(.p-folders) .tabs{flex-wrap:wrap}}
+@media (max-width:640px){:where(.p-folders) .tabs{gap:6px;flex-wrap:nowrap}
+:where(.p-folders) .tab{flex:1 1 0;min-width:0;gap:6px;padding:7px 8px}
+:where(.p-folders) .tab svg{width:26px;height:26px}
+:where(.p-folders) .tab b{font-size:20px}
+:where(.p-folders) .tab span span{display:none}}
+@media (max-width:440px){:where(.p-folders) .tab{justify-content:center}
+:where(.p-folders) .tab svg{display:none}}
+@media (max-width:640px){:where(.p-folders) .tabs:has(>.tab:nth-of-type(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+:where(.p-folders) .tab{box-shadow:3px 3px 0 var(--ink)}
+:where(.p-folders) .tab[aria-selected="true"]{transform:translate(3px,3px)}
+:where(.p-folders) .tab b{font-size:19px;line-height:1.05}}
+:where(.p-folders) .spage.ovw{max-width:none}
+:where(.p-folders) .rset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 34px;margin:18px 0 0;padding:14px 16px 13px;border:2px solid var(--ink);background:var(--panel)}
+:where(.p-folders) .ropt{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+:where(.p-folders) .ropt p{grid-area:2/1;margin:9px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink-2);max-width:62ch}
+:where(.p-folders) .ropt p a{color:var(--ink);text-decoration-color:var(--brand);text-underline-offset:3px;white-space:nowrap}
+:where(.p-folders) .ropt code{font:500 12px "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:1px 4px;color:var(--ink);white-space:nowrap}
+:where(.p-folders) .rsw{display:flex;flex-wrap:wrap;align-items:center}
+:where(.p-folders) .rsw>span{margin-right:10px;font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+:where(.p-folders) .rsw button{position:relative;font:700 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px 9px;min-height:36px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);cursor:pointer}
+:where(.p-folders) .rsw button+button{margin-left:-2px}
+:where(.p-folders) .rsw button:hover{background:var(--panel-2)}
+:where(.p-folders) .rsw button[aria-pressed="true"]{background:#FBB401;color:#101316;border-color:#101316;z-index:1}
+:where(.p-folders) .rsw button[data-v="mb"][aria-pressed="true"]{background:#F07D1A}
+:where(.p-folders) .rsw button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;z-index:2}
+:where(.p-folders) .rw{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+:where(.p-folders) .rw svg{width:21px;height:14.5px;flex:none}
+:where(.p-folders) .rw svg+svg{margin-left:-11px}
+:where(.p-folders) .rw i{font-style:normal}
+:where(.p-folders) .ykey{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+:where(.p-folders) .ykey li{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.3;color:var(--ink-2)}
+:where(.p-folders) .spage.rv{max-width:none;container-type:inline-size}
+:where(.p-folders) .rv a{color:inherit;text-decoration-color:var(--brand);text-underline-offset:3px}
+:where(.p-folders) .rvkey{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding:13px 24px;background:var(--panel-2)}
+:where(.p-folders) .rvkey>b,:where(.p-folders) .rvh>b{flex:none;font:700 11px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#101316;color:#FBB401;padding:7px 9px;border:1px solid #101316}
+:where(.p-folders) .rvkey>b{background:var(--ground);color:var(--ink);border:2px solid var(--ink);padding:5px 8px}
+:where(.p-folders) .rvhats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}
+:where(.p-folders) .rvz{padding:22px 24px 26px;border-top:3px solid var(--ink)}
+:where(.p-folders) .rvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin:0 0 20px}
+:where(.p-folders) .rv .rvh h4{flex:1 1 20ch;margin:0;font:800 clamp(20px,2.1vw,27px)/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink)}
+:where(.p-folders) .rv h5{margin:0}
+:where(.p-folders) .rv h5 :is(button,a){font:800 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;text-align:left;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+:where(.p-folders) .rv h5 :is(button,a)::after{content:"";position:absolute;inset:0}
+:where(.p-folders) .rv h5 :is(button,a):focus-visible{outline:none}
+@container (max-width:620px){:where(.p-folders) .rvz{padding:18px 14px 20px}
+:where(.p-folders) .rvkey{padding-left:14px;padding-right:14px}}
+@media (max-width:640px){:where(.p-folders) .rset{grid-template-columns:minmax(0,1fr);padding:12px 12px 11px}
+:where(.p-folders) .rsw>span{flex-basis:100%;margin:0 0 7px}}
+@media (max-width:900px){:where(.p-folders) .rsw>span{flex-basis:100%;margin:0 0 7px}}
+:where(.p-folders) #roles:not(.js) .rsw button[aria-pressed="false"]{display:none}
+:where(.p-folders) #roles[data-crew="mb"] .c-fb,:where(.p-folders) #roles:not([data-crew="mb"]) .c-mb{display:none!important}
+:where(.p-folders) #roles:not([data-crew="mb"]) .ropt p.c-mb,:where(.p-folders) #roles[data-crew="mb"] .ropt p.c-fb{display:block!important;visibility:hidden}
+:where(.p-folders) svg.hh{width:21px;height:14.5px;flex:none}
+:where(.p-folders) svg.hh+svg.hh{margin-left:-11px}
+:where(.p-folders) #roles .tabs{gap:8px;scroll-margin-top:70px}
+:where(.p-folders) #roles .tabs .tab{flex:1 1 auto;min-width:0;gap:9px;padding:8px 10px}
+:where(.p-folders) #roles .tab b{font-size:21px;white-space:nowrap}
+:where(.p-folders) #roles .tab span span{white-space:nowrap;font-size:8.5px;letter-spacing:.08em}
+:where(.p-folders) #roles .tab[aria-selected="true"]{background:#F4F4EF;color:#101316;border-color:#101316;box-shadow:inset 0 -5px 0 #FBB401}
+:where(.p-folders) #roles .tab:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media (min-width:1101px) and (max-width:1379px){:where(.p-folders) #roles .tab span span{display:none}
+:where(.p-folders) #roles .tab b{font-size:19px}}
+@media (max-width:1100px){:where(.p-folders) #roles .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;padding:0 5px 5px 0}
+:where(.p-folders) #roles .tab b{font-size:22px}}
+@media (max-width:640px){:where(.p-folders) #roles .tabs[role=tablist]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;overflow:visible;padding:0 3px 3px 0;margin:16px 0 0;-webkit-mask-image:none;mask-image:none}
+:where(.p-folders) #roles .tabs[role=tablist]>*{max-width:none}
+:where(.p-folders) #roles .tab{justify-content:flex-start}
+:where(.p-folders) #roles .tab b{font-size:19px}
+:where(.p-folders) #roles .tab span span{display:none}}
+@media (min-width:1001px){:where(.p-folders) #roles.js .desk{display:block}}
+:where(.p-folders) .rv .rset{margin:0;border:0;padding:16px 24px 14px}
+:where(.p-folders) .rv .rvkey{border-top:1px solid var(--line)}
+@container (max-width:620px){:where(.p-folders) .rv .rset{padding:14px 14px 12px}}
+:where(.p-folders) .rp .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:where(.p-folders) #roles.rp .tabs .tab{flex:0 1 auto;padding-right:16px}
+@media (max-width:640px){:where(.p-folders) #roles.rp .tabs[role=tablist]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+:where(.p-folders) #roles.rp .tabs .tab{padding:9px 8px;justify-content:center;text-align:center}
+:where(.p-folders) #roles.rp .tab b{font-size:17px;white-space:normal;line-height:1}}
+:where(.p-folders) .rshow .rsw button i{font-style:normal;margin-left:6px;opacity:.6}
+:where(.p-folders) #roles .rshow p{display:none}
+:where(.p-folders) #roles[data-show="all"] .rshow p.s-all,:where(.p-folders) #roles[data-show="setup"] .rshow p.s-setup,:where(.p-folders) #roles[data-show="head"] .rshow p.s-head,:where(.p-folders) #roles[data-show="job"] .rshow p.s-job{display:block}
+:where(.p-folders) #roles[data-show="setup"] .rpr:not(.ph-setup),:where(.p-folders) #roles[data-show="head"] .rpr:not(.ph-head),:where(.p-folders) #roles[data-show="job"] .rpr:not(.ph-job){display:none}
+:where(.p-folders) #roles[data-show="setup"] .rpb:not(.ph-setup):not(:has(.rpr.ph-setup)),:where(.p-folders) #roles[data-show="head"] .rpb:not(.ph-head):not(:has(.rpr.ph-head)),:where(.p-folders) #roles[data-show="job"] .rpb:not(.ph-job):not(:has(.rpr.ph-job)){opacity:.3;box-shadow:none}
+:where(.p-folders) #roles[data-show="setup"] .rpb:not(.ph-setup):not(:has(.rpr.ph-setup)) .rpcols,:where(.p-folders) #roles[data-show="head"] .rpb:not(.ph-head):not(:has(.rpr.ph-head)) .rpcols,:where(.p-folders) #roles[data-show="job"] .rpb:not(.ph-job):not(:has(.rpr.ph-job)) .rpcols{display:none}
+:where(.p-folders) .rpkey li{gap:8px}
+:where(.p-folders) .rpv .rvz{padding-bottom:30px}
+:where(.p-folders) .rpg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;align-items:start}
+:where(.p-folders) .rpb{min-width:0;border:2px solid var(--ink);background:var(--ground);box-shadow:5px 5px 0 var(--ink);container-type:inline-size}
+:where(.p-folders) .rpb:focus{outline:3px solid var(--focus);outline-offset:3px}
+:where(.p-folders) .rpbh{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--panel-2)}
+:where(.p-folders) .rpbh .rpbi{flex:none;width:40px;height:40px;padding:5px;background:#F4F4EF;border:2px solid #101316}
+:where(.p-folders) .rpbh>div{flex:1;min-width:0}
+:where(.p-folders) .rpbh h5{margin:0;font:700 17px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere}
+:where(.p-folders) .rpbh p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+:where(.p-folders) .rpbh p code,:where(.p-folders) .rpd code{font:500 .86em "Martian Mono",ui-monospace,monospace;background:rgba(251,180,1,.2);padding:0 3px;color:var(--ink)}
+:where(.p-folders) .rpcols,:where(.p-folders) .rpr{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.3fr) minmax(0,.98fr) 100px;gap:5px 18px}
+:where(.p-folders) .rpcols{padding:7px 14px 6px;border-top:2px solid var(--ink);font:600 9.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+:where(.p-folders) .rpl{list-style:none;margin:0;padding:0}
+:where(.p-folders) .rpr{align-items:start;padding:9px 14px;border-top:1px solid var(--line)}
+:where(.p-folders) .rpr:hover{background:var(--panel)}
+:where(.p-folders) .rpr:focus{outline:3px solid var(--focus);outline-offset:-3px}
+:where(.p-folders) .rpn{display:flex;align-items:flex-start;gap:8px;min-width:0;padding-left:calc(var(--d,0) * 20px)}
+:where(.p-folders) .rpn .ico{flex:none;width:17px;height:17px;margin-top:1px}
+:where(.p-folders) .rpr:not(.d0) .rpn{position:relative}
+:where(.p-folders) .rpr:not(.d0) .rpn::before{content:"";position:absolute;left:calc(var(--d) * 20px - 13px);top:-9px;width:9px;height:19px;border-left:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3)}
+:where(.p-folders) .rpnm{min-width:0}
+:where(.p-folders) .rv .rpnm code{display:block;padding:0!important;background:none;font:600 12.5px/1.45 "Martian Mono",ui-monospace,monospace;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+:where(.p-folders) .rpnm span{display:block;font-size:13.5px;line-height:1.45;font-weight:600;color:var(--ink)}
+:where(.p-folders) .rpnm small{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:var(--ink-3)}
+:where(.p-folders) .rpd{min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+:where(.p-folders) .rpw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+:where(.p-folders) .rpw .c-fb,:where(.p-folders) .rpw .c-mb{display:contents}
+:where(.p-folders) .rpk{font:600 11.5px/1.2 "Martian Mono",ui-monospace,monospace;color:var(--ink);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
+:where(.p-folders) .rpk:hover{background:#FBB401;color:#101316}
+:where(.p-folders) .rpi{display:inline-flex;align-items:center;gap:5px;padding:2px 6px 2px 3px;border:1.5px solid var(--ink);background:var(--panel);font:700 9.5px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+:where(.p-folders) .rpi svg{width:15px;height:15px;flex:none}
+:where(.p-folders) .rpi i{font-style:normal;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink-3)}
+:where(.p-folders) .rpwn{font-size:12.5px;line-height:1.35;color:var(--ink-3)}
+:where(.p-folders) .rpx{position:relative;padding-left:17px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+:where(.p-folders) .rpx::before{content:"";position:absolute;left:1px;top:.55em;width:11px;height:3px;background:#E0442F}
+:where(.p-folders) .rpq{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+:where(.p-folders) .rps{min-width:29px;padding:3px 4px 2px;border:2px solid #101316;background:#FBB401;color:#101316;cursor:pointer;font:800 15px/1 "Big Shoulders Stencil Display","Big Shoulders Display",sans-serif;text-align:center}
+:where(.p-folders) button.rps:hover{background:#101316;color:#FBB401;border-color:#FBB401}
+:where(.p-folders) button.rps:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+:where(.p-folders) .rps.as{display:inline-block;cursor:default}
+:where(.p-folders) .rpsu{padding:4px 6px 3px;border:1.5px dashed var(--ink-3);font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+:where(.p-folders) .rpr.rpprod{background:rgba(224,68,47,.07)}
+:where(.p-folders) #roles[data-crew="mb"] .rpr.fbo .rpnm,:where(.p-folders) #roles[data-crew="mb"] .rpr.fbo .rpd{opacity:.5;text-decoration:line-through}
+@container (max-width:980px){:where(.p-folders) .rpg2{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:780px){:where(.p-folders) .rpcols{display:none}
+:where(.p-folders) .rpl{border-top:2px solid var(--ink)}
+:where(.p-folders) .rpl>.rpr:first-child{border-top:0}
+:where(.p-folders) .rpr{grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) 92px;grid-template-areas:"n d q" "n w q"}
+:where(.p-folders) .rpn{grid-area:n}
+:where(.p-folders) .rpd{grid-area:d}
+:where(.p-folders) .rpw{grid-area:w}
+:where(.p-folders) .rpq{grid-area:q;justify-content:flex-end;max-width:96px}}
+@container (max-width:540px){:where(.p-folders) .rpr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n q" "d d" "w w";padding:10px 12px}
+:where(.p-folders) .rpd,:where(.p-folders) .rpw{padding-left:calc(var(--d,0) * 20px + 25px)}
+:where(.p-folders) .rpbh{padding:10px 12px}
+:where(.p-folders) .rpbh h5{font-size:15px}}
+@container (max-width:620px){:where(.p-folders) .rpv .rvz{padding:18px 14px 24px}
+:where(.p-folders) .rpb{box-shadow:4px 4px 0 var(--ink)}}
+@media (min-width:641px){:where(.p-folders) .rp .tabs{flex-wrap:wrap;row-gap:8px}}
+@media (max-width:640px){:where(.p-folders) .tabs[role=tablist]{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+ padding:6px 4px 8px 6px;margin-left:-6px;margin-right:-4px}
+:where(.p-folders) .tabs[role=tablist]::-webkit-scrollbar{display:none}
+:where(.p-folders) .tabs[role=tablist]>*{flex:0 0 auto!important;width:auto!important;min-width:0;max-width:80vw}}

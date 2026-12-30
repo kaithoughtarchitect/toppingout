@@ -2,24 +2,13 @@
 
 Read one reply out loud as a short spoken summary.
 
-Command: `/speak`
-
-Stage: Kit · Voice
-Source: `skills/speak/SKILL.md`
-
-## On site
+## What it does
 
 Any time: the voice add-on. It can also read f-survey rounds aloud. Needs scripts/speak.ts, an OpenRouter key and Node.
 
-## Say it
+## When to reach for it
 
-- "say that out loud"
-- "read that back"
-- "explain that aloud"
-
-## When to use it
-
-When you'd rather hear a reply than read it.
+When you'd rather hear a reply than read it. 
 
 ## It's working if
 
@@ -28,15 +17,6 @@ When you'd rather hear a reply than read it.
 - The rewritten text is saved to `scratch/speak-input.txt` and played with `npx tsx scripts/speak.ts scratch/speak-input.txt`.
 - The chat reply is only a speaker symbol, plus a one-line note if the script printed an error.
 - It speaks that one reply only, and later replies stay silent.
-
-## How to call it
-
-The two forms it takes, shown exactly as the skill lists them.
-
-```
-/speak            # explain my previous message aloud
-/speak <text>     # explain/voice the given text instead
-```
 
 ## Common questions
 
@@ -64,6 +44,6 @@ Use `/converse`. `/speak` is one reply at a time.
 
 Not by default. Ask and it will show it.
 
-## Connections
+## Where it fits
 
 - Used by: converse, f-survey

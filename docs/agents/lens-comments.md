@@ -2,16 +2,13 @@
 
 Check that comments and docs still match the code.
 
-Stage: Inspect · Agents used as review lenses
-Source: `agents/lens-comments.md`
+## What it does
 
-## On site
+Used as a reviewer inside f-inspect. 
 
-Used as a reviewer inside f-inspect.
+## When to reach for it
 
-## When to use it
-
-When comments or documentation changed.
+When comments or documentation changed. 
 
 ## It's working if
 
@@ -40,6 +37,6 @@ Rarely. A missing comment is a finding only when the code alone would mislead a 
 
 Comments that drifted from the code: a changed signature, new control flow under an old description, names that no longer exist, and descriptions of removed behaviour. A stale comment beside freshly changed code ranks highest.
 
-## Connections
+## Where it fits
 
 - Used by: f-inspect

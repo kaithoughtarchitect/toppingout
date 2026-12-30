@@ -1,0 +1,65 @@
+---
+title: While it runs
+lede: What it does when you aren't there, and where to look when you are.
+find: timer, status, progress, board page, guard, wake, fresh look, limit, quiet, overnight, night, refuse
+sign: night | Works continue overnight | Quiet, please. It's checking.
+---
+
+## The board page
+
+This is a whole board with a Superintendent on it. The project is made up. The page is what yours looks like.
+
+<!-- part: board -->
+
+You find yours in your project, at `foreman/projects/<name>/board.html`. Open it in any browser. It brings itself up to date every minute.
+
+| Where to look | What it tells you |
+|---|---|
+| The band at the top | The goal, how far each part of it is, the money, and what the Superintendent asks you |
+| **Needs you** | Everything that waits for you, so its number can be higher. *Decide* holds a job up. *Owed* was put off for later, and can wait |
+| **Now** | The job being built. Its bar counts steps that have left proof |
+| The bones of the fish | Every job, and what it's waiting for |
+
+## Between two jobs
+
+One Superintendent runs the whole board in one chat, on purpose: it keeps the whole picture. That's also how a wrong idea from the first day can stay.
+
+So after every job a new agent has a look, one that has seen nothing of the chat. It reads the charter and the results, makes up its own mind, and only then reads the plan. The Superintendent has to answer each of its points in writing. A point about the goal, the measure or the money goes to you.
+
+## The timer
+
+Every ten minutes a small script looks at how the bot is doing. It uses no model, so looking costs nothing.
+
+| It finds | Then |
+|---|---|
+| work going on | It leaves the bot alone |
+| that it stopped, with work left | It wakes it, ten minutes after its last sign of life |
+| a plan that is used up | Orca carries on after the reset. If that hasn't worked after six hours, the timer wakes it |
+| that you pressed Stop, or a stop that waits for you | It leaves it alone |
+| three wakes in a row that moved nothing | It gives up, writes down why, and tells you |
+
+## The guard
+
+Before the bot runs a command, a hook reads it.
+
+| It reads | Goes through | Is refused |
+|---|---|---|
+| A merge | A pull request of this project, under your go | When the charter isn't the one you saw, or while that job is held for you |
+| A push | A job's branch, and records to `main` | A force push, and product code straight to `main` |
+| The usual commands for a release or a deploy, or new rules for `main` | Never | Always |
+| A file it writes | Code and records | Its own hooks, its timer, and the record of your words |
+
+On its first real board the guard refused two commands: a merge sent from the wrong folder, and a product file on its way to `main`. The bot put both right within seconds.
+
+> [!CAUTION]
+> It's a guard rail, not a sandbox. It reads the command it is given, so it doesn't see a merge inside a script file, or a deploy tool it has never heard of. For a merge that waits for you it sees that you have answered, not what you said: reading your answer, and checking the proof, is the Superintendent's own work. Protect `main` on GitHub as well, where your plan there has that.
+
+## Ask it from outside
+
+You don't have to disturb it to know how it's doing. In your project's folder:
+
+```sh
+node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs status
+```
+
+It shows which commission runs, what waits for you, when the timer last looked and what it saw, and what was refused.

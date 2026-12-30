@@ -2,16 +2,13 @@
 
 Check a plan against the real code before it's built (used inside f-plancheck).
 
-Stage: Inspect · Used only inside f-plancheck
-Source: `agents/plan-validator.md`
+## What it does
 
-## On site
+Not used on its own: f-plancheck gives its checklist to every reader. 
 
-Not used on its own: f-plancheck gives its checklist to every reader.
+## When to reach for it
 
-## When to use it
-
-You don't call it yourself: f-plancheck uses it for every reader.
+You don't call it yourself: f-plancheck uses it for every reader. 
 
 ## It's working if
 
@@ -39,6 +36,6 @@ No. It is told not to implement anything, and its tools are read and search, plu
 
 Then it is not a failed item. A problem it cannot verify by reading the code goes to advisories, with the step that would settle it, and deducts nothing.
 
-## Connections
+## Where it fits
 
 - Used by: f-plancheck

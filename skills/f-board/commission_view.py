@@ -207,9 +207,8 @@ def banner(view, done, total):
                       'e.textContent="not heard from since "+e.getAttribute("data-when")})()</script>')
     chips = "".join(f'<li><a class="{chip_class(g["status"])}" href="#goal-{esc(g["id"])}"><i></i>{esc(g["name"])}<b>{esc(g["status"])}</b></a></li>'
                     for g in s["goals"])
-    b = s["budgets"]
-    meta = (f'Jobs <b>{done} of {total}</b> done · Budgets: paid extras <b>{b["extras"]["percent"]}%</b>, '
-            f'testing <b>{b["testing"]["percent"]}%</b>'
+    used = {k: "none" if b["none"] else f'{b["percent"]}%' for k, b in s["budgets"].items()}
+    meta = (f'Jobs <b>{done} of {total}</b> done · Budgets: paid extras <b>{used["extras"]}</b>, testing <b>{used["testing"]}</b>'
             + (f' · walked <b>{esc(s["closed"]["walked"])}</b>' if s["closed"] else "")
             + ' · <a href="#superintendent-detail">How each goal is going</a>')
     acts = []
@@ -302,6 +301,9 @@ def detail(view):
     buds = []
     for key, name in (("extras", "Paid extras"), ("testing", "Testing")):
         b = s["budgets"][key]
+        if b["none"]:
+            buds.append(f'<div class="cm-bud"><span class="k">{name}</span><span class="pct">none</span><span class="n">Nothing may be spent here: it stops and asks you first</span></div>')
+            continue
         nxt = f' · checks with you at {round(100 * b["next_check"])}%' if b["next_check"] is not None else ""
         buds.append(f'<div class="cm-bud"><span class="k">{name}</span><span class="pct">{b["percent"]}%</span>'
                     f'<div class="cm-bb" aria-hidden="true"><span class="used" style="width:{100 * b["spent_share"]:.1f}%"></span>'

@@ -2,79 +2,54 @@
 
 > Give it a goal for a whole board, and come back to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
 
-Topping Out is open source (MIT): https://github.com/kaithoughtarchitect/toppingout. Every skill and agent page has a Markdown twin, linked below.
+The Superintendent is an Orca bot. Tell it what you want done, read its plan and type go. An open-source software factory for Claude Code, codex and agy: every job is built, checked by another company's model and merged with its proof.
 
-## Pages
+Open source (MIT): https://github.com/kaithoughtarchitect/toppingout. Every page below is Markdown; the same address ending in .html is the page itself.
 
-- [Topping Out](https://toppingout.dev/): Give it a goal for a whole board, and come back to merged PRs, each with its proof. An open-source software factory for Claude Code, codex and agy: one session, the Superintendent, runs every job toward the goal. On each job a foreman specs the ticket and the builder you choose codes it, or one master builder does both; another model family reviews it.
-- [New here](https://toppingout.dev/start.html): New to Topping Out? What it is, whether it's for you, what you need, and the one prompt that sets it up.
-- [Playbooks](https://toppingout.dev/playbooks.html): Who does what: the two crews, what the foreman, the builder, the master builder, the inspectors and you each do and never do, and the playbook each role follows.
-- [Order of works](https://toppingout.dev/route.html): Every step from an idea to a merged job: the 11 steps, who does each one with either crew, and where you say OK.
-- [Rehearsal](https://toppingout.dev/rehearsal.html): Reviews check the code against the plan. A rehearsal checks what the product does in the situations a user will meet, before the merge. Every job picks a level, 0 to 3.
-- [The Superintendent](https://toppingout.dev/superintendent.html): Give it a goal, and it runs your whole board toward it, job by job, by the full method. It merges each job itself, and stops only for the calls that are yours.
-- [Your repo](https://toppingout.dev/repo.html): Every folder and file Topping Out adds to your repo, who writes each one and at which step of a job, and what stays out: your product code.
-- [Logbook](https://toppingout.dev/logbook.html): The Logbook: the three kinds of card, their life from a job's close to a firm rule, the skills that read and write them, and its files.
-- [Skills and agents](https://toppingout.dev/skills.html): Every Topping Out skill and agent: 32 skills and 16 agents.
-- [Skill Atlas](https://toppingout.dev/atlas.html): Every Topping Out skill and agent as a map, with the links between them.
-- [Example board](https://toppingout.dev/board.html): What a Topping Out project board looks like, and how to read it: a made-up project with synthetic data.
-- [Requirements](https://toppingout.dev/requirements.html): What Topping Out needs: a kit check for the five tools that start a first job, then every tool in my setup, what it does and when you need it.
-- [Cloud setup](https://toppingout.dev/cloud.html): Set up your own cloud software factory: Topping Out on a small Linux server, driven through Orca, while your computer sleeps.
-- [Burst](https://toppingout.dev/burst.html): Burst runs a slow pytest suite on many rented machines at once and gives back one answer: where each run goes, what is uploaded, and how to turn it on.
-- [About](https://toppingout.dev/about.html): Kai Thought Architect, who drew Topping Out, and the systems it grew from.
-- [Topping Out, on one page](https://toppingout.dev/plain.html): Topping Out on one page: give an AI coding agent a goal, come back to merged pull requests, each with its proof.
+## Start
 
-## Skills and agents (Markdown)
+- [What it is](https://toppingout.dev/start/what-it-is.md): Topping Out runs AI coding agents the way a building site runs its crew. You say what the product must do. A Superintendent runs the jobs that get it there, others check every one, and nothing is merged without proof.
+- [Your first board](https://toppingout.dev/start/first-board.md): From nothing to a Superintendent at work on your project. It's an Orca bot: four steps set it up, once. After that you say what you want, read its plan and type one word.
+- [What you need](https://toppingout.dev/start/what-you-need.md): Every tool, what it does here, and what you can leave out. Tick what you have, and the pass says what is still missing.
+- [Questions](https://toppingout.dev/start/questions.md): Seven honest ones, on the site office door. Pick one, and the answer goes up beside it with where to check it.
 
-- [All skills and agents](https://toppingout.dev/skills.md): the full list, one line each
-- [audit-finder](https://toppingout.dev/agents/audit-finder.md): Read one part of the codebase and report what is wrong, with the file, the line and the code quoted.
-- [audit-refuter](https://toppingout.dev/agents/audit-refuter.md): Try to disprove one audit finding: is it there, does it ship, can it be reached, does it do harm.
-- [code-explorer](https://toppingout.dev/agents/code-explorer.md): Trace how an existing feature works through the code.
-- [handoff-builder](https://toppingout.dev/agents/handoff-builder.md): Write the handover notes so the next session can pick up the work.
-- [lens-code](https://toppingout.dev/agents/lens-code.md): Look for bugs and broken project rules in the changed code.
-- [lens-comments](https://toppingout.dev/agents/lens-comments.md): Check that comments and docs still match the code.
-- [lens-errors](https://toppingout.dev/agents/lens-errors.md): Find errors that get silently ignored, and risky fallbacks.
-- [lens-instructions](https://toppingout.dev/agents/lens-instructions.md): Check prompts, skills and templates for contradictions and broken references.
-- [lens-loose-ends](https://toppingout.dev/agents/lens-loose-ends.md): Find what a change should also have touched: an untouched copy, a sibling line, a companion piece, an existing function.
-- [lens-migrations](https://toppingout.dev/agents/lens-migrations.md): Review database changes: migrations, queries and access rules.
-- [lens-simplify](https://toppingout.dev/agents/lens-simplify.md): Spot code that could be simpler, without changing what it does.
-- [lens-tests](https://toppingout.dev/agents/lens-tests.md): Find changes that aren't properly tested.
-- [lens-types](https://toppingout.dev/agents/lens-types.md): Check that the data types can't hold invalid values.
-- [plan-validator](https://toppingout.dev/agents/plan-validator.md): Check a plan against the real code before it's built (used inside f-plancheck).
-- [simplicity-critic](https://toppingout.dev/agents/simplicity-critic.md): Find the overbuilt parts of a plan and suggest the simplest version.
-- [spec-validator-fixer](https://toppingout.dev/agents/spec-validator-fixer.md): Correct statements in a plan that are provably wrong.
-- [adjudicate](https://toppingout.dev/skills/adjudicate.md): Go through a review point by point: accept, reject, partly accept, or can't verify.
-- [agent-council](https://toppingout.dev/skills/agent-council.md): Ask AI agents that can read the code to help settle a design choice.
-- [converse](https://toppingout.dev/skills/converse.md): Speak a short summary of every reply until you turn it off.
-- [f-archive-search](https://toppingout.dev/skills/f-archive-search.md): Search the archived Logbook cards.
-- [f-archive](https://toppingout.dev/skills/f-archive.md): Move old Logbook cards to the archive past 250 live cards, keeping 50 index cards and every ruled-out card.
-- [f-audit](https://toppingout.dev/skills/f-audit.md): Audit the whole codebase between two boards, and turn the findings you keep into their own board.
-- [f-blueprint](https://toppingout.dev/skills/f-blueprint.md): Write the full plan once every decision is made.
-- [f-board](https://toppingout.dev/skills/f-board.md): Update the project board when a job starts, merges, gets stuck or is added.
-- [f-card](https://toppingout.dev/skills/f-card.md): Save one lesson worth keeping as a Logbook card.
-- [f-catchup](https://toppingout.dev/skills/f-catchup.md): Write Logbook cards for past jobs that never got any.
-- [f-commission](https://toppingout.dev/skills/f-commission.md): Start a commission: one Superintendent runs the rest of a board toward a goal you set.
-- [f-comply](https://toppingout.dev/skills/f-comply.md): Check whether the agent really follows a rule when it's tempted to break it.
-- [f-context](https://toppingout.dev/skills/f-context.md): Get a full picture of a repo you arrive at cold, before working in it.
-- [f-distill](https://toppingout.dev/skills/f-distill.md): Turn the most important lessons into firm rules, with your approval.
-- [f-dream](https://toppingout.dev/skills/f-dream.md): Look back over past jobs: merge repeated lessons, update stale ones and spot mistakes that keep happening.
-- [f-greploop](https://toppingout.dev/skills/f-greploop.md): Run an open pull request through Greptile's review, up to three rounds.
-- [f-inspect](https://toppingout.dev/skills/f-inspect.md): Have specialist reviewers check the finished job's changes and report only problems.
-- [f-night-shift](https://toppingout.dev/skills/f-night-shift.md): Run several jobs one after another without you: a shift boss opens a fresh foreman for each.
-- [f-plancheck](https://toppingout.dev/skills/f-plancheck.md): Have AI models from other companies read the plan fresh and point out problems.
-- [f-schedule](https://toppingout.dev/skills/f-schedule.md): Split a big plan into jobs, in order, and draw the project board.
-- [f-search](https://toppingout.dev/skills/f-search.md): Find Logbook cards about a topic.
-- [f-setup](https://toppingout.dev/skills/f-setup.md): Install the method into a repo or upgrade it, write the repo profile, and prove the install.
-- [f-shift](https://toppingout.dev/skills/f-shift.md): Start a session as the foreman: read the role, the rules and the playbook first.
-- [f-signoff](https://toppingout.dev/skills/f-signoff.md): Close a merged job: check every requirement passed, save the lessons, file the job away.
-- [f-sketch](https://toppingout.dev/skills/f-sketch.md): Write down a rough idea and its open questions, before anything is decided.
-- [f-status](https://toppingout.dev/skills/f-status.md): Tell you in plain words where things stand and what's next.
-- [f-survey](https://toppingout.dev/skills/f-survey.md): Turn a rough request into clear decisions, one round of questions at a time.
-- [model-council](https://toppingout.dev/skills/model-council.md): Ask a panel of AI models, each answering on its own, to help settle a design choice.
-- [orca-pi-connect](https://toppingout.dev/skills/orca-pi-connect.md): Link the foreman to a Pi, Claude Code or agy builder in the Orca pane beside it, and know when it finishes.
-- [pack-review](https://toppingout.dev/skills/pack-review.md): Bundle the goal, the rules and the changes into one brief for an outside reviewer.
-- [speak](https://toppingout.dev/skills/speak.md): Read one reply out loud as a short spoken summary.
-- [xreview](https://toppingout.dev/skills/xreview.md): Review another session's work with fresh eyes: list each claim, never rewrite it.
+## Learn
+
+- [Why agents drift](https://toppingout.dev/learn/drift.md): Give an agent one small task and it does well. Give it weeks of work and it moves away from what you asked, a little at a time, and never says so. Here are the five ways that happens, and what a building site does about each.
+- [The crew](https://toppingout.dev/learn/crew.md): Three seats on every job, and one Superintendent for the whole board. Whoever builds never inspects.
+- [From goal to board](https://toppingout.dev/learn/goal-to-board.md): You name one outcome. It is planned once, read by strangers, and cut into jobs small enough to finish.
+- [One job, start to end](https://toppingout.dev/learn/one-job.md): Every job that builds something goes the same way, big or small. The first four steps are done once for the whole board. These are the other seven, done for each job on it.
+- [Checks and proof](https://toppingout.dev/learn/proof.md): A finished job leaves its proof behind. Here is one from a real job, drawn as a certificate, and what each number on it means.
+- [Rehearsal](https://toppingout.dev/learn/rehearsal.md): Reviews check the code against the plan. A rehearsal checks what the product does, in the situations a user will meet, before it is merged.
+- [The commission](https://toppingout.dev/learn/commission.md): One go covers a whole board. This lesson is about what that go is worth: what you agree to, what stays yours, and when it stops by itself.
+- [What it remembers](https://toppingout.dev/learn/memory.md): Chats forget, so nothing important lives in one. Follow a lesson from the job that learned it to the job that uses it.
+
+## The Superintendent
+
+- [Set up the Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.md): Three steps, once. Then everything else about having it: looking after it, a second project, an update, and taking it away.
+- [Charter and go](https://toppingout.dev/superintendent/charter-and-go.md): You say what you want done. It asks a few questions, shows you a plan in plain words, and starts when you type go.
+- [While it runs](https://toppingout.dev/superintendent/while-it-runs.md): What it does when you aren't there, and where to look when you are.
+- [When it needs you](https://toppingout.dev/superintendent/when-it-needs-you.md): The calls that are yours, where they show up, and how to answer them.
+- [Switch to GPT or Gemini](https://toppingout.dev/superintendent/switch-program.md): For when your Claude plan is used up, or whenever you like. The chat, the timer and the commission stay.
+- [Without Orca](https://toppingout.dev/superintendent/without-orca.md): The Superintendent also runs in an ordinary session of Claude Code, Codex or agy. What the bot does by itself, you do by hand.
+- [Problems](https://toppingout.dev/superintendent/problems.md): What you see, why, and what to do.
+
+## Guides
+
+- [One job by hand](https://toppingout.dev/guides/one-job-by-hand.md): One job from its ticket to the merge, with your word at every gate. The best way to see how it works from the inside.
+- [Night shift](https://toppingout.dev/guides/night-shift.md): A few jobs in a row while you sleep, without a commission. One line before bed, a report in the morning.
+- [On a server](https://toppingout.dev/guides/on-a-server.md): A small Linux machine that keeps working when your computer sleeps. Orca on your computer becomes a window onto it: close it, and the work goes on.
+- [Rented test machines](https://toppingout.dev/guides/rented-test-machines.md): Burst runs a slow Python test suite on many rented machines at once, and gives you back one answer. Nothing leaves your computer before you have said yes twice.
+
+## Reference
+
+- [Skills and agents](https://toppingout.dev/reference/skills-and-agents.md): Skills and agents
+- [Rules](https://toppingout.dev/reference/rules.md): What always needs your word, what one go covers, and what a script holds when an agent forgets.
+- [Files it writes](https://toppingout.dev/reference/files.md): Every folder and file it adds to your project, who writes it, and at which step. All of it is plain text that you can open.
+- [Glossary](https://toppingout.dev/reference/glossary.md): The words of the site, in plain language.
+- [What's new](https://toppingout.dev/reference/whats-new.md): What changed in Topping Out, newest first. Open a line to read more.
 
 ## Optional
 
-- [Every skill and agent page in one file](https://toppingout.dev/llms-full.txt): the Markdown twins above, concatenated
+- [About Kai](https://toppingout.dev/about.md): I build AI coding systems.
+- [Everything in one file](https://toppingout.dev/llms-full.txt): every guide, lesson and reference page, the skills and agents too
