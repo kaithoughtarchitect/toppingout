@@ -11,6 +11,7 @@ here, the scenes are in scripts/scenes/windows.js. Both are made of the parts in
 The still pictures, for a browser that doesn't play them: `node scripts/previews.mjs still`.
 """
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -106,7 +107,7 @@ def html(b) -> str:
     meters = "".join(f'<div class="ln-goal met"><span>{escape(g["name"])}</span><b>{g["target"]} s</b><div><i></i></div></div>' if g["unit"] == "s" else
                      f'<div class="ln-goal met"><span>{escape(g["name"])}</span><b>{g["target"]}/{g["target"]}</b><div><i></i></div></div>' for g in goals)
     _t, title, line = CAPTIONS[-1]
-    return ('<section id="oj" class="ln" aria-labelledby="ln-title"><div class="ln-head"><h2 id="ln-title">Watch the Superintendent run a board</h2>'
+    return ('<section id="oj" class="ln-all" aria-labelledby="ln-title"><div class="ln-head"><h2 id="ln-title">Watch the Superintendent run a board</h2>'
             '<span>One Orca bot runs every job, in one chat.</span><button type="button" class="ln-play" hidden>Play</button></div>'
             '<div class="ln-show" aria-hidden="true"><div class="ln-chat" data-state="out"><div class="ln-who"><img src="assets/brand/kai-badge-320.png" alt="" width="46" height="46" decoding="async">'
             '<b>Superintendent</b><small><img src="assets/brands/orca.png" alt="" width="15" height="15">Orca bot</small><em class="ln-count">11 of 11 done</em></div>'
@@ -129,6 +130,15 @@ def windows(b) -> str:
         f'<img src="img/window-{color}.webp" alt="" width="920" height="497" loading="lazy" decoding="async"><canvas></canvas><span class="wn-say">{escape(label)}</span></div>'
         f'<div class="wn-text"><h3>{escape(title)}</h3><p>{b.inline(line)}</p><ul class="wn-tags">{"".join(tag(k, x) for k, x in tags)}</ul></div></article>'
         for color, band, title, line, tags, told, _words, label in WINDOWS) + '</div><button type="button" class="wn-play" hidden></button></div>')
+
+
+def own_names(rest):
+    """These styles may only start at names that nothing else on the site has: a shared one reshapes that other part too."""
+    heads = lambda css: [s for h in re.findall(r"([^{}]+)\{", re.sub(r"/\*.*?\*/", "", css, flags=re.S)) for s in h.split(",")]
+    first = {m.group(1) for m in (re.search(r"\.([A-Za-z][\w-]*)", s) for s in heads(CSS)) if m}
+    shared = sorted(first & {n for s in heads(rest) for n in re.findall(r"\.([A-Za-z][\w-]*)", s)})
+    if shared:
+        raise SystemExit(f"docs_scenes: another part of the site has these class names too, so rename them here: {', '.join(shared)}")
 
 
 CSS = r"""
@@ -163,10 +173,10 @@ CSS = r"""
 .wn-play[data-state="on"]::before{width:3px;height:11px;border:solid currentColor;border-width:0 4px}
 @media (max-width:560px){.pillars{padding:22px 14px 48px;gap:26px}.wn-text{padding:13px 14px 14px}.wn h3{font-size:27px}.wn-say{font-size:10px;left:12px;bottom:9px}.wn-band{letter-spacing:.09em;font-size:10px}}
 /* The film on the front page: the bot's chat in Orca, the line beside it, the goals below (scripts/docs_scenes.py) */
-.ln{padding:24px 28px 20px;border-bottom:3px solid var(--ink);container-type:inline-size;
+.ln-all{padding:24px 28px 20px;border-bottom:3px solid var(--ink);container-type:inline-size;
  --mono:"Martian Mono",ui-monospace,monospace;--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--gold:#FBB401;--meter:#3472BE;--done:#248452}
-:root[data-theme="dark"] .ln{--meter:#80AFE9;--done:#7CD49C}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ln{--meter:#80AFE9;--done:#7CD49C}}
+:root[data-theme="dark"] .ln-all{--meter:#80AFE9;--done:#7CD49C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ln-all{--meter:#80AFE9;--done:#7CD49C}}
 .ln-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 18px;margin:0 0 16px}
 .ln-head h2{margin:0;font:800 clamp(26px,3.55cqw,35px)/1.04 var(--display);text-transform:uppercase;text-wrap:balance}
 .ln-head h2::before{content:"";display:inline-block;width:.78em;height:.77em;margin-right:.32em;transform:skewX(-19deg);background:repeating-linear-gradient(90deg,var(--gold) 0 .19em,transparent .19em .295em)}
@@ -223,8 +233,8 @@ CSS = r"""
 .ln-flat .ln-box{display:none}.ln-flat .ln-chat{grid-column:1/-1}
 @media (prefers-reduced-motion:no-preference){.ln-live .ln-cap.in>b{animation:ln-in .22s ease-out}.ln-live .ln-cap.in>span{animation:ln-in .22s .05s ease-out both}}
 @keyframes ln-in{from{opacity:0;transform:translateY(7px)}}
-@media (max-width:640px){.ln{padding:18px 14px}}
-@media (max-width:375px){.ln{padding-inline:9px}}
+@media (max-width:640px){.ln-all{padding:18px 14px}}
+@media (max-width:375px){.ln-all{padding-inline:9px}}
 @container (max-width:849px){
  .ln-head{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.ln-head h2{font-size:clamp(23px,5.6cqw,34px)}.ln-head span{grid-row:2;grid-column:1/-1}.ln-play{grid-column:2;grid-row:1}
 }

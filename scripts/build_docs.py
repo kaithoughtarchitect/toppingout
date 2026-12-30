@@ -814,8 +814,10 @@ def build(out: Path, live: bool) -> tuple:
         write(f"{b.page_path(pid)}.html", site.skill(pid))
     shutil.copytree(SRC / "img", out / "img")
     b.write_raw(out, RAW_FRAMES, DESCRIPTION)
-    write("look/site.css", b.BASE_CSS + b.BUILD_CSS + CSS + b.PHONE_CSS)
-    write("look/front.css", b.FRONT_CSS[len(b.OFFICE_CSS):].replace(b.POSTER_CSS, "") + FRONT_LOOK + docs_scenes.CSS)
+    site_css, front_css = b.BASE_CSS + b.BUILD_CSS + CSS + b.PHONE_CSS, b.FRONT_CSS[len(b.OFFICE_CSS):].replace(b.POSTER_CSS, "") + FRONT_LOOK
+    docs_scenes.own_names(site_css + front_css)
+    write("look/site.css", site_css)
+    write("look/front.css", front_css + docs_scenes.CSS)
     write("look/scenes.js", docs_scenes.script(b))
     write("look/site.js", script(b.SHELL_JS) + "\n" + JS)
     for name, p in site.used.items():
