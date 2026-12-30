@@ -18,7 +18,7 @@
 // grader's per-question lines as well as its verdict: re-read and re-answer before going on, never a wait for the owner · 2 not graded (no seat, the CLI failed or
 // timed out, no consistent verdict): the session records "not graded: <why>" and carries on.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -193,7 +193,8 @@ function selfTest() {
   process.exit(res.every((r) => r.startsWith("ok")) ? 0 : 1);
 }
 
-const isMain = (() => { try { return resolve(fileURLToPath(import.meta.url)).toLowerCase() === resolve(process.argv[1] || "").toLowerCase(); } catch { return false; } })();
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const isMain = (() => { try { return realpathSync(fileURLToPath(import.meta.url)).toLowerCase() === realpathSync(process.argv[1]).toLowerCase(); } catch { return false; } })();
 if (isMain) {
   const a = process.argv.slice(2);
   if (a[0] === "--self-test") selfTest();

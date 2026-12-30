@@ -25,6 +25,8 @@ Without `--apply` it prints what it would write. It adds its own entries and lea
 
 The hook commands name this machine's paths, so each machine that runs the Superintendent installs its own. For Claude Code they go in `.claude/settings.local.json`, this machine's own settings file, which git ignores.
 
+**The Superintendent bot needs none of this:** its own setup puts these hooks in the bot's folder, with its own beside them (`addons/superintendent-bot` in the Topping Out package).
+
 | Tool | File written | Events |
 |---|---|---|
 | Claude Code | `.claude/settings.local.json` | UserPromptSubmit, SessionStart, PreCompact, PostCompact, PreToolUse (`Bash\|PowerShell`), PostToolUse (`Read\|Bash\|PowerShell`) |

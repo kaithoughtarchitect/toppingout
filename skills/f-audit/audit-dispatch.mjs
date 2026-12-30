@@ -325,7 +325,8 @@ async function main() {
   process.exit(count("paused") ? 4 : ok === results.length ? 0 : 3);
 }
 
-const isMain = (() => { try { return path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1] || ""); } catch { return false; } })();
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const isMain = (() => { try { return fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(process.argv[1]); } catch { return false; } })();
 if (isMain) {
   main().catch((err) => {
     console.error(`AUDIT_DISPATCH_ERR ${err && err.message ? err.message : String(err)}`);

@@ -56,7 +56,7 @@
  * directory rather than a file, or a permission-denied write) — never exit 0 on a fault. Exit
  * codes (--self-test): 0 every check passed, 1 otherwise.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolvePlayerVendor, validateRoster } from "./plancheck-pick.mjs";
@@ -127,9 +127,10 @@ function hasFlag(name, argv = process.argv) {
   return argv.includes(`--${name}`);
 }
 
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
 function isMainModule() {
   try {
-    return resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1] || "");
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
   } catch {
     return false;
   }

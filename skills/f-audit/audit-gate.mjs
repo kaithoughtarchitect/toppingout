@@ -1358,5 +1358,6 @@ function selfTest() {
   process.exit(failed.length ? 1 : 0);
 }
 
-const isMain = (() => { try { return resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1] || ""); } catch { return false; } })();
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const isMain = (() => { try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); } catch { return false; } })();
 if (isMain) main();

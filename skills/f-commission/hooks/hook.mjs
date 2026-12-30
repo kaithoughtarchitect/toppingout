@@ -20,7 +20,7 @@
 // and gets nothing. Every hook prints nothing and exits 0 when it has nothing to do, and never blocks anything except the
 // order guard's deny. Hooks are a guardrail, not a complete boundary: a crashed hook lets the action through, which the
 // audit at each job close reports.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync, rmSync, mkdtempSync, openSync, readSync, closeSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync, renameSync, rmSync, mkdtempSync, openSync, readSync, closeSync } from 'node:fs'
 import { join, dirname, basename, resolve, relative, sep } from 'node:path'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -846,6 +846,8 @@ async function main(argv) {
   return 0                                                 // a hook never stops the tool by failing
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const isMain = (() => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)) } catch { return false } })()
+if (isMain) {
   main(process.argv.slice(2)).then((c) => { process.exitCode = c })
 }

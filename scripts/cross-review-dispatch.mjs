@@ -77,7 +77,7 @@
  * every check passed, 1 otherwise.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -164,9 +164,10 @@ function hasFlag(name) {
   return process.argv.includes(`--${name}`);
 }
 
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
 function isMainModule() {
   try {
-    return join(fileURLToPath(import.meta.url)) === join(process.argv[1] || "");
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
   } catch {
     return false;
   }

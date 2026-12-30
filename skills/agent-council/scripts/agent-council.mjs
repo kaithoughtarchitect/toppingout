@@ -3850,5 +3850,6 @@ export async function main(argv = process.argv.slice(2), ioOverrides = {}) {
   }
 }
 
-const IS_DIRECT = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const IS_DIRECT = (() => { try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
 if (IS_DIRECT) await main();

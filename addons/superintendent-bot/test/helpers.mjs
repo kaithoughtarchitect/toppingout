@@ -1,0 +1,84 @@
+// A throwaway project with Topping Out's real commission hook and tool, a real git remote, and a bot folder.
+// The Topping Out used is the checkout these files are in.
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { repoId } from '../engine/crew.mjs'
+
+export const REPO = resolve(fileURLToPath(import.meta.url), '..', '..')
+export const TOPPING = resolve(REPO, '..', '..')
+export const PY = process.env.FOREMAN_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+export const slash = (p) => p.replace(/\\/g, '/')
+const must = (r, what) => { if (r.status !== 0) throw new Error(`${what}: ${r.stderr || r.stdout || r.error}`); return r.stdout.trim() }
+
+export function project({ grant = true, merging = 'covered: "merges after your own check"' } = {}) {
+  const top = mkdtempSync(join(tmpdir(), 'crew test '))                       // a space in the path, as in "C:/Users/First Last"
+  const done = () => rmSync(top, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  process.on('exit', done)                                                    // a test that fails leaves nothing behind either
+  const records = join(top, 'app'), origin = join(top, 'origin.git'), bot = join(top, 'bots', 'superintendent'), home = join(bot, 'crew')
+  const git = (...a) => must(spawnSync('git', ['-C', records, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...a], { encoding: 'utf8' }), `git ${a[0]}`)
+  const put = (f, text) => { const p = join(records, f); mkdirSync(join(p, '..'), { recursive: true }); writeFileSync(p, text) }
+  mkdirSync(records, { recursive: true }); mkdirSync(home, { recursive: true })
+  cpSync(join(TOPPING, 'skills', 'f-commission'), join(records, '.claude', 'skills', 'f-commission'), { recursive: true })
+  cpSync(join(TOPPING, 'agents', 'lens-code.md'), join(records, '.claude', 'agents', 'lens-code.md'))
+  for (const f of ['Superintendent-Playbook.md', 'RULES.md', 'templates/RECOVERY-PROMPT.txt']) cpSync(join(TOPPING, f), join(records, 'foreman', 'method', f))
+  put('src/a.ts', 'export const a = 1\n')
+  const charter = 'foreman/commissions/demo/COMMISSION-CHARTER-demo.md'
+  put(charter, `# Charter\n\n| Act | Under this commission |\n|---|---|\n| Merging each job, after every gate and review | ${merging} |\n`)
+  must(spawnSync('git', ['init', '-q', '--bare', '-b', 'main', origin], { encoding: 'utf8' }), 'git init')
+  git('init', '-q', '-b', 'main'); git('add', '-A'); git('commit', '-qm', 'start'); git('remote', 'add', 'origin', origin); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  const commit = git('rev-parse', '--short=9', 'HEAD')
+  const record = join(records, 'foreman', 'commissions', 'demo', 'COMMISSION.json')
+  // several events of the real tool in one go
+  const commission = (...events) => must(spawnSync(PY, ['-c', 'import json,sys; sys.path.insert(0, sys.argv[1]); import commission as c\nfor a in json.loads(sys.argv[3]):\n    if c.main([sys.argv[2], *a]): sys.exit(f"failed: {a}")',
+    join(TOPPING, 'skills', 'f-commission'), record, JSON.stringify(events)], { encoding: 'utf8' }), 'commission.py')
+  commission(['init', '--slug', 'demo', '--name', 'Demo', '--charter', charter, '--commit', commit, '--approved', '2026-01-10', '--outcome', 'it works'],
+    ['goal', '--id', '1', '--name', 'g', '--how', 'h', '--unit', 'u', '--better', 'higher', '--start', '0', '--target', '3'], ['budget', 'extras', '--limit', '5'], ['budget', 'testing', '--limit', '5'], ...(grant ? [['grant']] : []))
+  const active = join(records, 'foreman', 'commissions', '.active.json')
+  const cfg = { version: 1, bot: 'Superintendent', project: 'app', records: slash(records), repos: [repoId(origin)], main: ['main', 'master'], records_dirs: ['foreman', 'work-sessions'], python: PY, limits: {}, orca: null, gh: ['no-such-program'] }
+  const configure = (over = {}) => { Object.assign(cfg, over); writeFileSync(join(home, 'crew.json'), JSON.stringify(cfg)); return { ...cfg, home } }
+  configure()
+  return {
+    python: PY, top, records, origin, bot, home, charter, commit, record, active, git, put, commission, configure, cfg,
+    words: join(records, 'foreman', 'commissions', 'demo', 'OWNER-WORDS.md'),
+    bind: (session = 's1', at = commit, bound = '2026-01-10T01:00:00Z', tool = 'claude') => writeFileSync(active, JSON.stringify({ slug: 'demo', tool, session, charter, commit: at, bound })),
+    json: (p) => JSON.parse(readFileSync(p, 'utf8')),
+    lines: (f) => { try { return readFileSync(join(home, 'log', f), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) } catch { return [] } },
+    done
+  }
+}
+
+/** Runs one of the crew's scripts as its own program. */
+export function script(file, args, { input, env = {} } = {}) {
+  const r = spawnSync(process.execPath, [join(REPO, file), ...args], { input: input === undefined ? '' : typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', timeout: 60000, env: { ...process.env, ORCA_AGENT_SESSION_ID: '', ...env } })
+  return { code: r.status, out: r.stdout, err: r.stderr }
+}
+
+/** A stand-in for the orca or gh program: it writes each call to a file and gives the answers it is told to. An error of
+ *  Orca's comes as the real one gives it with --json: inside an answer on stdout. gh writes its own to stderr. */
+export function standIn(top, name, answers = '() => ({})') {
+  const f = join(top, `${name}.mjs`), calls = join(top, `${name}-calls.jsonl`)
+  writeFileSync(f, `import { appendFileSync } from 'node:fs'\nconst a = process.argv.slice(2)\nappendFileSync(${JSON.stringify(calls)}, JSON.stringify(a) + '\\n')\nconst r = (${answers})(a)\nif (r.err) { ${/^gh/.test(name) ? 'console.error(r.err)' : "console.log(JSON.stringify({ id: 'x', ok: false, error: { code: 'runtime_error', message: r.err }, _meta: { runtimeId: null } }, null, 2))"}; process.exitCode = 1 } else console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 2))\n`)
+  return { program: [process.execPath, f], calls: () => { try { return readFileSync(calls, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) } catch { return [] } } }
+}
+
+/** A stand-in for `codex app-server`, with the parts of it that setup/codex.mjs uses: a folder's hooks are listed only once
+ *  the folder is trusted, each with a hash of what it is, and the settings are a JSON file here. */
+export function codexStandIn(top) {
+  const f = join(top, 'codex.mjs'), settings = join(top, 'codex-settings.json')
+  writeFileSync(settings, JSON.stringify({ projects: {}, state: {} }))
+  writeFileSync(f, `import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createInterface } from 'node:readline'
+const file = ${JSON.stringify(settings)}, read = () => JSON.parse(readFileSync(file, 'utf8')), fail = ${JSON.stringify(join(top, 'codex-fails'))}
+const list = (cwd) => { const s = read(), at = cwd + '/.codex/hooks.json', out = [{ source: 'user', key: 'theirs', command: 'node crew/engine/hook.mjs', trustStatus: 'trusted', enabled: true }]
+  if (s.projects[cwd] && existsSync(at)) for (const [ev, groups] of Object.entries(JSON.parse(readFileSync(at, 'utf8')).hooks)) groups.forEach((g, n) => g.hooks.forEach((h, k) => { const key = [at, ev, n, k].join(':'), currentHash = createHash('sha256').update(JSON.stringify(h)).digest('hex'); out.push({ source: 'project', key, command: h.command, currentHash, enabled: s.state[key]?.enabled !== false, trustStatus: s.state[key]?.trusted_hash === currentHash ? 'trusted' : s.state[key] ? 'modified' : 'untrusted' }) }))
+  return out }
+const doing = { initialize: () => ({}), 'hooks/list': (p) => ({ data: p.cwds.map((cwd) => ({ cwd, hooks: list(cwd) })) }),
+  'config/batchWrite': (p) => { if (existsSync(fail)) throw new Error('read-only'); const s = read(); for (const e of p.edits) { const one = /^(projects|hooks\\.state)\\."(.*)"$/.exec(e.keyPath); if (one) delete s[one[1] === 'projects' ? 'projects' : 'state'][JSON.parse('"' + one[2] + '"')]; else for (const [k, v] of Object.entries(e.value)) { const t = s[e.keyPath === 'projects' ? 'projects' : 'state']; t[k] = { ...t[k], ...v } } } writeFileSync(file, JSON.stringify(s)); return { status: 'ok' } } }
+for await (const line of createInterface({ input: process.stdin })) { const m = JSON.parse(line); if (m.id === undefined) continue; let r; try { r = { result: doing[m.method](m.params) } } catch (e) { r = { error: { message: e.message } } } console.log(JSON.stringify({ method: 'a/note' })); console.log(JSON.stringify({ id: m.id, ...r })) }
+`)
+  return { program: [process.execPath, f], settings: () => JSON.parse(readFileSync(settings, 'utf8')), put: (v) => writeFileSync(settings, JSON.stringify(v)), fails: join(top, 'codex-fails') }
+}

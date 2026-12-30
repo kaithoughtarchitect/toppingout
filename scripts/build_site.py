@@ -74,6 +74,7 @@ BRAND_MARKS = {
     'tailscale': 'M2 2h5v5H2ZM9.5 2h5v5h-5ZM17 2h5v5h-5ZM2 9.5h5v5H2ZM9.5 9.5h5v5h-5ZM17 9.5h5v5h-5ZM9.5 17h5v5h-5Z',  # drawn for the site: a grid of nodes
     'burst': 'M9 9h6v6H9ZM10.5 2h3v4.5h-3ZM10.5 17.5h3V22h-3ZM2 10.5h4.5v3H2ZM17.5 10.5H22v3h-4.5ZM4.2 2.8 7.4 6 6 7.4 2.8 4.2ZM19.8 2.8 21.2 4.2 18 7.4 16.6 6ZM6 16.6 7.4 18 4.2 21.2 2.8 19.8ZM18 16.6 21.2 19.8 19.8 21.2 16.6 18Z',  # drawn for the site: one block sent out to many
     'headset': 'M12 2a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h2v-8H5v-2a7 7 0 0 1 14 0v2h-3v8h2a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9Z',  # drawn for the site: a headset
+    'bot': 'M11 2h2v3h6v13H5V5h6ZM8 9v3h3V9ZM13 9v3h3V9ZM8 14.5V16h8v-1.5ZM2 9h2v5H2ZM20 9h2v5h-2ZM8 19h3v3H8ZM13 19h3v3h-3Z',  # drawn for the site: a robot
     'openai': 'M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z',
     'windows': 'M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623',
     'claude': 'm4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z',
@@ -879,7 +880,7 @@ REPO_DEEP = {"skill/deep/": "/deep: sends any agent to the reference before it p
 # the package's own files the install leaves behind, said plain: (what must be true of install.mjs's dest(), the words on the page)
 REPO_LEFT = [("docs/index.html", "the site (docs/)"), ("skills-wiki/index.md", "the skills wiki"), ("scripts/build_site.py", "the page generators"),
              ("flow.html", "flow.html"), ("AGENTS.md", "AGENTS.md"), ("CONTRIBUTING.md", "CONTRIBUTING.md"), ("ROADMAP.md", "ROADMAP.md"), ("CHANGELOG.md", "CHANGELOG.md"),
-             ("addons/gaffer/README.md", "the Gaffer voice add-on")]
+             ("addons/gaffer/README.md", "the Gaffer voice add-on"), ("addons/superintendent-bot/README.md", "the Superintendent bot add-on")]
 
 
 def install_map() -> dict:
@@ -4207,12 +4208,13 @@ FRONT = {
         ("openai", "", "GPT-6.2 Terra", "OpenAI, in Pi", "Builds each work order."),
         ("img:zai.svg", "", "GLM 5.3", "Z.ai, on subscription", "Builds each work order."),
     ],
-    # optional kit (README "What you need", SETUP.md sections 8b, 8c and 9): shown on the requirements sheet, never counted on the pass
+    # optional kit (README "What you need", SETUP.md sections 8b, 8c, 8d and 9): shown on the requirements sheet, never counted on the pass
     "req_opt": [
         ("gemini", "#4285F4", "Antigravity", "Antigravity subscription", "The agy CLI, signed in with your Antigravity subscription: a builder option (Gemini Hydrogen), the foreman or master builder on a Gemini model, and the gemini-hydrogen-agy plan-check seat at no per-call cost, on by default in unattended runs. A Gemini seat picked on OpenRouter runs here instead when agy can serve it, so your subscription pays before OpenRouter credit. Without agy, the Gemini seat runs on OpenRouter."),
         ("tailscale", "", "Tailscale", "the private network", "Runs jobs on a Linux server of your own while your computer sleeps. See Cloud setup."),
         ("headset", "", "Topping Out Gaffer", "the voice add-on", "In this repo only: ask your live sessions how they're doing, hear stop alerts, reply by voice. A voice message is never your word for a gated act."),
         ("burst", "", "Burst", "the fast-tests add-on", "Runs a slow pytest suite on many rented machines at once. Your code is uploaded to Daytona, so it is off until you say yes. See Burst."),
+        ("bot", "", "Superintendent bot", "the Orca add-on", "In this repo only: runs a commission as an Orca bot. You start it with a typed go, and it goes on by itself when it stops. See The Superintendent."),
     ],
     # the skeptic's questions: (question, the answer in one line, the proof, the source, (where the site shows it, link))
     "skeptic": [
@@ -10212,6 +10214,7 @@ class Site:
         rules, book, hooks = flat("RULES.md"), flat("Superintendent-Playbook.md"), flat("skills", "f-commission", "hooks", "README.md")
         skill, reh, card = flat("skills", "f-commission", "SKILL.md"), flat("REHEARSAL.md"), flat("skills", "f-signoff", "SKILL.md")
         hook_src = (ROOT / "skills" / "f-commission" / "hooks" / "hook.mjs").read_text(encoding="utf-8")
+        bot, bot_cmd = flat("addons", "superintendent-bot", "README.md"), 'node addons/superintendent-bot/setup/setup.mjs install --records "<the project\'s folder>" --apply'
         for fact, src, name in (
                 ("`/goal commission: <path to COMMISSION-CHARTER-<slug>.md> @ <commit sha>, until done or stopped`", rules, "RULES.md"),
                 ("**Only the owner's typed words grant it.**", rules, "RULES.md"), ("a difference is a stop", rules, "RULES.md"),
@@ -10244,6 +10247,10 @@ class Site:
                 ("**0 · normal checks**", reh, "REHEARSAL.md"), ("**1 · focused blind exam**", reh, "REHEARSAL.md"),
                 ("**2 · multi-turn rehearsal**", reh, "REHEARSAL.md"), ("**3 · design experiment**", reh, "REHEARSAL.md"),
                 ("A design experiment is never release evidence", reh, "REHEARSAL.md"), ("**Level 0 needs a reason:**", reh, "REHEARSAL.md"),
+                ("**In the Superintendent bot, a typed `go` stands for that line**", rules, "RULES.md"), (bot_cmd, bot, "the bot's README.md"),
+                ("ends with: say \"go\"", bot, "the bot's README.md"), ("it is sent on, and a timer wakes it when that wasn't enough", bot, "the bot's README.md"),
+                ("After 10 to 20 minutes without an answer it shows under **Needs you** in Orca too.", bot, "the bot's README.md"), ("It is a guard rail, not a sandbox", bot, "the bot's README.md"),
+                ("The commission goes on there with that message", bot, "the bot's README.md"), ("**Check that it has full access:** the bot's settings, **Permissions**. That is what Orca gives a new bot", bot, "the bot's README.md"),
                 ("this session is the bound one", hook_src, "hooks/hook.mjs")):
             assert fact in src, f"build_site: the Superintendent sheet relies on {fact!r}, {name} no longer has it"
         tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>'
@@ -10357,6 +10364,13 @@ class Site:
                  f'Proved: the binding, your words once per message, recovery after {C("/compact")}, and the order guard.</p></li>'
                  '<li><b>Without hooks</b><p>Another tool still works, by hand: the Superintendent writes each of your messages to the words log itself, '
                  'and after a compaction you paste the recovery prompt.</p></li></ul>')
+        orca_bot = ('<ul class="blist">'
+                    f'<li><b>You type go</b><span>It shows you the plan in plain words and ends with: say &ldquo;go&rdquo;. No grant line to paste, at the start or after a change of plan.</span></li>'
+                    '<li><b>It goes on by itself</b><span>When a turn ends with work left it is sent on, and a timer wakes it when that wasn&rsquo;t enough. What it asks and you don&rsquo;t answer shows under Needs you in Orca.</span></li>'
+                    '<li><b>A guard on merges</b><span>A hook refuses any merge or push your grant doesn&rsquo;t cover. It is a guard rail, not a sandbox.</span></li>'
+                    '<li><b>Claude, GPT or Gemini</b><span>Switch the same chat when a plan is used up. The commission goes on there with your next message.</span></li></ul>'
+                    + plate(bot_cmd, "pc", "In your Topping Out folder, once the bot is made in Orca")
+                    + f'<p class="sub">The bot needs full access, Orca&rsquo;s default for a new one, since it works while you are away. <a href="https://github.com/{repo}/blob/main/addons/superintendent-bot/README.md">What you agree to, and how to try it first &#8599;</a></p>')
         board = ('<div class="bwh-f"><p class="brule"><b>The board page shows the commission</b> while it holds the board: who runs it and since when, each goal from its start to its target, '
                  'what needs you (first in Needs you), and the budgets. With no commission the page is exactly as before.</p>'
                  '<div class="bwhy"><p>A made-up shop&rsquo;s commission, mid-way: one merge held for you, one call waiting.</p>'
@@ -10378,6 +10392,7 @@ class Site:
                 f'<section class="csec" id="steps">{route}</section>'
                 f'<section class="csec" id="acts"><div class="csh"><h2>What the grant covers</h2><p>From the rules, act by act.</p></div>{acts}</section>'
                 f'<section class="csec" id="hooks"><div class="csh"><h2>One session, nothing to paste</h2><p>Hooks keep your words and put the recovery back after each compaction.</p></div>{tools}</section>'
+                f'<section class="csec" id="bot"><div class="csh"><h2>Or run it as an Orca bot</h2><p>Optional: the same Superintendent, in one Orca chat.</p></div>{orca_bot}</section>'
                 '<section class="csec" id="levels"><div class="csh"><h2>Rehearsal levels, for every job</h2><p>How much proof a job needs, picked in its plan.</p></div>'
                 '<p class="crule">Every job picks one, 0 to 3, whoever runs it. Under a commission the Superintendent picks it, and keeps the rehearsal decisions <code>REHEARSAL.md</code> section 10 gives it. '
                 '<a href="rehearsal.html">The levels, the rules and the evidence: Rehearsal &rarr;</a></p></section>'
@@ -10386,7 +10401,7 @@ class Site:
         return self.page("The Superintendent · Topping Out", "Give it a goal, and it runs your whole board toward it, job by job, by the full method. It merges each job itself, and stops only for the calls that are yours.",
                          CLOUD_CSS + BURST_CSS + SUP_CSS, "superintendent.html", body,
                          subs=[("#ways", "Four ways to work"), ("#steps", f"{n} steps"), ("#acts", "What the grant covers"),
-                               ("#hooks", "The hooks"), ("#levels", "Rehearsal levels"), ("#board", "The board")])
+                               ("#hooks", "The hooks"), ("#bot", "As an Orca bot"), ("#levels", "Rehearsal levels"), ("#board", "The board")])
 
     def board(self) -> str:
         fig = example_board_figures()
@@ -11026,7 +11041,7 @@ class Site:
                  + try_plate("Paste into your coding agent, in your repo", NEW_HERE_SETUP, "go") + '</div></section>')
 
         # the schedule. A tool: (name in FRONT, kind, the checklist key it answers to, its label, what it does here: HTML).
-        # Facts: SETUP.md sections 4, 8b, 8c and 9, skills/f-setup/SKILL.md ("Prerequisites", "Required tools"), README "What you need"
+        # Facts: SETUP.md sections 4, 8b, 8c, 8d and 9, skills/f-setup/SKILL.md ("Prerequisites", "Required tools"), README "What you need"
         cloud = '<a href="cloud.html">Cloud setup</a>'
         rows = [
             ("ground", "Platform", "Where I run it, every day.", [
@@ -11065,6 +11080,9 @@ class Site:
                 ("Tailscale", "night", "", "", f"<p>A free account. Your computer reaches the Linux server over it, and the server stays off the public internet. See {cloud}.</p>"),
                 ("Topping Out Gaffer", "later", "", "optional", "<p>In this repo only, not installed into yours: ask your live sessions how they&rsquo;re doing, hear stop alerts, reply by voice. "
                                                                "A voice message is never your word for a gated act. Needs an OpenRouter key.</p>"),
+                ("Superintendent bot", "night", "", "optional", "<p>In this repo only, not installed into yours: a commission as an Orca bot. You type <code>go</code> to the plan it shows you, "
+                                                                "and it goes on by itself when it stops. "
+                                                                'See <a href="superintendent.html#bot">The Superintendent</a>.</p>'),
                 ("Burst", "later", "", "optional", "<p>For a pytest suite that still takes over 5 minutes with your own machine&rsquo;s workers on. It runs the suite on many rented machines at once and gives back one answer. "
                                                    "On one project&rsquo;s job, 9,672 tests went from 9 min 23 s to 1 min 33 s on 25 machines.</p>"
                                                    "<p><b>Your code is uploaded to Daytona,</b> so it stays off until you have seen the file list and said yes. It needs your own account and key there. "

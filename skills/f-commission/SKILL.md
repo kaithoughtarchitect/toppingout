@@ -99,6 +99,8 @@ Then show the owner a short summary (the goal, each part with its target, budget
 
 **Never type, paste or send the grant line yourself.** It counts only when the owner submits it.
 
+**In the Superintendent bot** (the `SOUL.md` in your folder makes you one) leave out steps 4 to 6: its hooks are in place, and the owner's typed `go` stands for the line (`RULES.md`, "A commission"). Do what `SOUL.md`, "Starting", says instead.
+
 ## 5. Changing a charter later
 
 The same skill with `--amend <slug>`: show the current charter, take the owner's change in their words (a raised budget, a changed goal or trigger, a narrowed act, a step left out), commit it, then record it. Who builds a job needs none of this: the owner's typed answer in the Superintendent's chat is enough.
@@ -111,4 +113,4 @@ $C goal --id <n> ...                       (a changed goal keeps its measurement
 (a changed check-in number: --stall-after <n> on the amend line)
 ```
 
-Then print the new grant line with the new commit. Until the owner submits it, the commission waits for them and the record takes no work (no measurement, merge, spend or board change): the board page shows the line to paste, and the recovery tells the Superintendent to wait. The Superintendent records the owner's new line with `$C grant`. A wrong commit is corrected with another `amend --commit`. `amend --cancel` puts back what the last grant covered: the commit, the goals, the budgets, the approval date and the stall count.
+Then print the new grant line with the new commit (in the Superintendent bot, ask for their `go` instead). Until the owner submits it, the commission waits for them and the record takes no work (no measurement, merge, spend or board change): the board page shows the line to paste, and the recovery tells the Superintendent to wait. The Superintendent records the owner's new line with `$C grant`. A wrong commit is corrected with another `amend --commit`. `amend --cancel` puts back what the last grant covered: the commit, the goals, the budgets, the approval date and the stall count.

@@ -2,6 +2,12 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-30
+
+- **New, optional: the Superintendent as an Orca bot** (`addons/superintendent-bot`). Say what you want done, look at the plan it shows you, type `go`: no grant line to paste, at the start or after a change of plan. It is sent on when a turn ends with work left, a timer wakes it when it has stopped, and what needs you shows under "Needs you" in Orca. A hook refuses any merge or push your grant doesn't cover, and the same chat can be switched to GPT or Gemini. Setup is one command after you make the bot in Orca. What was tried and what wasn't: its `HOW-IT-WORKS.md`. It runs from your Topping Out checkout, and nothing changes for a project that doesn't use it.
+- **In that bot a typed `go` is the grant** (`RULES.md`, "A commission"; the playbook, `METHOD.md` §15 and `/f-commission` say it too). Everywhere else the grant line is pasted as before.
+- **Scripts work through a linked folder.** Twelve of the package's scripts did nothing, and ended as if all were well, when they were started through a link (a symlink, a Windows junction, macOS's `/tmp`): the commission's hook, the audit's three, the plan check's three, `agent-council` and its picker, the job progress bar, the cross-review dispatcher and the site walk's grader. They compare real paths now, and a test runs every one of them both ways.
+
 ## 2026-12-29
 
 - **A commission asks who builds.** `/f-commission` now asks it for each job, with a suggestion: a builder (the normal way), a master builder, or the Superintendent itself, which skips the separate builder and says so. The answers go in a "Who builds" table in the charter, and a row there is your word for a master builder on that job. The Superintendent suggests again when it picks a job, when a job turns out bigger or of another kind, and when a builder is stuck; until you answer, what you chose holds (`Superintendent-Playbook.md`, "Who builds each job"). It is still at most four questions: the budgets and the check-in numbers are one now.

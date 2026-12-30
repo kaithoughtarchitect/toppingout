@@ -37,7 +37,7 @@
  * Exit codes: 0 ok (due or not due) · 2 bad usage · 3 error (git or file failure).
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -302,5 +302,6 @@ function main() {
   }
 }
 
-const isMain = (() => { try { return resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1] || ""); } catch { return false; } })();
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const isMain = (() => { try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); } catch { return false; } })();
 if (isMain) main();

@@ -77,6 +77,8 @@ A commission settles who runs the jobs. Who writes the code is the owner's pick,
 
 5. **The owner pastes it.** That is the grant; the skill never submits it. The commit pins the charter: if the file changes afterwards, the Superintendent stops (`RULES.md`, "A commission").
 
+**As an Orca bot, nothing is pasted** (optional, `addons/superintendent-bot` in the Topping Out package). The bot shows the owner the charter and asks for their go. The typed `go` is the grant, and its hook writes the line out (`RULES.md`, "A commission"). It is the same Superintendent, in an Orca chat that is sent on when a turn ends with work left, woken when it has stopped, and refused a merge or a push its grant doesn't cover. Wherever this playbook has the owner submit a grant line, in that bot it is their `go`.
+
 | Charter field | What it fixes |
 |---|---|
 | Goal | What the owner should be able to do when it is done, in the owner's words |

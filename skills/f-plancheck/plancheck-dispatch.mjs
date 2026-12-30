@@ -122,9 +122,10 @@ function hasFlag(name) {
   return process.argv.includes(`--${name}`);
 }
 
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
 function isMainModule() {
   try {
-    return path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1] || "");
+    return fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(process.argv[1]);
   } catch {
     return false;
   }

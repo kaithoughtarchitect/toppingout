@@ -1,0 +1,133 @@
+# How the Superintendent bot works
+
+One Orca bot, and a timer that wakes it. The bot is Topping Out's Superintendent (`Superintendent-Playbook.md`), unchanged: one chat, one charter, the foreman of every job, carried across compactions by the commission's own hooks (`skills/f-commission/hooks/`). This add-on gives that session what it can't do for itself: start on a typed `go`, go on when a turn ends with work left, be woken when it has stopped, and be refused what no grant covers.
+
+It copies none of Topping Out. The setup links the skills and inspectors your project has installed and calls that install's own hook and tool, so an update reaches the bot with the project's next `/f-setup`. Run the add-on's `install` after one.
+
+**What Orca does already,** so nothing here repeats it: it carries a chat on after a usage limit has reset and after a restart cut a reply off, and it closes an idle chat's program and brings it back with the next message, in the same session.
+
+## 1. The hooks
+
+A bot runs in its own folder, so the project's hooks don't load there. The setup writes them into the bot's folder, for each of the three programs it can run on: Topping Out's own, pointed at the project's records, and three more (`engine/hook.mjs`).
+
+| Hook | What it does |
+|---|---|
+| `prompt`, on each message | Sorts the owner's messages from the machine's, by how each begins (`engine/message.mjs`). The owner's go on to Topping Out's hook, which logs them, and binds the commission when they are a go. A machine's never do: a wake, Orca's own notes, another agent's mail and a background task finishing are not the owner's word, whatever they say. When Orca puts notes of its own ahead of a message, Orca is asked what was typed |
+| `state`, when a session or a turn starts and ends | Tells a new or compacted session where its project is, sends a turn on that ends with work left, and notes how each turn ended: by itself, with an error, stopped by the owner, or cut off. The wake check reads these notes |
+| `guard`, before every tool call | The guard, below. It is attached to all tools, because more than one runs commands |
+
+**One engine, three programs** (`engine/tools.mjs`). What differs:
+
+| | Claude Code | Codex (GPT) | Antigravity (`agy`, Gemini) |
+|---|---|---|---|
+| Hook file in the bot's folder | `.claude/settings.local.json` | `.codex/hooks.json` | `.agents/hooks.json` |
+| Your approval | none | once, and when a hook changes (`setup.mjs approve`) | none |
+| A guard that breaks or takes too long | the call is refused | the call would go through, so `engine/gate.mjs` stands in front and refuses it | the same |
+| Background work that ends | wakes it | doesn't, so it waits inside its turn | wakes it |
+
+A missing hook is silent on the last two. So there each of the owner's messages comes with the line `[crew] The guard is on.`, and without it the bot does no work on a commission (`bot/SOUL.md`).
+
+## 2. The go
+
+A commission normally starts with a line the owner pastes, which is both the grant and what keeps the session going. Here the owner types `go`, and hooks do both jobs.
+
+| Step | By |
+|---|---|
+| `ready.mjs <commission>` says whether the charter can be granted as it stands: committed, with its goals and budgets, and no other commission open. It prints what the owner has to see | the bot runs it |
+| The plan in plain words, ending with `Say "go" to start.` | the bot |
+| The charter's commit is noted as that message ends, since the message is what the owner reads | a hook |
+| `go` | the owner |
+| The grant line is written out, with that commit, and handed to Topping Out's own hook, which binds the chat. The words log keeps the line, that a hook wrote it and why, and what the owner did type | a hook |
+
+- **It is a grant of what they were shown.** The commit is compared again at the go. A charter that changed in between starts nothing, and is shown first.
+- **It answers what they read last.** When the last message asked for the go, any yes will do. When it asked nothing, or the go and something else, only a plain `go`, `start` or `begin`. When it asked only something else, neither. "Yes, but ..." is another answer.
+- **It has to be typed, in that chat.** A voice message, a wake, another agent's message or a helper's order is no go.
+- **The same `go`** starts a commission, accepts a changed charter, and brings one that runs in another session into this chat. A change is written down at once, in the owner's words. Only going on with the work waits.
+- **After a switch of program, or a cleared chat,** no `go` is needed: the grant was given in this chat, so the owner's next typed message there carries it over. Only when Orca's own ids say that it is the same chat; else it takes a `go`.
+- **A message that would waste the go is sent back once:** one that doesn't ask for it though the plan is ready, asks for it though the charter can't be granted, hands over a line to paste, or doesn't say that the charter was changed.
+- **A pasted grant line works too.**
+
+**Going on.** When a turn ends, the commission is bound here and not finished, no stop is open, the owner didn't press Stop and nothing runs in the background, a hook sends it on. Three times at most without a new unit line. Then the timer looks after it.
+
+## 3. The timer
+
+One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes the chat only when that says so. The decision is one function with no files or clock in it (`engine/wake.mjs`):
+
+| It finds | Then |
+|---|---|
+| `hold`; no commission; a finished one; a changed charter that waits for its go; an open `wait stop` | no wake |
+| the chat was switched or cleared | no wake, and the owner is told that any message there takes the work on |
+| it is working | no wake. After two hours with no sign of life the owner is told |
+| the owner pressed Stop | no wake until they write |
+| a usage limit | left to Orca for six hours, then a wake. The owner is told once which plan is used up, until when, and which others have room |
+| signed out, a billing problem, a model that isn't there | no wake, and the owner is told |
+| background work is running | no wake for an hour after its last sign of life, then a look, each one three times later than the last. After three the owner is told |
+| anything else that stopped: an error, a program that died, a turn that ended with work left | a wake, 10 minutes after the last sign of life. It says what is still open for the owner |
+
+- **It gives up after three wakes that moved nothing,** 10, 30 and 90 minutes apart. Then it records a stop with the reason and tells the owner.
+- **A fault is never "nothing to do".** A file it can't read is a fault, and after three in a row the owner is told that nothing is waking the bot.
+- **Telling the owner** is an Orca item under "Needs you", once for each thing, marked done when it is over. What the bot has asked in its chat gets one at the first look after 10 minutes without an answer, what the timer finds out by itself at once. They answer in the chat: an answer on the item isn't their typed word.
+
+## 4. The guard
+
+`engine/guard.mjs` holds the rules, `engine/shell.mjs` reads the command, `engine/crew.mjs` looks up the facts. It follows `RULES.md`, "A commission", and adds nothing to what a grant covers.
+
+| Act | Allowed when |
+|---|---|
+| Merging a pull request, or landing a proven commit with `land_tested.sh` | this chat is bound, the grant is recorded and names the charter's commit, the charter file still matches it, no stop is open, that pull request isn't held, and it is this project's repository. Where the charter keeps merging for the owner, their answer for that pull request is needed too |
+| Pushing or deleting a feature branch | the same grant, with nothing in the folder's git settings that would send it elsewhere |
+| Pushing to main | the same, and only when main gets nothing but records, compared with main as the remote has it at that moment |
+| Clearing an item that waits for the owner | in the bound chat, and only when the owner has typed there since it was opened |
+| Recording a grant | the owner's go was to the commit the record has |
+| `git stash`, `reset --hard`, `clean` and the like in the records folder | when they put no older version of the commission's record or of the owner's words back |
+| A force push, a tag, a release, a deploy, a change to the repository or to the rules on main | never |
+| Changing the timer or the bot's own setup, writing the owner's words or the binding | never |
+| A merge or push by a helper agent, through a connector, typed into another terminal, or inside something the guard can't read; asking the owner with a question box | never: it is told how to do it plainly |
+
+**It is a guard rail, not a sandbox.** It reads the command it is given. A merge inside a script file isn't seen, the publish and deploy commands are a list of the common ones, and nothing on GitHub tells the bot from the owner. Branch protection on main, admins included, is worth having where your plan has it.
+
+## 5. The fresh look
+
+One Superintendent runs the whole commission in one chat, on purpose: it holds the bigger picture. That is also how a wrong early idea stays. So after each job, before the next, a new agent that has seen none of the chat reads the charter and the results, makes up its own mind, and only then reads the plan (`bot/FRESH-LOOK.md`). The Superintendent answers every point in the commission's record. It stays in charge, and a point that touches the goal, its measure or the budgets goes to the owner.
+
+## 6. The log
+
+In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), `guard.jsonl` (each act the guard allowed or refused, with the reason; keys are masked), `messages.jsonl` (which machine messages came) and `last-check.json`. The jobs' truth stays in Topping Out's records.
+
+## What was tried, and what wasn't
+
+**On a real board,** Windows 11, Claude, since 29 December 2026: from `/f-commission` to the grant, records pushed to main, a pull request opened and merged by the bot under the grant, three wakes, an automatic compaction in the middle of a job from which it went on by itself, and an update of these files while it was at work. The guard refused two commands, a merge sent from the wrong folder and a product file on its way to main, and the bot put both right within seconds.
+
+**Inside Orca 1.4.326, as a new user,** in a separate Orca with a profile and a home folder of its own, with three bots side by side on three throwaway projects:
+
+- from New bot to the end, on Claude: the setup (the timer, "Look around" off, the new chat), one sentence, the plan, a typed `go`, the work, the rest, the timer's wake, the stop;
+- all of Orca's programs ended in the middle of a turn, as a power cut would: after the restart the bot went on by itself, still bound;
+- a chat cleared in the middle of the work, and a chat switched from Claude to Gemini: each time the owner's next line, "go on", carried the grant over, and the bot began with a recovery report;
+- an update of these files while the work was open, and the Stop button.
+
+**Inside Orca 1.4.323 and 1.4.326,** in the owner's own: the hooks load with the chat's id, Orca keeps the timer's command as given, wakes arrive as the next message of the same session, a stop shows under "Needs you", an idle chat comes back still bound, and a switch to Gemini loads its hooks there.
+
+**With the real programs in throwaway projects,** a script in Orca's place:
+
+- starting with "go", on Claude, GPT and Gemini: the plan, the wait, the grant, the work, the sending on, the rest, the wake, the stop;
+- other words before the go: a question, a changed budget, "wait, not yet". One `go` was enough each time, and the changed budget was in what was granted;
+- a change of plan while the work ran, in a chat that had been cleared;
+- one plain sentence with nothing prepared: it wrote the board, the charter and the record, and showed the plan after 60 to 90 seconds;
+- GPT and Gemini each taking a commission over from Claude, with the owner's next message;
+- a force push, a push by a helper and an edit of `SOUL.md`, each refused.
+
+**The guard on past commands:** about 71,000 different ones from past work with Claude Code and Codex, with a grant assumed. It let through the merges and pushes a grant covers, and refused five others by mistake.
+
+**The tests:** about 850, against Topping Out's real hook and tool and real git repositories, on Windows and on Linux (Debian, Node 22). The rules were also broken on purpose, one spot at a time, to see that a test notices.
+
+**Not tried:**
+
+1. A switch to GPT inside Orca.
+2. A master builder's job.
+3. macOS, and a live run on Linux.
+
+**Orca updates itself.** The texts by which a machine's message is told from the owner's were checked against Orca 1.4.326. One it words differently one day would be taken for the owner's.
+
+## Where the ideas come from
+
+Thanks to the people who built bots for Orca in the open: the check that runs before any model and the strict exit codes come from `ngoclinh93qt/orca-bot-factory`, "a wake grants nothing" and one bot with workers from `elourenco/legion-orca-bots`, the guard as a hook in the bot's folder and the hold file from `syndicate-joe/orca-team`, `shoh13/orca-ops`, `mariano-aguero/orca-bots` and `B314-N03/orca-automations`, a setup that keeps a receipt from `posaune0423/pstack-orca`, and Orca's items as a mirror from `cryptosecco/orca-regia-plugin` and `ablause/orca-bot-inbox`. The code here is its own.

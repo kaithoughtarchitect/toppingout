@@ -214,7 +214,7 @@ def banner(view, done, total):
             + ' · <a href="#superintendent-detail">How each goal is going</a>')
     acts = []
     if d.get("amend"):
-        acts.append('<a href="#needs-you">Your charter changed: paste the new grant line</a>')
+        acts.append('<a href="#needs-you">Your charter changed: give the new grant</a>')
     if view.changed():
         acts.append('<a href="#needs-you">Stopped: your plan changed since you approved it</a>')
     for w in d["waiting"]:
@@ -243,10 +243,11 @@ def needs_rows(view):
     if d.get("amend"):
         line = f'/goal commission: {d["charter"]["path"]} @ {d["amend"]["commit"]}, until done or stopped'
         rows.append('<li class="need cmn"><b>Your new grant line</b><span><span class="nt">The charter changed at your word.</span> '
-                    f'The Superintendent waits until you paste the new line as its own message:<br><code>{esc(line)}</code></span></li>')
+                    f'The Superintendent waits until you paste the new line as its own message:<br><code>{esc(line)}</code><br>'
+                    'In the Superintendent bot, answer its question in the chat with <code>go</code> instead.</span></li>')
     if view.changed():
         rows.append('<li class="need cmn"><b>Stopped</b><span><span class="nt">Your plan (the charter) changed since you approved it.</span> '
-                    'The Superintendent waits for a new grant line naming the new commit.</span></li>')
+                    'The Superintendent waits for your new grant, naming the new commit.</span></li>')
     for w in d["waiting"]:
         if w["kind"] == "held":
             job, k = w["job"], len(w["deferrals"])

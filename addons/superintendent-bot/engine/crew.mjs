@@ -1,0 +1,476 @@
+// The crew's files: where they are, how they are read and written, and the facts the guard and the wake check ask for.
+// It lives in the bot's own folder, <bot folder>/crew/, and writes nowhere else. Node 18+, no dependencies.
+import { appendFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { uptime } from 'node:os'
+import { fileURLToPath } from 'node:url'
+import { askedAt } from './message.mjs'
+import { computed, nativePath } from './shell.mjs'
+import { TOOLS } from './tools.mjs'
+
+export const VERSION = 1
+export const slash = (p) => String(p).replace(/\\/g, '/')
+/** A path as it is compared: everywhere but on Linux, two spellings of a name are one file. */
+export const low = (p) => (process.platform === 'linux' ? slash(p) : slash(p).toLowerCase())
+/** A path with the links of the folders above it followed, so that a file has one name however it is reached. Its own
+ *  last name stays, a link too, and so does whatever isn't there. */
+export function real(path) {
+  const up = dirname(path)
+  if (up === path) return path
+  try { return join(realpathSync.native(up), basename(path)) } catch { return join(real(up), basename(path)) }
+}
+
+// ---------- files ----------
+export const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+export function readJson(p, otherwise = null) { try { return JSON.parse(readFileSync(p, 'utf8').replace(/^\uFEFF/, '')) } catch { return otherwise } }
+export const writeJson = (p, v) => writeText(p, JSON.stringify(v, null, 2) + '\n')
+/** Writes a file whole: whoever reads it at that moment gets the old one or the new one, never half of one. */
+export function writeText(p, text) {
+  mkdirSync(dirname(p), { recursive: true })
+  const t = `${p}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`
+  writeFileSync(t, text)
+  for (let k = 0; ; k++) {                                     // Windows refuses a rename while another program reads the file
+    try { renameSync(t, p); return } catch (e) { if (k >= 20) { rmSync(t, { force: true }); throw e } pause(15) }
+  }
+}
+/** Lines of a .jsonl file, one bad line never hiding the rest. */
+export function readLines(p) {
+  let text = ''; try { text = readFileSync(p, 'utf8') } catch { return [] }
+  return text.split('\n').flatMap((l) => { try { return l.trim() ? [JSON.parse(l)] : [] } catch { return [] } })
+}
+export function log(home, file, entry) {
+  mkdirSync(join(home, 'log'), { recursive: true })
+  appendFileSync(join(home, 'log', file), JSON.stringify({ at: nowIso(), ...entry }) + '\n')
+}
+
+// ---------- the crew's own settings ----------
+/** <bot folder>/crew: --home, or the folder above the script that asks. */
+export function homeOf(argv, scriptUrl) {
+  const k = argv.indexOf('--home')
+  return k >= 0 ? resolve(argv[k + 1]) : resolve(dirname(fileURLToPath(scriptUrl)), '..')
+}
+export function loadConfig(home) {
+  const f = join(home, 'crew.json')
+  const c = readJson(f)
+  if (!c) throw new Error(`${f} is missing or not valid JSON: run the setup's install step again`)
+  if (c.version !== VERSION) throw new Error(`${f} is version ${c.version}, and these files read ${VERSION}: run the setup's install step again`)
+  const now = readJson(join(home, '..', 'bot.json'))                              // Orca's own: the owner may have renamed it, or switched its agent
+  return { main: ['main', 'master'], records_dirs: ['foreman', 'work-sessions'], limits: {}, ...c, bot: now?.name || c.bot, agent: now?.agent ?? null, home }
+}
+export function pathsOf(cfg) {
+  const commissions = join(cfg.records, 'foreman', 'commissions')
+  const skill = join(cfg.records, '.claude', 'skills', 'f-commission')
+  return {
+    commissions, active: join(commissions, '.active.json'), hook: join(skill, 'hooks', 'hook.mjs'), tool: join(skill, 'commission.py'),
+    record: (slug) => join(commissions, slug, 'COMMISSION.json'), words: (slug) => join(commissions, slug, 'OWNER-WORDS.md')
+  }
+}
+/** The commission's record, or an error that says what is wrong with it: never a guess that nothing is open. */
+export function readRecord(cfg, slug) {
+  const f = pathsOf(cfg).record(slug)
+  const c = readJson(f)
+  if (!c || !Array.isArray(c.waiting) || !c.charter) throw new Error(`${f} is missing or can't be read`)
+  if (c.version !== 1) throw new Error(`${f} is version ${c.version}, and these files read 1: run the setup's install step again from a newer checkout`)
+  return c
+}
+
+// ---------- what is known of each session, written by the hooks ----------
+const stateFile = (home, session) => join(home, 'state', `${String(session).replace(/[^A-Za-z0-9_-]/g, '_')}.json`)
+export const readState = (home, session) => session ? readJson(stateFile(home, session)) : null
+export function writeState(home, session, change) {
+  if (!session) return null
+  const next = { ...readState(home, session), session, ...change }
+  writeJson(stateFile(home, session), next)
+  return next
+}
+/** The session that has answered in this one's chat since: the chat was switched to another program, or cleared. */
+export function newerSession(home, state) {
+  let names = []; try { names = readdirSync(join(home, 'state')) } catch {}
+  const later = !state.chat ? [] : names.filter((n) => n.endsWith('.json')).map((n) => readJson(join(home, 'state', n))).filter((s) => s && s.chat === state.chat && s.session !== state.session && Date.parse(s.at) > Date.parse(state.at))
+  return later.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] ?? null
+}
+/** Whether a session's program still runs: null when it can't be told. */
+export function alive(state) {
+  if (!state?.pid) return null
+  if (Date.parse(state.at) < Date.now() - uptime() * 1000) return false                    // from before the computer last started
+  try { process.kill(state.pid, 0); return true } catch (e) { return e.code === 'EPERM' }
+}
+/** When a session last did anything: its last hook, or the last line of its transcript. */
+export function lastActivity(state) {
+  let t = Date.parse(state.at) || 0
+  try { t = Math.max(t, statSync(state.transcript).mtimeMs) } catch {}
+  return t
+}
+
+// ---------- what waits for the owner, and what moved ----------
+const answers = (cfg, slug) => readLines(join(cfg.home, 'log', 'guard.jsonl')).filter((e) => e.act === 'answer' && !e.deny && e.slug === slug)
+
+/**
+ * The commission's record, with the crew's own memory of its open items beside it. `git stash`, `git checkout .` and
+ * the like can put an older record back, and an open stop is then simply gone. So every item seen open is kept in
+ * crew/open.json until its `clear` was allowed (engine/guard.mjs): one that left any other way is in `lost`.
+ */
+export function openRecord(cfg, slug) {
+  const c = readRecord(cfg, slug)
+  const f = join(cfg.home, 'open.json')
+  const was = readJson(f, {}), before = was.slug === slug ? was.items : []
+  const key = (w) => `${w.id} ${w.at}`, there = new Set(c.waiting.map(key))
+  let lost = before.filter((w) => !there.has(key(w)))
+  if (lost.length) { const a = answers(cfg, slug); lost = lost.filter((w) => !a.some((e) => e.id === w.id && Date.parse(e.at) >= Date.parse(w.at))) }
+  const items = [...c.waiting.map(({ id, kind, at, text, job, pr }) => ({ id, kind, at, text, job, pr })), ...lost]
+  if (JSON.stringify(items) !== JSON.stringify(before)) writeJson(f, { slug, items })
+  return { ...c, lost }
+}
+
+/** A mark that changes whenever a unit line is added or moved, whatever time is written on it. */
+export function unitMark(cfg, slug) {
+  const lines = []
+  const walk = (d, deep) => {
+    let all = []; try { all = readdirSync(d, { withFileTypes: true }) } catch { return }
+    for (const e of all) {
+      if (e.isDirectory()) { if (deep) walk(join(d, e.name), deep) } else if (e.name.endsWith('.md')) { try { lines.push(...readFileSync(join(d, e.name), 'utf8').split(/\r?\n/).filter((l) => /^UNIT \d{4}-/.test(l))) } catch {} }
+    }
+  }
+  walk(join(cfg.records, 'foreman', 'jobs'), true); walk(join(pathsOf(cfg).commissions, slug), false)
+  return `${lines.length}:${createHash('sha256').update(lines.sort().join('\n')).digest('hex').slice(0, 12)}`
+}
+
+// ---------- telling the owner ----------
+/** Runs a program named in crew.json: its path, or a list of the program and its first words. */
+function run(named, args, options) {
+  const [program, ...first] = [].concat(named || [])
+  return program ? spawnSync(program, [...first, ...args], { encoding: 'utf8', windowsHide: true, ...options }) : { status: null, stdout: '', stderr: 'the program was not found' }
+}
+/** The first line of what a program said about itself. */
+/** What Orca gave as its reason: with --json it stands inside its answer. */
+export const reason = (r) => { try { return String(JSON.parse(r.stdout).error.message).trim() || null } catch { return null } }
+const said = (r) => (reason(r) || r.stderr || r.stdout || String(r.error || '')).trim().split('\n')[0] || 'no answer'
+export const runOrca = (cfg, args, timeout = 60000) => run(cfg.orca, args, { timeout })
+/** This bot's chats, as Orca has them; none when it can't say. */
+export function chatsNow(cfg) { try { return JSON.parse(runOrca(cfg, ['bot', 'chats', '--bot', cfg.bot, '--json'], 5000).stdout).result.chats ?? [] } catch { return [] } }
+/** The chat a message has just opened a turn in, with what was asked (lastAsked, its first 280 characters): the one named, or,
+ *  since Codex doesn't tell a hook which chat it is in, the one whose running turn opened with these words. Null when Orca can't say. */
+export function turnNow(cfg, { chat, text }) {
+  const running = chatsNow(cfg).filter((c) => c.lastTurn?.state === 'open')
+  return (chat ? running.find((c) => c.self) ?? running.find((c) => c.id === chat) : running.find((c) => askedAt(String(text), c.lastAsked) >= 0)) ?? null
+}
+/** Whether two ids are known to be two chats. A chat that was cleared is listed under its first id, while its program may
+ *  have a later one, so an id Orca doesn't list proves nothing. */
+export function otherChat(cfg, a, b) {
+  if (!a || !b || a === b) return false
+  const ids = chatsNow(cfg).map((c) => c.id)
+  return ids.includes(a) && ids.includes(b)
+}
+/** The command that approves the bot's hooks in Codex, while any of them waits for that; null when none does. Codex skips
+ *  each one that isn't approved, and one that changed since, without a word (setup/codex.mjs). */
+export function approval(cfg) { const given = readJson(join(cfg.home, 'receipt.json'))?.codex; return given && !given.waiting ? null : `node "${cfg.setup}" approve --apply` }
+/** How much of each program's plan is used, as Orca reads it: { claude: { used, resets } }, in percent of the fuller window. */
+export function plansNow(cfg) {
+  try {
+    const all = JSON.parse(runOrca(cfg, ['account', 'list', '--json'], 20000).stdout).result.rateLimits, out = {}
+    for (const [tool, { agent }] of Object.entries(TOOLS)) {
+      const windows = all[agent]?.status === 'ok' ? [all[agent].session, all[agent].weekly].filter((w) => Number.isFinite(w?.usedPercent)) : []
+      const w = windows.sort((a, b) => b.usedPercent - a.usedPercent || b.resetsAt - a.resetsAt)[0]
+      if (w) out[tool] = { used: w.usedPercent, resets: w.resetsAt ?? null }
+    }
+    return out
+  } catch { return {} }
+}
+/** One line for the owner, once per alert: in the log, and as an Orca item under "Needs you". Tried three times when Orca doesn't take it. */
+export function tellOwner(cfg, alert) {
+  const f = join(cfg.home, 'alerts.json'), seen = readJson(f, {})
+  const was = seen[alert.key]
+  if (was && (was.shown || !cfg.orca || was.tries >= 3)) return false
+  if (!was) log(cfg.home, 'wakes.jsonl', { event: 'alert', text: alert.text })
+  const orca = (...args) => runOrca(cfg, [...args, '--json'], 25000)
+  const added = was?.item ? null : orca('bot', 'item', 'add', '--title', alert.title ?? `${cfg.bot} needs you`, '--description', alert.text)
+  const n = was?.item ?? /"number"\s*:\s*(\d+)/.exec(added.stdout || '')?.[1] ?? null
+  const set = n ? orca('bot', 'item', 'set', String(n), '--status', 'needs-you', '--comment', alert.text) : null
+  const shown = set?.status === 0
+  seen[alert.key] = { at: was?.at ?? nowIso(), item: n && Number(n), shown, tries: (was?.tries ?? 0) + 1 }; writeJson(f, seen)
+  if (!shown) log(cfg.home, 'wakes.jsonl', { event: 'alert-not-shown', why: said(set || added).slice(0, 300) })
+  return true
+}
+/** Marks the Orca items of alerts that are over as done, so "Needs you" holds only what still does. */
+export function settleAlerts(cfg, current) {
+  const f = join(cfg.home, 'alerts.json'), seen = readJson(f, {})
+  for (const [key, a] of Object.entries(seen)) {
+    if (!a.item || current.includes(key)) continue
+    if (runOrca(cfg, ['bot', 'item', 'set', String(a.item), '--status', 'done', '--comment', 'This is over: nothing is needed any more.', '--json'], 25000).status !== 0) continue
+    a.item = null; writeJson(f, seen)
+  }
+}
+
+/** Whether b is known to be the chat a was: by its id or, `self` being told by this hook's own environment, by the first id Orca lists it under. */
+export const sameChat = (cfg, a, b, { self = true } = {}) => !!a && (a === b || (self && chatsNow(cfg).find((c) => c.self)?.id === a))
+
+// ---------- the facts the guard asks for ----------
+// never a question on the screen, and never a lock the Superintendent's own git would have to wait for
+const git = (dir, ...args) => spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', timeout: 12000, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' } })
+const names = (r) => (r.stdout || '').split('\0').filter(Boolean)
+export const sameCommit = (x, y) => { const a = String(x || '').toLowerCase(), b = String(y || '').toLowerCase(); return a.length >= 7 && b.length >= 7 && (a.startsWith(b) || b.startsWith(a)) }
+/** "owner/name" for a GitHub address or a gh --repo value, the whole path for anything else; always lower case. */
+export function repoId(url) {
+  const u = String(url ?? '').trim().replace(/\\/g, '/').replace(/\/+$/, '').replace(/\.git$/i, '')
+  const m = /^(?:[a-z+]+:\/\/(?:[^@/]*@)?[^/:]+(?::\d+)?\/|[^@/\s]+@[^:/\s]+:)([^/]+\/[^/]+)$/i.exec(u) || /^(?:[\w-]+\.[\w.-]+\/)?([\w-][\w.-]*\/[\w.-]+)$/.exec(u)
+  return (m ? m[1] : u).toLowerCase()
+}
+/** Whether the project has a repository on a server, and not only one in a folder: a pull request can be opened only there. */
+export const hosted = (cfg) => (cfg.repos || []).some((r) => /^[\w-][\w.-]*\/[\w.-]+$/.test(repoId(r)))
+const ON = /^(true|yes|on|1)$/i
+const CODE_IN_RECORDS = /\.(py|sh|mjs|js|ts)$/i
+const once = (fn) => { let v, done = false; return () => { if (!done) { v = fn(); done = true } return v } }
+
+/** Which of these changed files are product, not records. Code inside the records folders counts as product (snippets/land_tested.sh). */
+export function productFiles(files, dirs) {
+  if (dirs.includes('.')) return []
+  return files.filter((f) => !dirs.some((d) => `${f}/`.startsWith(`${d}/`)) || CODE_IN_RECORDS.test(f))
+}
+
+// ---------- the charter ----------
+// "covered" with one of these words behind it is covered in part, and which part is for the owner to say
+const LIMITED = /\b(except|but|unless|only|hold|held|ask|asking|not|never|until|without|cannot|(don|can|won)['’]?t)\b/i
+// ... but an owner who takes the asking away ("no need to ask") doesn't limit it with that
+const NO_ASKING = /\b(no need|(don['’]?t|do not) need|need(n['’]?t| not)|don['’]?t|do not|stop|no more)\s+(to\s+)?ask(ing)?\b/gi
+const ROWS = {
+  merging: { row: /^(act 1[^:]*:\s*)?merg(e|es|ing)\b/i, limits: () => true },
+  records: { row: /^(act 7:\s*)?(the\s+)?records\s+push|^push\w*\s.*\brecords\b/i, limits: () => true },
+  feature: { row: /^(act 1[^:]*:\s*)?push\w*\s(?!.*\brecords\b).*\bbranch/i, limits: (cell) => /\bpush/i.test(cell) }     // the row covers the PR and its reviews too
+}
+/** What the charter's own table says of an act: null when it is covered, else its words. */
+export function charterCell(charter, act) {
+  const { row, limits } = ROWS[act]
+  const cells = String(charter ?? '').split(/\r?\n/).filter((l) => /^\s*\|/.test(l)).map((l) => l.split('|').slice(1).map((c) => c.replace(/\*\*/g, '').trim())).filter((c) => row.test(c[0] ?? '')).map((c) => c[1] || 'left blank')
+  if (!cells.length) return act === 'merging' ? 'nothing is said about merging' : null
+  return cells.find((c) => (!/^covered\b/i.test(c) || LIMITED.test(c.replace(NO_ASKING, ''))) && limits(c)) ?? null
+}
+const charterText = (cfg, c) => readFileSync(join(cfg.records, c.charter.path), 'utf8')
+/** How the crew reads the charter's merge row, in words for the owner. */
+export function mergingReads(cfg, slug) {
+  let cell; try { cell = charterCell(charterText(cfg, readRecord(cfg, slug)), 'merging') } catch (e) { return `can't be told: ${e.message.split('\n')[0]}` }
+  return cell ? `for the owner, PR by PR ("${cell}")` : 'covered by the grant'
+}
+
+/**
+ * Whether a commission's charter can be granted as it stands: { ok, slug, charter, commit, again, recorded, line }, or
+ * { ok: false, why }. again: it was changed since the owner's last grant. recorded: a grant of this very charter is on
+ * record. line: what asks the owner for their go.
+ */
+export function grantable(cfg, slug) {
+  const no = (why) => ({ ok: false, why })
+  if (!/^[\w-]+$/.test(slug ?? '')) return no('Name the commission: the name of its folder in foreman/commissions/.')
+  let c; try { c = readRecord(cfg, slug) } catch (e) { return no(`${e.message}. /f-commission makes it, in its step 4.`) }
+  if (c.closed) return no('This commission is closed. A new goal takes a new one.')
+  // commission.py refuses to record a grant for these two, and by then the owner has said go
+  if (!c.goals?.length) return no('It has no goals yet.')
+  if (!['extras', 'testing'].every((b) => c.budgets?.[b]?.limit > 0)) return no('Its record has a budget without a limit, and both budgets need a limit first.')
+  const a = readJson(pathsOf(cfg).active)
+  if (a && a.slug !== slug) { let other = null; try { other = readRecord(cfg, a.slug) } catch {} if (other && !other.closed) return no(`The commission ${a.slug} is still open in this project, and a project has one at a time. Close that one first.`) }
+  const { path, commit } = c.charter
+  if (!/^[0-9a-f]{7,40}$/i.test(commit) || !new RegExp(`^foreman/commissions/${slug}/\\S+$`).test(path)) return no(`Its record names no charter in foreman/commissions/${slug}/ with the commit it is at.`)
+  const d = git(cfg.records, 'diff', '--quiet', commit, '--', path)
+  const file = `foreman/commissions/${slug}/COMMISSION.json`
+  if (d.status === 1) return no(`The charter file differs from the commit in its record (${commit}). Commit it, and ${c.state === 'ready' ? `put that commit in the record: its "commit" under "charter", in ${file}` : `record it: \`commission.py ${file} amend --commit <commit> --approved <today>\``}. Put a changed goal or budget into the record too. None of this needs the owner's go.`)
+  const again = !!c.amend, recorded = c.state !== 'ready' && !again
+  return d.status === 0 ? { ok: true, slug, charter: path, commit, again, recorded, line: `Say "go" to ${again ? 'carry on with the change' : recorded ? 'carry on with it in this chat' : 'start'}.` } : no(`Git couldn't compare the charter with the commit in its record (${commit}).`)
+}
+
+// ---------- files the Superintendent reads and never writes ----------
+const RECORD = [/(^|\/)foreman\/commissions\/[^/]+\/COMMISSION\.json$/i, 'The commission\'s record changes only through commission.py.']
+const KEPT = [
+  [/(^|\/)foreman\/commissions\/[^/]+\/OWNER-WORDS\.md$/i, 'The owner\'s words are written only by the hook, as they send them. Read them; never write them.'],
+  [/(^|\/)foreman\/commissions\/\.active\.json$/i, 'The binding is written only by the hook, when the owner says go.'],
+  RECORD,
+  [/(^|\/)foreman\/commissions\/[^/]+\/\.hooks(\/|$)/i, 'The hooks\' own files are written only by the hooks.'],
+  [/(^|\/)\.claude\/skills\/f-commission(\/|$)/i, 'The commission\'s hooks and tool change only through Topping Out\'s own setup.']
+]
+const OWN = 'The Superintendent\'s own setup (SOUL.md, its hooks, its links and crew/) is the owner\'s to change.'
+const GLOB = /[*?[{]/
+/** Whether a path, * ? [ab] and {a,b} included, is this file or a folder above it. */
+function covers(path, file) {
+  const p = path.replace(/\/+$/, '')
+  if (!GLOB.test(p)) return file === p || file.startsWith(`${p}/`)
+  const re = p.replace(/[.+^$()|\\]/g, '\\$&').replace(/\*+/g, (m) => (m.length > 1 ? '.*' : '[^/]*')).replace(/\?/g, '[^/]').replace(/\{([^{}]*)\}/g, (_, a) => `(${a.split(',').join('|')})`)
+  try { return new RegExp(`^${re}(/|$)`).test(file) } catch { return false }               // an open [ or { is a plain letter to the shell
+}
+
+export function guardFacts(cfg, i) {
+  const p = pathsOf(cfg)
+  const active = once(() => readJson(p.active))
+  const mine = () => { const a = active(); return !!a && a.tool === (i.tool ?? 'claude') && a.session === i.session_id }
+  const record = once(() => openRecord(cfg, active().slug))
+  const open = () => [...record().waiting, ...record().lost]
+  const charter = once(() => charterText(cfg, record()))
+  const allowed = once(() => readLines(join(cfg.home, 'log', 'guard.jsonl')).filter((e) => !e.deny && e.slug === active().slug))
+  const pr = (item) => ['pr', 'view', item.pr.url || String(item.pr.number), '--json', 'headRefOid', '--jq', '.headRefOid']
+  const gh = (...args) => { const r = run(cfg.gh || 'gh', args, { cwd: cfg.records, timeout: 20000 }); return r.status === 0 ? r.stdout.trim() : null }
+  const own = dirname(cfg.home)                                 // the bot's folder
+  const ourRepos = (cfg.repos || []).map(repoId)
+  const top = (dir) => low((git(dir, 'rev-parse', '--show-toplevel').stdout || '').trim())
+  /** A path as git writes it, from the top of the folder's own repository; null when it can't be told. */
+  const inRepo = ({ dir, path }) => {
+    const full = path.startsWith(':') ? null : nativePath(path, dir)
+    const under = full && git(dir, 'rev-parse', '--show-prefix')
+    return under?.status === 0 ? slash(relative(resolve(realpathSync.native(dir), under.stdout.trim().replace(/[^/]+/g, '..')), real(full))) : null
+  }
+
+  const facts = {
+    main: cfg.main,
+    bound: mine,
+    kept(path, dir, whole = false) {
+      const text = slash(path ?? ''), full = nativePath(text, dir), slug = active()?.slug
+      if (!full) return KEPT.find(([re]) => re.test(text))?.[1] ?? null
+      // the playbook's last step of closing a commission
+      if (whole && slug && low(real(full)) === low(real(p.active)) && readJson(p.record(slug))?.closed) return null
+      // as it is written, with the links above it followed, and where it ends when it is a link itself: kept under one, it is kept
+      const same = (x) => x; let target = full; try { target = realpathSync.native(full) } catch {}
+      for (const [name, by] of [[full, same], [real(full), real], [target, real]]) {
+        const at = low(name), under = (...x) => low(by(join(own, ...x)))
+        if (['SOUL.md', 'AGENTS.md', 'CLAUDE.md'].some((x) => at === under(x))) return OWN
+        if (['.claude', '.codex', '.agents', 'skills', basename(cfg.home)].map((x) => under(x)).some((d) => at === d || at.startsWith(`${d}/`))) return OWN
+        const kept = KEPT.find(([re]) => re.test(slash(name)))
+        // until the owner says go to it, a commission's record is a draft: commission.py itself says to change it by hand then
+        const draft = kept === RECORD && readJson(full)
+        if (kept && !(draft && draft.state === 'ready' && !draft.closed && draft.slug !== slug)) return kept[1]
+        if (!(whole || GLOB.test(at))) continue
+        // a folder that holds one of them, or a pattern that matches one
+        if (covers(at, under(basename(cfg.home)))) return OWN
+        if ([p.tool, p.active, ...(slug ? [p.record(slug), p.words(slug)] : [])].some((f) => covers(at, low(by(f))))) return 'This holds the commission\'s own files: its record, the owner\'s words, the binding or the hooks. Name only what you want gone.'
+      }
+      return null
+    },
+    grant() {
+      const no = (why) => ({ ok: false, why })
+      if (!mine()) return no('This chat isn\'t bound to an open commission, so no grant covers this. The owner\'s go comes first (SOUL.md, "Starting").')
+      let c; try { c = record() } catch (e) { return no(`No grant can be checked: ${e.message}.`) }
+      if (c.closed) return no('The commission is closed: its grant covers nothing any more.')
+      if (c.amend) return no('The charter was changed, and waits for the owner\'s go (SOUL.md, "Starting").')
+      const stop = c.waiting.find((w) => w.kind === 'stop')
+      if (stop) return no(`The commission is stopped for the owner (item ${stop.id}: ${stop.text}). Go on only when they say so. A record that isn't pushed yet waits until then as well, and they needn't hear of it.`)
+      const lost = c.lost[0]
+      if (lost) return no(`Item ${lost.id} (${lost.kind}${lost.text ? `: ${lost.text}` : ''}) was waiting for the owner, and it is gone from the record without their answer: an older record was put back. Find the newest one (\`git log -- ${slash(relative(cfg.records, p.record(active().slug)))}\`), or, once the owner has answered, run \`clear --id ${lost.id}\`.`)
+      if (c.state !== 'working') return no('Record the owner\'s grant first: `commission.py <COMMISSION.json> grant`.')
+      if (!sameCommit(active().commit, c.charter.commit)) return no(`The grant that bound this chat names commit ${active().commit}, and the record names ${c.charter.commit}. That is a stop: tell the owner.`)
+      const d = git(cfg.records, 'diff', '--quiet', c.charter.commit, '--', c.charter.path)
+      if (d.status === 1) return no(`The charter file differs from the commit the owner granted (${c.charter.commit}). That is a stop: tell the owner.`)
+      if (d.status !== 0) return no(`The guard couldn't compare the charter with the commit the owner granted (${c.charter.commit}).`)
+      return { ok: true, slug: active().slug }
+    },
+    elsewhere({ dir = null, remote = null, spec = null, gh: byGh = false }) {
+      if (!ourRepos.length) return 'This project had no remote repository when the bot was set up, so no grant covers a push or a merge. The owner runs the setup\'s install step again once it has one.'
+      const other = (ids) => { const id = ids.find((x) => !ourRepos.includes(x)); return id ? `This goes to ${id}, and the grant covers this project only (${ourRepos.join(', ')}).` : null }
+      const named = spec || (byGh && process.env.GH_REPO) || null
+      if (named) return computed(named) ? 'Write the repository out in the command, so the guard can read it.' : other([repoId(named)])
+      if (remote && /[/\\:]/.test(remote)) return other([repoId(remote)])
+      if (!dir) return `The guard can't tell which folder this runs in. Start the command with \`cd "<full path>" && ...\`, or use \`git -C "<full path>"\`.`
+      const where = String(dir).replace(/\\/g, '/')
+      if (remote) {
+        const r = git(dir, 'remote', 'get-url', '--push', '--all', remote)
+        return r.status === 0 ? other(r.stdout.trim().split('\n').map(repoId)) : `${where} has no remote called ${remote}, so the guard can't tell where this goes.`
+      }
+      // nothing named: git and gh pick one of the folder's remotes, so each has to be this project
+      const all = (git(dir, 'remote', '-v').stdout || '').split('\n').map((l) => l.split('\t')[1]?.replace(/ \(\w+\)$/, '')).filter(Boolean).map(repoId)
+      if (!all.length) return `${where} has no remote, so the guard can't tell where this goes.`
+      return other(all) && `${where} has remotes of other projects too, so name the one this goes to: ${byGh ? `\`gh pr merge <number> --repo ${ourRepos[0]}\`` : '`git push <remote> <commit>:refs/heads/<branch>`'}.`
+    },
+    held({ pr: n = null, head = null }) {
+      const items = open().filter((w) => w.kind === 'held' && w.pr)
+      if (!items.length) return null
+      const say = (w) => `PR #${w.pr.number} is held for the owner (item ${w.id}). When they have answered, clear the item, then merge.`
+      if (n !== null) { const w = items.find((x) => Number(x.pr.number) === n); return w ? say(w) : null }
+      if (computed(head)) return 'A PR is held for the owner, so write the commit\'s own id here: the guard has to see it isn\'t that one.'
+      for (const w of items) {
+        const sha = gh(...pr(w))
+        if (!sha) return `The guard couldn't look up PR #${w.pr.number}, which is held for the owner, so it can't tell whether this is that one. Try again.`
+        if (sameCommit(sha, head)) return say(w)
+      }
+      return null
+    },
+    narrowed({ pr: n = null, head = null }) {
+      let cell; try { cell = charterCell(charter(), 'merging') } catch { return 'The charter can\'t be read, so the guard can\'t tell whether merging is covered.' }
+      if (!cell) return null
+      const answered = new Set(allowed().filter((e) => e.act === 'answer' && e.pr).map((e) => Number(e.pr)))
+      if (n === null && !computed(head)) { const found = gh('pr', 'list', '--state', 'all', '--search', head, '--json', 'number', '--jq', '.[0].number'); if (found) n = Number(found) }
+      return answered.has(n) ? null : `The charter keeps merging for the owner ("${cell}"). Open a held item for this PR (\`wait held\`), and merge once they have answered it.`
+    },
+    /** A charter that keeps these pushes for the owner: each needs an answer of theirs since the one before. */
+    keeps(act) {
+      let cell; try { cell = charterCell(charter(), act) } catch { return 'The charter can\'t be read, so the guard can\'t tell whether pushing is covered.' }
+      if (!cell) return null
+      const last = allowed().findLastIndex((e) => e.act === (act === 'records' ? 'push-records' : 'push'))
+      return allowed().slice(last + 1).some((e) => e.act === 'answer' && e.kind === 'call') ? null
+        : `The charter keeps ${act === 'records' ? 'pushing records' : 'pushing branches'} for the owner ("${cell}"). Ask them (\`wait call\`), and push once they have answered and you have cleared the item.`
+    },
+    branch(dir) { const r = git(dir, 'symbolic-ref', '--short', '-q', 'HEAD'); return r.status === 0 ? r.stdout.trim() : null },
+    isTag(dir, name) { const is = (kind) => git(dir, 'show-ref', '--verify', '-q', `refs/${kind}/${name}`).status === 0; return is('tags') && !is('heads') },
+    /** Settings of the folder's git that send a push somewhere its own words don't say. */
+    settings(dir, remote, { loose = false, tags = true } = {}) {
+      const set = (git(dir, 'config', '--get-regexp', '^(push\\.(default|followtags)|remote\\.pushdefault|remote\\..*\\.(push|mirror)|branch\\..*\\.pushremote)$').stdout || '').split('\n').map((l) => /^(\S+)\s(.*)$/.exec(l)).filter(Boolean)
+      if (tags && set.some(([, k, v]) => k === 'push.followtags' && ON.test(v))) return 'This folder\'s git sends tags along with every push (push.followTags), and tags are the owner\'s. Add --no-follow-tags.'
+      const other = !loose ? null : set.find(([, k, v]) => (k === 'push.default' ? /^(upstream|tracking|matching)$/.test(v) : /^remote\..*\.push$/.test(k) || (/^remote\..*\.mirror$/.test(k) && ON.test(v)) || (!remote && /pushdefault|pushremote/.test(k) && /[/\\:]/.test(v))))
+      return other ? `This folder's git has a setting that decides where a push goes (${other[1]} = ${other[2]}). Write it out: \`git push <remote> <commit>:refs/heads/<branch>\`.` : null
+    },
+    /** What a push of `src` would put on main that isn't a record: against main as the remote has it now, and with what the same line adds and commits first. */
+    outgoing(dir, remote, main, src, { paths = [], commits = false } = {}) {
+      const no = (why) => ({ ok: false, why })
+      if (computed(src)) return no('the commit is worked out when the command runs; write its id')
+      const asked = git(dir, 'ls-remote', remote, `refs/heads/${main}`)
+      const sha = (asked.stdout || '').split(/\s/)[0]
+      if (asked.status !== 0 || !sha) return no(asked.status === 0 ? `${remote} has no branch called ${main}` : `${remote} didn't say where ${main} is now: ${said(asked)}`)
+      const here = () => git(dir, 'cat-file', '-e', `${sha}^{commit}`).status === 0
+      // somebody else pushed since: get that commit to compare with, and move no branch, no tag and no FETCH_HEAD
+      if (!here()) git(dir, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', 'fetch', '-q', '--no-tags', '--no-write-fetch-head', '--refmap=', remote, main)
+      if (!here()) return no(`${main} has moved on ${remote}; run \`git fetch ${remote}\` first, as a command of its own`)
+      const r = git(dir, 'diff', '--name-only', '--no-renames', '-z', `${sha}...${src}`)     // a moved file counts at both ends; names come unquoted
+      if (r.status !== 0) return no(said(r))
+      const files = names(r)
+      if (commits) files.push(...names(git(dir, 'diff', '--cached', '--name-only', '--no-renames', '-z')))
+      // what the line adds in another worktree goes to that one's branch, not to the one this folder is on
+      const same = /^(HEAD|@)$/.test(src) || src === facts.branch(dir)
+      for (const x of paths) {
+        if (same && x.dir && top(x.dir) !== top(dir)) continue
+        const at = computed(x.path) ? null : inRepo(x)
+        if (at === null) return no(`it can't read which file \`${x.path}\` is; write its path out`)
+        files.push(at)
+      }
+      return { ok: true, product: productFiles([...new Set(files)], cfg.records_dirs) }
+    },
+    /** Whether putting files back (stash, reset --hard, checkout, restore, clean) would take the owner's words or an open item with it.
+     *  source: the version that comes back; paths: null for everything; loose: takes files git doesn't track; ignored: and the ones it ignores. */
+    undoes(dir, { paths = null, source = null, tracked = true, loose = false, ignored = false }) {
+      const slug = active()?.slug
+      if (!slug || !top(dir) || top(dir) !== top(cfg.records)) return null
+      const near = paths?.map((x) => (computed(x) || x.startsWith(':') ? null : nativePath(x, dir))).map((x) => x && low(real(x)))
+      const files = [p.record(slug), p.words(slug), p.active].filter((f) => !near || near.some((x) => x === null || covers(x, low(real(f)))))
+      if (!files.length) return null
+      const at = files.map((f) => slash(relative(cfg.records, f)))
+      const changed = names(git(cfg.records, 'status', '--porcelain', '-z', '--ignored', '-uall', '--', ...at)).map((l) => ({ how: l.slice(0, 2), file: l.slice(3) }))
+      const hit = changed.find((c) => (c.how === '??' ? loose : c.how === '!!' ? ignored : tracked)) ?? (tracked && source && git(cfg.records, 'diff', '--quiet', source, '--', ...at).status === 1 ? { file: at[0] } : null)
+      return hit ? `This would put back an older version of the commission's own files (${hit.file}), and the owner's words or an open item with them. Commit them first, or name only the files you want to put back.` : null
+    },
+    /** null when this is the open commission's own record and this is its chat. */
+    notMine(file, dir) {
+      if (!mine()) return 'This chat isn\'t the one the commission is bound to, so it records nothing for the owner. Their go comes first (SOUL.md, "Starting").'
+      const at = computed(file) ? null : nativePath(String(file ?? ''), dir)
+      return at && low(real(at)) === low(real(p.record(active().slug))) ? null : `Name the open commission's own record: \`cd "${slash(cfg.records)}" && python .claude/skills/f-commission/commission.py foreman/commissions/${active().slug}/COMMISSION.json ...\`.`
+    },
+    item(id) { return open().find((w) => w.id === id) ?? null },
+    ownerSpokeSince(at) { return Date.parse(readState(cfg.home, i.session_id)?.typed_at) > Date.parse(at) },
+    grantLine() {
+      const c = record()
+      return sameCommit(active().commit, c.charter.commit) ? null
+        : `The owner granted the charter at ${active().commit}, and it is recorded at ${c.charter.commit}. Ask for their go on that one first (SOUL.md, "Starting").`
+    }
+  }
+  return facts
+}
+
+/** Old session notes, so the folder never fills: the newest 50 are kept. */
+export function tidyState(home) {
+  const dir = join(home, 'state')
+  const all = readdirSync(dir).filter((n) => n.endsWith('.json')).map((n) => ({ p: join(dir, n), t: statSync(join(dir, n)).mtimeMs })).sort((a, b) => b.t - a.t)
+  for (const { p } of all.slice(50)) rmSync(p, { force: true })
+}
