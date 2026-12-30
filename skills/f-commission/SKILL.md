@@ -38,6 +38,7 @@ Collect, from files and commands only, each with its source:
 | Goals and measure | Acceptance lines and verification points in the board's tickets and the blueprint; any existing exam, ledger or score the records name |
 | Scope and non-goals | The blueprint's scope, `AGENTS.md`, the repo profile's reserved paths |
 | Budgets | The repo profile; past jobs' "Extra paid spend" lines and rehearsal spend in their dev reports, for a suggested figure |
+| Who builds | The repo profile's "Builders", "Builder delivery" and "Master builder launch command" rows; the owner's last crew word (a `Crew:` line with its source, `METHOD.md` §4); each job's size and kind, from its ticket |
 | Acts | The closed table in `RULES.md`, "A commission"; the repo profile's standing grant row (does its wording name commissions?) |
 | Boards | `foreman/projects/*/BOARD.json`: open jobs, their `needs` |
 
@@ -46,21 +47,25 @@ Collect, from files and commands only, each with its source:
 One message, at most four questions, each with your recommendation first and the evidence for it:
 
 1. **The measure.** The goals you drafted, each with its start, target and test. "Confirm, or change which?"
-2. **The budgets.** Spend cap and rehearsal budget, total and per job, with the past figures behind your suggestion.
-3. **The triggers.** No measured progress after N jobs; board grown by more than N jobs. Suggest 3 and 3.
-4. **Narrowing.** Anything in the closed table of acts the owner wants kept, for example "hold every merge for me", or "none". By default the Superintendent merges each job itself after every gate and review.
+2. **The budgets and the triggers.** Spend cap and rehearsal budget, total and per job, with the past figures behind your suggestion; and when to come back to the owner: no measured progress after N jobs, board grown by more than N jobs. Suggest 3 and 3.
+3. **Who builds.** For each job on the board: a builder, a master builder, or the Superintendent itself, and which AI, with your suggestion and its reason (`Superintendent-Playbook.md`, "Who builds each job"). Say what the third way skips.
+4. **What stays with the owner, and what is skipped.** Anything in the closed table of acts the owner wants kept, for example "hold every merge for me", or "none". By default the Superintendent merges each job itself after every gate and review. Then any step of the method their words would skip, below.
 
-Skip any question the owner's sentence already answers. Never ask what a file answers.
+Skip any question the owner's sentence already answers. Never ask what a file answers. **Who builds is asked unless the owner's own message picks it for these jobs:** a line from an older text, a handover or another kind of work ("you write the code") is quoted in the question, never taken as the answer.
+
+**Never let a step go quietly.** Compare the owner's message, and any handover or way of working it names, with the method. Where it would skip a step (the separate builder, an inspection, a review round, a job paper), name the step and what it protects, and ask. The independent inspection before each merge is never skipped.
 
 ## 3. Draft the charter
 
 Fill `templates/COMMISSION-CHARTER.md` at `foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md`:
 
 - every field that states a decision quotes the owner's words from step 2, or the sentence they started with;
+- the "Who builds" table has a row for each job, with the owner's answer to question 3; a builder goes by its label in the repo profile, never by its name;
 - the acts table copies the closed table and applies only the owner's narrowing;
+- "Steps left out" lists a step only with the owner's answer to that question, never as something already settled;
 - the board line says which boards the commission holds.
 
-Then show the owner a short summary (the goal, each part with its target, budgets, triggers, anything narrowed, and the hooks you will install for the tool the Superintendent runs in, with the file they go in) and the charter's path. Change it until the owner says it is right.
+Then show the owner a short summary (the goal, each part with its target, budgets, triggers, who builds each job, anything narrowed, any step left out, and the hooks you will install for the tool the Superintendent runs in, with the file they go in) and the charter's path. Change it until the owner says it is right.
 
 ## 4. Commit and print the grant line
 
@@ -96,7 +101,7 @@ Then show the owner a short summary (the goal, each part with its target, budget
 
 ## 5. Changing a charter later
 
-The same skill with `--amend <slug>`: show the current charter, take the owner's change in their words (a raised budget, a changed goal or trigger, a narrowed act), commit it, then record it:
+The same skill with `--amend <slug>`: show the current charter, take the owner's change in their words (a raised budget, a changed goal or trigger, a narrowed act, a step left out), commit it, then record it. Who builds a job needs none of this: the owner's typed answer in the Superintendent's chat is enough.
 
 ```text
 C="python .claude/skills/f-commission/commission.py foreman/commissions/<slug>/COMMISSION.json"

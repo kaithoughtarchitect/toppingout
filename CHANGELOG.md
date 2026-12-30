@@ -2,6 +2,12 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-29
+
+- **A commission asks who builds.** `/f-commission` now asks it for each job, with a suggestion: a builder (the normal way), a master builder, or the Superintendent itself, which skips the separate builder and says so. The answers go in a "Who builds" table in the charter, and a row there is your word for a master builder on that job. The Superintendent suggests again when it picks a job, when a job turns out bigger or of another kind, and when a builder is stuck; until you answer, what you chose holds (`Superintendent-Playbook.md`, "Who builds each job"). It is still at most four questions: the budgets and the check-in numbers are one now.
+- **No step is left out quietly.** Where your words, a handover or an older way of working would skip a step of the method, `/f-commission` names the step and asks, and the charter lists it under "Steps left out" only with your answer. The independent inspection before each merge is never skipped (`RULES.md`, "A commission").
+- **Corrected:** the playbook's table of who decides what gave each job's crew to the Superintendent. It is yours, as `METHOD.md` §4 says.
+
 ## 2026-12-28
 
 - **The lens inspectors run on the session's own model.** All nine `lens-*` agents (`agents/`) now say `model: inherit` (were `model: fable`), so `/f-inspect` reviews a diff on whatever model runs it. The independent inspection from the other model family is unchanged. If you adapted a lens agent, `/f-setup` asks before replacing it.

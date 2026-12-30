@@ -31,6 +31,14 @@ Saved as `foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md` in the record
 | Spend cap | Only extra paid spend a job adds: a live key for the walkthrough, a paid review seat, a paid step that clears a blocker (as `RULES.md` counts it for an autonomous run; exam model calls count against the rehearsal budget instead) | <USD> | <USD> |
 | Rehearsal budget | Model spend on exam runs, judges, writers, solvers, triage and repair loops, used plus booked | <USD> | <USD> |
 
+## Who builds
+
+The owner's pick for each job (`Superintendent-Playbook.md`, "Who builds each job"). A row that names a master builder, or the Superintendent itself, is the owner's word for that ticket. What the owner types about a job later wins over its row. A builder goes by its label in the repo profile, never by its name.
+
+| Job | Who builds it | In the owner's words |
+|---|---|---|
+| <board id> | <a builder / a master builder / the Superintendent itself, which skips the separate builder> | <quote> |
+
 ## Acts
 
 The closed table in `RULES.md` ("A commission") applies. This charter may only narrow it:
@@ -46,6 +54,10 @@ The closed table in `RULES.md` ("A commission") applies. This charter may only n
 | Acts 8 and 9 | <no / under the standing grant row, which names commissions> |
 | Merging each job, after every gate and review | <covered / narrowed: e.g. "hold every merge for me"> |
 | Everything else in the table's "never" rows | never |
+
+## Steps left out
+
+<None. Or one line for each step of the method the owner agreed to skip: the step, what it protects, and their answer when you asked. The independent inspection before each merge is never skipped.>
 
 ## Rehearsal decisions kept by the owner
 

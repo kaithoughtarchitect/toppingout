@@ -34,6 +34,32 @@ Topping Out offers the Superintendent where these choices are made: on the job-c
 
 ---
 
+## Who builds each job
+
+A commission settles who runs the jobs. Who writes the code is the owner's pick, job by job. Know the three ways, suggest one, and ask:
+
+| Way | How the job runs | Suggest it for |
+|---|---|---|
+| **A builder** (the normal way) | You are the foreman: a fresh Builder writes the code on your orders, and you read every diff | Most jobs |
+| **A master builder** | One strong session plans and builds the whole ticket. You check its revision before the PR review and again before the merge, and you merge ("Delegation, lanes and other runs") | A large job that hangs together, where handing over each step costs more than it catches |
+| **You build it yourself** | You take the ticket as its master builder (`METHOD.md` §4, "MASTER BUILDER"), and every check is done by someone else | Small repairs in a row, in code you already know, and only when the owner asks for it |
+
+**The third way skips something, so say it each time:** nobody who runs the job then reads the code with fresh eyes. Never suggest it for a new feature, a database change, permissions, money, or anything sent to a customer. When one of those turns up in a job you are building yourself, stop building and ask.
+
+**Suggest and ask at these moments,** in a line or two: the way, which AI, and the reason (`templates/COMMISSION-CARDS.md`, "Who-builds card").
+
+| Moment | What you do |
+|---|---|
+| Before the charter (`/f-commission`) | Ask it for each job the commission starts with. The answers go in the charter's "Who builds" table |
+| You pick the next job | Say which way is set for it. If what you know by now points to another, suggest that before the site walk |
+| You add or split a job | A split keeps its parent's way. An added job gets a builder, unless the owner says otherwise |
+| A job turns out bigger, or of another kind, than its ticket said | Suggest again, before more code is written |
+| A builder is stuck (the same failure still red after two repair rounds), or its plan is used up | Put the other ways on the check-in card |
+
+**Until the owner answers, what they last chose for that job holds, else a builder.** Their typed answer in the chat is enough: the words log keeps it, you copy it into the job record, and the charter needs no change for it. Their words count for the work they were said about. A line from an older text, a handover or another kind of work ("you write the code") is no answer: quote it, and ask. In any record a builder goes by its label in the repo profile, never by its name.
+
+---
+
 ## Starting a commission
 
 ```text
@@ -41,7 +67,7 @@ Topping Out offers the Superintendent where these choices are made: on the job-c
 ```
 
 1. `/f-commission` reads the board, the blueprint, the tickets, the repo profile and past spend, and checks that no other commission holds the board.
-2. It asks the owner at most four questions, each with a recommendation: how each part of the goal is measured, the two budgets, the two check-in numbers, and anything in the table of acts the owner wants to keep (for example "hold every merge for me").
+2. It asks the owner at most four questions, each with a recommendation: how each part of the goal is measured, the two budgets and the two check-in numbers, who builds each job, and anything in the table of acts the owner wants to keep (for example "hold every merge for me"). Where the owner's words would skip a step of the method, it names the step and asks.
 3. It writes the **charter** (`templates/COMMISSION-CHARTER.md`) at `foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md`, quoting the owner's words for every decision, and shows a one-page summary until the owner is happy.
 4. It commits the charter in the records repo and prints the grant line with the charter's commit:
 
@@ -57,7 +83,9 @@ Topping Out offers the Superintendent where these choices are made: on the job-c
 | Goals and measure | Each part of the goal with its start, its target and the test that proves it. **Fixed now; only the owner changes them** |
 | Scope and non-goals | Which systems it may touch, and what is out |
 | Budgets | The **spend cap** (extra paid spend, counted as for an autonomous run) and the **rehearsal budget** (exams, judges, writers, solvers, triage, repair loops), each in total and per job, used plus booked |
+| Who builds | For each job: a builder, a master builder, or the Superintendent itself, in the owner's words |
 | Acts | The closed table in `RULES.md` ("A commission"), which the charter may only narrow |
+| Steps left out | Any step of the method the owner agreed to skip, named, with their answer |
 | Rehearsal decisions kept by the owner | Beyond the ones always kept (`REHEARSAL.md` §10) |
 | Check-in triggers | When it must come back to the owner (below) |
 | End | Goal measured and walked by the owner, the charter's end date, or the owner says stop. A budget reached is a stop, not an end: the owner raises it (a charter change) or ends the commission |
@@ -81,6 +109,7 @@ SUPERINTENDENT · one session, any tool
 │  │    2 PICK      the next job = the goal gap it closes
 │  │                add or split jobs · no gap ──► a next head for the owner
 │  │                choose its rehearsal level, with the question that decided it
+│  │                say who builds it: the way the owner chose, or suggest another
 │  │                                │
 │  │                                ▼
 │  │    3 CHECK-IN  trigger hit? ──yes──► YOUR CALL card ──► the owner decides ──┐
@@ -115,10 +144,11 @@ CLOSE  the fixed measure ──► the owner's walk, end to end ──► a fres
 | The Superintendent decides | The owner keeps |
 |---|---|
 | Which jobs exist, their order, splits and new jobs, each tied to a goal | The goal, how it is measured, scope, both budgets, the charter |
+| Which way of building to suggest for each job | **Who builds each job** (above) |
 | The design, every order to the Builder, ordinary repairs | Product decisions and changes to an accepted ADR |
 | The "go" after each site walk, the survey answers, pushing and opening each PR, Greptile rounds 1 to 3, the walkthrough, the records pushes | Acts 2, 3 and 4, a force push, a fourth Greptile round, production, live customer data, removing or merging jobs, topping out the board |
 | **Merging each job** once every gate, exam, inspection and review has passed | Each finding that would be left for later (the job is held before its merge until the owner answers) |
-| Each job's rehearsal level, crew and kind of proof, world briefs, reading sealed triage | Recipe changes and freezes in a clean rebuild, repairs that change what users hear, every score-changing exception, a level downgrade, two or more design signals (`REHEARSAL.md` §10) |
+| Each job's rehearsal level and kind of proof, world briefs, reading sealed triage | Recipe changes and freezes in a clean rebuild, repairs that change what users hear, every score-changing exception, a level downgrade, two or more design signals (`REHEARSAL.md` §10) |
 | | **The final walk** |
 
 Merging is delegated on purpose: it is the point of handing over a commission. It follows the conditions an autonomous run's goal already has for "merge" (`RULES.md`), and a charter can take it back ("hold every merge for me").
@@ -226,7 +256,7 @@ Outcome | proof | gap | mode and authority | board owner | delivery lead | last 
 
 ## Delegation, lanes and other runs
 
-**Delegating one ticket to a Master Builder** is the only delegation, and only with the owner's word for that ticket. The owner starts the session, as for any master builder, from an opener the Superintendent writes. The Superintendent never sends the Master Builder orders: it reaches the ticket through the records and its review points. Before work starts it sets the outcome, limits, rehearsal level and evidence; before external PR review it inspects the actual revision; before the merge it compares the final revision with the one it reviewed. A technical recommendation is never permission to merge: the Superintendent merges the delegated ticket under the commission only after that final check. At handback it reconciles the result with the goals and assigns the remaining proof. Record **Master Builder** as that ticket's mode, with the Superintendent as board owner.
+**Delegating one ticket to a Master Builder** is the only delegation, and only with the owner's word for that ticket (the charter's "Who builds" row for it, or their typed answer since). The owner starts the session, as for any master builder, from an opener the Superintendent writes. The Superintendent never sends the Master Builder orders: it reaches the ticket through the records and its review points. Before work starts it sets the outcome, limits, rehearsal level and evidence; before external PR review it inspects the actual revision; before the merge it compares the final revision with the one it reviewed. A technical recommendation is never permission to merge: the Superintendent merges the delegated ticket under the commission only after that final check. At handback it reconciles the result with the goals and assigns the remaining proof. Record **Master Builder** as that ticket's mode, with the Superintendent as board owner.
 
 **Parallel lanes** exist only where the repo profile and the owner enable them: one implementation per lane, one test run per machine, and **never a separate Foreman per lane**. Compare what two jobs touch before overlapping them; if one changes what the other relies on, stop the overlap and re-prove after the first lands. The Superintendent owns the landing order.
 
@@ -246,7 +276,7 @@ The owner talks to **one Superintendent session** for the whole commission. That
 | Evidence | Captures, inspections, the acceptance ledger, the freshness ledger | Before accepting a result |
 | Cross-job lessons | The commission record, the Logbook, the handover | At each job boundary |
 
-**Keep the desk light.** The Builder reads and writes code; inspectors and rehearsal seats work in their own fresh sessions; searches go to subagents. You read diffs, captures and verdicts.
+**Keep the desk light.** You write no product code, except in a ticket the owner gave you to build ("Who builds each job"). The Builder reads and writes code; inspectors and rehearsal seats work in their own fresh sessions; searches go to subagents. You read diffs, captures and verdicts.
 
 **What still happens at every job:** the site walk with its outside grade, the 5-line status block on every reply (`templates/J-STATUS.md`), and the handover and opener at each close, written as for a fresh session.
 

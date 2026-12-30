@@ -10266,7 +10266,7 @@ class Site:
         deal = ('<div class="deal">'
                 '<section class="dl-box"><header><h2>You start it</h2><small>Once</small></header><ul>'
                 f'<li>Name the goal: {C("/f-commission &lt;the goal&gt;")}</li>'
-                '<li>Answer at most four questions: the measure, the budgets, when to check in, and what you keep for yourself</li>'
+                '<li>Answer at most four questions: the measure, the budgets and when to check in, who builds each job, and what you keep for yourself</li>'
                 '<li>Review the charter it drafts, then paste the one grant line it prints</li></ul></section>'
                 '<div class="dl-go" aria-hidden="true"><span>One line</span></div>'
                 '<section class="dl-box hv"><header><h2>It runs the board</h2><small>One session, until done or stopped</small></header><ul>'
@@ -10299,7 +10299,7 @@ class Site:
         steps = [
             ("Draft the charter", "Charter", "Once the board exists. The job-close card offers it as option D.",
              [P("Name the goal in one sentence:") + plate("/f-commission <the goal, in one sentence>"),
-              P("It reads your records first, then asks at most four questions: the measure, the budgets, the check-in triggers, "
+              P("It reads your records first, then asks at most four questions: the measure, the budgets with the check-in triggers, who builds each job, "
                 f"and anything you want kept for yourself, such as {C('hold every merge for me')}.")],
              "", P("The charter is committed, every decision in it quoting your words, and the hooks are installed for your tool.")),
             ("Paste the grant line", "Grant", "It prints the line; you submit it. It counts only when you do, never when an agent types it.",

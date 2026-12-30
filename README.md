@@ -216,7 +216,7 @@ The deciding question: **if this went live and failed, would we only find out by
 | **Why** | no handoffs and no work orders; every check stays the same | a strong foreman plans, writes exact work orders and reviews every step, so the builder can't drift or make design calls |
 | **The model** | one strong model doing both, in Claude Code, codex or agy | a strong foreman; the builder on anything |
 
-Your first job asks which you want; it carries over until you change it ("go, master builder" / "go, foreman", or in a goal).
+Your first job asks which you want; it carries over until you change it ("go, master builder" / "go, foreman", or in a goal). Under a commission the Superintendent suggests one for each job and asks you.
 
 **A master builder runs in Claude Code, codex or agy, each in its own Orca pane.** The shape is the same in all three; only the seats change, so no family checks its own work. Dotted arrows are repair loops: every accepted finding goes back, is fixed test-first and checked again.
 
@@ -293,7 +293,7 @@ The commission is the main way; the other three are for a single job or a few.
   <img alt="The Superintendent, one goal for a whole board: 1, you start it, with /f-commission and the goal: at most four questions, then you review the charter it drafts and paste the one grant line it prints; 2, it runs the board, every job by the full method: site walk, plan, plan check, builder, both inspections and Greptile, with jobs 01 to 03 merged, 04 building, 05 waiting for you and 06 next, each merged by the Superintendent itself; 3, you finish it: answer each check-in, then walk the whole goal on the real product" src="assets/readme/superintendent-light.webp">
 </picture>
 
-- **Start:** `/f-commission <the goal>` asks at most four questions (the measure, the budgets, when to check in, what you keep for yourself, such as every merge). You review the charter it drafts, then paste the one grant line it prints.
+- **Start:** `/f-commission <the goal>` asks at most four questions (the measure, the budgets and when to check in, who builds each job, what you keep for yourself, such as every merge). You review the charter it drafts, then paste the one grant line it prints.
 - **Run:** every job by the full method: site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself, once all of them pass.
 - **Finish:** answer each check-in (one card, with the evidence and a recommendation), then walk the whole goal on the real product.
 

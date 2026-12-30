@@ -25,6 +25,16 @@ Recommendation   [one, with its reason; or "none: second opinion from the other 
 Meanwhile        [the granted work that continues, and what is on hold]
 ```
 
+## Who-builds card (when another way of building looks better than the one set)
+
+```text
+🏗️ WHO BUILDS J<n> · <the job, in one line>
+Set now          [the way the owner chose for it, with their words, or "a builder: nothing chosen yet"]
+Suggestion       [a builder | a master builder | the Superintendent itself, and which AI, with the reason]
+It skips         [only for "the Superintendent itself": the separate builder, so nobody who runs the job reads the code with fresh eyes]
+Meanwhile        [the way set now holds until you answer]
+```
+
 ## Held-merge card (only when a job is held before its merge)
 
 The Superintendent merges each job itself. It holds one for the owner only when a finding would be left for later, or a stop applies.
