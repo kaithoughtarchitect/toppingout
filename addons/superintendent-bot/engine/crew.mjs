@@ -1,6 +1,6 @@
 // The crew's files: where they are, how they are read and written, and the facts the guard and the wake check ask for.
 // It lives in the bot's own folder, <bot folder>/crew/, and writes nowhere else. Node 18+, no dependencies.
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
@@ -254,6 +254,61 @@ export function mergingReads(cfg, slug) {
   return cell ? `for the owner, PR by PR ("${cell}")` : 'covered by the grant'
 }
 
+// ---------- the steps before a merge ----------
+/** The steps of a job that check its work and come before its merge (METHOD.md, "The flow, on one page"), by the names
+ *  skills/f-board/progress.mjs has for them: what each is called, what does it, and how the charter names one it leaves
+ *  out. The independent inspection is never left out (RULES.md, "A commission"). */
+const CHECKS = {
+  'gate-1': { name: 'the plan check', by: '/f-plancheck', as: /f-plancheck|plan.?check|gate.?1\b/gi },
+  'gate-2': { name: 'the gate 2 review', by: 'METHOD.md §8', as: /gate.?2\b/gi },
+  'base-vs-head': { name: 'base-vs-head', by: 'METHOD.md §8', as: /base.vs.head/gi },
+  lens: { name: 'the lens inspection', by: '/f-inspect', as: /f-inspect|\blens\b/gi },
+  independent: { name: 'the independent inspection', by: '/pack-review' },
+  ledger: { name: 'the acceptance ledger', by: 'METHOD.md §10', as: /\bledger\b/gi },
+  greptile: { name: 'Greptile', by: '/f-greploop', as: /f-greploop|\bgreptile\b/gi }
+}
+const BESIDE = /^(the|acceptance|review|inspection|inspectors?)$/i                 // words a step's name may have beside it
+/**
+ * The steps the charter's "Steps left out" names, a line each: `- Greptile (job 48): what it is for. The owner: "skip it"`.
+ * [{ step, jobs }], jobs null for every job and QUICK for every small one. A line counts only with the owner's answer in it
+ * (the template's own line has none), and when it names one step and nothing else: "Greptile's third round" is no step.
+ */
+export function leftOut(charter) {
+  const lines = String(charter ?? '').split(/\r?\n/), from = lines.findIndex((l) => /^#+\s*steps left out\b/i.test(l))
+  if (from < 0) return []
+  const end = lines.findIndex((l, n) => n > from && /^#+\s/.test(l))
+  return lines.slice(from + 1, end < 0 ? undefined : end).flatMap((l) => {
+    const colon = l.indexOf(':'), head = l.slice(0, colon)
+    if (colon < 0 || /<[^>]*>/.test(l) || !/["“«][^"”»]+["”»]/.test(l.slice(colon))) return []
+    const scope = /\(([^)]*)\)/.exec(head)?.[1].trim() ?? ''
+    const jobs = /^((all|every|each) jobs?)?$/i.test(scope) ? null : /^((all|every|each) )?(quick|small) jobs?$/i.test(scope) ? 'QUICK'
+      : /^jobs?\b/i.test(scope) ? scope.match(/\bJ?\d[\w.-]*/gi) ?? [] : []                        // a limit it can't read lets nothing through
+    const named = head.replace(/^\s*(?:[-*+]|\d+\.)\s+/, '').replace(/\([^)]*\)/g, ' ')
+    const whole = (as) => { const rest = named.replace(as, ' '); return rest !== named && (rest.match(/[\p{L}\p{N}]+/gu) ?? []).every((w) => BESIDE.test(w)) }
+    return Object.keys(CHECKS).filter((step) => CHECKS[step].as && whole(CHECKS[step].as)).map((step) => ({ step, jobs }))
+  })
+}
+const plainId = (id) => String(id ?? '').toLowerCase().replace(/^(j?)0+(?=.)/, '$1')
+/** Whether the repo profile says the project has no Greptile, read as progress.mjs reads it. */
+const noGreptile = (cfg) => { try { const dir = join(cfg.records, 'foreman'); return readdirSync(dir).filter((f) => /^REPO-PROFILE.*\.md$/i.test(f)).sort().slice(0, 1).some((f) => /^\|\s*PR review bot\s*\|[\s`*]*none\b/im.test(readFileSync(join(dir, f), 'utf8'))) } catch { return false } }
+/** The J-numbers of the jobs in foreman/jobs/ whose files name this branch: one, unless jobs share it. */
+function jobsOn(cfg, branch) {
+  const dir = join(cfg.records, 'foreman', 'jobs')
+  let files = []; try { files = readdirSync(dir).filter((f) => f.endsWith('.md')) } catch {}
+  return files.flatMap((f) => {
+    let text = ''; try { text = readFileSync(join(dir, f), 'utf8') } catch { return [] }
+    const n = /\*\*Branch:\*\*[ \t`]*([^\s`]+)/i.exec(text)?.[1] === branch && /\*\*J-number:\*\*\s*(J\d+)/i.exec(text)
+    return n ? [n[1].toUpperCase()] : []
+  })
+}
+/** What each merge waits for, and what the owner left out, in two lines at most. */
+function stepLines(cfg, charter, line) {
+  const left = leftOut(charter), bot = !noGreptile(cfg), every = (step) => left.some((x) => x.step === step && !x.jobs)
+  const waits = Object.keys(CHECKS).filter((s) => s !== 'base-vs-head' && !every(s) && (s !== 'greptile' || bot)).map((s) => CHECKS[s].name)
+  const out = [...left.map((x) => `${CHECKS[x.step].name} (${!x.jobs ? 'every job' : x.jobs === 'QUICK' ? 'every small job' : `job ${x.jobs.join(', ') || '?'}`})`), ...(bot ? [] : ['Greptile (the repo profile says none)'])]
+  return [line('Each merge', `waits for ${waits.join(', ')}`), ...(out.length ? [line('Left out', out.join(', '))] : [])]
+}
+
 /** What the owner is shown of a commission before their go. The goals and the money are the record's, not the charter's. */
 function planLines(cfg, c) {
   const merging = mergingReads(cfg, c.slug), cap = (b) => (b.none ? 'none (anything that costs extra stops and asks them)' : b.limit)
@@ -264,6 +319,7 @@ function planLines(cfg, c) {
     line('Budgets', `spend cap ${cap(c.budgets.extras)}, rehearsals ${cap(c.budgets.testing)}`),
     line('Merging', !hosted(cfg) ? 'not possible here: this project has no repository on GitHub, and code lands only through a pull request there. Branches can be built and pushed'
       : merging === 'covered by the grant' ? 'by itself, once every check has passed' : merging.replace(/^for the owner/, 'yours')),
+    ...(hosted(cfg) ? stepLines(cfg, charterText(cfg, c), line) : []),
     line('Charter', `${c.charter.path} @ ${c.charter.commit}`)
   ]
 }
@@ -323,7 +379,8 @@ export function guardFacts(cfg, i) {
   const charter = once(() => charterText(cfg, record()))
   const allowed = once(() => readLines(join(cfg.home, 'log', 'guard.jsonl')).filter((e) => !e.deny && e.slug === active().slug))
   const pr = (item) => ['pr', 'view', item.pr.url || String(item.pr.number), '--json', 'headRefOid', '--jq', '.headRefOid']
-  const gh = (...args) => { const r = run(cfg.gh || 'gh', args, { cwd: cfg.records, timeout: 20000 }); return r.status === 0 ? r.stdout.trim() : null }
+  const ghIn = (cwd, ...args) => { const r = run(cfg.gh || 'gh', args, { cwd, timeout: 20000 }); return r.status === 0 ? r.stdout.trim() : null }
+  const gh = (...args) => ghIn(cfg.records, ...args)
   const own = dirname(cfg.home)                                 // the bot's folder
   const ourRepos = (cfg.repos || []).map(repoId)
   const top = (dir) => low((git(dir, 'rev-parse', '--show-toplevel').stdout || '').trim())
@@ -332,6 +389,22 @@ export function guardFacts(cfg, i) {
     const full = path.startsWith(':') ? null : nativePath(path, dir)
     const under = full && git(dir, 'rev-parse', '--show-prefix')
     return under?.status === 0 ? slash(relative(resolve(realpathSync.native(dir), under.stdout.trim().replace(/[^/]+/g, '..')), real(full))) : null
+  }
+
+  /** What this job still owes before its pull request may merge, as the project's own progress script reads the papers its steps leave. */
+  const unfinished = (job, pr) => {
+    const script = join(cfg.records, '.claude', 'skills', 'f-board', 'progress.mjs')
+    const r = spawnSync(process.execPath, [script, job, '--root', cfg.records, '--json'], { cwd: cfg.records, encoding: 'utf8', timeout: 45000, windowsHide: true, env: { ...process.env, TOPPING_PROGRESS_NO_GH: '1' } })
+    let now; try { now = JSON.parse(r.stdout) } catch { return existsSync(script) ? `The steps of ${job} can't be read: ${said(r)}` : 'The guard reads a job\'s steps with the project\'s own Topping Out, and that one is too old. The owner updates it with /f-setup.' }
+    if (!now.bar) return `${job} is a decision job, and those have no merge.`
+    if (!now.head) return `The guard can't find the code of ${job} here, so it can't compare the job's papers with it. Fetch its branch, and check "Base:", "Worktree:" and "Target repo:" in the job file.`
+    if (!sameCommit(now.head, pr.headRefOid)) return `PR #${pr.number} is at ${String(pr.headRefOid).slice(0, 7)}, and its branch here is at ${now.head.slice(0, 7)}. Bring the two together, so that what merges is what was read.`
+    const left = leftOut(charter()).filter((x) => !x.jobs || (x.jobs === 'QUICK' ? now.size === 'QUICK' : x.jobs.some((id) => plainId(id) === plainId(now.job) || plainId(id) === plainId(now.board))))
+    // the job file can say that the lens inspection is skipped, as a small job's does: that takes the owner's word too
+    const steps = now.steps.some((s) => s.id === 'lens') ? now.steps : now.steps.flatMap((s) => (s.id === 'independent' ? [{ id: 'lens', why: 'the job file skips it: write `lens inspection: run` there and run it' }, s] : [s]))
+    const open = steps.filter((s) => CHECKS[s.id] && (s.state !== 'done' || s.pending) && !left.some((x) => x.step === s.id))
+    const may = open.find((s) => CHECKS[s.id].as)
+    return !open.length ? null : `${job} still owes, before its merge: ${open.map((s) => `${CHECKS[s.id].name}, ${CHECKS[s.id].by} (${s.why || (s.pending ? `${s.pending} row(s) still PENDING` : s.state)})`).join('; ')}. Do them now, in the method's order. A step counts by the line its template asks for in its paper (foreman/method/templates/), written once the step is done. ${may ? `Only the owner can leave one out: ask them, and their answer goes into the charter's "Steps left out", as this line: \`- ${CHECKS[may.id].name} (job ${now.board || now.job}): <what it protects>. The owner: "<their words>"\`.` : 'It is never left out.'}`
   }
 
   const facts = {
@@ -412,6 +485,20 @@ export function guardFacts(cfg, i) {
       const answered = new Set(allowed().filter((e) => e.act === 'answer' && e.pr).map((e) => Number(e.pr)))
       if (n === null && !computed(head)) { const found = gh('pr', 'list', '--state', 'all', '--search', head, '--json', 'number', '--jq', '.[0].number'); if (found) n = Number(found) }
       return answered.has(n) ? null : `The charter keeps merging for the owner ("${cell}"). Open a held item for this PR (\`wait held\`), and merge once they have answered it.`
+    },
+    /** What the job, or the jobs, behind this pull request still owe before its merge. */
+    owes({ pr: n = null, head = null, dir = null, spec = null }) {
+      if (n === null && computed(head)) return 'Write the commit\'s own id: the guard has to see which job this is.'
+      const which = n === null ? 'the pull request of this commit' : `PR #${n}`
+      const found = ghIn(spec ? cfg.records : dir || cfg.records, 'pr', ...(n === null ? ['list', '--state', 'all', '--search', head] : ['view', String(n)]), ...(spec ? ['--repo', spec] : []), '--json', 'number,headRefName,headRefOid,changedFiles,files')
+      let p; try { p = JSON.parse(found); if (n === null) p = p.find((x) => sameCommit(x.headRefOid, head)) } catch {}
+      if (!p?.headRefName) return `The guard couldn't look up ${which}, so it can't tell whether its job is done with the steps before the merge. ${n === null ? 'Land the very commit its pull request is at.' : 'Try again.'}`
+      const files = (p.files ?? []).map((f) => f.path)                                          // GitHub names the first hundred
+      if (files.length && files.length === p.changedFiles && !productFiles(files, cfg.records_dirs).length) return null
+      const jobs = jobsOn(cfg, p.headRefName)
+      if (!jobs.length) return `No job file in foreman/jobs/ names the branch of PR #${p.number} (${p.headRefName}), so nothing shows which steps it has been through. A job starts with its file: work order 1 writes it (METHOD.md §3). If another session ran this job, bring its records in first. A pull request that is no job of the board is the owner's to merge.`
+      for (const job of jobs) { const why = unfinished(job, p); if (why) return why }
+      return null
     },
     /** A charter that keeps these pushes for the owner: each needs an answer of theirs since the one before. */
     keeps(act) {

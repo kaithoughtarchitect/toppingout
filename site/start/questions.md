@@ -21,7 +21,7 @@ A prompt asks. A check proves. Each order to the builder names the tests that mu
 
 ### Why does it need my go? | Why does it need my go?
 
-A merge or a push leaves your machine. One go covers the goal in the plan you read, within its limits. The bot may add or split a job to get there, and anything bigger comes back to you. A guard reads its merges and pushes, and refuses what your go doesn't cover. In an ordinary session it's a rule the agents follow, not a lock.
+A merge or a push leaves your machine. One go covers the goal in the plan you read, within its limits. The bot may add or split a job to get there, and anything bigger comes back to you. A guard reads its merges and pushes, and refuses what your go doesn't cover, and a merge while one of the job's reviews is missing. In an ordinary session it's a rule the agents follow, not a lock.
 
 `RULES.md`, "A commission"; `README.md`, "What software enforces"
 

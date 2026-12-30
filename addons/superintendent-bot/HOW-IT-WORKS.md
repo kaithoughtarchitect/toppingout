@@ -35,7 +35,7 @@ A commission normally starts with a line the owner pastes, which is both the gra
 |---|---|
 | `ready.mjs <commission>` says whether the charter can be granted as it stands: committed, with its goals and budgets, and no other commission open. It prints what the owner has to see, and notes which plan that was | the bot runs it |
 | The plan in plain words, ending with `Say "go" to start.` | the bot |
-| As that message ends, the plan is compared with the one that was printed: the charter's commit, the goals, the money, who merges. Any difference, and the bot has to show it again | a hook |
+| As that message ends, the plan is compared with the one that was printed: the charter's commit, the goals, the money, who merges, what each merge waits for. Any difference, and the bot has to show it again | a hook |
 | `go` | the owner |
 | The grant line is written out, with that commit, and handed to Topping Out's own hook, which binds the chat. The words log keeps the line, that a hook wrote it and why, and what the owner did type | a hook |
 
@@ -74,7 +74,7 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 
 | Act | Allowed when |
 |---|---|
-| Merging a pull request, or landing a proven commit with `land_tested.sh` | this chat is bound, the grant is recorded and names the charter's commit, the charter file still matches it, no stop is open, that pull request isn't held, and it is this project's repository. Where the charter keeps merging for the owner, their answer for that pull request is needed too |
+| Merging a pull request, or landing a proven commit with `land_tested.sh`, in a command without a push before it | this chat is bound, the grant is recorded and names the charter's commit, the charter file still matches it, no stop is open, that pull request isn't held, and it is this project's repository. Where the charter keeps merging for the owner, their answer for that pull request is needed too. And the job has been through the steps before its merge, below |
 | Pushing or deleting a feature branch | the same grant, with nothing in the folder's git settings that would send it elsewhere |
 | Pushing to main | the same, and only when main gets nothing but records, compared with main as the remote has it at that moment |
 | Clearing an item that waits for the owner | in the bound chat, and only when the owner has typed there since it was opened |
@@ -84,7 +84,9 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 | Changing the timer or the bot's own setup, writing the owner's words or the binding | never |
 | A merge or push by a helper agent, through a connector, typed into another terminal, or inside something the guard can't read; asking the owner with a question box | never: it is told how to do it plainly |
 
-**It is a guard rail, not a sandbox.** It reads the command it is given. A merge inside a script file isn't seen, the publish and deploy commands are a list of the common ones, and nothing on GitHub tells the bot from the owner. Branch protection on main, admins included, is worth having where your plan has it.
+**The steps before a merge** are the method's own (`METHOD.md`, "The flow, on one page"): the plan check, gate 2, the lens inspection, the independent inspection, the acceptance ledger and Greptile. Each leaves a paper, and the guard has the project's own `skills/f-board/progress.mjs`, which draws the job's progress bar, read them. A paper that is missing, unfinished, says `fail` or is about older code refuses the merge, and the reason names the step and its skill. So does a ledger with a PENDING row, a branch no job file names, and a job whose code it can't find on this computer. Two things take a step away, and nothing else: a line for it in the charter's "Steps left out" with the owner's answer in it, and `none` in the repo profile for Greptile. The line can hold for every job, for every small one (QUICK) or for the jobs it names. The independent inspection always stays. How many rounds Greptile gets is the owner's to say: one is enough. A pull request that holds only records has no steps. The owner sees what each merge waits for, and what is left out, before their go.
+
+**It is a guard rail, not a sandbox.** It sees that a review's paper says `pass` for this code, not whether the review was any good. It reads the command it is given. A merge inside a script file isn't seen, the publish and deploy commands are a list of the common ones, and nothing on GitHub tells the bot from the owner. Branch protection on main, admins included, is worth having where your plan has it.
 
 ## 5. The fresh look
 
@@ -124,7 +126,9 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 
 **The guard on past commands:** about 71,000 different ones from past work with Claude Code and Codex, with a grant assumed. It let through the merges and pushes a grant covers, and refused five others by mistake.
 
-**The tests:** about 850, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
+**The steps before a merge,** 30 December 2026, through the real `gh`, on copies of the papers of 25 finished jobs: three would have been merged. Eighteen had a gap in a paper: a line that was never written or names no commit, and in six of them a check that wasn't repeated after a later repair. Four had a branch that is gone from the computer. Two pull requests that a bot had merged without Greptile would have been refused. An answer took one to four seconds.
+
+**The tests:** about 880, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
 
 **Not tried:**
 
@@ -132,6 +136,7 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 2. The way from a wish to a board inside Orca, with the bot's hooks (above).
 3. A master builder's job.
 4. A live run on Linux or macOS: only its tests have run there.
+5. A merge refused for a missing review inside Orca, in a running commission.
 
 **Orca updates itself.** The texts by which a machine's message is told from the owner's were checked against Orca 1.4.326. One it words differently one day would be taken for the owner's.
 

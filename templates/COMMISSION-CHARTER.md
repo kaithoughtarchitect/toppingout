@@ -57,7 +57,9 @@ The closed table in `RULES.md` ("A commission") applies. This charter may only n
 
 ## Steps left out
 
-<None. Or one line for each step of the method the owner agreed to skip: the step, what it protects, and their answer when you asked. The independent inspection before each merge is never skipped.>
+<None. Or one line for each step of the method the owner agreed to skip, in this form, which the Superintendent bot's guard reads. The step by its name and nothing else: the plan check, gate 2, base-vs-head, the lens inspection, the acceptance ledger or Greptile. Fewer rounds of a step (one Greptile round, say) doesn't leave it out: that goes in the commission record, in the owner's words. In the brackets: `every job`, `every small job` (QUICK), or the jobs it holds for (`job 33, 48`). The independent inspection before each merge is never skipped.>
+
+- <the step> (<every job>): <what it protects>. The owner: "<their answer when you asked>"
 
 ## Rehearsal decisions kept by the owner
 

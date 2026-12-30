@@ -76,10 +76,10 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Script cross-review-dispatch.mjs
 - How it holds A script, when used. scripts/cross-review-dispatch.mjs seats the reviewer on another vendor's CLI, in a separate process, from a brief ( /pack-review ).
 - What it doesn’t stop The foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation.
-- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover A hook, when used
+- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover, and no merge before the job's reviews are done A hook, when used
 - Script guard.mjs
-- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner, and refuses the rest.
-- What it doesn’t stop It doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
+- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner. For a merge it also reads the job's papers: the plan check, gate 2, both inspections, the acceptance ledger and Greptile. It refuses the rest.
+- What it doesn’t stop It sees that a review's paper says pass for this code, not whether the review was any good. A step you agreed to leave out isn't asked for. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
 - 2 Site rule 2 of 9
 - The agents follow it. No script in the package holds it.
 - Instruction Gated acts (push, merge, messages) wait for your word Written in RULES.md
@@ -92,6 +92,6 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Open a row for how it holds, and what it doesn’t stop. The table in the README ↗
 
 > [!NOTE]
-> The guard comes only with the [Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.html). It knows what your go covers and what still waits for you. It can't tell whether a review was any good: that stays the Superintendent's to check before it merges.
+> The guard comes only with the [Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.html). It knows what your go covers, what still waits for you, and which reviews a job still owes. It can't tell whether a review was any good: that stays the Superintendent's to check before it merges.
 
 The rules in full, with every exception, are in [RULES.md](https://github.com/kaithoughtarchitect/toppingout/blob/main/RULES.md).

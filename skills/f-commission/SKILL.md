@@ -53,7 +53,7 @@ One message, at most four questions, each with your recommendation first and the
 
 Skip any question the owner's sentence already answers. Never ask what a file answers. **Who builds is asked unless the owner's own message picks it for these jobs:** a line from an older text, a handover or another kind of work ("you write the code") is quoted in the question, never taken as the answer.
 
-**Never let a step go quietly.** Compare the owner's message, and any handover or way of working it names, with the method. Where it would skip a step (the separate builder, an inspection, a review round, a job paper), name the step and what it protects, and ask. The independent inspection before each merge is never skipped.
+**Never let a step go quietly.** Compare the owner's message, and any handover or way of working it names, with the method. Where it would skip a step (the separate builder, an inspection, a review round, a job paper), name the step and what it protects, and ask. Words that name no step ("few papers", "work in series", "keep it light") skip none: ask which step they mean. A small (QUICK) job without the lens inspection is a step left out too: ask once, for every small job. The independent inspection before each merge is never skipped.
 
 ## 3. Draft the charter
 
@@ -62,7 +62,7 @@ Fill `templates/COMMISSION-CHARTER.md` at `foreman/commissions/<slug>/COMMISSION
 - every field that states a decision quotes the owner's words from step 2, or the sentence they started with;
 - the "Who builds" table has a row for each job, with the owner's answer to question 3; a builder goes by its label in the repo profile, never by its name;
 - the acts table copies the closed table and applies only the owner's narrowing;
-- "Steps left out" lists a step only with the owner's answer to that question, never as something already settled;
+- "Steps left out" lists a step only with the owner's answer to that question, never as something already settled, one line for each step in the template's form (the Superintendent bot's guard reads it);
 - the board line says which boards the commission holds.
 
 Then show the owner a short summary (the goal, each part with its target, budgets, triggers, who builds each job, anything narrowed, any step left out, and the hooks you will install for the tool the Superintendent runs in, with the file they go in) and the charter's path. Change it until the owner says it is right.

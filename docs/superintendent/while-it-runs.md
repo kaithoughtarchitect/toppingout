@@ -41,7 +41,7 @@ Before the bot runs a command, a hook reads it.
 
 | It reads | Goes through | Is refused |
 |---|---|---|
-| A merge | A pull request of this project, under your go | When the charter isn't the one you saw, or while that job is held for you |
+| A merge | A pull request of this project, under your go, once its job has been through [every step](https://toppingout.dev/learn/one-job.html) | When the charter isn't the one you saw, while that job is held for you, or while a review is missing |
 | A push | A job's branch, and records to `main` | A force push, and product code straight to `main` |
 | The usual commands for a release or a deploy, or new rules for `main` | Never | Always |
 | A file it writes | Code and records | Its own hooks, its timer, and the record of your words |
@@ -49,7 +49,7 @@ Before the bot runs a command, a hook reads it.
 On its first real board the guard refused two commands: a merge sent from the wrong folder, and a product file on its way to `main`. The bot put both right within seconds.
 
 > [!CAUTION]
-> It's a guard rail, not a sandbox. It reads the command it is given, so it doesn't see a merge inside a script file, or a deploy tool it has never heard of. For a merge that waits for you it sees that you have answered, not what you said: reading your answer, and checking the proof, is the Superintendent's own work. Protect `main` on GitHub as well, where your plan there has that.
+> It's a guard rail, not a sandbox. It reads the command it is given, so it doesn't see a merge inside a script file, or a deploy tool it has never heard of. For a merge that waits for you it sees that you have answered, not what you said: reading your answer is the Superintendent's own work. And it sees that a review says "pass" for this code, not whether the review was any good. Protect `main` on GitHub as well, where your plan there has that.
 
 ## Ask it from outside
 

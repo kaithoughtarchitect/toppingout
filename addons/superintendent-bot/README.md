@@ -8,6 +8,7 @@
 | Its turn ends with work left | `/goal` sends it on, while that session is open | it is sent on, and a timer wakes it when that wasn't enough |
 | It needs you | you see it when you look | it says so in its chat, and without an answer it shows under **Needs you** in Orca |
 | A merge or a push your grant doesn't cover | its instructions forbid it | a hook refuses it as well |
+| A merge while a review of the job is missing | its instructions forbid it | the same hook refuses it, and names the review |
 | Your Claude plan is used up | it waits for the reset | it waits, or you switch the same chat to GPT or Gemini |
 
 **Status: new.** It has run one real board on Windows 11, on Claude, since 29 December 2026: it merged its first job by itself, the timer woke it three times, and the guard refused two commands, which it then put right. Starting with a typed `go` has been tried on throwaway projects only, inside Orca too. On Linux and macOS only its tests have run. The full list: [HOW-IT-WORKS.md](HOW-IT-WORKS.md), "What was tried, and what wasn't".

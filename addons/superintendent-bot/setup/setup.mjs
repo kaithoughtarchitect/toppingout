@@ -50,7 +50,7 @@ export function findBot(name, root = process.env.CREW_BOTS_ROOT || join(homedir(
 
 /** What the project must already have. */
 export function checkProject(records) {
-  const need = ['.claude/skills/f-commission/hooks/hook.mjs', '.claude/skills/f-commission/commission.py', 'foreman/method/Superintendent-Playbook.md', 'foreman/method/RULES.md', '.claude/agents']
+  const need = ['.claude/skills/f-commission/hooks/hook.mjs', '.claude/skills/f-commission/commission.py', '.claude/skills/f-board/progress.mjs', 'foreman/method/Superintendent-Playbook.md', 'foreman/method/RULES.md', '.claude/agents']
   const missing = need.filter((n) => !existsSync(join(records, n)))
   if (missing.length) throw new Refused(`${slash(records)} isn't a project with Topping Out installed: it lacks ${missing.join(', ')}. Run /f-setup there first.`)
 }

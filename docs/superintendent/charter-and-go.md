@@ -36,9 +36,10 @@ For the charter it asks at most four, one at a time, each with what it would do 
 
 ## Read the plan
 
-It comes as one message, and ends with `Say "go" to start.` Look at two things twice:
+It comes as one message, and ends with `Say "go" to start.` Look at three things twice:
 
 - **How it's measured.** It will work toward exactly that. If a check is weak, so is what you get.
+- **What each merge waits for.** Every review of the method is in that line. One is left out only if you agreed to it, and then it says so.
 - **What it says it can't do.** Without a repository on GitHub, for example, it can build but not merge.
 
 Something isn't right? Say it. You get the new plan, and it waits again.

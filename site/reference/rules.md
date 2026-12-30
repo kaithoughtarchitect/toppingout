@@ -53,6 +53,6 @@ Most of this is an instruction, and agents follow instructions most of the time.
 <!-- part: enforced -->
 
 > [!NOTE]
-> The guard comes only with the [Orca bot](../superintendent/set-up-the-bot.md). It knows what your go covers and what still waits for you. It can't tell whether a review was any good: that stays the Superintendent's to check before it merges.
+> The guard comes only with the [Orca bot](../superintendent/set-up-the-bot.md). It knows what your go covers, what still waits for you, and which reviews a job still owes. It can't tell whether a review was any good: that stays the Superintendent's to check before it merges.
 
 The rules in full, with every exception, are in [RULES.md](https://github.com/kaithoughtarchitect/toppingout/blob/main/RULES.md).

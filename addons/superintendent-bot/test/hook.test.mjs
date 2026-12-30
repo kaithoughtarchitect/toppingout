@@ -2,7 +2,7 @@ import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { project, script, slash, standIn } from './helpers.mjs'
+import { project, script, slash, standIn, readyJob } from './helpers.mjs'
 
 const p = project({ grant: false })
 after(() => p.done())
@@ -40,11 +40,12 @@ test('the grant has to be recorded, then a feature branch may be pushed', () => 
   assert.match(denied(guard(`${cd}git push origin HEAD:refs/heads/job-1`)).permissionDecisionReason, /Record the owner's grant/)
   assert.equal(guard(`${tool} grant`).out, ''); p.commission(['grant'])
   assert.equal(guard(`${cd}git push origin HEAD:refs/heads/job-1`).out, '')
-  assert.equal(guard(`${cd}gh pr merge 5 --merge`).out, '')
+  const job = readyJob(p); job.lose('greptile'); assert.match(denied(guard(`${cd}gh pr merge 5 --merge`)).permissionDecisionReason, /J5 still owes.*Greptile, \/f-greploop/)
+  job.write(); assert.equal(guard(`${cd}gh pr merge 5 --merge`).out, '')
   assert.match(denied(guard(`${cd}gh pr merge 5 --merge`, {}, { session: 'other' })).permissionDecisionReason, /isn't bound/)
   assert.match(denied(guard(`${cd}gh pr merge 5 --merge`, { agent_id: 'a1' })).permissionDecisionReason, /helper agent/)
   const l = p.lines('guard.jsonl')
-  assert.deepEqual(l.filter((e) => e.act === 'merge').map((e) => [e.pr, !!e.deny]), [[5, false], [5, true], [5, true]])
+  assert.deepEqual(l.filter((e) => e.act === 'merge').map((e) => [e.pr, !!e.deny]), [[5, true], [5, false], [5, true], [5, true]])
 })
 test('keys never reach the crew\'s log', () => {
   guard(`${cd}GH_TOKEN=ghp_${'a'.repeat(30)} gh pr merge 5 --merge`)

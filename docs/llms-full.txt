@@ -130,7 +130,7 @@ node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs insta
 
 It opens a new chat with the bot. Without `--apply` it only tells you what it would do.
 
-The **timer** wakes the bot when it has stopped with work left. The **guard** checks its merges, pushes and releases, and refuses the ones your go doesn't cover.
+The **timer** wakes the bot when it has stopped with work left. The **guard** checks its merges, pushes and releases. It refuses the ones your go doesn't cover, and a merge while one of the job's reviews is missing.
 
 ### Check that it has full access
 
@@ -318,7 +318,7 @@ A prompt asks. A check proves. Each order to the builder names the tests that mu
 
 ### Why does it need my go?
 
-A merge or a push leaves your machine. One go covers the goal in the plan you read, within its limits. The bot may add or split a job to get there, and anything bigger comes back to you. A guard reads its merges and pushes, and refuses what your go doesn't cover. In an ordinary session it's a rule the agents follow, not a lock.
+A merge or a push leaves your machine. One go covers the goal in the plan you read, within its limits. The bot may add or split a job to get there, and anything bigger comes back to you. A guard reads its merges and pushes, and refuses what your go doesn't cover, and a merge while one of the job's reviews is missing. In an ordinary session it's a rule the agents follow, not a lock.
 
 `RULES.md`, "A commission"; `README.md`, "What software enforces"
 
@@ -1344,9 +1344,10 @@ For the charter it asks at most four, one at a time, each with what it would do 
 
 ## Read the plan
 
-It comes as one message, and ends with `Say "go" to start.` Look at two things twice:
+It comes as one message, and ends with `Say "go" to start.` Look at three things twice:
 
 - **How it's measured.** It will work toward exactly that. If a check is weak, so is what you get.
+- **What each merge waits for.** Every review of the method is in that line. One is left out only if you agreed to it, and then it says so.
 - **What it says it can't do.** Without a repository on GitHub, for example, it can build but not merge.
 
 Something isn't right? Say it. You get the new plan, and it waits again.
@@ -1425,7 +1426,7 @@ Before the bot runs a command, a hook reads it.
 
 | It reads | Goes through | Is refused |
 |---|---|---|
-| A merge | A pull request of this project, under your go | When the charter isn't the one you saw, or while that job is held for you |
+| A merge | A pull request of this project, under your go, once its job has been through [every step](https://toppingout.dev/learn/one-job.html) | When the charter isn't the one you saw, while that job is held for you, or while a review is missing |
 | A push | A job's branch, and records to `main` | A force push, and product code straight to `main` |
 | The usual commands for a release or a deploy, or new rules for `main` | Never | Always |
 | A file it writes | Code and records | Its own hooks, its timer, and the record of your words |
@@ -1433,7 +1434,7 @@ Before the bot runs a command, a hook reads it.
 On its first real board the guard refused two commands: a merge sent from the wrong folder, and a product file on its way to `main`. The bot put both right within seconds.
 
 > [!CAUTION]
-> It's a guard rail, not a sandbox. It reads the command it is given, so it doesn't see a merge inside a script file, or a deploy tool it has never heard of. For a merge that waits for you it sees that you have answered, not what you said: reading your answer, and checking the proof, is the Superintendent's own work. Protect `main` on GitHub as well, where your plan there has that.
+> It's a guard rail, not a sandbox. It reads the command it is given, so it doesn't see a merge inside a script file, or a deploy tool it has never heard of. For a merge that waits for you it sees that you have answered, not what you said: reading your answer is the Superintendent's own work. And it sees that a review says "pass" for this code, not whether the review was any good. Protect `main` on GitHub as well, where your plan there has that.
 
 ## Ask it from outside
 
@@ -1658,6 +1659,7 @@ The reason stands in its chat, and most of the time it puts it right by itself. 
 
 - the charter was changed after your go: read the new plan and say go
 - the job is held for you: answer the question
+- a step of the job is missing, a review for example: it does that step now. To leave a step out for good, tell it: that goes into the charter, and takes a new go
 - the pull request is in another repository than the one the bot was set up for
 
 You can always merge a pull request yourself, on GitHub.
@@ -2304,10 +2306,10 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Script cross-review-dispatch.mjs
 - How it holds A script, when used. scripts/cross-review-dispatch.mjs seats the reviewer on another vendor's CLI, in a separate process, from a brief ( /pack-review ).
 - What it doesn’t stop The foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation.
-- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover A hook, when used
+- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover, and no merge before the job's reviews are done A hook, when used
 - Script guard.mjs
-- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner, and refuses the rest.
-- What it doesn’t stop It doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
+- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner. For a merge it also reads the job's papers: the plan check, gate 2, both inspections, the acceptance ledger and Greptile. It refuses the rest.
+- What it doesn’t stop It sees that a review's paper says pass for this code, not whether the review was any good. A step you agreed to leave out isn't asked for. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
 - 2 Site rule 2 of 9
 - The agents follow it. No script in the package holds it.
 - Instruction Gated acts (push, merge, messages) wait for your word Written in RULES.md
@@ -2320,7 +2322,7 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Open a row for how it holds, and what it doesn’t stop. The table in the README ↗
 
 > [!NOTE]
-> The guard comes only with the [Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.html). It knows what your go covers and what still waits for you. It can't tell whether a review was any good: that stays the Superintendent's to check before it merges.
+> The guard comes only with the [Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.html). It knows what your go covers, what still waits for you, and which reviews a job still owes. It can't tell whether a review was any good: that stays the Superintendent's to check before it merges.
 
 The rules in full, with every exception, are in [RULES.md](https://github.com/kaithoughtarchitect/toppingout/blob/main/RULES.md).
 
@@ -2758,6 +2760,9 @@ Do you use the bot? Then run its install line once more afterwards: [Set up the 
 
 ## 30 December 2026
 
+- **In the Superintendent bot, a merge waits for every step of the method.** On a real board the charter said "few papers": two pull requests were merged without Greptile, and the inspectors never ran. The rule against that was only an instruction. Now the bot's instructions name the sequence of skills each job runs, and its guard refuses a merge while the job's papers don't show the plan check, gate 2, both inspections, the acceptance ledger and Greptile as passed. It says which one is missing. A step goes away only with your answer, as a line in the charter's "Steps left out" (for every job, every small one, or the jobs you name), and you see what each merge waits for before you type `go`. To get it: `/f-setup`, then the bot's `install` line again. A commission that is running then asks for every step your charter doesn't leave out, so do it between two jobs.
+- **You can set fewer Greptile rounds than three.** Say "one round", and `/f-greploop` ends there: what that round found is repaired, and each fix is read by a fix review, since no next round will read it.
+- **The progress script reads a line however it is written:** `red-at-head-only = 0`, as the gate 2 form has it, and a ledger's final reviewed head without its colon. A ledger row that says PARTIAL is open, and PENDING rows are counted in `--json`.
 - **The Superintendent bot makes the board with you.** With no board for what you want, it used to have nothing to run. Now you say what you want done, and in the same chat it asks what is open, writes the plan, has it checked by models from other companies, shows you the jobs and drafts the charter. Something small becomes a board of one job. `/f-survey`, `/f-blueprint`, `/f-plancheck` and `/f-schedule` do it, as before: you just don't have to type them.
 - **A commission's budget can be 0.** "No extra money" is a common answer, and `commission.py` refused it. `budget extras --limit 0` now records that nothing may be spent, so any spending is a stop, and the board page says "none". A budget nobody has set still stops the grant. The rules say when a budget of 0 is reached: with the first thing that would cost, not with the grant. And a refused `spend` now says which stop to put on record.
 - **New, optional: the Superintendent as an Orca bot** (`addons/superintendent-bot`). Say what you want done, look at the plan it shows you, type `go`: no grant line to paste, at the start or after a change of plan. It is sent on when a turn ends with work left, a timer wakes it when it has stopped, and what needs you shows under "Needs you" in Orca. A hook refuses any merge or push your grant doesn't cover, and the same chat can be switched to GPT or Gemini. Setup is one command after you make the bot in Orca. What was tried and what wasn't: its `HOW-IT-WORKS.md`. It runs from your Topping Out checkout, and nothing changes for a project that doesn't use it.

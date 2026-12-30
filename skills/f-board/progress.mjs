@@ -8,7 +8,7 @@
  *
  * It prints one line for the status block:
  *   where: J122, board 17 · build: task 5 of 8 (+1 repair) · 47% as of 14:02 (verified 4, recorded 2)
- * --json prints the whole result instead. --write <dir> also writes <dir>/progress.js
+ * --json prints the whole result instead; the Superintendent bot's guard reads its steps, by their names, before a merge. --write <dir> also writes <dir>/progress.js
  * (`window.TOPPING_PROGRESS = {...}`: head, time, steps), which the local board.html loads by a script tag.
  *
  * How it counts (METHOD.md §7, "The progress bar"):
@@ -172,7 +172,7 @@ export function parseJob(text) {
   const p6 = tables(section(text, /Phase 6/i))[0];
   const bvhRow = p6 ? p6.rows.find((r) => /^base-vs-head/i.test(r[0])) : null;
   const p7 = section(text, /Phase 7/i);
-  const bvh = /red-at-head-only[ \t*`]*(\d+)(?:[ \t*`]*at[ \t*`]*([0-9a-f]{7,40}))?/i;
+  const bvh = /red[-_ ]at[-_ ]head[-_ ]only[ \t*`=:]*(\d+)(?:[ \t*`,]*at[ \t*`]*([0-9a-f]{7,40}))?/i;   // "red-at-head-only 0 at <sha>", also with = or :
   return {
     n: num ? Number(num[1]) : null,
     board: blank(board) ? "" : board.replace(/[^0-9A-Za-z.-]/g, ""),
@@ -307,10 +307,10 @@ function adjudicationKind(a, text) {
   return { kind: null };
 }
 
-/** The acceptance ledger's state: {head, failed, open} from its "Final reviewed head" line and Result cells. */
+/** The acceptance ledger's state: {head, failed, open, pending} from its "Final reviewed head" line and Result cells. */
 function readLedger(text) {
-  const head = firstSha((/Final reviewed head:[^\n]*/i.exec(text) || [""])[0].split(/\bon\b/)[0]);
-  let failed = 0, open = 0;
+  const head = firstSha((/Final reviewed head:[^\n]*/i.exec(text) || /Final reviewed head\b[^\n]*/i.exec(text) || [""])[0].split(/\bon\b/)[0]);
+  let failed = 0, open = 0, pending = 0;
   for (const t of tables(text)) {
     const ir = col(t, /^result$/i);
     if (ir < 0) continue;
@@ -320,11 +320,12 @@ function readLedger(text) {
       if (r.every((c) => !c)) continue;
       const v = (r[ir] || "").replace(/[*`]/g, "").trim();
       if (/^FAIL\b/i.test(v) && !v.includes("/")) failed++;
-      else if (/^(UNTESTED|INCONCLUSIVE)\b/i.test(v) && !v.includes("/")) open++;
+      else if (/^(UNTESTED|INCONCLUSIVE|PARTIAL)\b/i.test(v) && !v.includes("/")) open++;
+      else if (/^PENDING\b/i.test(v)) pending++;   // it holds the merge, not the PR (METHOD.md §8), so the step is done and says how many
       else if (must && (!v || v.includes(" / "))) open++;
     }
   }
-  return { head, failed, open };
+  return { head, failed, open, pending };
 }
 
 // ---------------------------------------------------------------- compute
@@ -529,7 +530,7 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
   const reviewStep = (id, label, a, missing, grade = "recorded") => {
     if (!a) return step("checks", id, label, "todo", null, missing);
     const t = text(a), r = resultLine(t);
-    if (!r) return step("checks", id, label, "todo", null, `${basename(a.path)} has no result line yet`);
+    if (!r) return step("checks", id, label, "todo", null, `${basename(a.path)} has no result line yet (result: pass or fail)`);
     if (r.result === "fail") return step("checks", id, label, "failed", null, `${basename(a.path)} says fail`);
     if (freshAt(a, t) || covering) return step("checks", id, label, "done", grade, "");
     return step("checks", id, label, "stale", null, `the head moved after ${basename(a.path)} and no later review reads it`);
@@ -569,9 +570,9 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
     else {
       const L = readLedger(text(led));
       if (L.failed) steps.push(step("checks", "ledger", "acceptance ledger", "failed", null, `${L.failed} FAIL row(s) in the ledger`));
-      else if (L.open) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, `${L.open} row(s) blank, UNTESTED or INCONCLUSIVE`));
+      else if (L.open) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, `${L.open} row(s) blank, UNTESTED, INCONCLUSIVE or PARTIAL`));
       else if (!L.head) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, "the ledger names no final reviewed head"));
-      else steps.push(bound("ledger", "acceptance ledger", L.head, "recorded"));
+      else steps.push({ ...bound("ledger", "acceptance ledger", L.head, "recorded"), ...(L.pending ? { pending: L.pending } : {}) });
     }
   }
   if (!pr) steps.push(step("checks", "pr", "PR opened", "unchecked", null, prWhy));
@@ -780,6 +781,15 @@ function selfTest() {
     t("PR review bot none: no Greptile step", () => { const r = fixture({ noBot: true }).run(); return !ids(r).includes("greptile") && r.review_bot === false && r.percent === 90; });
     t("a master builder has base-vs-head and no gate 2 review", () => { const r = fixture({ master: true }).run(); return !ids(r).includes("gate-2") && st(r, "base-vs-head") === "done" && r.percent === 90 && r.crew === "master builder"; });
     t("a master builder's task needs no work order review", () => { const f = fixture({ master: true }); return st(f.run(), "task-T2") === "done"; });
+    t("a count is read however it is written: = or :, underscores, spaces", () => { const f = fixture({ master: true }), p = f.jobPath, was = read(p);
+      return ["red-at-head-only = 0 at", "red_at_head_only: 0, at", "**red at head only:** 0 at"].every((w) => { writeFileSync(p, was.replace("red-at-head-only 0 at", w)); return st(f.run(), "base-vs-head") === "done"; })
+        && ["red-at-head-only = 3 at", "red_at_head_only: 3 at"].every((w) => { writeFileSync(p, was.replace("red-at-head-only 0 at", w)); return st(f.run(), "base-vs-head") === "failed"; }); });
+    t("a PENDING row leaves the ledger's step done and is counted beside it; a PARTIAL row keeps it open", () => { const f = fixture(), led = read(f.files.ledger), pending = () => f.run().steps.find((s) => s.id === "ledger").pending;
+      const one = st(f.run(), "ledger") === "done" && pending() === 1; writeFileSync(f.files.ledger, led.replace("| PENDING |", "| PASS |")); const none = pending() === undefined;
+      writeFileSync(f.files.ledger, led.replace("| PASS |", "| PARTIAL |")); return one && none && st(f.run(), "ledger") === "todo"; });
+    t("a ledger names its head with or without a colon, and the line with one comes first", () => { const f = fixture(), led = read(f.files.ledger), h = "**Final reviewed head:**";
+      writeFileSync(f.files.ledger, led.replace(h, "**Final reviewed head**")); const a = st(f.run(), "ledger");
+      writeFileSync(f.files.ledger, `The final reviewed head comes after ${f.baseSha}.\n\n${led}`); return a === "done" && st(f.run(), "ledger") === "done"; });
     t("a master builder's base-vs-head with red tests is failed", () => st(fixture({ master: true, bvhRed: true }).run(), "base-vs-head") === "failed");
     t("a decision job has no bar", () => { const r = fixture({ decision: true }).run(); return r.bar === false && r.percent === null && r.where === "where: J7, board 17 · decision job: no progress bar"; });
 

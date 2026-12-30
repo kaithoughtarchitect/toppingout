@@ -88,13 +88,15 @@ function judged({ tool, input = {}, cwd = process.cwd(), subagent = false, typed
     }
   }
   const x = { text, subagent, facts, line: [] }                                            // line: the git commands before this one
-  let last = null
+  let last = null, pushed = false
   const merged = new Set()
   for (const c of commands(text, { cwd, powershell: tool === 'PowerShell' })) {
     const v = one(c, x) ?? stray(c, x)
     if (nameOf(c.argv[0]) === 'git') x.line.push(gitWords(c))
     if (!v) continue
     if (v.deny) return v
+    if (v.act === 'merge' && pushed) return deny('merge', 'Merge in a command of its own, after the push: the guard compares the pull request with what was read, and this line changes it in between.')
+    pushed ||= v.act === 'push'
     if (v.act === 'merge' && merged.add(v.pr ?? v.head).size > 1) return deny('merge', 'One merge per command: each merge is checked on main before the next one.')
     last = v
   }
@@ -159,7 +161,7 @@ function merge({ dir = null, remote = null, spec = null, pr = null, head = null,
   if (pr === null && !head) return deny('merge', 'Write the PR\'s own number: `gh pr merge <number> --merge ...`. Without it the guard can\'t tell which PR this is.', at)
   const g = facts.grant()
   if (!g.ok) return deny('merge', g.why, at)
-  const why = facts.elsewhere({ dir, remote, spec, gh: !remote }) || facts.held({ pr, head }) || facts.narrowed({ pr, head })
+  const why = facts.elsewhere({ dir, remote, spec, gh: !remote }) || facts.held({ pr, head }) || facts.narrowed({ pr, head }) || facts.owes({ pr, head, dir, spec })
   return why ? deny('merge', why, at) : allow('merge', at)
 }
 

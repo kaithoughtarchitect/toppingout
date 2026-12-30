@@ -87,7 +87,7 @@ A commission settles who runs the jobs. Who writes the code is the owner's pick,
 | Budgets | The **spend cap** (extra paid spend, counted as for an autonomous run) and the **rehearsal budget** (exams, judges, writers, solvers, triage, repair loops), each in total and per job, used plus booked |
 | Who builds | For each job: a builder, a master builder, or the Superintendent itself, in the owner's words |
 | Acts | The closed table in `RULES.md` ("A commission"), which the charter may only narrow |
-| Steps left out | Any step of the method the owner agreed to skip, named, with their answer |
+| Steps left out | Any step of the method the owner agreed to skip, named, with their answer. "Few papers" or "work in series" names none: ask which |
 | Rehearsal decisions kept by the owner | Beyond the ones always kept (`REHEARSAL.md` §10) |
 | Check-in triggers | When it must come back to the owner (below) |
 | End | Goal measured and walked by the owner, the charter's end date, or the owner says stop. A budget reached is a stop, not an end: the owner raises it (a charter change) or ends the commission. One of 0 is reached by the first thing that would cost, not by the grant |
@@ -118,13 +118,14 @@ SUPERINTENDENT · one session, any tool
 │  │                                │ no                                          │
 │  │                                ▼ ◄───────────────────────────────────────────┘
 │  │    4 RUN THE JOB as its foreman
-│  │        site walk ──► plan ──► plan check ──► fresh Builder in the pane
+│  │        site walk ──► plan ──► plan check (/f-plancheck) ──► fresh Builder in the pane
 │  │        level 1+: freeze the behaviour contract before official runs
 │  │        every work order:
 │  │          read the job record + grant (the guard checks) ──► pointer ──► Builder returns
 │  │          ──► inspect diff and captures ──► write the unit line
-│  │        gates ──► rehearsal exams ──► lens + other-family inspection ──► Greptile
-│  │        ──► MERGE (held for the owner first only if a finding would be deferred)
+│  │        gates ──► rehearsal exams ──► lens inspection (/f-inspect)
+│  │        ──► other-family inspection (/pack-review) ──► ledger ──► PR ──► Greptile (/f-greploop)
+│  │        ──► MERGE (held for the owner first only if a finding would be deferred) ──► /f-signoff
 │  │                                │
 │  │                                ▼
 │  │    5 JOB CLOSE  one line in the commission record:

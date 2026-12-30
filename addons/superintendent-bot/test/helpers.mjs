@@ -22,6 +22,7 @@ export function project({ grant = true, merging = 'covered: "merges after your o
   const put = (f, text) => { const p = join(records, f); mkdirSync(join(p, '..'), { recursive: true }); writeFileSync(p, text) }
   mkdirSync(records, { recursive: true }); mkdirSync(home, { recursive: true })
   cpSync(join(TOPPING, 'skills', 'f-commission'), join(records, '.claude', 'skills', 'f-commission'), { recursive: true })
+  cpSync(join(TOPPING, 'skills', 'f-board', 'progress.mjs'), join(records, '.claude', 'skills', 'f-board', 'progress.mjs'))
   cpSync(join(TOPPING, 'agents', 'lens-code.md'), join(records, '.claude', 'agents', 'lens-code.md'))
   for (const f of ['Superintendent-Playbook.md', 'RULES.md', 'templates/RECOVERY-PROMPT.txt']) cpSync(join(TOPPING, f), join(records, 'foreman', 'method', f))
   put('src/a.ts', 'export const a = 1\n')
@@ -48,6 +49,26 @@ export function project({ grant = true, merging = 'covered: "merges after your o
     lines: (f) => { try { return readFileSync(join(home, 'log', f), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) } catch { return [] } },
     done
   }
+}
+
+/** A job of the method that is ready to merge: its branch with one commit, its job file, and the paper each check before the
+ *  merge leaves, as skills/f-board/progress.mjs reads them. `paper` names them by step, and gh knows its pull request. */
+export function readyJob(p, { n = 5, board = '05', size = 'STANDARD', lens = 'run', pr = {} } = {}) {
+  const branch = `job-${n}-thing`, base = p.git('rev-parse', 'main'), at = `work-sessions/2026-01-10/JOB-${n}-`
+  p.git('switch', '-q', '-c', branch); p.put(`src/thing-${n}.ts`, 'export const b = 2\n'); p.git('add', `src/thing-${n}.ts`); p.git('commit', '-qm', 'the thing'); const head = p.git('rev-parse', 'HEAD'); p.git('switch', '-q', 'main')
+  const paper = { job: `foreman/jobs/JOB_2026-01-10_thing-${n}.md`, 'gate-1': `${at}PLAN.md`, 'gate-2': `${at}GATE2-REVIEW.md`, lens: `${at}LENS-ADJUDICATION.md`, independent: `${at}XREVIEW-ADJUDICATION.md`, ledger: `${at}ACCEPTANCE-LEDGER.md`, greptile: `${at}GREPTILE-1-ADJUDICATION.md` }
+  const pass = (sha = head) => `**result:** pass · **head:** \`${sha}\`\n`
+  const text = {
+    job: `# J${n} (board ${board}): the thing\n\n**J-number:** J${n} · **Board:** ${board} · **Kind:** build\n**Size:** ${size}\n**Inspections:** lens inspection: ${lens} · independent inspection: run\n**Target repo:** ${slash(p.records)} · **Worktree:** ${slash(p.records)} · **Branch:** \`${branch}\`\n**Base:** ${base} · **Final head:** ${head}\n`,
+    'gate-1': '# Plan\n\n## Plan check findings\n\n**gate: plancheck**, two readers, no findings\n\n**result:** pass\n',
+    'gate-2': pass(), lens: pass(), independent: pass(), greptile: pass(),
+    ledger: `Final reviewed head: \`${head}\`\n\n| ID | What | Result |\n|---|---|---|\n| R1 | it works | PASS |\n`
+  }
+  const write = (...steps) => { for (const s of steps.length ? steps : Object.keys(paper)) p.put(paper[s], text[s]) }
+  write()
+  const gh = standIn(p.top, `gh-${n}`, `() => (${JSON.stringify({ number: n, headRefName: branch, headRefOid: head, changedFiles: 1, files: [{ path: `src/thing-${n}.ts` }], ...pr })})`)
+  p.configure({ gh: gh.program })
+  return { branch, base, head, paper, pass, write, calls: gh.calls, lose: (...steps) => { for (const s of steps) rmSync(join(p.records, paper[s]), { force: true }) } }
 }
 
 /** Runs one of the crew's scripts as its own program. */

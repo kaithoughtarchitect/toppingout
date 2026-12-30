@@ -68,7 +68,7 @@ node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs insta
 
 It opens a new chat with the bot. Without `--apply` it only tells you what it would do.
 
-The **timer** wakes the bot when it has stopped with work left. The **guard** checks its merges, pushes and releases, and refuses the ones your go doesn't cover.
+The **timer** wakes the bot when it has stopped with work left. The **guard** checks its merges, pushes and releases. It refuses the ones your go doesn't cover, and a merge while one of the job's reviews is missing.
 
 ### Check that it has full access
 

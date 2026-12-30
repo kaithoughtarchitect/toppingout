@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { judge } from '../engine/guard.mjs'
+import { slash } from './helpers.mjs'
 
 // made-up facts: a granted commission in this project, on a feature branch, with only records going to main
 const facts = (over = {}) => ({
@@ -10,6 +11,7 @@ const facts = (over = {}) => ({
   elsewhere: ({ dir, spec, remote }) => (spec && spec !== 'me/app') || remote === 'other' ? 'another project' : dir || spec ? null : 'which folder?',
   held: ({ pr }) => (pr === 9 ? 'PR #9 is held for the owner' : null),
   narrowed: () => null,
+  owes: () => null,
   branch: () => 'feature',
   outgoing: () => ({ ok: true, product: [] }),
   item: (id) => ({ 1: { id: 1, kind: 'held', at: 't1', pr: { number: 9 } }, 2: { id: 2, kind: 'stop', at: 't2' } })[id] ?? null,
@@ -117,6 +119,13 @@ no('merge', 'gh pr merge 9 --merge', /held/)
 no('merge', 'gh pr merge https://github.com/me/app/pull/9 --merge', /held/)
 yes('merge', 'gh pr merge https://github.com/me/app/pull/5 --merge')
 no('merge', 'gh pr merge 5 --merge', /kept for the owner/, { narrowed: () => 'kept for the owner' })
+for (const c of ['gh pr merge 5 --merge', 'gh api -X PUT repos/me/app/pulls/5/merge', 'bash land_tested.sh land origin main abc1234 "x"']) no('merge', c, /still owes Greptile/, { owes: () => 'J5 still owes Greptile' })
+for (const c of ['git push origin HEAD:refs/heads/job-7 && gh pr merge 5 --merge', 'git push origin job-7; gh pr merge 5 --merge']) no('merge', c, /in a command of its own/)
+test('the steps are asked for this very pull request', () => {
+  const seen = []; const owes = (o) => { seen.push(o); return null }
+  run('cd "/w/app" && gh pr merge 5 --merge', { owes }); run('gh pr merge 5 -R me/app --merge', { owes }); run('bash land_tested.sh land origin main abc1234 "x"', { owes }); run('gh pr merge 9 --merge', { owes })
+  assert.deepEqual(seen.map((o) => [o.pr, o.head, o.spec]), [[5, null, null], [5, null, 'me/app'], [null, 'abc1234', null]], 'and not for one that is held anyway'); assert.match(slash(seen[0].dir), /w:?\/app$/)
+})
 for (const c of ['gh pr merge 5 -R you/app --merge', 'gh pr merge 5 --repo=you/app --merge', 'GH_REPO=you/app gh pr merge 5 --merge', 'gh pr merge https://github.com/you/app/pull/5 --merge', 'gh api -X PUT repos/you/app/pulls/5/merge', 'bash land_tested.sh land other main abc1234 "x"']) no('merge', c, /another project/)
 yes('merge', 'gh pr merge 5 -R me/app --merge')
 no('push', 'git push other job-7', /another project/)

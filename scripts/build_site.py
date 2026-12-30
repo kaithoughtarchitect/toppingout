@@ -3578,7 +3578,7 @@ def commission_example():
                                               "/goal commission: <charter path> @ <commit>, until done or stopped")),
             ("Superintendent-Playbook.md", ("**Status: in use.**", "**The owner pastes it.**",
                                             "one session across compactions", "choose its rehearsal level",
-                                            "site walk ──► plan ──► plan check ──► fresh Builder",
+                                            "site walk ──► plan ──► plan check (/f-plancheck) ──► fresh Builder",
                                             "A job counts toward a goal only when it is merged",
                                             "continue granted work that does not depend on the answer",
                                             "**the owner's walk** through the whole goal on the real product")),
