@@ -10,10 +10,10 @@ sign: green | Site access | New on site? Sign in here. It takes one word.
 
 | You need | Why |
 |---|---|
-| **[Orca](https://orca.dev)** 1.4.326 or later | A desktop app that runs coding agents side by side. The bot lives in it. Switch its `orca` command on: search Orca's settings for "Orca CLI" |
+| **[Orca](https://orca.dev)** 1.4.326 or later | A desktop app that runs coding agents side by side. The bot lives in it. Switch its command on before you start, since the setup looks for it: search Orca's settings for "Orca CLI". It's called `orca`, on Linux `orca-ide` |
 | **Claude Code**, signed in | Runs the Superintendent, and a builder too if you have no other |
 | **Codex**, signed in | Another company's eyes. It inspects every job, and nothing is merged without it. It reads the plans as well, unless you pick other readers |
-| **Git, Node 18+, Python 3.9+** and `gh`, signed in to GitHub | What it all works with. On Windows, Git brings the Bash it needs |
+| **Git, Node 18+, Python 3.9+** (as `python`) and `gh`, signed in to GitHub | What it all works with. On Windows, Git brings the Bash it needs |
 | **Your project** | Its repository has to be on GitHub |
 
 The full method also uses **Greptile** on your repository, and **Pi** with an **OpenRouter** key. When one is missing the setup says so loudly, tells you what you lose, and goes on. [What you need](what-you-need.md) has the whole list.
@@ -24,10 +24,10 @@ The full method also uses **Greptile** on your repository, and **Pi** with an **
 - **It merges by itself,** once every check has passed. To keep merging for yourself, say so when it asks. Each pull request then waits for your yes.
 - **It uses your own accounts:** your Claude plan for the work, and your ChatGPT plan for the other company's checks. Extra calls stay under the limit in the plan you say go to. A builder that you pay by use sends its own bill on top. The timer's look costs nothing.
 - **A limit above zero is also for clearing the way.** When work is stuck on it, the bot may top up a key it already uses, or raise your GitHub Actions budget. It never touches a card, a plan or a subscription.
-- **What you type in its chat is kept.** From your go on, every message of yours goes into your repository, word for word, and is pushed with the records. Keep passwords, keys and private matters out of that chat, above all when the repository is public.
+- **What you type in its chat is kept.** Your answers while the board is made go into your repository, and from your go on every message does, word for word. All of it is pushed with the records. Keep passwords, keys and private matters out of that chat from the start, above all when the repository is public.
 
 > [!CAUTION]
-> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. On Linux and macOS only its tests have run.
+> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. A master builder's job hasn't been tried with it yet. On Linux and macOS only its tests have run.
 
 > [!TIP]
 > Want to see it work with nothing at stake? After step 2, [try it on a throwaway project](#try-it-on-a-throwaway-project-first) first.
@@ -46,7 +46,9 @@ Install Topping Out into this project: clone https://github.com/kaithoughtarchit
 
 It checks your tools, then asks only what it can't find out, with a suggestion each time. It never overwrites a file you already have.
 
-At the end it lists the files it added. **Commit and push them,** or tell it to. Every job starts from a fresh copy of `main`, so what isn't on `main` isn't there.
+**The builder gets its own setup, once.** You get one command for it, with the model you choose. Is the builder Claude Code? Then also start `claude` once in the folder your job worktrees live in (Orca's is `~/orca/workspaces/<your project>`), and say yes when it asks whether you trust it. Later nobody is there to answer.
+
+At the end it lists every file it added or changed. **Get them onto `main`,** or tell it to. Every job starts from a fresh copy of `main`, so what isn't on `main` isn't there.
 
 ### Make the bot in Orca
 

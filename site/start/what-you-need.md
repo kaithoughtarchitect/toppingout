@@ -19,7 +19,7 @@ With these eight you can set up the bot and run a board.
 | **GitHub** and `gh`, signed in | Work reaches `main` only through a pull request |
 | **Git** | Every plan, job and lesson is a file in your repository |
 | **Node** 18 or later | Runs the installer and the checks |
-| **Python** 3.9 or later | Draws the board |
+| **Python** 3.9 or later, as the command `python` | Draws the board. On Mac and Linux the bot calls it `python3` |
 | **Bash** | The jobs' commands are written for it. On Windows, Git for Windows brings it |
 
 No Orca? The same Superintendent [runs without it](../superintendent/without-orca.md).

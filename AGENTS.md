@@ -19,7 +19,7 @@ Don't copy files by hand. In the repo that will hold the user's records, read `s
 
 | Path | What it is |
 |---|---|
-| `README.md` | what it is and how a job runs, from the owner's side |
+| `README.md` | what it is, and how the owner starts a first board |
 | `METHOD.md` | the process the foreman follows, step by step |
 | `Superintendent-Playbook.md`, `REHEARSAL.md` | running a whole board under a commission; the rehearsal level every job picks |
 | `RULES.md` | the acts that need the owner's word, and the exceptions |

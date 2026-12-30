@@ -97,7 +97,7 @@ On GitHub, Greptile reads it. Your go covers three rounds, and a fourth asks you
 
 ## Merge
 
-Only under your go, or on your word, and only when everything before it is green. Afterwards what landed on `main` is compared, file by file, with what was reviewed. If they differ, the work stops and you hear about it.
+Only under your go, or on your word, and only when every required check is green. Afterwards what landed on `main` is compared, file by file, with what was reviewed. If they differ, the work stops and you hear about it.
 
 **What it stops:** something landing that nobody looked at.
 

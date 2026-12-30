@@ -10,16 +10,16 @@ Three seats on every job, and one Superintendent for the whole board. Whoever bu
 
 ## One for the whole board
 
-The **Superintendent** is the one you talk to. You give it a goal, and it runs the jobs that get there, one after the other, in one chat. On every job it is the foreman as well: it makes the plan, writes the builder's orders and checks what comes back.
+The **Superintendent** is the one you talk to. You give it a goal, and it runs the jobs that get there, one after the other, in one chat. On every job with a builder it is the foreman as well: it makes the plan, writes the builder's orders and checks what comes back.
 
-It doesn't write the code. Whoever holds the plan has to be free to say no to the code.
+It doesn't write the code, except a small repair you ask it for. Whoever holds the plan has to be free to say no to the code.
 
 ## Three ways to build a job
 
 | Who builds | When it fits | What to know |
 |---|---|---|
 | **A builder**, on exact orders | Most jobs. This is what happens when you don't choose | It can be a fast or a cheap model. Every order it finishes is read before the next one goes out |
-| **A master builder**: one strong model plans the job and builds it | A big job that hangs together, so cutting it up would do harm | You start it yourself, in a session of its own, with a text the Superintendent writes for you. Nobody checks it order by order. The plan check and both inspections stay, and the Superintendent looks at the result before it's merged |
+| **A master builder**: one strong model plans the job and builds it | You want your strong model to build too, on any job. The Superintendent suggests it for a big one that hangs together, so cutting it up would do harm | You start it yourself, in a session of its own, with a text the Superintendent writes for you. Nobody checks it order by order. The plan check and both inspections stay, and the Superintendent looks at the result before it's merged |
 | **The Superintendent itself** | A small repair, and only when you ask | Never a new feature, a database change, permissions, money or messages to customers |
 
 The Superintendent suggests one for each job, and you say. Without an answer from you, a builder does it.

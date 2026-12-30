@@ -5,7 +5,8 @@
   python scripts/build_docs.py --live                docs/, the site at toppingout.dev. The build owns everything there but content/ and assets/
 
 The pages are Markdown files in site/ (site/learn/drift.md is learn/drift.html). MENU below is the order they are read in.
-What moves (the crane, the Superintendent's board, the posters, the tower, the hoist) comes from build_site.py as it is.
+What moves comes from build_site.py as it is (the crane, the tower, the hoist), or from docs_scenes.py (the film of a board
+being run and the four windows, in 3D).
 
 What a page may hold, besides ordinary Markdown:
   front matter      title, menu (a shorter name for the menu), line (one line for the list of lessons), lede,
@@ -36,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_site as b  # noqa: E402
+import docs_scenes  # noqa: E402
 from docs_look import CSS, FRONT_LOOK, JS, PLUMB  # noqa: E402
 from docs_parts import Parts, plain as part_plain, resub, words as part_words  # noqa: E402
 
@@ -621,7 +623,7 @@ class Docs:
                 f'<p class="ogh"><a href="{REPO}" rel="noopener" target="_blank">{gh}Open source on GitHub &#8599;</a><a href="learn/proof.html">The proof of one real job &rarr;</a><a href="https://orca.dev" rel="noopener" target="_blank">Get Orca &#8599;</a></p></div>'
                 '<div class="jhw"><div class="jh" id="jh" role="img" aria-label="One board on site: by day you say what you want done; in the evening you type go; through the night a crane builds one floor per job, an inspection rejects a bad block and it is replaced, and each floor is merged; at dawn the tower is topped out with a flag, ready for your walk"></div>'
                 f'<div class="jcap" id="jcap" aria-hidden="true"><b class="clk">09:00</b><span class="cap"><b>{caps[0][2]}</b> {caps[0][3]}</span><span class="pips"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div></div></div>'
-                + self.demo() + self.start_strip() + "</section>")
+                + docs_scenes.html(b) + self.start_strip() + "</section>")
         n = iter(range(1, 9))
 
         def sec(sid, sign, title, lede):
@@ -629,15 +631,7 @@ class Docs:
             return (f'<section class="sec" id="{sid}" aria-labelledby="{sid}-h"><div class="sec-h"><span class="n">{k:02d}</span><h2 id="{sid}-h">{title}</h2>{b.hoard_sign(sign)}</div>'
                     f'<p class="lede">{inline(lede)}</p>')
 
-        def chip(c):
-            return f'<li class="cmd">{esc(c)}</li>' if c.startswith("/") or c == "go" else f'<li class="lab">{esc(c[:-1])}</li>' if c.endswith(":") else f"<li>{esc(c)}</li>"
-
-        pillars = [(t, w, ["You type:", "go"] if k == 0 else chips) for k, (t, w, chips) in enumerate(F["pillars"])]
-        posters = (sec("pillars", "pillars", "Why Topping Out", "Named for the day a building's last beam goes on. Here, it's the day every job on a board is done: the project tops out, and the next one starts from it.")
-                   + '<div class="hoard" id="hoard"><div class="haz" role="presentation"></div><div class="pillars">' + "".join(
-                       f'<article class="pil s-{kind}"><p class="pb">{esc(band)}</p><div class="sgn"><svg class="pic" viewBox="0 0 160 160" role="img" aria-label="{esc(sign)}">{svg}</svg></div>'
-                       f'<div class="pt"><h3>{esc(t)}</h3><p class="pw">{inline(w)}</p><ul class="pf">{"".join(chip(c) for c in chips)}</ul></div></article>'
-                       for (t, w, chips), (kind, band, sign, svg) in zip(pillars, b.SIGNS)) + "</div></div></section>")
+        posters = sec("pillars", "pillars", "Why Topping Out", "Named for the day a building's last beam goes on. Here, it's the day every job on a board is done: the project tops out, and the next one starts from it.") + docs_scenes.windows(b) + "</section>"
         lessons = (sec("lessons", "route", "Learn it in eight lessons", "Read them in order, or jump around. Each lesson you finish puts a floor on your tower, and after the eighth it tops out.")
                    + '<ol class="less">' + "".join(f'<li data-floor="{p}"><a href="{p}.html"><span class="ln">{k}</span><span class="lt"><b>{esc(self.pages[p]["title"])}</b><span>{inline(self.pages[p]["line"])}</span></span></a></li>'
                                                    for k, p in enumerate(LESSONS, 1)) + "</ol></section>")
@@ -649,28 +643,11 @@ class Docs:
             f'<span class="tb"><span class="tt"><b>{esc(t)}</b><span>{esc(w)}</span></span></span><span class="go">Open<i aria-hidden="true">&rarr;</i></span></a></li>' for u, pic, t, w in views) + "</ul></section></div></section>")
         self.find.append({"u": "index.html", "t": "Topping Out", "g": "Home", "s": [["", "", "The Superintendent is an Orca bot. Say what your software should do. It makes a board, shows you the plan, you type go, and it runs every job."]]})
         body = f'<main id="main"><div class="wrap">{hero}{posters}{lessons}{look}{self.closer()}</div></main>' + self.foot("")
-        tail = b.THREE_JS + b.TOWER_JS.replace("__CAPS__", json.dumps(caps)) + b.BUILD_JS + self.welcome() + b.TOUCH_JS
+        tail = b.THREE_JS + b.TOWER_JS.replace("__CAPS__", json.dumps(caps)) + '<script src="look/scenes.js"></script>' + b.BUILD_JS + self.welcome() + b.TOUCH_JS
         subs = [("access", "In short"), ("oj", "Watch it run a board"), ("start-it", "Start it"), ("pillars", "Why Topping Out"), ("lessons", "Eight lessons"), ("see", "Look around"), ("top-out", "Top out")]
         head = (f'<script>(function(m,h){{if({{}}.hasOwnProperty.call(m,h))location.replace(m[h])}})({json.dumps(self.moved()["index"])},location.hash.slice(1))</script>'
                 '<link rel="stylesheet" href="look/front.css">')
         return self.frame("Topping Out", DESCRIPTION, "index", body, "", subs, head=head, tail=tail, where="Home")
-
-    def demo(self) -> str:
-        """The Superintendent's board as it is on today's site; only its first scene changes: a typed go."""
-        keep = b.COMMISSION_SCENES[0]
-        b.COMMISSION_SCENES[0] = (*keep[:6], "You type go", "You\u2019ve read the plan. The Superintendent can now run the board.", keep[-1])
-        t = b.commission_html()
-        b.COMMISSION_SCENES[0] = keep
-        for old, new in ((r"<code>/goal commission: .*?</code>", '<code>A builder on every job.<br>I merge each one, once every check has passed.<br>Say "go" to start.<br><b>&gt; go</b></code>'),
-                         (r"Give <code>/f-commission</code> a goal, review the charter and paste the grant line\.", "Say what you want done, read the plan and type go."),
-                         (r'href="superintendent\.html">How a commission works', 'href="superintendent/while-it-runs.html">What it does while it runs'),
-                         (r"<span>One session runs every job\.</span>", "<span>One Orca bot runs every job, in one chat.</span>"),
-                         (r"(?<=example board</a>\.)</span>", " You set both limits, and both can be 0.</span>"), (r"<span>Spend cap <b>", "<span>Extras limit <b>"), (r"<span>Rehearsal <b>", "<span>Testing limit <b>"),
-                         (r'(?<=decoding="async">)</div>', '<b class="sw-tag"><img src="assets/brands/orca.png" alt="" width="22" height="22">Orca bot</b></div>')):
-            t, hits = re.subn(old, lambda _m, new=new: new, t, flags=re.S)
-            if hits != 1:
-                raise SystemExit(f"build_docs: the Superintendent's board no longer has {old!r}")
-        return t
 
     def start_strip(self) -> str:
         step = lambda n, title, plate, cap: f'<li><span class="tn">{n}</span><span class="tt">{title}</span>{plate}<div class="tcap"><p>{cap}</p></div></li>'  # noqa: E731
@@ -721,7 +698,7 @@ class Docs:
         out = {"index": {k: page(v) for k, v in FRONT_MOVED.items()}}
         for k, v in MOVED.items():
             out.setdefault(k.partition("#")[0], {})[k.partition("#")[2]] = page(v)
-        for x in self.site.built:  # a skill or an agent on the two old lists has a page of its own
+        for x in sorted(self.site.built):  # a skill or an agent on the two old lists has a page of its own
             old = x.replace("agents/", "agent-")
             out["skills"][old] = out["atlas"][old] = out["atlas"][f"lk-{old}"] = f"{b.page_path(x)}.html"
         return out
@@ -838,7 +815,8 @@ def build(out: Path, live: bool) -> tuple:
     shutil.copytree(SRC / "img", out / "img")
     b.write_raw(out, RAW_FRAMES, DESCRIPTION)
     write("look/site.css", b.BASE_CSS + b.BUILD_CSS + CSS + b.PHONE_CSS)
-    write("look/front.css", b.FRONT_CSS + FRONT_LOOK)
+    write("look/front.css", b.FRONT_CSS[len(b.OFFICE_CSS):].replace(b.POSTER_CSS, "") + FRONT_LOOK + docs_scenes.CSS)
+    write("look/scenes.js", docs_scenes.script(b))
     write("look/site.js", script(b.SHELL_JS) + "\n" + JS)
     for name, p in site.used.items():
         for kind in ("css", "js"):

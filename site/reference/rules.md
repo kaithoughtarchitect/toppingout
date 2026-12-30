@@ -8,11 +8,11 @@ sign: red | Not accepted | "Sounds good" is not a yes to a merge.
 ## The seven site rules
 
 1. One ticket, one job, one branch, one pull request. Only a decision of yours needs no branch.
-2. Whoever builds never inspects their own work, and a foreman never writes product code.
+2. Whoever builds never inspects their own work, and a foreman writes no product code, except a fix you ask it for.
 3. Everything goes through files. An order that only stands in a chat is no order.
 4. Look at the disk first. Then read the report.
 5. A claim without evidence counts as not done.
-6. Merges and pushes wait for a word you typed. Messages to people always do.
+6. Merges and pushes wait for a word you typed, or for a `go` or `/goal` that covers them. Messages to people, and a migration on a real database, need a yes of their own.
 7. No agent marks its own homework.
 
 Only you can make an exception to the second rule. For a job you may pick a **master builder**, or have the Superintendent build it itself. Then one session plans and builds, and the inspections stay with others.

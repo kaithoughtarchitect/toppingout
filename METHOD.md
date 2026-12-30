@@ -4,6 +4,41 @@ Each stage lists **who** does it, **what** it produces, and **why** it exists. T
 
 ---
 
+## The flow, on one page
+
+**Before any job**, a big plan is cut into tickets: `/f-survey` → `/f-blueprint` → **`/f-plancheck`** → **`/f-schedule`** (§13). Then, for each job:
+
+```
+ SHIFT HANDOVER + OPENER ──> SITE WALK ──> [owner: "go"]
+                                          │
+          BUILDER PRE-FLIGHT (read-only env check) ── READY / BLOCKED
+                                          │
+ WORK ORDER 1  setup + baseline (worktree, job file, t0 captures) ── no code
+                                          │
+ GATE 1   /f-plancheck on the foreman's own plan (cold seats, other families; before work order 2)
+                                          │
+ WORK ORDER 2  "plan in force + T1" (the foreman wrote and validated the plan)
+                                          │
+ WORK ORDER 3..N  one or several decision-complete tasks per work order, test-first, one commit per task
+      │  after EACH: disk check → work order review (re-probe, verify test-first, switch-rule line)
+                                          │
+ BASE-VS-HEAD  builder work order (the tests that use what changed); any red-at-head-only = STOP
+ GATE 2   foreman reviews every commit + checks the builder's base-vs-head on disk
+ LENS INSP.    /f-inspect: nine fresh lens agents ──> each finding checked ──> repair work orders (QUICK: skipped)
+                                          │
+ CROSS-MODEL   /pack-review ──> a fresh session of another family runs /xreview ──> /adjudicate ──> repairs
+ FINAL RE-RUN  captures, probes, base-vs-head; the whole suite once, each red test labelled
+ ACCEPTANCE LEDGER  every requirement row PASS (CI green at the final head) to merge
+                                          │
+ PR opened ──> /f-greploop: ≤3 Greptile rounds ──> [owner: "merge"]
+                                          │
+ /f-signoff (+ Logbook cards) ──> dev report ──> next ticket, you confirm ──> /f-board close ──> handover + opener
+```
+
+A master builder job runs the same checks in one session, without the work orders (§4, "MASTER BUILDER").
+
+---
+
 ## 0 · Roles
 
 **Two numbers, never one word for both.** A job's **J-number** (J21) is its ID for life: it counts up across every board in the repo, and it is the number in its branch, its job file and its records' names (`JOB-21-…`). Its **board number** (board 01) is its place on the current board's plan, and restarts on each new board. Write "J21" and "board 01", never a bare "job 21"; a PR number is GitHub's counter, never an ID.

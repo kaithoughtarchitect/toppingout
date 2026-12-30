@@ -1,6 +1,6 @@
 # Topping Out: the whole documentation
 
-> Give it a goal for a whole board, and come back to merged PRs, each with its proof. Topping Out is a spec-driven software factory for Claude Code, codex and agy: it builds your product job by job, floor by floor, and nothing merges without evidence. Each job runs as one master builder (a strong model that plans and builds) or as a planner/executor split (a foreman plans, a fast or cheap builder codes), in a fresh session that starts from files, so the hundredth job knows what the first one learned. In Orca, it runs while you sleep. Or give the Superintendent one goal for a whole board: one session runs every job toward it, from the same files, and stops only for the calls that are yours.
+> Say what your software should do, read the plan, type `go`, and come back to merged pull requests, each with its proof. Topping Out is a spec-driven software factory for Claude Code, Codex and Antigravity. You talk to one bot, the Superintendent, in Orca, a desktop app for running coding agents. It makes a board, the list of jobs that gets you there, and runs them one after the other. Each job has a **master builder**, one strong model that plans and builds, or a planner/executor split: a **foreman** plans and checks, and a fast or cheap **builder** writes the code. It asks you when something is yours to decide. And its rule is that nothing is merged before a model from another company has inspected it.
 
 
 ---
@@ -68,10 +68,10 @@ From nothing to a Superintendent at work on your project. It's an Orca bot: four
 
 | You need | Why |
 |---|---|
-| **[Orca](https://orca.dev)** 1.4.326 or later | A desktop app that runs coding agents side by side. The bot lives in it. Switch its `orca` command on: search Orca's settings for "Orca CLI" |
+| **[Orca](https://orca.dev)** 1.4.326 or later | A desktop app that runs coding agents side by side. The bot lives in it. Switch its command on before you start, since the setup looks for it: search Orca's settings for "Orca CLI". It's called `orca`, on Linux `orca-ide` |
 | **Claude Code**, signed in | Runs the Superintendent, and a builder too if you have no other |
 | **Codex**, signed in | Another company's eyes. It inspects every job, and nothing is merged without it. It reads the plans as well, unless you pick other readers |
-| **Git, Node 18+, Python 3.9+** and `gh`, signed in to GitHub | What it all works with. On Windows, Git brings the Bash it needs |
+| **Git, Node 18+, Python 3.9+** (as `python`) and `gh`, signed in to GitHub | What it all works with. On Windows, Git brings the Bash it needs |
 | **Your project** | Its repository has to be on GitHub |
 
 The full method also uses **Greptile** on your repository, and **Pi** with an **OpenRouter** key. When one is missing the setup says so loudly, tells you what you lose, and goes on. [What you need](https://toppingout.dev/start/what-you-need.html) has the whole list.
@@ -82,10 +82,10 @@ The full method also uses **Greptile** on your repository, and **Pi** with an **
 - **It merges by itself,** once every check has passed. To keep merging for yourself, say so when it asks. Each pull request then waits for your yes.
 - **It uses your own accounts:** your Claude plan for the work, and your ChatGPT plan for the other company's checks. Extra calls stay under the limit in the plan you say go to. A builder that you pay by use sends its own bill on top. The timer's look costs nothing.
 - **A limit above zero is also for clearing the way.** When work is stuck on it, the bot may top up a key it already uses, or raise your GitHub Actions budget. It never touches a card, a plan or a subscription.
-- **What you type in its chat is kept.** From your go on, every message of yours goes into your repository, word for word, and is pushed with the records. Keep passwords, keys and private matters out of that chat, above all when the repository is public.
+- **What you type in its chat is kept.** Your answers while the board is made go into your repository, and from your go on every message does, word for word. All of it is pushed with the records. Keep passwords, keys and private matters out of that chat from the start, above all when the repository is public.
 
 > [!CAUTION]
-> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. On Linux and macOS only its tests have run.
+> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. A master builder's job hasn't been tried with it yet. On Linux and macOS only its tests have run.
 
 > [!TIP]
 > Want to see it work with nothing at stake? After step 2, [try it on a throwaway project](https://toppingout.dev/start/first-board.html#try-it-on-a-throwaway-project-first) first.
@@ -102,7 +102,9 @@ Install Topping Out into this project: clone https://github.com/kaithoughtarchit
 
 It checks your tools, then asks only what it can't find out, with a suggestion each time. It never overwrites a file you already have.
 
-At the end it lists the files it added. **Commit and push them,** or tell it to. Every job starts from a fresh copy of `main`, so what isn't on `main` isn't there.
+**The builder gets its own setup, once.** You get one command for it, with the model you choose. Is the builder Claude Code? Then also start `claude` once in the folder your job worktrees live in (Orca's is `~/orca/workspaces/<your project>`), and say yes when it asks whether you trust it. Later nobody is there to answer.
+
+At the end it lists every file it added or changed. **Get them onto `main`,** or tell it to. Every job starts from a fresh copy of `main`, so what isn't on `main` isn't there.
 
 ### Make the bot in Orca
 
@@ -241,7 +243,7 @@ With these eight you can set up the bot and run a board.
 | **GitHub** and `gh`, signed in | Work reaches `main` only through a pull request |
 | **Git** | Every plan, job and lesson is a file in your repository |
 | **Node** 18 or later | Runs the installer and the checks |
-| **Python** 3.9 or later | Draws the board |
+| **Python** 3.9 or later, as the command `python` | Draws the board. On Mac and Linux the bot calls it `python3` |
 | **Bash** | The jobs' commands are written for it. On Windows, Git for Windows brings it |
 
 No Orca? The same Superintendent [runs without it](https://toppingout.dev/superintendent/without-orca.html).
@@ -306,7 +308,7 @@ Seven honest ones, on the site office door. Pick one, and the answer goes up bes
 
 The agent that made a mistake would be the one judging it. Here whoever builds never inspects, and one inspector runs on another company's model. In one of our jobs that inspector found a race condition the reviews of the agent in charge had let through.
 
-`README.md`, "Site rules" 2 and 7; `Foreman-Playbook.md`, "The one idea"
+[The seven site rules](https://toppingout.dev/reference/rules.html#the-seven-site-rules), 2 and 7; `Foreman-Playbook.md`, "The one idea"
 
 ### Why not just write better prompts?
 
@@ -336,7 +338,7 @@ No. It's plain files in your own repository, under the MIT licence. A receipt li
 
 Its report is never taken on its word. The commits and the saved test runs are read first, then the report. And guards in the code are broken on purpose, to see whether a test notices.
 
-`METHOD.md`, section 7; `README.md`, "Site rules" 4 and 5
+`METHOD.md`, section 7; [the seven site rules](https://toppingout.dev/reference/rules.html#the-seven-site-rules), 4 and 5
 
 ### Will it fit my project?
 
@@ -469,16 +471,16 @@ Three seats on every job, and one Superintendent for the whole board. Whoever bu
 
 ## One for the whole board
 
-The **Superintendent** is the one you talk to. You give it a goal, and it runs the jobs that get there, one after the other, in one chat. On every job it is the foreman as well: it makes the plan, writes the builder's orders and checks what comes back.
+The **Superintendent** is the one you talk to. You give it a goal, and it runs the jobs that get there, one after the other, in one chat. On every job with a builder it is the foreman as well: it makes the plan, writes the builder's orders and checks what comes back.
 
-It doesn't write the code. Whoever holds the plan has to be free to say no to the code.
+It doesn't write the code, except a small repair you ask it for. Whoever holds the plan has to be free to say no to the code.
 
 ## Three ways to build a job
 
 | Who builds | When it fits | What to know |
 |---|---|---|
 | **A builder**, on exact orders | Most jobs. This is what happens when you don't choose | It can be a fast or a cheap model. Every order it finishes is read before the next one goes out |
-| **A master builder**: one strong model plans the job and builds it | A big job that hangs together, so cutting it up would do harm | You start it yourself, in a session of its own, with a text the Superintendent writes for you. Nobody checks it order by order. The plan check and both inspections stay, and the Superintendent looks at the result before it's merged |
+| **A master builder**: one strong model plans the job and builds it | You want your strong model to build too, on any job. The Superintendent suggests it for a big one that hangs together, so cutting it up would do harm | You start it yourself, in a session of its own, with a text the Superintendent writes for you. Nobody checks it order by order. The plan check and both inspections stay, and the Superintendent looks at the result before it's merged |
 | **The Superintendent itself** | A small repair, and only when you ask | Never a new feature, a database change, permissions, money or messages to customers |
 
 The Superintendent suggests one for each job, and you say. Without an answer from you, a builder does it.
@@ -784,7 +786,7 @@ On GitHub, Greptile reads it. Your go covers three rounds, and a fourth asks you
 
 ## Merge
 
-Only under your go, or on your word, and only when everything before it is green. Afterwards what landed on `main` is compared, file by file, with what was reviewed. If they differ, the work stops and you hear about it.
+Only under your go, or on your word, and only when every required check is green. Afterwards what landed on `main` is compared, file by file, with what was reviewed. If they differ, the work stops and you hear about it.
 
 **What it stops:** something landing that nobody looked at.
 
@@ -1258,14 +1260,20 @@ Do it between two jobs. While one is open, the update refuses. A finished board 
 
 1. Type `/f-setup` in your coding agent, in your project. It fetches the new version of Topping Out, tells you what's new and updates your project's files on your yes.
 2. Commit and push what it lists.
-3. Run the install line again. The bot keeps its chat and its work.
+3. Fetch the newest bot and run the install line again, even when `/f-setup` says you're up to date: it doesn't look at the bot. The bot keeps its chat and its work.
+
+```sh
+git -C scratch/topping-out-package pull --ff-only
+node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records . --apply
+```
 
 If an update changes a hook, it says that GPT needs your approval once more.
 
-Does the bot have [a working copy of its own](https://toppingout.dev/superintendent/set-up-the-bot.html#when-others-work-in-the-same-folder)? Then do steps 1 and 2 in your project's main folder. If the setup asks about that copy, it isn't a job. Bring the update over while the bot rests. Step 3 is the install line you used for that copy:
+Does the bot have [a working copy of its own](https://toppingout.dev/superintendent/set-up-the-bot.html#when-others-work-in-the-same-folder)? Then do steps 1 and 2 in your project's main folder. If the setup asks about that copy, it isn't a job. Bring the update over while the bot rests. Step 3 uses the install line you used for that copy:
 
 ```sh
 git -C ../bookshop-bot pull --ff-only origin main
+git -C scratch/topping-out-package pull --ff-only
 node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records ../bookshop-bot --project bookshop --apply
 ```
 
@@ -1760,6 +1768,8 @@ You know how it goes, and don't want to sit beside it? In a fresh session, type 
 /goal autonomous run: foreman/handovers/OPENER-JOB-12.txt, until done or stopped
 ```
 
+It needs Orca, and your computer has to stay awake. Let your coding agent run `git push`, `gh pr create` and `gh pr merge` without asking first, or it waits for a click.
+
 That line is your yes for this one job, up to and including its merge. A few in a row is a [night shift](https://toppingout.dev/guides/night-shift.html), and a whole board is a [commission](https://toppingout.dev/learn/commission.html).
 
 
@@ -2223,11 +2233,11 @@ What always needs your word, what one go covers, and what a script holds when an
 ## The seven site rules
 
 1. One ticket, one job, one branch, one pull request. Only a decision of yours needs no branch.
-2. Whoever builds never inspects their own work, and a foreman never writes product code.
+2. Whoever builds never inspects their own work, and a foreman writes no product code, except a fix you ask it for.
 3. Everything goes through files. An order that only stands in a chat is no order.
 4. Look at the disk first. Then read the report.
 5. A claim without evidence counts as not done.
-6. Merges and pushes wait for a word you typed. Messages to people always do.
+6. Merges and pushes wait for a word you typed, or for a `go` or `/goal` that covers them. Messages to people, and a migration on a real database, need a yes of their own.
 7. No agent marks its own homework.
 
 Only you can make an exception to the second rule. For a job you may pick a **master builder**, or have the Superintendent build it itself. Then one session plans and builds, and the inspections stay with others.
@@ -2274,7 +2284,7 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Script endgame.mjs
 - How it holds A script the skills run. endgame.mjs keeps a lock file (one per lane with two lanes); the planning skills and work order 1 run its check and stop while it exists.
 - What it doesn’t stop An agent that skips the check call isn't stopped.
-- Enforced Under a commission, each order to the builder follows a fresh read of the job record and the charter A hook
+- Enforced Under a commission, your go for a whole board, each order to the builder follows a fresh read of the job record and the charter A hook
 - In hooks/
 - How it holds A hook. In Claude Code, Codex or agy ( skills/f-commission/hooks/ ), installed with the charter; the audit at each job close counts any send it didn't check.
 - What it doesn’t stop A hook that crashed, timed out or was never trusted lets the send through (the audit reports it); a read proves the text entered the session, not that it was weighed.
@@ -2285,8 +2295,8 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - In part What merged is what was reviewed A check the foreman runs
 - Script endgame.mjs verify-merge
 - How it holds A check the foreman runs. The merged commit's tree must equal the reviewed and tested tree ( METHOD.md §10 step 3), and skills/f-signoff/endgame.mjs verify-merge refuses a close whose merge isn't on the main branch.
-- What it doesn’t stop With one lane the tree comparison is not scripted (in lane mode snippets/land_tested.sh refuses to push a merge whose tree differs from the proven head's, and its verify checks the landed merge), and verify-merge checks only that the merge commit is on main (and runs because /f-signoff calls it); an edit after the final re-run invalidates the acceptance and is caught only if the foreman re-runs, as the rules require.
-- In part Builder names stay out of the records A script the foreman runs
+- What it doesn’t stop With one lane the tree comparison is not scripted (in lane mode snippets/land_tested.sh refuses to push a merge whose product files differ from the tested ones, and its verify checks the landed merge), and verify-merge checks only that the merge commit is on main (and runs because /f-signoff calls it); an edit after the final re-run invalidates the acceptance and is caught only if the foreman re-runs, as the rules require.
+- In part The builder's model and tool stay out of the records A script the foreman runs
 - Script names-check.mjs
 - How it holds A script the foreman runs. skills/f-signoff/names-check.mjs checks every staged record at the records push and exits non-zero on a hit.
 - What it doesn’t stop It runs only when the foreman calls it at the records push; it checks only the names in your names file, and skips allowed contexts and rendered board pages.
@@ -2297,7 +2307,7 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - When used With the optional bot, no push, merge or release goes out that the grant doesn't cover A hook, when used
 - Script guard.mjs
 - How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner, and refuses the rest.
-- What it doesn’t stop It doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
+- What it doesn’t stop It doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
 - 2 Site rule 2 of 9
 - The agents follow it. No script in the package holds it.
 - Instruction Gated acts (push, merge, messages) wait for your word Written in RULES.md
@@ -2752,8 +2762,10 @@ Do you use the bot? Then run its install line once more afterwards: [Set up the 
 - **A commission's budget can be 0.** "No extra money" is a common answer, and `commission.py` refused it. `budget extras --limit 0` now records that nothing may be spent, so any spending is a stop, and the board page says "none". A budget nobody has set still stops the grant. The rules say when a budget of 0 is reached: with the first thing that would cost, not with the grant. And a refused `spend` now says which stop to put on record.
 - **New, optional: the Superintendent as an Orca bot** (`addons/superintendent-bot`). Say what you want done, look at the plan it shows you, type `go`: no grant line to paste, at the start or after a change of plan. It is sent on when a turn ends with work left, a timer wakes it when it has stopped, and what needs you shows under "Needs you" in Orca. A hook refuses any merge or push your grant doesn't cover, and the same chat can be switched to GPT or Gemini. Setup is one command after you make the bot in Orca. What was tried and what wasn't: its `HOW-IT-WORKS.md`. It runs from your Topping Out checkout, and nothing changes for a project that doesn't use it.
 - **In that bot a typed `go` is the grant** (`RULES.md`, "A commission"; the playbook, `METHOD.md` §15 and `/f-commission` say it too). It counts for the plan you were shown and for nothing else: a charter, a goal, a limit or who merges that changed since then starts nothing, nor does a "yes" to a message that also asked you something else. Everywhere else the grant line is pasted as before.
+- **`/f-setup` names two things a first install ran into:** a Claude Code builder needs the folder of its worktrees trusted once, and on Linux Orca's command is `orca-ide`.
 - **`/f-setup` asks twice about Burst:** before it installs the add-on, and again before any of your code is uploaded.
-- **The website is a place to learn it.** toppingout.dev has one menu now: how to start, eight lessons, the Superintendent, guides and reference, with a search over all of it. Old addresses send you on to the new pages. Nothing changes in your project.
+- **The README is short, and starts with the bot.** What it is, who builds, a first board and what you need come first, and the site has the rest. A foreman reads it at the start of every job, so that takes about two thirds of the context it did. The flow on one page moved to the top of `METHOD.md`, and the list of the package's files to `SETUP.md` §1.
+- **The website is a place to learn it.** toppingout.dev has one menu now: how to start, eight lessons, the Superintendent, guides and reference, with a search over all of it. Old addresses send you on to the new pages. Its front page shows a board being run, in 3D, and four small scenes of what the method does for you. Nothing changes in your project.
 - **Scripts work through a linked folder.** Twelve of the package's scripts did nothing, and ended as if all were well, when they were started through a link (a symlink, a Windows junction, macOS's `/tmp`): the commission's hook, the audit's three, the plan check's three, `agent-council` and its picker, the job progress bar, the cross-review dispatcher and the site walk's grader. They compare real paths now, and a test runs every one of them both ways.
 
 ## 29 December 2026

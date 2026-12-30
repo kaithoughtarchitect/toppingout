@@ -64,4 +64,6 @@ You know how it goes, and don't want to sit beside it? In a fresh session, type 
 /goal autonomous run: foreman/handovers/OPENER-JOB-12.txt, until done or stopped
 ```
 
+It needs Orca, and your computer has to stay awake. Let your coding agent run `git push`, `gh pr create` and `gh pr merge` without asking first, or it waits for a click.
+
 That line is your yes for this one job, up to and including its merge. A few in a row is a [night shift](night-shift.md), and a whole board is a [commission](../learn/commission.md).

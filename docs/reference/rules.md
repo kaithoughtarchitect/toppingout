@@ -5,11 +5,11 @@ What always needs your word, what one go covers, and what a script holds when an
 ## The seven site rules
 
 1. One ticket, one job, one branch, one pull request. Only a decision of yours needs no branch.
-2. Whoever builds never inspects their own work, and a foreman never writes product code.
+2. Whoever builds never inspects their own work, and a foreman writes no product code, except a fix you ask it for.
 3. Everything goes through files. An order that only stands in a chat is no order.
 4. Look at the disk first. Then read the report.
 5. A claim without evidence counts as not done.
-6. Merges and pushes wait for a word you typed. Messages to people always do.
+6. Merges and pushes wait for a word you typed, or for a `go` or `/goal` that covers them. Messages to people, and a migration on a real database, need a yes of their own.
 7. No agent marks its own homework.
 
 Only you can make an exception to the second rule. For a job you may pick a **master builder**, or have the Superintendent build it itself. Then one session plans and builds, and the inspections stay with others.
@@ -56,7 +56,7 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Script endgame.mjs
 - How it holds A script the skills run. endgame.mjs keeps a lock file (one per lane with two lanes); the planning skills and work order 1 run its check and stop while it exists.
 - What it doesn’t stop An agent that skips the check call isn't stopped.
-- Enforced Under a commission, each order to the builder follows a fresh read of the job record and the charter A hook
+- Enforced Under a commission, your go for a whole board, each order to the builder follows a fresh read of the job record and the charter A hook
 - In hooks/
 - How it holds A hook. In Claude Code, Codex or agy ( skills/f-commission/hooks/ ), installed with the charter; the audit at each job close counts any send it didn't check.
 - What it doesn’t stop A hook that crashed, timed out or was never trusted lets the send through (the audit reports it); a read proves the text entered the session, not that it was weighed.
@@ -67,8 +67,8 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - In part What merged is what was reviewed A check the foreman runs
 - Script endgame.mjs verify-merge
 - How it holds A check the foreman runs. The merged commit's tree must equal the reviewed and tested tree ( METHOD.md §10 step 3), and skills/f-signoff/endgame.mjs verify-merge refuses a close whose merge isn't on the main branch.
-- What it doesn’t stop With one lane the tree comparison is not scripted (in lane mode snippets/land_tested.sh refuses to push a merge whose tree differs from the proven head's, and its verify checks the landed merge), and verify-merge checks only that the merge commit is on main (and runs because /f-signoff calls it); an edit after the final re-run invalidates the acceptance and is caught only if the foreman re-runs, as the rules require.
-- In part Builder names stay out of the records A script the foreman runs
+- What it doesn’t stop With one lane the tree comparison is not scripted (in lane mode snippets/land_tested.sh refuses to push a merge whose product files differ from the tested ones, and its verify checks the landed merge), and verify-merge checks only that the merge commit is on main (and runs because /f-signoff calls it); an edit after the final re-run invalidates the acceptance and is caught only if the foreman re-runs, as the rules require.
+- In part The builder's model and tool stay out of the records A script the foreman runs
 - Script names-check.mjs
 - How it holds A script the foreman runs. skills/f-signoff/names-check.mjs checks every staged record at the records push and exits non-zero on a hit.
 - What it doesn’t stop It runs only when the foreman calls it at the records push; it checks only the names in your names file, and skips allowed contexts and rendered board pages.
@@ -79,7 +79,7 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - When used With the optional bot, no push, merge or release goes out that the grant doesn't cover A hook, when used
 - Script guard.mjs
 - How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner, and refuses the rest.
-- What it doesn’t stop It doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
+- What it doesn’t stop It doesn't judge the acceptance ledger, the inspections or Greptile's score: the Superintendent checks those before it merges. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
 - 2 Site rule 2 of 9
 - The agents follow it. No script in the package holds it.
 - Instruction Gated acts (push, merge, messages) wait for your word Written in RULES.md

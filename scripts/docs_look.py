@@ -260,9 +260,6 @@ FRONT_LOOK = r"""
 .orcab span{padding:7px 14px 7px 12px}
 .orcab b{display:block;font:800 21px/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.015em;text-transform:uppercase}
 .orcab small{display:block;margin-top:3px;font:500 13px/1.35 "Public Sans",system-ui,sans-serif}
-.sw-tag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 11px 4px 5px;background:#FBB401;color:#101316;border:2px solid #101316;font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-.sw-tag img{width:22px;height:22px;background:#F4F4EF;border:1.5px solid #101316}
-@media (max-width:640px){.sw-tag{bottom:10px;gap:4px;padding:3px 5px 3px 3px;font-size:13px;letter-spacing:.01em}.sw-tag img{width:15px;height:15px;border-width:1px}}
 .ogh{margin:13px 0 0;font-size:14px;line-height:1.4}.ogh svg{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
 .ogh{display:flex;flex-wrap:wrap;gap:7px 20px}.ogh a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:2px;text-underline-offset:4px}.ogh a:hover{background:var(--hivis);color:#101316}
 #start-it{padding-top:24px}

@@ -19,9 +19,9 @@ description: >
 ## 1 · Load, in full (read every line; don't summarise from memory)
 
 From the method folder (wherever the opener says the Topping Out package lives):
-1. `README.md`: the idea, the flow, the precedence line.
+1. `README.md`: the idea, the crew, the precedence line.
 2. `RULES.md`: **including the "Foreman rules" section.** These bind you.
-3. `METHOD.md`: especially §5 (the foreman's plan and work order 2), §7 (the build loop and your step 6, the job file), §8 (the end game), §12–§13 (the shape, projects and tickets).
+3. `METHOD.md`: the flow on its first page, then especially §5 (the foreman's plan and work order 2), §7 (the build loop and your step 6, the job file), §8 (the end game), §12–§13 (the shape, projects and tickets).
 4. `OVERRIDES.md`: where the method beats the bundled skills.
 5. `Foreman-Playbook.md`: the how and why behind your rules, and the mistakes they came from.
 6. `Builder-Playbook.md`: the one work order style every builder gets, and the switch rule.

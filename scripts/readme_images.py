@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Draw the README's pictures (assets/readme/*-dark.webp and *-light.webp) in the site's look.
+"""Draw the README's pictures (assets/readme/) in the site's look.
 
     python scripts/readme_images.py [name ...]      (no names: every picture)
 
-Each picture is an HTML page rendered by headless Chrome, then trimmed and saved as WebP. The receipt's
-figures are read from README "What a finished job looks like" (the same rows the site's receipt reads),
-so a picture never shows a number the README doesn't. Needs Chrome (or Edge) and Pillow.
+Each picture is an HTML page rendered by headless Chrome, then trimmed and saved as WebP, three times: for the dark and
+the light theme, and once for a phone, where the wide one would be too small to read. The phone's is dark on purpose, and
+one for both themes: for a reader who has fixed GitHub's theme, GitHub rewrites every source that asks for a colour
+scheme, and a source that asks for a width as well would then show the phone's picture on a computer.
+
+What a picture says is checked first. The certificate's figures are read from README "What a finished job looks like" (the
+rows the site's certificate reads too), the sentences on the other two must stand in the file named beside them, and the
+board is the example's own page. The hats are the site's, as SVG. Needs Chrome (or Edge) and Pillow.
 """
 import os
 import re
@@ -13,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -42,11 +48,20 @@ body{background:var(--ground);color:var(--ink);font:400 17px/1.45 "Public Sans",
 .disp{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase}
 .stripe{height:10px;background:repeating-linear-gradient(-45deg,#101316 0 10px,#FBB401 10px 20px)}
 .lbl{font:600 12px/1.3 "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.phone{width:420px;padding:14px}
 """
 
 
 def css_vars(t):
     return ":root{" + "".join(f"--{k}:{v};" for k, v in THEMES[t].items()) + "}"
+
+
+def says(name, sentences, *where):
+    """Stop when a sentence the picture shows no longer stands in the file it comes from (the pictures' own alt texts prove nothing)."""
+    text = " ".join(re.sub(r"<picture>.*?</picture>", "", ROOT.joinpath(*where).read_text(encoding="utf-8"), flags=re.S).split()).replace("**", "")
+    for x in sentences:
+        if x.lower() not in text.lower():
+            raise SystemExit(f"readme_images: the {name} picture says {x!r}, {'/'.join(where)} doesn't")
 
 
 def receipt_rows():
@@ -64,7 +79,65 @@ def fig(rows, row, pat):
     return hit.groups()
 
 
-# ---------------------------------------------------------------- 1 · the receipt, as an inspection certificate
+# ---------------------------------------------------------------- 1 · the Superintendent: what you do, and what it does
+ARROW = ('<div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" '
+         'stroke="var(--ink)" stroke-width="6"/></svg></div>')
+
+
+# a small tower with its last beam on and the flag up
+TOWER = ('<svg width="66" height="71" viewBox="0 0 78 84" aria-hidden="true">'
+         + "".join(f'<rect x="8" y="{24 + 11 * k}" width="50" height="9" fill="{"#FBB401" if k == 0 else "var(--ground)"}" stroke="var(--ink)" stroke-width="2.5"/>' for k in range(5))
+         + '<path d="M52 23V3" stroke="var(--ink)" stroke-width="2.5"/><path d="M53 4h20v12H53Z" fill="#FBB401" stroke="#101316" stroke-width="2"/><path d="M0 81h78" stroke="var(--ink)" stroke-width="4"/></svg>')
+
+
+def superintendent_page():
+    """A whole board from the owner's side, in three steps."""
+    wish, plan = "Take the bookshop to launch.", 'Say "go" to start.'
+    job = "Each one is planned, built, checked by another company's model and merged with its proof."
+    asks, end = "It asks you when something is yours to decide.", "At the end you go through the whole goal on the real product."
+    says("Superintendent", (wish, plan, "Say what you want done", "It goes on by itself, job after job", job, asks, end, "A timer wakes it", "a guard refuses a merge"), "README.md")
+    jobs = [("01", "merged", "ok"), ("02", "merged", "ok"), ("03", "merged", "ok"), ("04", "now", "run"), ("05", "asks you", "you"), ("06", "next", "next")]
+    tiles = "".join(f'<div class="j {k}"><b class="disp">{n}</b><span>{"&#10003; " if k == "ok" else ""}{w}</span></div>' for n, w, k in jobs)
+    q = lambda t: t.replace('"go"', "&ldquo;go&rdquo;").replace("'", "&rsquo;")
+    return f"""<style>
+.top{{display:flex;align-items:center;gap:14px;margin:0 0 14px}}.top h1{{margin:0;font-size:46px;line-height:1}}.top svg{{width:58px;height:58px;display:block;margin:-6px 0}}
+.row{{display:grid;grid-template-columns:1.06fr 46px 1.4fr 46px 1fr;align-items:stretch}}
+.st{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}}
+.st header{{padding:14px 18px 12px;border-bottom:2px solid var(--ink)}}
+.st .k{{display:block;font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}}
+.st b.h{{display:block;font-size:34px;line-height:.95}}
+.st.you header{{background:#FBB401;color:#101316;border-bottom-color:#101316}}.st.you .k{{color:#30363B}}
+.st .bd{{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink2);font-size:17px;line-height:1.4;flex:1}}
+.st code{{align-self:flex-end;font:700 18px/1 "Martian Mono",monospace;background:#FBB401;color:#101316;border:2px solid #101316;padding:12px 18px}}
+.me,.bot{{padding:10px 13px;border:2px solid var(--line);color:var(--ink);font-size:16px}}.me{{align-self:flex-end;background:var(--ground)}}.bot{{align-self:flex-start;border-color:#3F7FD9}}
+.tags{{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}}.tags span{{border:2px solid var(--line);padding:6px 9px;font:600 11.5px/1.2 "Martian Mono",monospace;color:var(--ink2)}}
+.top-out{{align-self:flex-end;margin-top:auto;display:flex;align-items:flex-end;gap:12px;font:600 12px/1.3 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}}
+.ar{{display:flex;align-items:center;justify-content:center}}
+.jobs{{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}}
+.j{{border:2px solid var(--ink);padding:7px 6px 8px;display:flex;flex-direction:column;gap:3px;min-height:78px}}
+.j b{{font-size:28px;line-height:1}}.j span{{font:600 10.5px/1.25 "Martian Mono",monospace;letter-spacing:.02em;color:var(--ink2)}}
+.j.ok{{border-color:var(--ok)}}.j.ok b,.j.ok span{{color:var(--ok)}}
+.j.run{{border-width:3px}}
+.j.you{{background:#FBB401;border-color:#101316}}.j.you b,.j.you span{{color:#101316}}
+.j.next{{border-style:dashed;border-color:var(--ink3)}}.j.next b,.j.next span{{color:var(--ink3)}}
+.phone .top{{display:grid;grid-template-columns:50px 1fr;gap:0 10px}}.phone .top h1{{font-size:38px}}.phone .top svg{{width:50px;height:50px;grid-row:1/3}}.phone .top .lbl{{font-size:11px;letter-spacing:.06em}}
+.phone .row{{grid-template-columns:1fr}}.phone .ar{{padding:9px 0 5px}}.phone .ar svg{{transform:rotate(90deg);width:28px;height:30px}}
+.phone .jobs{{grid-template-columns:repeat(3,1fr)}}.phone .j span{{font-size:11.5px}}
+</style>
+<div class="top">{ROLE_ICONS["superintendent"]}<h1 class="disp">The Superintendent</h1><span class="lbl">One bot, one goal, a whole board</span></div>
+<div class="row">
+<div class="st you"><header><span class="k">1 &middot; You start it</span><b class="disp h">Say what you want</b></header>
+<div class="bd"><span class="me">{wish}</span><span class="bot">Here is the plan. {q(plan)}</span><code>go</code></div></div>
+{ARROW}
+<div class="st"><header><span class="k">2 &middot; It runs the board</span><b class="disp h">By itself, job after job</b></header>
+<div class="bd"><div class="jobs">{tiles}</div><span>{q(job)}</span><div class="tags"><span>a timer wakes it</span><span>a guard checks its merges</span></div></div></div>
+{ARROW}
+<div class="st you"><header><span class="k">3 &middot; You finish it</span><b class="disp h">Try the result</b></header>
+<div class="bd"><span>{asks}</span><span>{end}</span><div class="top-out"><span>Topped out</span>{TOWER}</div></div></div>
+</div>"""
+
+
+# ---------------------------------------------------------------- 2 · the receipt, as an inspection certificate
 def receipt_page():
     r = receipt_rows()
     pc = fig(r, "plan check", r"^(\d+) findings.*?(\d+) applied")
@@ -93,333 +166,102 @@ def receipt_page():
 .t b{{font-size:64px;line-height:.9;color:var(--ink)}}
 .t span{{color:var(--ink2);font-size:16px;max-width:30ch}}
 .ft{{display:flex;justify-content:space-between;gap:20px;padding:16px 28px 18px;font:600 13px/1.4 "Martian Mono",monospace;color:var(--ink2)}}
-.ft b{{color:var(--ok)}}
+.ft b{{color:var(--ok)}}.po{{display:none}}.phone .po{{display:block}}
 .stamp{{position:absolute;right:34px;top:20px;transform:rotate(-9deg);border:4px solid var(--stamp);color:var(--stamp);padding:8px 16px 6px;
  text-align:center;font:800 34px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.92}}
 .stamp small{{display:block;font:700 12px/1.4 "Martian Mono",monospace;letter-spacing:.12em}}
+.phone .hd{{padding:16px 16px 12px}}.phone .hd h1{{font-size:38px}}.phone .hd .lbl{{font-size:10.5px;letter-spacing:.06em;max-width:21em}}
+.phone .tiles{{grid-template-columns:1fr 1fr}}.phone .t{{padding:14px 14px 15px 16px}}.phone .t:nth-child(3n){{border-right:1px solid var(--line)}}.phone .t:nth-child(2n){{border-right:0}}.phone .t b{{font-size:46px}}.phone .t span{{font-size:15px}}
+.phone .ft{{flex-direction:column;gap:5px;padding:13px 16px 15px}}
+.phone .stamp{{right:14px;top:18px;font-size:23px;border-width:3px;padding:6px 10px 5px}}.phone .stamp small{{display:none}}
 </style>
 <div class="card"><div class="stripe"></div>
 <div class="hd"><div><div class="lbl">Inspection certificate &middot; one real job, ticket to merge, run on its own</div>
 <h1 class="disp">Every claim, proven</h1></div></div>
 <div class="stamp">Merged<small>tree = reviewed tree</small></div>
 <div class="tiles">{t}</div>
-<div class="ft"><span>Acceptance ledger: <b>every row PASS</b></span><span>Paid calls: <b>${spend[0]}</b> of a ${spend[1]} cap</span><span>Lessons saved for the next job</span></div>
+<div class="ft"><span>Acceptance ledger: <b>every row PASS</b></span><span>Paid calls: at most <b>${spend[0]}</b> of a ${spend[1]} cap</span><span>Lessons saved for the next job</span><span class="po">Merged tree = reviewed tree</span></div>
 </div>"""
 
 
-# ---------------------------------------------------------------- 2 · the crew
-CREW = [
-    ("you", "Owner: you", "Says <q>go</q> and <q>merge</q>. Or hands over a whole night."),
-    ("master", "Master builder", "One strong model plans and builds the job. Every check stays with someone else."),
-    ("foreman", "Foreman", "Or split it: the foreman plans, writes work orders and checks every step."),
-    ("builder", "Builder", "Builds each work order test-first, on a fast or cheap model. Never makes design calls."),
-    ("inspectors", "Inspectors", "Nine lens inspectors, then a rival model family. They find; they never fix."),
-    ("superintendent", "Superintendent", "Under a commission, one session is the foreman of every job on a board."),
-]
-
-
-def crew_page():
-    cards = "".join(f'<div class="c{" you" if k == "you" else ""}"><div class="ic">{ROLE_ICONS[k]}</div><b class="disp">{n}</b><span>{d}</span></div>'
-                    for k, n, d in CREW)
-    return f"""<style>
-.row{{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}}
-.c{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}}
-.c.you{{background:#FBB401;color:#101316;border-color:#101316;box-shadow:4px 4px 0 #101316}}
-.c.you span{{color:#101316}}
-.ic svg{{width:84px;height:84px;display:block}}
-.c b{{font-size:27px;line-height:1}}
-.c span{{color:var(--ink2);font-size:15.5px}}
-.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 14px}}
-.top h1{{margin:0;font-size:44px;line-height:1}}
-</style>
-<div class="top"><h1 class="disp">The crew</h1><span class="lbl">Who does what on the site</span></div>
-<div class="row">{cards}</div>"""
-
-
 # ---------------------------------------------------------------- 3 · one job, going up floor by floor
-FLOORS = [  # (floor label, what happens, the owner's word on this floor or "")
-    ("Top", "<b>Topped out.</b> Lessons saved as cards, the board updated, the next job proposed in a fresh session.", ""),
-    ("5", "<b>Pull request.</b> CI runs the whole suite; Greptile reviews up to three rounds, each finding fixed and re-checked.", "merge"),
-    ("4", "<b>Proof.</b> Tests before and after, mutation probes, the rehearsal the plan picked, and the acceptance ledger: every requirement PASS.", ""),
-    ("3", "<b>Inspection.</b> Nine lens inspectors, then an independent inspector from another model family.", ""),
-    ("2", "<b>Frame.</b> Built test-first, one commit per task, each step checked on disk.", ""),
-    ("1", "<b>Plan.</b> Written by the master builder (or the foreman), read cold by rival model families before any code.", ""),
-    ("G", "<b>Site walk.</b> The ticket, the repo and the handover checked against each other.", "go"),
+FLOORS = [  # (floor, the step, what happens, what it stops): lesson 4's own steps and sentences; the plan's are in lessons 3 and 4
+    ("Top", "Close", "The record is filed, the lessons are written down.",
+     "the end of a job that gets skipped because the next one is more fun"),
+    ("6", "Merge", "Only when every required check is green.", "something landing that nobody looked at"),
+    ("5", "Review the pull request", "Greptile reads it. Your project's own checks run on a clean machine.", '"it works on my computer"'),
+    ("4", "Open the pull request", "First every requirement needs its evidence in one table.", '"it should work"'),
+    ("3", "Inspect", "Fresh agents first, then a model from another company. They find and never fix.", "the mistake that looks right to whoever made it"),
+    ("2", "Build", "It writes the test, sees it fail, writes the code, sees it pass, commits and stops.", "a test written after the code, to fit the code"),
+    ("1", "Plan the job", "Another company's model reads the plan before any code.", "the builder from guessing what you meant"),
+    ("G", "Start the shift", "It checks the notes against the code. Where they disagree, the code wins.", "starting from yesterday's picture of the project"),
 ]
 
 
 def floors_page():
-    steps = (ROOT / "README.md").read_text(encoding="utf-8")
-    steps = steps[steps.index("## One job, from your side"):]
-    if "the rehearsal the plan picked" not in steps[:steps.index("\n## ")]:
-        raise SystemExit("readme_images: floor 4 says the rehearsal the plan picked, README \"One job, from your side\" doesn't")
-    rows = "".join(
-        f'<div class="fl{" top" if n == "Top" else ""}"><span class="n disp">{n}</span><p>{d}</p>'
-        f'{f"<span class=q>&ldquo;{w}&rdquo;</span>" if w else ""}</div>' for n, d, w in FLOORS)
+    lesson = ("site", "learn", "one-job.md")
+    own = [f for f in FLOORS if f[1] != "Plan the job"]
+    says("floors", [f"## {step}" for _n, step, _d, _s in own] + ["it plans this one job, and strangers read the plan"] + [f"What it stops: {s}." for *_x, s in own]
+         + ["it checks the notes against the code", "Where they disagree, the code wins.", "Up to nine fresh agents", "One model from another company", "They find and never fix.", "Greptile reads it.",
+            "Your project's own checks run on a clean machine"] + [d.rstrip(".") for n, _t, d, _s in own if n in ("Top", "6", "4", "2")], *lesson)
+    says("floors", ["gives the plan to models from other companies", "It stops the builder from guessing what you meant."], "site", "learn", "goal-to-board.md")
+    q = lambda t: re.sub(r'"([^"]*)"', r"&ldquo;\1&rdquo;", t).replace("'", "&rsquo;")
+    no = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#D8432B"/><path d="M5 10h10" stroke="#fff" stroke-width="3.4"/></svg>'
+    rows = "".join(f'<div class="fl{" top" if n == "Top" else ""}"><span class="n disp">{n}</span><div class="w"><b class="disp">{t}</b><p>{q(d)}</p></div>'
+                   f'<div class="s">{no}<span>{q(s)}</span></div></div>' for n, t, d, s in FLOORS)
     return f"""<style>
-.wrap{{display:grid;grid-template-columns:110px 1fr;gap:0;align-items:end}}
-.crane{{height:100%;position:relative}}
-.crane svg{{position:absolute;left:0;bottom:0;width:110px;height:100%}}
+.head{{display:grid;grid-template-columns:1fr 340px;align-items:end;margin:0 0 6px 118px}}
+.head h1{{margin:0;font-size:46px;line-height:1}}.head div{{display:flex;align-items:baseline;gap:14px}}.head>.lbl{{padding-left:20px;color:var(--ink2)}}
+.wrap{{display:grid;grid-template-columns:110px 1fr;align-items:end}}
+.crane{{height:100%;position:relative}}.crane svg{{position:absolute;left:0;bottom:0;width:110px;height:100%}}
 .bld{{border-left:8px solid var(--ink);border-right:8px solid var(--ink);position:relative}}
-.flag{{position:absolute;right:24px;top:-64px}}
-.fl{{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;padding:14px 20px;border-top:6px solid var(--ink);background:var(--panel)}}
-.fl:nth-child(even){{background:var(--ground)}}
+.fl{{display:grid;grid-template-columns:64px 1fr 340px;align-items:center;gap:0 16px;padding:11px 18px 12px;border-top:6px solid var(--ink);background:var(--panel)}}
+.fl:nth-of-type(even){{background:var(--ground)}}
 .fl .n{{font-size:40px;line-height:1;color:var(--ink3);text-align:center}}
-.fl p{{margin:0;color:var(--ink2);font-size:17px}}
-.fl p b{{color:var(--ink)}}
-.fl.top{{background:#FBB401;border-top-color:#101316}}.fl.top p,.fl.top p b,.fl.top .n{{color:#101316}}
-.q{{background:#FBB401;color:#101316;border:2px solid #101316;font:700 16px/1 "Martian Mono",monospace;padding:9px 12px;white-space:nowrap}}
+.w b{{font-size:25px;line-height:1.05;letter-spacing:.01em}}.w p{{margin:2px 0 0;color:var(--ink2);font-size:16.5px;line-height:1.35;text-wrap:balance}}
+.s{{display:grid;grid-template-columns:22px 1fr;gap:11px;align-items:center;font-size:16px;line-height:1.32;text-wrap:balance;color:var(--ink);border-left:2px dashed var(--line);padding:4px 0 4px 16px;min-height:50px}}.s svg{{width:22px;height:22px;display:block}}
+.fl.top{{background:#FBB401;border-top-color:#101316;color:#101316}}.fl.top p,.fl.top .n,.fl.top .s{{color:#101316}}.fl.top .s{{border-left-color:#101316}}
 .ground{{height:14px;background:repeating-linear-gradient(-45deg,#101316 0 10px,#FBB401 10px 20px);grid-column:1 / span 2}}
-.head{{display:flex;align-items:baseline;gap:14px;margin:0 0 84px}}
-.head h1{{margin:0;font-size:44px;line-height:1}}
+.phone .head{{display:block;margin:0 0 10px}}.phone .head h1{{font-size:35px}}.phone .head div{{display:block}}.phone .head>.lbl{{display:none}}.phone .head .lbl{{font-size:11px;letter-spacing:.06em}}
+.phone .wrap{{grid-template-columns:1fr}}.phone .crane{{display:none}}.phone .ground{{grid-column:1}}
+.phone .fl{{grid-template-columns:44px 1fr;padding:10px 12px 12px 6px;gap:0 10px}}.phone .fl .n{{font-size:32px;align-self:start}}
+.phone .s{{grid-column:2;border-left:0;border-top:2px dashed var(--line);padding:7px 0 0;margin-top:8px;min-height:0;font-size:15px}}.phone .fl.top .s{{border-top-color:#101316}}.phone .s span::before{{content:"stops ";opacity:.7}}
+.flag{{position:absolute;right:14px;top:-58px}}.phone .flag{{right:0;top:-46px;width:50px;height:46px}}
 </style>
-<div class="head"><h1 class="disp">One job, floor by floor</h1><span class="lbl">Every job goes up the same way. You give two words.</span></div>
+<div class="head"><div><h1 class="disp">One job, floor by floor</h1><span class="lbl">How a standard job goes up</span></div><span class="lbl">What each floor stops</span></div>
 <div class="wrap"><div class="crane"><svg viewBox="0 0 110 600" preserveAspectRatio="none" aria-hidden="true">
-<path d="M40 600V40M60 600V40" stroke="var(--ink3)" stroke-width="5"/>
-<path d="M40 560L60 520M60 520L40 480M40 480L60 440M60 440L40 400M40 400L60 360M60 360L40 320M40 320L60 280M60 280L40 240M40 240L60 200M60 200L40 160M40 160L60 120M60 120L40 80" stroke="var(--ink3)" stroke-width="3"/>
-<path d="M20 40H110" stroke="#FBB401" stroke-width="10"/></svg></div>
-<div class="bld"><svg class="flag" width="70" height="64" viewBox="0 0 70 64" aria-hidden="true"><path d="M10 64V4" stroke="var(--ink)" stroke-width="5"/>
+<path d="M40 600V22M60 600V22" stroke="var(--ink3)" stroke-width="5"/>
+<path d="M40 560L60 520M60 520L40 480M40 480L60 440M60 440L40 400M40 400L60 360M60 360L40 320M40 320L60 280M60 280L40 240M40 240L60 200M60 200L40 160M40 160L60 120M60 120L40 80M40 80L60 40" stroke="var(--ink3)" stroke-width="3"/>
+<path d="M14 20H110" stroke="#FBB401" stroke-width="9"/></svg></div>
+<div class="bld"><svg class="flag" width="64" height="58" viewBox="0 0 70 64" aria-hidden="true"><path d="M10 64V4" stroke="var(--ink)" stroke-width="5"/>
 <path d="M12 6h50v28H12Z" fill="#FBB401" stroke="#101316" stroke-width="3"/><path d="M28 6L46 34M44 6l18 26" stroke="#101316" stroke-width="7"/></svg>{rows}</div>
 <div class="ground"></div></div>"""
 
 
-# ---------------------------------------------------------------- 4 · keep it current
-def update_page():
-    steps = [("1", "The end of every job tells you", "the next-job card's &#11014;&#65039; line, or the morning summary after a night shift"),
-             ("2", "Between jobs, type <code>/f-setup</code>", "it pulls the newest Topping Out from <code>main</code>"),
-             ("3", "It shows what's new", "the changelog entries your install hasn't seen yet"),
-             ("4", "It applies them on your yes", "and keeps every file you've adapted")]
-    s = "".join(f'<div class="s"><span class="n disp">{n}</span><div><b>{a}</b><span>{b}</span></div></div>' for n, a, b in steps)
-    return f"""<style>
-.sign{{background:#FBB401;color:#101316;border:3px solid #101316;box-shadow:6px 6px 0 var(--ink);position:relative}}
-.sh{{display:flex;align-items:center;gap:22px;padding:22px 28px 18px}}
-.sh h1{{margin:0;font-size:58px;line-height:.9}}
-.sh p{{margin:6px 0 0;font:600 15px/1.4 "Martian Mono",monospace}}
-.cmd{{margin-left:auto;background:#101316;color:#FBB401;font:700 30px/1 "Martian Mono",monospace;padding:16px 22px;white-space:nowrap}}
-.steps{{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid #101316;background:var(--panel);color:var(--ink)}}
-.s{{display:flex;gap:14px;padding:18px 20px 20px;border-right:1px solid var(--line)}}.s:last-child{{border-right:0}}
-.s .n{{font-size:44px;line-height:.9;color:#FBB401;-webkit-text-stroke:1.5px var(--ink)}}
-.s b{{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}}.s span{{color:var(--ink2);font-size:15px}}
-.s code{{font:700 15px "Martian Mono",monospace;white-space:nowrap}}
-.arrow{{width:74px;height:74px;flex:none}}
-</style>
-<div class="sign"><div class="stripe"></div><div class="sh">
-<svg class="arrow" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="33" fill="#101316"/><path d="M37 56V22M23 35l14-14 14 14" fill="none" stroke="#FBB401" stroke-width="8" stroke-linecap="square"/></svg>
-<div><h1 class="disp">Keep it current</h1><p>Topping Out improves almost daily. Updating takes one command, between jobs.</p></div>
-<span class="cmd">/f-setup</span></div>
-<div class="steps">{s}</div></div>"""
+# ---------------------------------------------------------------- 4 · the top of a board page, as the board tool makes it
+BOARD = ROOT / "examples" / "example-commission" / "board.html"
 
 
-# ---------------------------------------------------------------- 5 · the memory: what every fresh session reads
-MEMORY = [
-    ("Board", "foreman/projects/&lt;slug&gt;/BOARD.json", "Every job toward the head: done, running, next, and what each needs."),
-    ("Handover", "foreman/handovers/", "Where the last job stopped, and the next job's opener, ready to paste."),
-    ("Work-session folder", "work-sessions/&lt;month&gt;/Work-&lt;date&gt;/", "Each day's plans, work orders, reports, reviews and ledgers."),
-    ("Logbook", "foreman/logbook/", "INSIGHT, METHOD and BUILD cards, searched at every job start. The best become rules."),
-]
+def board_page(theme, phone):
+    """The example's own page in a frame, cut off after the Superintendent's part. Its label says that the data is made up."""
+    text = BOARD.read_text(encoding="utf-8")
+    if "synthetic demonstration data" not in text or '<section class="sup"' not in text:
+        raise SystemExit("readme_images: the example board's page lost its label or its Superintendent part")
+    cut = f'<script>document.documentElement.setAttribute("data-theme","{theme}")</script><style>.wrap>*:not(.bar):not(.sup),[data-theme-toggle]{{display:none!important}}</style>'
+    return re.sub(r"(<title>.*?</title>)", lambda m: m.group(1) + cut, text, count=1, flags=re.S), 420 if phone else 1316
 
 
-def memory_page():
-    cards = "".join(f'<div class="m{" lb" if n == "Logbook" else ""}"><b class="disp">{n}</b><code>{p}</code><span>{d}</span></div>' for n, p, d in MEMORY)
-    return f"""<style>
-.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 16px}}.top h1{{margin:0;font-size:44px;line-height:1}}
-.g{{display:grid;grid-template-columns:1fr 64px 300px;align-items:stretch;gap:0}}
-.files{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
-.m{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:6px}}
-.m b{{font-size:30px;line-height:1}}.m code{{font:600 13px "Martian Mono",monospace;color:var(--ink3)}}.m span{{color:var(--ink2);font-size:16px}}
-.m.lb{{border-color:#FBB401;box-shadow:4px 4px 0 #FBB401}}.m.lb b{{color:#FBB401}}
-.ar{{display:flex;align-items:center;justify-content:center}}
-.ses{{background:#FBB401;color:#101316;border:3px solid #101316;box-shadow:5px 5px 0 var(--ink);padding:20px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px}}
-.ses b{{font-size:40px;line-height:.95}}.ses span{{font-size:17px}}.ses strong{{font:700 14px/1.4 "Martian Mono",monospace;border-top:2px solid #101316;padding-top:10px}}
-</style>
-<div class="top"><h1 class="disp">Zero context to manage</h1><span class="lbl">Nothing lives in a chat</span></div>
-<div class="g"><div class="files">{cards}</div>
-<div class="ar"><svg width="56" height="60" viewBox="0 0 56 60" aria-hidden="true"><path d="M4 30h38M30 14l18 16-18 16" fill="none" stroke="var(--ink)" stroke-width="7"/></svg></div>
-<div class="ses"><b class="disp">A fresh session, every job</b><span>It reads these files before anything else, so nothing is lost between jobs. Job 100 knows what job 1 learned.</span>
-<strong>You manage none of it.</strong></div></div>"""
+# ---------------------------------------------------------------- the crew's hats, for the README's table
+def hat_svg(role):
+    """A site hat as a sticker: a white rim round it, so its dark lines also show on a dark page."""
+    art = re.sub(r"^<svg[^>]*>|</svg>$", "", ROLE_ICONS[role])
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 3 52 50" width="104" height="100"><style>.r *{{fill:#fff!important;stroke:#fff!important;stroke-width:7px!important;'
+            f'stroke-linejoin:round!important;opacity:1!important}}</style><g class="r">{art}</g>{art}</svg>\n')
 
 
-# ---------------------------------------------------------------- 6 · heads, boards and topping out
-def bld(floors, flag, h=150, w=96):
-    """A small building: `floors` of 6 drawn, scaffolded above; a flag when topped out."""
-    p = [f'<svg width="{w + 20}" height="{h + 40}" viewBox="0 0 {w + 20} {h + 40}" aria-hidden="true">']
-    fh = h / 6
-    for k in range(6):
-        y = 30 + h - (k + 1) * fh
-        if k < floors:
-            p.append(f'<rect x="10" y="{y:.0f}" width="{w}" height="{fh - 3:.0f}" fill="{"#FBB401" if flag and k == 5 else "var(--panel)"}" stroke="var(--ink)" stroke-width="3"/>')
-        else:
-            p.append(f'<rect x="10" y="{y:.0f}" width="{w}" height="{fh - 3:.0f}" fill="none" stroke="var(--ink3)" stroke-width="2" stroke-dasharray="5 4"/>')
-    if flag:
-        p.append(f'<path d="M{w - 4} 30V4" stroke="var(--ink)" stroke-width="3"/><path d="M{w - 3} 5h22v14h-22Z" fill="#FBB401" stroke="#101316" stroke-width="2"/>')
-    p.append(f'<path d="M0 {h + 30}h{w + 20}" stroke="var(--ink)" stroke-width="4"/></svg>')
-    return "".join(p)
-
-
-def cycle_page():
-    plots = "".join(f'<div class="plot{" pick" if k == 1 else ""}"><span class="mono">{"Head 3 &#10003;" if k == 1 else f"Head {k + 2}?"}</span></div>' for k in range(4))
-    return f"""<style>
-.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 16px}}.top h1{{margin:0;font-size:44px;line-height:1}}
-.row{{display:grid;grid-template-columns:1fr 40px 1fr 40px 1.25fr 40px 1fr;align-items:stretch}}
-.st{{background:var(--panel);border:2px solid var(--ink);padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}}
-.st b{{font-size:28px;line-height:1}}.st span{{color:var(--ink2);font-size:15.5px}}
-.st .k{{font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}}
-.st.you{{background:#FBB401;color:#101316;border-color:#101316}}.st.you span,.st.you .k{{color:#101316}}
-.ar{{display:flex;align-items:center;justify-content:center;font:800 30px "Martian Mono",monospace;color:var(--ink3)}}
-.plots{{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}}
-.plot{{border:2px dashed var(--ink3);padding:10px 8px;text-align:center;font-size:13px;color:var(--ink2)}}
-.plot.pick{{border:3px solid #101316;background:#101316;font-weight:700}}
-.st.you .plot.pick span{{color:#FBB401;font-weight:700}}
-.loop{{margin-top:14px;border:2px dashed var(--ink3);border-top:0;height:26px;margin-left:12%;margin-right:12%;position:relative}}
-.loop span{{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--ground);padding:0 12px;font:700 13px "Martian Mono",monospace;color:var(--ink2)}}
-</style>
-<div class="top"><h1 class="disp">Heads, boards and topping out</h1><span class="lbl">How a product grows</span></div>
-<div class="row">
-<div class="st"><span class="k">1 &middot; The head</span><b class="disp">What it must do</b><span>One outcome you name: &ldquo;a customer can buy a book online.&rdquo;</span></div>
-<div class="ar">&rarr;</div>
-<div class="st"><span class="k">2 &middot; The board</span>{bld(4, False, 96, 80)}<span>Its jobs, built floor by floor, one PR each.</span></div>
-<div class="ar">&rarr;</div>
-<div class="st"><span class="k">3 &middot; Topped out</span>{bld(6, True, 96, 80)}<span>The board frozen as the record: what was built, what's carried over, three to five candidate next heads.</span></div>
-<div class="ar">&rarr;</div>
-<div class="st you"><span class="k">4 &middot; You pick</span><div class="plots">{plots}</div><span>Whenever you're ready. Never picked for you. A new board starts.</span></div>
-</div>
-<div class="loop"><span>the cycle starts again on a new board</span></div>"""
-
-
-# ---------------------------------------------------------------- 7 · Burst: one job timed, drawn to scale
-def burst_page():
-    """The README's Burst numbers, drawn to scale. Each figure must be in README "Fast tests: Burst" word for word."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    sec = text[text.index("## Fast tests: Burst"):]
-    sec = sec[:sec.index("\n## ")]
-    here, cloud, boxes, tests, cost = 9 * 60 + 23, 60 + 33, 25, "9,672", "$0.16"
-    for fact in ("9 min 23 s", "1 min 33 s", f"{boxes} machines", f"{tests} tests", f"about {cost}", "the same failing tests",
-                 f"about {round(here / cloud)} times faster"):
-        if fact not in sec:
-            raise SystemExit(f"readme_images: the Burst picture says {fact!r}, README \"Fast tests: Burst\" doesn't")
-    share, minute = 100 * cloud / here, 100 * 60 / here
-    ticks = "".join(f'<span style="left:{minute * k:.3f}%">{k}{" min" if k == 9 else ""}</span>' for k in range(0, 10, 3))
-    facts = [("Same failing tests", "both ways, or it stays off"), ("About " + cost, "of machine time for that run"),
-             ("Off until you say yes", "twice: to install it, then to the upload")]
-    f = "".join(f'<div class="f"><b>{a}</b><span>{b}</span></div>' for a, b in facts)
-    return f"""<style>
-.bx{{border:3px solid var(--ink);background:var(--panel);box-shadow:6px 6px 0 var(--ink)}}
-.bh{{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 28px 16px;background:#FBB401;color:#101316;border-bottom:3px solid #101316}}
-.bh h1{{margin:0;font-size:58px;line-height:.9}}.bh p{{margin:6px 0 0;font:600 15px/1.4 "Martian Mono",monospace}}
-.bh .x{{font:800 76px/.85 "Big Shoulders Display",sans-serif;white-space:nowrap}}.bh .x small{{display:block;font:700 13px/1.2 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:right}}
-.g{{display:grid;grid-template-columns:200px 1fr;gap:18px 22px;align-items:center;padding:26px 30px 8px}}
-.l b{{display:block;font:800 32px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}}.l span{{display:block;margin-top:5px;font:600 12px/1.3 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}}
-.t{{position:relative;display:flex;align-items:center;gap:14px;min-height:84px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/{minute:.3f}% 100% repeat-x}}
-.bar{{display:flex;align-items:center;justify-content:flex-end;width:100%;height:50px;background:var(--ink)}}
-.bar em,.t>em{{font:800 40px/1 "Big Shoulders Display",sans-serif;font-style:normal;white-space:nowrap;padding:0 14px}}.bar em{{color:var(--panel)}}.t>em{{padding:0}}
-.lanes{{flex:none;width:{share:.2f}%;height:76px;border:2px solid #101316;background:repeating-linear-gradient(to bottom,#FBB401 0 2px,#101316 2px 3px)}}
-.ax{{grid-column:2;position:relative;height:22px;border-top:2px solid var(--ink)}}.ax span{{position:absolute;top:5px;transform:translateX(-50%);font:600 12px/1 "Martian Mono",monospace;color:var(--ink3);white-space:nowrap}}.ax span:first-child{{transform:none}}
-.fs{{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);margin-top:14px}}
-.f{{padding:16px 22px 18px;border-right:1px solid var(--line)}}.f:last-child{{border-right:0}}.f b{{display:block;font-size:19px;line-height:1.2}}.f span{{color:var(--ink2);font-size:15px}}
-</style>
-<div class="bx"><div class="stripe"></div><div class="bh"><div><h1 class="disp">Fast tests: Burst</h1>
-<p>One job's {tests} tests, timed and drawn to scale. A line a minute.</p></div>
-<div class="x">{round(here / cloud)}x<small>faster, one job</small></div></div>
-<div class="g"><div class="l"><b>Here</b><span>One 4-core machine</span></div><div class="t"><span class="bar"><em>9 min 23 s</em></span></div>
-<div class="l"><b>Burst</b><span>{boxes} machines at once</span></div><div class="t"><span class="lanes"></span><em>1 min 33 s</em></div>
-<div class="ax">{ticks}</div></div><div class="fs">{f}</div></div>"""
-
-
-# ---------------------------------------------------------------- 8 · the Superintendent: you start it, it runs the board, you finish it
-def superintendent_page():
-    """A commission from the owner's side. Each phrase must be in README "The Superintendent" word for word."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    sec = text[text.index("## The Superintendent"):]
-    sec = sec[:sec.index("\n## ")]
-    sec = re.sub(r"<picture>.*?</picture>", "", sec, flags=re.S)   # the picture's own alt text proves nothing
-    for fact in ("/f-commission <the goal>", "at most four questions", "review the charter it drafts, then paste the one grant line it prints", "merges each job itself",
-                 "every job by the full method", "walk the whole goal on the real product", "answer each check-in",
-                 "keep your words and put the recovery back after each compaction",
-                 "site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself", "one card, with the evidence and a recommendation"):
-        if fact.lower() not in sec.lower():
-            raise SystemExit(f"readme_images: the Superintendent picture says {fact!r}, README \"The Superintendent\" doesn't")
-    jobs = [("01", "merged", "ok"), ("02", "merged", "ok"), ("03", "merged", "ok"), ("04", "building", "run"),
-            ("05", "waits for you", "you"), ("06", "next", "next")]
-    tiles = "".join(f'<div class="j {k}"><b class="disp">{n}</b><span>{"&#10003; " if k == "ok" else ""}{w}</span></div>' for n, w, k in jobs)
-    return f"""<style>
-.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 16px}}.top h1{{margin:0;font-size:44px;line-height:1}}
-.row{{display:grid;grid-template-columns:1fr 46px 1.55fr 46px 1fr;align-items:stretch}}
-.st{{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}}
-.st header{{padding:14px 18px 12px;border-bottom:2px solid var(--ink)}}
-.st.sup{{position:relative}}.st .badge{{position:absolute;right:-18px;top:-34px}}.st .badge svg{{width:76px;height:76px;display:block}}
-.st .k{{display:block;font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}}
-.st b.h{{display:block;font-size:34px;line-height:.95}}
-.st.you header{{background:#FBB401;color:#101316;border-bottom-color:#101316}}.st.you .k{{color:#30363B}}
-.st .bd{{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink2);font-size:16px;line-height:1.4}}
-.st code{{align-self:flex-start;font:700 14px/1.2 "Martian Mono",monospace;white-space:nowrap;background:#101316;color:#FBB401;padding:9px 11px}}
-.ar{{display:flex;align-items:center;justify-content:center}}
-.jobs{{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}}
-.j{{border:2px solid var(--ink);padding:7px 6px 8px;display:flex;flex-direction:column;gap:3px;min-height:74px}}
-.j b{{font-size:24px;line-height:1}}.j span{{font:600 11px/1.25 "Martian Mono",monospace;letter-spacing:.02em;color:var(--ink2)}}
-.j.ok{{border-color:var(--ok)}}.j.ok b,.j.ok span{{color:var(--ok)}}
-.j.run{{border-width:3px}}
-.j.you{{background:#FBB401;border-color:#101316}}.j.you b,.j.you span{{color:#101316}}
-.j.next{{border-style:dashed;border-color:var(--ink3)}}.j.next b,.j.next span{{color:var(--ink3)}}
-</style>
-<div class="top"><h1 class="disp">The Superintendent</h1><span class="lbl">One goal, a whole board</span></div>
-<div class="row">
-<div class="st you"><header><span class="k">1 &middot; You start it</span><b class="disp h">Name the goal</b></header>
-<div class="bd"><code>/f-commission &lt;the goal&gt;</code><span>At most four questions. You review the charter it drafts, then paste the one grant line it prints.</span></div></div>
-<div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" stroke="var(--ink)" stroke-width="6"/></svg></div>
-<div class="st sup"><span class="badge">{ROLE_ICONS["superintendent"]}</span><header><span class="k">2 &middot; It runs the board</span><b class="disp h">Every job, by the full method</b></header>
-<div class="bd"><div class="jobs">{tiles}</div><span>Site walk, plan, plan check, builder, both inspections, Greptile. It merges each job itself.</span></div></div>
-<div class="ar"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M2 22h28M18 8l16 14-16 14" fill="none" stroke="var(--ink)" stroke-width="6"/></svg></div>
-<div class="st you"><header><span class="k">3 &middot; You finish it</span><b class="disp h">Answer, then walk</b></header>
-<div class="bd"><span>Answer each check-in: one card, with the evidence and a recommendation.</span><span>Walk the whole goal on the real product.</span></div></div>
-</div>"""
-
-
-# ---------------------------------------------------------------- 9 · rehearsal: the deciding question, the four levels, the pilot
-def rehearsal_page():
-    """Proof that matches the risk. Every sentence the picture shows is in README "Rehearsal" word for word (its alt text aside),
-    so a claim can't be drawn that the prose doesn't make."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    sec = text[text.index("## Rehearsal: proof that matches the risk"):]
-    sec = re.sub(r"<picture>.*?</picture>", "", sec[:sec.index("\n## ")], flags=re.S)
-    levels = [("0", "Normal checks", "A deterministic check proves the whole requirement", "no"),
-              ("1", "Focused blind exam", "Plausible wording could hide a wrong reading, source or action", ""),
-              ("2", "Multi-turn rehearsal", "Approval, time, identity, interruption or other systems change what is allowed", ""),
-              ("3", "Design experiment", "The architecture is still being chosen", "")]
-    first = "passed the plan check, the lens inspectors, the cross-family review and Greptile"
-    for fact in ["if this went live and failed, would we only find out by using it?", first, "failed the owner's live walk",
-                 "passed two clean runs in a row on blind exams"] + [t for _n, t, _d, _k in levels] + [d for _n, _t, d, _k in levels]:
-        if fact.lower() not in sec.lower():
-            raise SystemExit(f"readme_images: the Rehearsal picture says {fact!r}, README \"Rehearsal\" doesn't")
-    tiles = "".join(f'<div class="lv{" zero" if k else ""}"><span class="n disp">{n}</span><b class="disp">{t}</b><span>{d}</span></div>' for n, t, d, k in levels)
-    return f"""<style>
-.top{{display:flex;align-items:baseline;gap:14px;margin:0 0 16px}}.top h1{{margin:0;font-size:44px;line-height:1}}
-.q{{background:#101316;color:#F4F4EF;border:2px solid var(--ink);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:20px 26px}}
-.q .lb{{display:block;font:700 12px/1 "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#FBB401;margin-bottom:10px}}
-.q b{{display:block;font-size:40px;line-height:1.02;text-wrap:balance}}
-.yn{{display:flex;flex-direction:column;gap:8px;font:700 14px/1 "Martian Mono",monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}}
-.yn span{{border:2px solid #F4F4EF;padding:9px 12px}}.yn span:last-child{{border-color:#FBB401;color:#FBB401}}
-.lvs{{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--ink);border-top:0;background:var(--panel)}}
-.lv{{padding:16px 18px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}}.lv:last-child{{border-right:0}}
-.lv .n{{font-size:46px;line-height:.9;color:#FBB401;-webkit-text-stroke:1.5px var(--ink)}}.lv.zero .n{{color:var(--panel)}}
-.lv b{{font-size:26px;line-height:1}}.lv span:last-child{{color:var(--ink2);font-size:15.5px}}
-.pilot{{display:grid;grid-template-columns:auto 1fr 1fr;margin-top:16px;border:2px solid var(--ink);background:var(--panel)}}
-.pilot>div{{padding:14px 18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px}}.pilot>div:first-child{{border-left:0;justify-content:center}}
-.pilot .k{{font:700 12px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}}
-.pilot b{{font-size:17px}}.pilot .bad{{color:var(--stamp)}}.pilot .good{{color:var(--ok)}}
-</style>
-<div class="top"><h1 class="disp">Rehearsal</h1><span class="lbl">Proof that matches the risk</span></div>
-<div class="stripe"></div>
-<div class="q"><div><span class="lb">The deciding question</span><b class="disp">If this went live and failed, would we only find out by using it?</b></div>
-<div class="yn"><span>No &rarr; level 0</span><span>Yes &rarr; 1 to 3</span></div></div>
-<div class="lvs">{tiles}</div>
-<div class="pilot"><div><span class="k">In the pilot</span></div>
-<div><span class="k">The first build</span><b>Passed the plan check, the lens inspectors, the cross-family review and Greptile, then <span class="bad">failed the owner&rsquo;s live walk</span></b></div>
-<div><span class="k">Built by rehearsal</span><b>The same feature passed <span class="good">two clean runs in a row on blind exams</span></b></div></div>"""
-
-
-PAGES = {"receipt": receipt_page, "crew": crew_page, "floors": floors_page, "update": update_page,
-         "memory": memory_page, "cycle": cycle_page, "burst": burst_page,
-         "superintendent": superintendent_page, "rehearsal": rehearsal_page}
+HATS = ("you", "superintendent", "master", "foreman", "builder", "inspectors")
+PAGES = {"superintendent": superintendent_page, "receipt": receipt_page, "floors": floors_page, "board": board_page}
+SHOTS = {"dark": ("dark", False), "light": ("light", False), "phone": ("dark", True)}   # the file's ending: (the look, for a phone)
 
 
 def chrome():
@@ -429,34 +271,47 @@ def chrome():
     raise SystemExit("readme_images: no Chrome or Edge found (set CHROME=<path>)")
 
 
-def trim(png, bg):
+def trim(png, pad, wide):
     im = Image.open(png).convert("RGB")
-    diff = ImageChops.difference(im, Image.new("RGB", im.size, bg))
-    box = diff.getbbox()
-    pad = 40
+    im = im.crop((0, 0, min(im.width, 2 * wide), im.height))
+    box = ImageChops.difference(im, Image.new("RGB", im.size, im.getpixel((0, 0)))).getbbox()
     return im.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(im.width, box[2] + pad), min(im.height, box[3] + pad)))
 
 
+def page_html(name, theme, phone, tmp):
+    """The page to take the picture of. The board stands in a frame as wide as the screen it is for, so that its own layout answers."""
+    if name == "board":
+        text, wide = board_page(theme, phone)
+        (tmp / f"board-{theme}-{wide}.html").write_text(text, encoding="utf-8")
+        return f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0}}iframe{{border:0;width:{wide}px;height:1400px;display:block}}</style><iframe src="board-{theme}-{wide}.html"></iframe>'
+    return (f'<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>{css_vars(theme)}{BASE_CSS}</style></head>'
+            f'<body class="{"phone" if phone else "wide"}">{PAGES[name]()}</body></html>')
+
+
+def shoot(exe, tmp, name, ending):
+    theme, phone = SHOTS[ending]
+    page, png, out = tmp / f"{name}-{ending}.html", tmp / f"{name}-{ending}.png", OUT / f"{name}-{ending}.webp"
+    page.write_text(page_html(name, theme, phone, tmp), encoding="utf-8")
+    subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--force-device-scale-factor=2", f"--user-data-dir={tmp / (name + ending)}",
+                    f"--window-size={'600,1400' if phone else '1316,1400'}", "--virtual-time-budget=6000", f"--screenshot={png}", page.as_uri()], check=True, capture_output=True)
+    trim(png, 28 if phone else 40, 420 if phone else 1316).save(out, "WEBP", quality=90, method=6)
+    return f"wrote {out.relative_to(ROOT).as_posix()}, {out.stat().st_size // 1024} KB"
+
+
 def main():
-    exe, tmp = chrome(), Path(tempfile.mkdtemp())
+    names = sys.argv[1:] or [*PAGES, "hats"]     # names to draw; none: every picture
+    if unknown := [n for n in names if n not in (*PAGES, "hats")]:
+        raise SystemExit(f"readme_images: no picture called {', '.join(unknown)}: {', '.join((*PAGES, 'hats'))}")
     OUT.mkdir(parents=True, exist_ok=True)
+    if "hats" in names:
+        for role in HATS:
+            (OUT / f"hat-{role}.svg").write_text(hat_svg(role), encoding="utf-8", newline="\n")
+        print("wrote", ", ".join(f"hat-{r}.svg" for r in HATS))
+    exe, tmp = chrome(), Path(tempfile.mkdtemp())
     try:
-        only = sys.argv[1:]                     # names to draw; none: every picture
-        for name, build in PAGES.items():
-            if only and name not in only:
-                continue
-            body = build()
-            for theme in THEMES:
-                page = tmp / f"{name}-{theme}.html"
-                page.write_text(f'<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>{css_vars(theme)}{BASE_CSS}</style></head>'
-                                f'<body>{body}</body></html>', encoding="utf-8")
-                png = tmp / f"{name}-{theme}.png"
-                subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
-                                "--window-size=1316,1400", "--virtual-time-budget=6000", f"--screenshot={png}", page.as_uri()],
-                               check=True, capture_output=True)
-                bg = tuple(int(THEMES[theme]["ground"][i:i + 2], 16) for i in (1, 3, 5))
-                trim(png, bg).save(OUT / f"{name}-{theme}.webp", "WEBP", quality=90, method=6)
-                print("wrote", (OUT / f"{name}-{theme}.webp").relative_to(ROOT))
+        with ThreadPoolExecutor(3) as pool:
+            for line in pool.map(lambda job: shoot(exe, tmp, *job), [(n, e) for n in names if n in PAGES for e in SHOTS]):
+                print(line)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return 0

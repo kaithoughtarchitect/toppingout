@@ -5,6 +5,7 @@
 //
 // Run, after `python scripts/build_docs.py --live`, from anywhere:
 //   node scripts/previews.mjs [name ...]      (no names: every card; names are the first column of SHOTS)
+//   node scripts/previews.mjs still           a picture of the film and of each window, for browsers that don't play them, to site/img
 // Needs Node 22+ (global fetch and WebSocket) and Google Chrome. Set CHROME_PATH to use another Chrome or Chromium.
 // Then run the build again: the warning should be gone.
 import { spawn } from "node:child_process";
@@ -27,7 +28,7 @@ const SHOTS = [
 ];
 const W = 560, H = 900, SCALE = 1.5;
 const only = process.argv.slice(2);
-for (const n of only) if (!SHOTS.some(([name]) => name === n)) throw new Error("previews: no card called " + n);
+for (const n of only) if (n !== "still" && !SHOTS.some(([name]) => name === n)) throw new Error("previews: no card called " + n);
 const port = 9600 + Math.floor(Math.random() * 90);
 const proc = spawn(chrome, ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars", `--remote-debugging-port=${port}`, "--user-data-dir=" + join(tmpdir(), "prev-" + port), "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -36,6 +37,20 @@ if (!target) { proc.kill(); throw new Error(`previews: Chrome did not start (${c
 const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener("open", r));
 let id = 0; const wait = {}; ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } });
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+if (only.includes("still")) {
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: pathToFileURL(D + "index.html").href }); await sleep(4000);
+  const { result: { result: { value: at } } } = await send("Runtime.evaluate", { returnByValue: true, expression: `(()=>{const b=document.getElementById("ln-box");b.scrollIntoView();document.head.appendChild(document.createElement("style")).textContent=".ln-l,.ln-cap{display:none!important}";b.lineAt(20.9);const r=b.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height}})()` });
+  await sleep(600);
+  const r = await send("Page.captureScreenshot", { format: "webp", quality: 74, captureBeyondViewport: true, clip: { ...at, scale: 1200 / at.width } });
+  writeFileSync(fileURLToPath(new URL("../site/img/run-still.webp", import.meta.url)), Buffer.from(r.result.data, "base64")); console.log("still of the film");
+  for (const [k, color] of ["night", "yellow", "blue", "green"].entries()) {
+    const { result: { result: { value: at } } } = await send("Runtime.evaluate", { returnByValue: true, expression: `(()=>{document.head.appendChild(document.createElement("style")).textContent=".wn{transform:none!important}.wn-say,.wn-glass::after{display:none!important}";document.getElementById("hoard").show(${k});const b=document.querySelectorAll(".wn-glass")[${k}],r=b.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:b.clientWidth,height:b.clientHeight}})()` });
+    await sleep(500);
+    const r = await send("Page.captureScreenshot", { format: "webp", quality: 72, captureBeyondViewport: true, clip: { ...at, scale: 920 / at.width } });
+    writeFileSync(fileURLToPath(new URL(`../site/img/window-${color}.webp`, import.meta.url)), Buffer.from(r.result.data, "base64")); console.log("still of the window", color);
+  }
+}
 for (const theme of ["light", "dark"]) for (const [name, page, from, h] of SHOTS) {
   if (only.length && !only.includes(name)) continue;
   await send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 1100, deviceScaleFactor: 1, mobile: false });

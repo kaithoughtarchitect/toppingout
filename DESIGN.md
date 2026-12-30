@@ -49,7 +49,7 @@ Every element borrows something real from a building site and still does a job o
 - **The stamp:** a job's status on its docket is a double-ruled rubber stamp, tilted 4°. Only there; lists stay straight.
 - **The work docket:** the board's job ticket has a punched top edge and a dashed tear line to its notes stub.
 - **The dimension line:** a surveyor's measure over the built part of the board's job tape.
-- No cartoon cones, cranes or joke signs.
+- No cartoon cones, cranes or joke signs. The website is the exception, at the owner's wish: its cranes, the film of a board being run and the four windows in the fence are a building site in 3D. A new scene there is made of the parts in `scripts/scenes/kit.js`, shows one thing the method really does, stands still for a reader who asked for less motion, and has a Pause button.
 
 ## Shape
 
@@ -89,8 +89,9 @@ Edit the source, never the page it writes.
 
 | Page | Source | Rebuild |
 |---|---|---|
-| The website (toppingout.dev, `docs/`) | the texts: `site/`, and `docs/content/` for each skill's and agent's page. The menu and what a page may hold: `scripts/build_docs.py`. The look: `scripts/docs_look.py`. The drawings: `scripts/docs_parts.py`, cut out of what `scripts/build_site.py` draws | a preview: `python scripts/build_docs.py --out <new folder>`; the site: `python scripts/build_docs.py --live` |
+| The website (toppingout.dev, `docs/`) | the texts: `site/`, and `docs/content/` for each skill's and agent's page. The menu and what a page may hold: `scripts/build_docs.py`. The look: `scripts/docs_look.py`. The drawings: `scripts/docs_parts.py`, cut out of what `scripts/build_site.py` draws. The 3D scenes on the front page: `scripts/docs_scenes.py` (words, times, styles) and `scripts/scenes/` | a preview: `python scripts/build_docs.py --out <new folder>`; the site: `python scripts/build_docs.py --live` |
 | The "Look around" pictures on the website's front page | `scripts/previews.mjs` (Node 22+, Chrome; `CHROME_PATH` for another) | after the build: `node scripts/previews.mjs [card ...]`, then build again until it prints no warning about them |
+| The still pictures of the front page's 3D scenes (`site/img/run-still.webp`, `site/img/window-*.webp`) | the scenes themselves | after the build: `node scripts/previews.mjs still`, then build again |
 | The link preview (`docs/assets/brand/og-card.png`) | `scripts/og-card.mjs`, from the built front page's headline | after the build: `node scripts/og-card.mjs` |
 | Project board | `skills/f-board/render_board.py` | `python skills/f-board/render_board.py <project>/BOARD.json render` |
 | Flow page | `scripts/build_flow.py` | `python scripts/build_flow.py` |

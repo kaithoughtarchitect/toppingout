@@ -3295,7 +3295,7 @@ FRONT = {
         ("Why not one agent for everything?",
          "The agent that made a mistake would be the one judging it.",
          "Even when a master builder plans and builds in one session, every review is someone else's: fresh reviewers, and a model from another company reading the work cold. One such review found a race condition the foreman's own reviews had passed.",
-         "`README.md`, \"Site rules\" 2 and 7; Foreman Playbook, \"The one idea\"",
+         "`site/reference/rules.md`, 2 and 7; Foreman Playbook, \"The one idea\"",
          ("The playbooks", "playbooks.html")),
         ("Why not just write better prompts?",
          "A prompt asks. A check proves.",
@@ -3315,12 +3315,12 @@ FRONT = {
         ("Am I locked in?",
          "No. It is plain files in your own repo, under the MIT licence.",
          "Any agent that can read a file, run a shell and write a report can build. Every file the install added is listed in one receipt, so removing it is deleting those. Your job records, Logbook cards and board stay.",
-         "`SETUP.md` section 9, \"Removing it\"; `README.md`, \"What it is not\"",
+         "`SETUP.md` section 9, \"Removing it\"",
          ("Your repo", "repo.html")),
         ("What if the builder cuts corners?",
          "Its report is never taken on its word.",
          "The foreman checks the commits before it reads the report. Every requirement needs a PASS with evidence in the acceptance ledger, or the job does not close.",
-         "`README.md`, \"Site rules\" 4 and 5; `METHOD.md` section 10",
+         "`site/reference/rules.md`, 4 and 5; `METHOD.md` section 10",
          ("Order of works, in full", "route.html")),
         ("Will it fit my project?",
          "It reads your repo first, adds files, and overwrites nothing.",
@@ -3411,24 +3411,14 @@ ADDON_ICONS = {
 
 
 def check_job_sources() -> None:
-    """Keep the front page's checks on a single job and on topping out."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    sec = re.search(r"^##+ One job, from your side\s*\n(.*?)(?=^---|^## )", text, re.S | re.M)
-    if not sec:
-        raise SystemExit("build_site: README.md needs '## One job, from your side'")
+    """Keep the front page's checks on a single job and on topping out: each phrase still stands in METHOD.md."""
     method = (ROOT / "METHOD.md").read_text(encoding="utf-8")
-    for must in ("**Two inspections after gate 2**", "in a fresh session of a different model family"):
-        if must not in method:
-            raise SystemExit(f"build_site: METHOD.md no longer says {must!r}: re-check the inspections")
-    for must in ("freezes it as the project's record", "writes what was built and what's carried over",
-                 "offers three to five candidate next heads", "You pick one, whenever you're ready, and the cycle starts again on a new board"):
-        if must not in text:
-            raise SystemExit(f"build_site: README's topping out paragraph no longer says {must!r}: re-check the strip's last band")
-    if "choosing the next head is always the owner's" not in method:
-        raise SystemExit("build_site: METHOD.md section 11b no longer says choosing the next head is always the owner's")
-    for must in ("Autonomy comes only from an explicit grant", "**How to start:**"):
-        if must not in text:
-            raise SystemExit(f"build_site: README no longer says {must!r}: re-check the front page grants")
+    for what, phrases in (("the inspections", ("**Two inspections after gate 2**", "in a fresh session of a different model family")),
+                          ("the strip's last band", ("The board is frozen as the project's record", "**everything carried over**", "three to five next projects",
+                                                     "**Then the cycle starts again, one level up.** The owner picks a head", "choosing the next head is always the owner's"))):
+        for must in phrases:
+            if must not in method:
+                raise SystemExit(f"build_site: METHOD.md no longer says {must!r}: re-check {what}")
 
 
 # The receipt's headline figures, each read from its README row: (row, pattern, figure, caption). The build stops if a row
@@ -3968,7 +3958,7 @@ svg.hh{width:21px;height:14.5px;flex:none}svg.hh+svg.hh{margin-left:-11px}
 .pby .ry,.crt .ry{flex-wrap:nowrap;align-items:flex-start}.pby .ry>span,.crt .ry>span{min-width:0}.pby .ry>i,.crt .ry>i{margin-top:1px}
 .pbcs.c-mb .pbd ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 22px}
 .pbc>.rvmore{display:block;padding:9px 12px 10px;border-top:2px solid var(--ink);background:var(--panel)}
-/* pick who builds: the README's table as two tickets; the button on each is the crew switch again */
+/* pick who builds: the two crews as two tickets; the button on each is the crew switch again */
 .pbpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .pbp{display:flex;flex-direction:column;min-width:0;border:2px solid var(--ink);background:var(--ground)}
 #roles:not([data-crew="mb"]) .pbp-fb,#roles[data-crew="mb"] .pbp-mb{box-shadow:5px 5px 0 var(--ink)}
@@ -3986,7 +3976,7 @@ svg.hh{width:21px;height:14.5px;flex:none}svg.hh+svg.hh{margin-left:-11px}
 .pbshow[aria-pressed="true"]{background:#FBB401;color:#101316;border-color:#101316;cursor:default}
 .pbshow:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .pbshow[aria-pressed="true"] .s0,.pbshow[aria-pressed="false"] .s1{display:none}
-/* one job, seat by seat: the README's charts as a track of tiles, each under the hat of who sits there */
+/* one job, seat by seat: each lane as a track of tiles, each under the hat of who sits there */
 .crlh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 16px}
 .crlh .rsw button{display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 6px}
 .crlh>p{flex:1 1 30ch;margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
@@ -4084,24 +4074,34 @@ svg.hh{width:21px;height:14.5px;flex:none}svg.hh+svg.hh{margin-left:-11px}
 """
 
 
-def crews() -> tuple:
-    """README "Two ways to staff a job: foreman and builder, or a master builder": the comparison table and the three who-reads-what flowcharts."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    sec = re.search(r"^## Two ways to staff a job: foreman and builder, or a master builder\s*\n(.*?)(?=^## )", text, re.S | re.M)
-    if not sec:
-        raise SystemExit("build_site: README.md needs '## Two ways to staff a job: foreman and builder, or a master builder'")
-    body = sec.group(1)
-    rows = []
-    for ln in body.splitlines():
-        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-        if len(cells) == 3 and cells[0].startswith("**"):
-            rows.append((cells[0].strip("*"), cells[1], cells[2]))
-    charts = []
-    for title, chart in re.findall(r"^\*\*(In [^*]+)\*\*[^\n]*\n\n```mermaid\n(.*?)```", body, re.S | re.M):
-        charts.append((title.rstrip(":"), [lab.split("<br/>") for lab in re.findall(r'\w\["([^"]+)"\]', chart)]))
-    if len(rows) != 3 or len(charts) != 3:
-        raise SystemExit(f"build_site: README 'Two ways to staff a job' needs 3 table rows and 3 flowcharts (found {len(rows)}, {len(charts)})")
-    return rows, charts
+# who builds, row by row: (the row, a master builder, a foreman and builder). METHOD.md section 4, "The crew carries over"
+CREW_PICK = [
+    ("Use it when", "you want your strong model to build too: a frontier model can plan and build a job of any difficulty itself",
+     "you want a very fast model, or a cheaper and less capable one, doing the coding"),
+    ("Why", "no handoffs and no work orders; every check stays the same",
+     "a strong foreman plans, writes exact work orders and reviews every step, so the builder can't drift or make design calls"),
+    ("The model", "one strong model doing both, in Claude Code, codex or agy", "a strong foreman; the builder on anything"),
+]
+# a master builder job seat by seat, in each program it can run in: plan, plan check, build, lens, independent, Greptile, merge.
+# No reader is ever its own model family: METHOD.md section 4, "MASTER BUILDER"
+CREW_MB_LANES = [
+    ("In Claude Code", [["Plan", "Claude"], ["Plan check", "codex · Gemini"], ["Build", "Claude"], ["Lens inspection", "9 inspectors"],
+                        ["Independent inspection", "codex"], ["Greptile, CI"], ["You merge", "(or your goal, unattended)"]]),
+    ("In codex", [["Plan", "codex"], ["Plan check", "Claude · Gemini", "(no codex seat)"], ["Build", "codex"], ["Lens inspection", "9 inspectors", "on its own model"],
+                  ["Independent inspection", "Claude Code"], ["Greptile, CI"], ["You merge", "(or your goal, unattended)"]]),
+    ("In agy, on a Gemini model", [["Plan", "Gemini"], ["Plan check", "codex · Claude", "(no Gemini seat)"], ["Build", "Gemini"], ["Lens inspection", "9 inspectors", "on its own model"],
+                                   ["Independent inspection", "Claude Code", "(codex if Claude is unavailable)"], ["Greptile, CI"], ["You merge", "(or your goal, unattended)"]]),
+]
+
+
+def check_crew_sources() -> None:
+    """The two crews say what METHOD.md section 4 says."""
+    method = (ROOT / "METHOD.md").read_text(encoding="utf-8")
+    for must in ("**No reader is ever its own model family.**", "(claude → codex; codex → claude; gemini → claude, or codex when claude is unavailable)",
+                 "a frontier model can plan and build a job of any difficulty itself", "a fast model, or a cheaper and less capable one, doing the coding",
+                 "The lens agents run on the master builder's own model"):
+        if must not in method:
+            raise SystemExit(f"build_site: METHOD.md no longer says {must!r}: re-check CREW_PICK and CREW_MB_LANES")
 
 
 # Who does what speaks the Order of works' language: the same hard hats (one colour a role) and the same three yes marks
@@ -4173,7 +4173,7 @@ CREW_CARDS = {
            "Read the morning report, or watch the PR live"],
           "Never have to", ["Choose between technical options"], None, "Your part, and what a /goal covers"),
 }
-# a foreman and builder job, seat by seat, to set beside the README's master builder charts: METHOD.md sections 4 to 10
+# a foreman and builder job, seat by seat, to set beside the master builder's lanes: METHOD.md sections 4 to 10
 CREW_FB_LANE = [("foreman", "Plan", "Foreman", "every decision, before any code"),
                 ("others", "Plan check", "Other model families", "never the foreman&rsquo;s own"),
                 ("builder", "Build", "Builder", "work order by work order, test-first"),
@@ -4184,15 +4184,13 @@ CREW_FB_LANE = [("foreman", "Plan", "Foreman", "every decision, before any code"
 
 def crews_pane() -> str:
     """Who does what's first tab, "Two crews": the Order of works' two switches and key; the seats on a job as one card a role
-    (who builds, by the crew switch; who checks; who gives the word); README "Two ways to staff a job" as two tickets (its
-    table, row by row); then one job seat by seat: the README's three master builder charts, one shown at a time, beside the
-    same track for a foreman and builder."""
-    rows, charts = crews()
+    (who builds, by the crew switch; who checks; who gives the word); the two crews as two tickets (CREW_PICK, row by row);
+    then one job seat by seat: a master builder in each of its three programs, one shown at a time, beside the same track
+    for a foreman and builder."""
+    check_crew_sources()
+    rows, charts = CREW_PICK, CREW_MB_LANES
     kind = ["master", "others", "master", "lens", "others", "bot", "you"]
     hatc = {"master": "#F07D1A", "foreman": "#F4F4EF", "builder": "#FBB401", "others": "#B98AE0", "lens": "#3FAE6A", "bot": "var(--panel-2)", "you": "#E0442F"}
-    for t, steps in charts:
-        if len(steps) != len(kind):
-            raise SystemExit(f"build_site: README chart '{t}' needs {len(kind)} steps: plan, plan check, build, lens, independent, Greptile, merge")
 
     def card(key):
         ic, colour, name, line, does, never_h, never, out, more = CREW_CARDS[key]
@@ -4211,7 +4209,7 @@ def crews_pane() -> str:
                 f'<button type="button" class="pbshow" data-set="crew" data-v="{v}" aria-pressed="{"true" if v == "fb" else "false"}">'
                 f'<span class="s1">Showing</span><span class="s0">Show this crew</span></button></div></article>')
 
-    # each tile's logos: who sits in that seat, read from the README chart's own words
+    # each tile's logos: who sits in that seat, read from the lane's own words
     marks = [("Claude Code", "claude", "#D97757"), ("Claude", "claude", "#D97757"), ("codex", "openai", ""), ("Gemini", "gemini", "#4285F4")]
 
     def seat_logos(i, st):
@@ -4942,7 +4940,7 @@ footer.site-foot{border-top:1px solid var(--line);margin-top:64px;padding:18px 3
 """
 
 
-FRONT_CSS = r"""
+OFFICE_CSS = r"""
 /* The Superintendent's site office, as one sign: the pictogram panel, then the docket and the goals bolted to the
    same drawing board. The outer sheet and the goals follow the reader's theme; the sign and the tickets keep theirs. */
 .sw{padding:24px 28px 20px;border-bottom:3px solid var(--ink);container-type:inline-size;
@@ -5148,7 +5146,65 @@ FRONT_CSS = r"""
  .sw-cap{min-height:182px}.sw-cap strong{font-size:6.25cqw}
  .sw-foot{font-size:12px}
 }
+"""
 
+
+# the four flat posters: toppingout.dev shows windows with 3D scenes there now (scripts/docs_scenes.py)
+POSTER_CSS = r"""/* why Topping Out: four pillars */
+/* the hoarding: plywood boards behind hazard tape; the signs are bolted on, each a little off true. Each is a
+   landscape safety sign: a black band with its wording, a colour panel with the pictogram, the claim beside it */
+.hoard{overflow:hidden;border:3px solid var(--ink);background:var(--panel-2) repeating-linear-gradient(90deg,transparent 0 118px,var(--line) 118px 120px)}
+.hoard>.haz{height:12px}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px 26px;padding:30px 26px 34px}
+.pil{position:relative;display:grid;grid-template-columns:clamp(112px,35%,166px) minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--panel);border:3px solid var(--ink);box-shadow:6px 7px 0 rgba(0,0,0,.22)}
+.pil:nth-child(1){transform:rotate(-.7deg)}.pil:nth-child(2){transform:rotate(.5deg) translateY(5px)}
+.pil:nth-child(3){transform:rotate(.45deg)}.pil:nth-child(4){transform:rotate(-.6deg) translateY(3px)}
+.pil .pb{position:relative;grid-column:1/-1;margin:0;padding:9px 30px 8px;background:#101316;color:#FBB401;font:700 10.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pil .pb::before,.pil .pb::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-6px;border-radius:50%;background:#8C949A;border:2px solid #101316;box-shadow:0 0 0 1px #4A5258}
+.pil .pb::before{left:9px}.pil .pb::after{right:9px}
+.pil .sgn{display:flex;align-items:center;padding:4px;border-right:3px solid var(--ink)}
+.s-night .sgn{background:#14233B}.s-yellow .sgn{background:#FBB401}.s-blue .sgn{background:#1F5FA8}.s-green .sgn{background:#1E7B4A}
+.pic{display:block;flex:1 1 0;min-width:0;width:100%;height:auto;aspect-ratio:1}
+.pil .pt{display:flex;flex-direction:column;min-width:0;padding:16px 18px 16px}
+.pic .tag{font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em}
+.pic *{transform-box:fill-box;transform-origin:center;animation-play-state:paused}
+.hoard.live .pic *{animation-play-state:running}
+.pic .brk{animation:brk 6s infinite both}
+@keyframes brk{0%{opacity:0;transform:translateY(-18px)}9%{opacity:1;transform:none}80%{opacity:1;transform:none}90%,100%{opacity:0;transform:none}}
+.pic .tk{animation:tk 6s infinite both}
+@keyframes tk{0%,10%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.3)}20%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+.pic .stamp{transform:rotate(-13deg);animation:stamp 6s infinite both}
+@keyframes stamp{0%,50%{opacity:0;transform:rotate(-13deg) scale(1.7)}55%{opacity:1;transform:rotate(-13deg) scale(1)}86%{opacity:1;transform:rotate(-13deg) scale(1)}94%,100%{opacity:0;transform:rotate(-13deg) scale(1)}}
+.pic .sky{animation:sky 8s infinite ease-in-out;transform-box:view-box;transform-origin:80px 190px}
+@keyframes sky{0%{transform:rotate(-52deg)}100%{transform:rotate(8deg)}}
+.pic .star{animation:tw 2.6s infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.2}}
+.pic .w1{animation:win1 8s infinite}.pic .w2{animation:win2 8s infinite}.pic .w3{animation:win3 8s infinite}
+@keyframes win1{0%,14%{opacity:.12}18%,92%{opacity:1}100%{opacity:.12}}
+@keyframes win2{0%,38%{opacity:.12}42%,92%{opacity:1}100%{opacity:.12}}
+@keyframes win3{0%,62%{opacity:.12}66%,92%{opacity:1}100%{opacity:.12}}
+.pic .j1{animation:jl1 8s infinite}.pic .j2{animation:jl2 8s infinite}.pic .j3{animation:jl3 8s infinite}
+@keyframes jl1{0%,14%{fill:#4E627E}18%,92%{fill:#FBB401}100%{fill:#4E627E}}
+@keyframes jl2{0%,38%{fill:#4E627E}42%,92%{fill:#FBB401}100%{fill:#4E627E}}
+@keyframes jl3{0%,62%{fill:#4E627E}66%,92%{fill:#FBB401}100%{fill:#4E627E}}
+.pic .flag{animation:flag 8s infinite;transform-origin:bottom center}
+@keyframes flag{0%,72%{transform:scaleY(0);opacity:0}78%,92%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.pic .mg{animation:mg 8s infinite}
+@keyframes mg{0%,74%{opacity:.15}80%,92%{opacity:1}100%{opacity:.15}}
+.pic .pg{animation:page 4.5s infinite ease-in-out;transform-box:view-box;transform-origin:80px 72px}
+@keyframes page{0%,30%{transform:scaleX(1)}55%,100%{transform:scaleX(-1)}}
+.pic .cd{animation:card 4.5s infinite}
+@keyframes card{0%,50%{transform:translate(60px,-46px);opacity:0}60%{transform:translate(60px,-46px);opacity:1}78%,92%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pic *{animation:none!important}}
+.pil h3{margin:0 0 9px;font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.pil .pw{margin:0 0 16px;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.pil .pf{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pil .pf{align-items:center}.pil .pf li{padding:5px 7px 4px;border:1.5px solid var(--line);background:var(--panel-2);font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.pil .pf li.cmd{border-color:#101316;background:#FBB401;color:#101316;text-transform:none;letter-spacing:0;font-size:10.5px;box-shadow:2px 2px 0 var(--ink)}.pil .pf li.lab{padding-left:0;padding-right:2px;border-color:transparent;background:none;color:var(--ink-3)}
+@media (max-width:560px){.pillars{padding:22px 14px 26px;gap:24px}.pil{grid-template-columns:108px minmax(0,1fr)}.pil .sgn{padding:2px}.pic .tag:not(.big){display:none}.pil .pt{padding:13px 13px 14px}.pil h3{font-size:26px}.pil .pw{font-size:15px}.pil .pb{letter-spacing:.1em}}
+"""
+
+FRONT_CSS = OFFICE_CSS + r"""
 .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
 /* the site board: the sign at a building site's gate, saying who runs the site */
 .board{margin-top:32px;border:3px solid var(--ink);background:var(--panel)}
@@ -5232,59 +5288,7 @@ FRONT_CSS = r"""
 .sec-h h2{margin:0;font:800 clamp(30px,4.4vw,44px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .sec .lede{max-width:70ch;color:var(--ink-2);margin:0 0 22px}
 .more-row{margin-top:20px}
-/* why Topping Out: four pillars */
-/* the hoarding: plywood boards behind hazard tape; the signs are bolted on, each a little off true. Each is a
-   landscape safety sign: a black band with its wording, a colour panel with the pictogram, the claim beside it */
-.hoard{overflow:hidden;border:3px solid var(--ink);background:var(--panel-2) repeating-linear-gradient(90deg,transparent 0 118px,var(--line) 118px 120px)}
-.hoard>.haz{height:12px}
-.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px 26px;padding:30px 26px 34px}
-.pil{position:relative;display:grid;grid-template-columns:clamp(112px,35%,166px) minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--panel);border:3px solid var(--ink);box-shadow:6px 7px 0 rgba(0,0,0,.22)}
-.pil:nth-child(1){transform:rotate(-.7deg)}.pil:nth-child(2){transform:rotate(.5deg) translateY(5px)}
-.pil:nth-child(3){transform:rotate(.45deg)}.pil:nth-child(4){transform:rotate(-.6deg) translateY(3px)}
-.pil .pb{position:relative;grid-column:1/-1;margin:0;padding:9px 30px 8px;background:#101316;color:#FBB401;font:700 10.5px/1.25 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
-.pil .pb::before,.pil .pb::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-6px;border-radius:50%;background:#8C949A;border:2px solid #101316;box-shadow:0 0 0 1px #4A5258}
-.pil .pb::before{left:9px}.pil .pb::after{right:9px}
-.pil .sgn{display:flex;align-items:center;padding:4px;border-right:3px solid var(--ink)}
-.s-night .sgn{background:#14233B}.s-yellow .sgn{background:#FBB401}.s-blue .sgn{background:#1F5FA8}.s-green .sgn{background:#1E7B4A}
-.pic{display:block;flex:1 1 0;min-width:0;width:100%;height:auto;aspect-ratio:1}
-.pil .pt{display:flex;flex-direction:column;min-width:0;padding:16px 18px 16px}
-.pic .tag{font:700 9px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em}
-.pic *{transform-box:fill-box;transform-origin:center;animation-play-state:paused}
-.hoard.live .pic *{animation-play-state:running}
-.pic .brk{animation:brk 6s infinite both}
-@keyframes brk{0%{opacity:0;transform:translateY(-18px)}9%{opacity:1;transform:none}80%{opacity:1;transform:none}90%,100%{opacity:0;transform:none}}
-.pic .tk{animation:tk 6s infinite both}
-@keyframes tk{0%,10%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.3)}20%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
-.pic .stamp{transform:rotate(-13deg);animation:stamp 6s infinite both}
-@keyframes stamp{0%,50%{opacity:0;transform:rotate(-13deg) scale(1.7)}55%{opacity:1;transform:rotate(-13deg) scale(1)}86%{opacity:1;transform:rotate(-13deg) scale(1)}94%,100%{opacity:0;transform:rotate(-13deg) scale(1)}}
-.pic .sky{animation:sky 8s infinite ease-in-out;transform-box:view-box;transform-origin:80px 190px}
-@keyframes sky{0%{transform:rotate(-52deg)}100%{transform:rotate(8deg)}}
-.pic .star{animation:tw 2.6s infinite}
-@keyframes tw{0%,100%{opacity:1}50%{opacity:.2}}
-.pic .w1{animation:win1 8s infinite}.pic .w2{animation:win2 8s infinite}.pic .w3{animation:win3 8s infinite}
-@keyframes win1{0%,14%{opacity:.12}18%,92%{opacity:1}100%{opacity:.12}}
-@keyframes win2{0%,38%{opacity:.12}42%,92%{opacity:1}100%{opacity:.12}}
-@keyframes win3{0%,62%{opacity:.12}66%,92%{opacity:1}100%{opacity:.12}}
-.pic .j1{animation:jl1 8s infinite}.pic .j2{animation:jl2 8s infinite}.pic .j3{animation:jl3 8s infinite}
-@keyframes jl1{0%,14%{fill:#4E627E}18%,92%{fill:#FBB401}100%{fill:#4E627E}}
-@keyframes jl2{0%,38%{fill:#4E627E}42%,92%{fill:#FBB401}100%{fill:#4E627E}}
-@keyframes jl3{0%,62%{fill:#4E627E}66%,92%{fill:#FBB401}100%{fill:#4E627E}}
-.pic .flag{animation:flag 8s infinite;transform-origin:bottom center}
-@keyframes flag{0%,72%{transform:scaleY(0);opacity:0}78%,92%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.pic .mg{animation:mg 8s infinite}
-@keyframes mg{0%,74%{opacity:.15}80%,92%{opacity:1}100%{opacity:.15}}
-.pic .pg{animation:page 4.5s infinite ease-in-out;transform-box:view-box;transform-origin:80px 72px}
-@keyframes page{0%,30%{transform:scaleX(1)}55%,100%{transform:scaleX(-1)}}
-.pic .cd{animation:card 4.5s infinite}
-@keyframes card{0%,50%{transform:translate(60px,-46px);opacity:0}60%{transform:translate(60px,-46px);opacity:1}78%,92%{transform:none;opacity:1}100%{transform:none;opacity:0}}
-@media (prefers-reduced-motion:reduce){.pic *{animation:none!important}}
-.pil h3{margin:0 0 9px;font:800 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
-.pil .pw{margin:0 0 16px;font-size:15.5px;line-height:1.5;color:var(--ink)}
-.pil .pf{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.pil .pf{align-items:center}.pil .pf li{padding:5px 7px 4px;border:1.5px solid var(--line);background:var(--panel-2);font:600 9.5px/1.3 "Martian Mono",ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
-.pil .pf li.cmd{border-color:#101316;background:#FBB401;color:#101316;text-transform:none;letter-spacing:0;font-size:10.5px;box-shadow:2px 2px 0 var(--ink)}.pil .pf li.lab{padding-left:0;padding-right:2px;border-color:transparent;background:none;color:var(--ink-3)}
-@media (max-width:560px){.pillars{padding:22px 14px 26px;gap:24px}.pil{grid-template-columns:108px minmax(0,1fr)}.pil .sgn{padding:2px}.pic .tag:not(.big){display:none}.pil .pt{padding:13px 13px 14px}.pil h3{font-size:26px}.pil .pw{font-size:15px}.pil .pb{letter-spacing:.1em}}
-/* the night shift: a clock from day to morning */
+""" + POSTER_CSS + r"""/* the night shift: a clock from day to morning */
 .clock{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid var(--ink)}
 .ck{position:relative;padding:18px 12px 14px 0;display:flex;flex-direction:column;gap:6px}
 .ck::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;background:var(--hivis);border:2px solid #101316}

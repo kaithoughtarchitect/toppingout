@@ -60,14 +60,20 @@ Do it between two jobs. While one is open, the update refuses. A finished board 
 
 1. Type `/f-setup` in your coding agent, in your project. It fetches the new version of Topping Out, tells you what's new and updates your project's files on your yes.
 2. Commit and push what it lists.
-3. Run the install line again. The bot keeps its chat and its work.
+3. Fetch the newest bot and run the install line again, even when `/f-setup` says you're up to date: it doesn't look at the bot. The bot keeps its chat and its work.
+
+```sh
+git -C scratch/topping-out-package pull --ff-only
+node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records . --apply
+```
 
 If an update changes a hook, it says that GPT needs your approval once more.
 
-Does the bot have [a working copy of its own](#when-others-work-in-the-same-folder)? Then do steps 1 and 2 in your project's main folder. If the setup asks about that copy, it isn't a job. Bring the update over while the bot rests. Step 3 is the install line you used for that copy:
+Does the bot have [a working copy of its own](#when-others-work-in-the-same-folder)? Then do steps 1 and 2 in your project's main folder. If the setup asks about that copy, it isn't a job. Bring the update over while the bot rests. Step 3 uses the install line you used for that copy:
 
 ```sh
 git -C ../bookshop-bot pull --ff-only origin main
+git -C scratch/topping-out-package pull --ff-only
 node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records ../bookshop-bot --project bookshop --apply
 ```
 

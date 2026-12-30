@@ -11,7 +11,7 @@ sign: green | Site office | Door's open. Bring the awkward one.
 
 The agent that made a mistake would be the one judging it. Here whoever builds never inspects, and one inspector runs on another company's model. In one of our jobs that inspector found a race condition the reviews of the agent in charge had let through.
 
-`README.md`, "Site rules" 2 and 7; `Foreman-Playbook.md`, "The one idea"
+[The seven site rules](../reference/rules.md#the-seven-site-rules), 2 and 7; `Foreman-Playbook.md`, "The one idea"
 
 ### Why not just better prompts? | Why not just write better prompts?
 
@@ -41,7 +41,7 @@ No. It's plain files in your own repository, under the MIT licence. A receipt li
 
 Its report is never taken on its word. The commits and the saved test runs are read first, then the report. And guards in the code are broken on purpose, to see whether a test notices.
 
-`METHOD.md`, section 7; `README.md`, "Site rules" 4 and 5
+`METHOD.md`, section 7; [the seven site rules](../reference/rules.md#the-seven-site-rules), 4 and 5
 
 ### Will it fit my project? | Will it fit my project?
 
