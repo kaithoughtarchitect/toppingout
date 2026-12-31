@@ -162,7 +162,7 @@ export function botWaits(bot) {
 function botSteps(pkg, repo, bots, log) {
   if (!bots.length || !existsSync(join(pkg, BOT, "setup", "setup.mjs"))) return;
   const cmd = `node "${join(pkg, BOT, "setup", "setup.mjs").split(sep).join("/")}" update --repo "${repo.split(sep).join("/")}"`;
-  log(`== then this project's Orca bot: ${bots.map((b) => b.name + (b.own ? ` (in a working copy of its own, which isn't a job's: ${b.records.split(sep).join("/")})` : "")).join(", ")}`);
+  log(`== then this project's Orca bot: ${bots.map((b) => b.name + (b.own ? ` (in a working copy of its own, which isn't a job's: ${(trueName(b.records) ?? b.records).split(sep).join("/")})` : "")).join(", ")}`);
   log("   once the project's files are committed and on main, this says what changes in it, and does it with --apply on the owner's yes:");
   log(`   ${cmd}`);
 }
