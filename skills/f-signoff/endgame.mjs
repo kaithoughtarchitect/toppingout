@@ -37,7 +37,8 @@
  * ground investigation, a topped-out BOARD.json, and NEXT-HEADS.md in place of the handover (no opener). NEXT-HEADS.md
  * must carry a filled "Audit:" line, pasted from skills/f-audit/audit-due.mjs: "due (<n> jobs since <date>)",
  * "not due (<n>/<threshold>)" or "not checked: <why>"; the template's unfilled line doesn't pass.
- * The ground-investigation, board and handover ticks also need
+ * With no next job and no topping out, the end game waits for the owner: the decision may be ticked again with their word, as
+ * long as nothing after it is ticked. The ground-investigation, board and handover ticks also need
  * the decision's filled "Owner confirmed:" line (step 7a: the owner's words, or the standing goal's under a /goal).
  * Exit codes: 0 ok (check: nothing pending) · 1 refused (pending steps, unmerged, untickable) ·
  * 2 bad usage · 3 error (git or file failure). An error is never read as "nothing pending".
@@ -91,20 +92,23 @@ function laneArg(argv) {
 }
 
 const FRAMEWORK = /^\|\s*Framework check\s*\|(?![\s`*]*(?:none\b|<))(?:[^|\n]*?[\s`(*])?(\/[a-z][\w:-]*)/im;
-/** The skill a repo profile's "Framework check" row names, such as /deep; null when none does. */
-export function frameworkCheck(root) {
+/** The skills the repo profiles' "Framework check" rows name, such as /deep: one for each product that has one. */
+export function frameworkChecks(root) {
+  const out = new Set();
   for (const dir of [join(root, "foreman"), root]) {
     let names = [];
     try { names = readdirSync(dir).filter((f) => /^REPO-PROFILE.*\.md$/i.test(f)); } catch { /* none here */ }
-    for (const f of names) {
-      const m = FRAMEWORK.exec(readFileSync(join(dir, f), "utf8"));
-      if (m) return m[1];
-    }
+    for (const f of names) { const m = FRAMEWORK.exec(readFileSync(join(dir, f), "utf8")); if (m) out.add(m[1]); }
   }
-  return null;
+  return [...out];
 }
-/** Pure. Does a ground investigation speak of that check? The template's own words about it don't count. */
-export const namesCheck = (text, skill) => new RegExp(`framework check|${skill}(?![\\w-])`, "i").test(text.replace(/<[^<>]*>/g, "").replace(/the repo's framework check if its profile names one/i, ""));
+/** Pure. Does a ground investigation say something of that check: in its row, in a sentence, or under a heading with its
+ *  name? The template's own words don't count, nor a blank such as TBD, nor a path or an address that has the skill's name in it. */
+export function namesCheck(text, skill) {
+  const lines = text.replace(/<[^<>]*>/g, "").replace(/the repo's framework check if its profile names one[^\n]*/gi, "").split(/\r?\n/);
+  const it = new RegExp(`framework check|(?<![\\w./-])${skill}(?![\\w/-]|\\.\\w)`, "gi"), end = (k) => { const e = lines.findIndex((l, n) => n > k && /^#/.test(l)); return e < 0 ? lines.length : e; };
+  return lines.some((l, k) => l.search(it) >= 0 && /\p{L}{3}/u.test((/^#/.test(l) ? lines.slice(k + 1, end(k)).join(" ") : l).replace(it, "").replace(/\b(TBD|TODO|to do|pending)\b/gi, "")));
+}
 
 /** Pure. Parse the lock file into {job, lane, steps:{name:{done, note}}}; throws on a malformed file.
  *  `lane` is the lane the file's name says (undefined for the one-lane lock); the file's "lane:" line must match it. */
@@ -212,7 +216,10 @@ export function tick(root, step, { file, na, opener, lane }) {
   if (!STEPS.includes(step)) throw new Usage(`unknown step '${step}' (one of ${STEPS.join(", ")})`);
   const before = STEPS.slice(0, STEPS.indexOf(step)).filter((s) => !cur.steps[s].done);
   if (before.length) throw new Refused(`'${step}' is out of order: still owed first: ${before.join(", ")}`);
-  if (cur.steps[step].done) throw new Refused(`'${step}' is already ticked (${cur.steps[step].note}): a ticked step is never re-ticked, so the end game keeps the branch it started on`);
+  // The decision may be ticked again while nothing after it is: with no next job the end game waits for the owner, and only
+  // their word says whether the board gets one more job or tops out. Nothing was written for the other branch yet.
+  const settled = cur.steps["ground-investigation"].done;
+  if (cur.steps[step].done && (step !== "next-ticket-decision" || settled)) throw new Refused(`'${step}' is already ticked (${cur.steps[step].note}): a ticked step is never re-ticked, so the end game keeps the branch it started on`);
   if (na !== undefined) throw new Refused("--na is retired: every project has a board. Record the close on it (render_board.py <project>/BOARD.json close …), then tick board --file <project>/BOARD.json; no board yet: start one (render_board.py <project>/BOARD.json init)");
   if (!file) throw new Usage("tick needs --file <path>");
   if (!existsSync(resolve(root, file))) throw new Refused(`'${file}' doesn't exist: write it before ticking '${step}'`);
@@ -222,7 +229,7 @@ export function tick(root, step, { file, na, opener, lane }) {
   const topping = / \(topping out\)$/.test(ntdNote);
   if (step !== "dev-report" && step !== "next-ticket-decision" && ntdPath && existsSync(resolve(root, ntdPath))
       && toppingOut(readFileSync(resolve(root, ntdPath), "utf8")) !== topping)
-    throw new Refused(`${ntdPath} changed since it was ticked (it ${topping ? "topped out" : "named a next job"} then, and doesn't now): the end game keeps the branch it started on`);
+    throw new Refused(`${ntdPath} changed since it was ticked (it ${topping ? "topped out" : "named a next job"} then, and doesn't now): ${settled ? "the end game keeps the branch it started on" : `tick next-ticket-decision --file ${ntdPath} again first`}`);
   if (step === "ground-investigation" && topping && !/TOPPING-OUT-REPORT\.md$/i.test(file))
     throw new Refused(`the decision tops the project out: this step ticks the TOPPING-OUT-REPORT.md (METHOD.md §11b), not '${file}'`);
   if (step === "ground-investigation" && !topping && !/GROUND-INVESTIGATION\.md$/i.test(file))
@@ -232,9 +239,9 @@ export function tick(root, step, { file, na, opener, lane }) {
   const text = readFileSync(resolve(root, file), "utf8");
   if (step === "next-ticket-decision" && !citesBoard(text))
     throw new Refused(`'${file}' doesn't say which board version it chose from: write "board v<n>" (render_board.py <project>/BOARD.json check)`);
-  const skill = step === "ground-investigation" && !topping ? frameworkCheck(root) : null;
-  if (skill && !namesCheck(text, skill))
-    throw new Refused(`'${file}' doesn't say what the framework check found: the repo profile names ${skill}. Run it for the next job and fill in its row, or say there why it doesn't apply`);
+  const skills = step === "ground-investigation" && !topping ? frameworkChecks(root) : [];
+  if (skills.length && !skills.some((s) => namesCheck(text, s)))
+    throw new Refused(`'${file}' doesn't say what the framework check found: the repo profile names ${skills.join(", another ")}. Run it for the next job and fill in its row, or say there why it doesn't apply`);
   const note = step === "next-ticket-decision" && toppingOut(text) ? `${file} (topping out)` : file;
   if (step === "board") {
     let top = null;
@@ -335,13 +342,17 @@ function selfTest() {
       const row = (v) => writeFileSync(profile, `| Field | Value |\n|---|---|\n| Framework check | ${v} |\n`), refused = () => refuses(() => tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" }));
       const blank = "plus the repo's framework check if its profile names one (<e.g. `/deep`>)\n\n| + | <the framework check, if the profile names one> | <the pages it loaded> |\n";
       row("`/deep` (see the notes): run with the ground investigation"); writeFileSync(inv, blank);
-      t("a framework check the profile names has to be in the investigation", () => frameworkCheck(root) === "/deep" && refused());
+      t("a framework check the profile names has to be in the investigation", () => frameworkChecks(root).join() === "/deep" && refused());
       t("another skill's name is not that check", () => { writeFileSync(inv, `${blank}\nran /deep-research\n`); return refused(); });
-      t("filled in, by its name or by the skill's, it counts", () => namesCheck(`${blank}| + | Framework check | wiki/models.md |`, "/deep") && namesCheck("plus `/deep`: nothing new", "/deep"));
-      t("a profile that names none asks for nothing", () => ["`none`", "none (was `/deep`)", "`<a skill, e.g. /deep, or none>`"].every((v) => { row(v); return frameworkCheck(root) === null; }));
-      rmSync(profile); writeFileSync(inv, was);
+      t("a path, an address or a blank with its name is not that check", () => ["Sources: docs/deep.md", "see https://a.example/deep/guide", "[notes](./deep)", "Framework check: TBD", "| + | Framework check (`/deep`) | |", "## Framework check\n\n## 2 · Next", "**Sources:** four agents, plus the repo's framework check if its profile names one (`/deep`). The agents' full reports are scratch.\n| + | | |"].every((v) => { writeFileSync(inv, `${blank}\n${v}\n`); return refused(); }));
+      t("filled in, by its name or by the skill's, it counts", () => ["| + | Framework check | wiki/models.md |", "plus `/deep`: nothing new", "Ran /deep.", "### The framework check\n\nnothing new in 0.7.54"].every((v) => namesCheck(`${blank}${v}`, "/deep")));
+      t("a profile that names none asks for nothing", () => ["`none`", "none (was `/deep`)", "`<a skill, e.g. /deep, or none>`"].every((v) => { row(v); return frameworkChecks(root).length === 0; }));
+      t("with two products, either one's check will do, and the refusal names both", () => { const two = join(root, "foreman", "REPO-PROFILE-y.md"); row("`/deep`"); writeFileSync(two, "| Framework check | `/web` |\n"); writeFileSync(inv, blank); let why = ""; try { tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" }); } catch (e) { why = e.message; }
+        rmSync(two); return why.includes("/deep, another /web") && namesCheck("ran `/web`: nothing", "/web"); });
+      row("`/web`"); writeFileSync(join(root, "foreman", "REPO-PROFILE-y.md"), "| Framework check | `/deep` |\n"); writeFileSync(inv, `${was}\n| + | \`/deep\` | wiki/models.md: nothing new |\n`);   // the second product's, and it is taken below
     }
-    t("tick ground-investigation with its file", () => !!tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" }));
+    t("tick ground-investigation with its file, the framework check in it", () => !!tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" }));
+    rmSync(join(root, "foreman", "REPO-PROFILE-x.md"));
     t("--na is retired", () => refuses(() => tick(root, "board", { na: "hand-maintained project" })));
     t("the board step only takes the project's BOARD.json", () => refuses(() => tick(root, "board", { file: "ho.md" })));
     t("tick board with the board file", () => !!tick(root, "board", { file: "BOARD.json" }));
@@ -396,8 +407,12 @@ function selfTest() {
     tick(root, "next-ticket-decision", { file: "ntd10.md" });
     writeFileSync(join(root, "ntd10.md"), "# decision\n\nChosen from the project board **v10**.\n\n**Topping out:** yes\n\n**Owner confirmed:** \"go on\"\n");
     t("a decision changed after its tick is refused", () => refuses(() => tick(root, "ground-investigation", { file: "TOPPING-OUT-REPORT.md" })));
-    t("re-ticking the decision is refused (no switching branch by a second tick)", () => refuses(() => tick(root, "next-ticket-decision", { file: "ntd10.md" })));
+    // with no next job the end game waits for the owner, who tops the board out later, or adds a job
+    t("the owner's later word is ticked again, and the topping out goes on from it", () => { try { tick(root, "ground-investigation", { file: "TOPPING-OUT-REPORT.md" }); return false; } catch (e) { if (!/tick next-ticket-decision --file ntd10\.md again first/.test(e.message)) return false; }
+      tick(root, "next-ticket-decision", { file: "ntd10.md" }); return / \(topping out\)$/m.test(readFileSync(LOCK(root), "utf8")) && refuses(() => tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" })) && check(root).pending.join() === "ground-investigation,board,handover"; });
     writeFileSync(join(root, "ntd10.md"), "# decision\n\nChosen from the project board **v10**.\n\n**Owner confirmed:** \"go on\"\n");
+    t("a decision that names no board version is refused the second time too", () => { const own = readFileSync(join(root, "ntd10.md"), "utf8"); writeFileSync(join(root, "ntd10.md"), "# decision\n"); const no = refuses(() => tick(root, "next-ticket-decision", { file: "ntd10.md" })); writeFileSync(join(root, "ntd10.md"), own); return no; });
+    tick(root, "next-ticket-decision", { file: "ntd10.md" });
     tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" });
     t("a next-job decision refuses a topped-out board", () => refuses(() => tick(root, "board", { file: "p/BOARD.json" })));
     t("re-ticking a done step after later ones is refused", () => refuses(() => tick(root, "next-ticket-decision", { file: "ntd10.md" })) && refuses(() => tick(root, "ground-investigation", { file: "TOPPING-OUT-REPORT.md" })));

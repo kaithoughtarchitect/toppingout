@@ -402,6 +402,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
 2. next-ticket decision  -> endgame.mjs tick next-ticket-decision --file <path>
    then the owner confirms (or, under a /goal, the foreman records the goal): the file's
    "Owner confirmed:" line must be filled before step 2b
+   (no next job: it waits for the owner; their word goes into the file, and the decision is ticked again)
 2b. ground investigation -> endgame.mjs tick ground-investigation --file <day folder>/JOB-<next>-GROUND-INVESTIGATION.md
    (METHOD.md §10 step 7b: four read-only research agents, one per angle, plus the profile's framework check,
    and the file says what that check found: the tick is refused without it; the handover and the opener point to it)
@@ -417,7 +418,7 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
                            the records branch (never a rebase), check only records differ, push; then check CI on main
                            (gh run list -R <target repo> -b <main> -L 1): red is reported, never called green
 
-TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved, or the owner's words; METHOD.md §11b; never under a commission, see below):
+TOPPING OUT (the decision says "Topping out: yes": every job merged or resolved, or the owner's words; METHOD.md §11b; under a commission only on the owner's words, see below):
     first the board events (not locked): an in-progress build job: close <job> --pr ... --merge <M> [--no-next --reason "topping out"];
     a decision job: decided <job> --note "<the owner's decision>"; already merged or resolved: nothing; then
     render_board.py <project>/BOARD.json topout --report <day folder>/TOPPING-OUT-REPORT.md [--quote "<the owner's words>"]
@@ -463,7 +464,7 @@ The star goes on the recommended option, whichever it is. Recommend **A** when t
 **Under a commission, the end game in short.** Everything above runs, with these differences:
 - **The next-ticket decision** is the Superintendent's, recorded as `decided under the commission`; no card and no question.
 - **The handover and the opener are still written** at every close, as for a fresh session (`Superintendent-Playbook.md`, "What still happens at every job"), and the commission's events are recorded (`merged`, `measure --merged`, `audit`, `words`).
-- **Never "Topping out: yes".** At the board's head, with every job merged or resolved, it records the board close with `close <job> ... --no-next --reason "board's head reached under the commission"`, runs no `topout`, and turns to the commission's close: the measure, its proposal for the next commission, and the owner's walk. With no next job, the ground investigation, handover and opener can't be ticked, so the end game stays owed until the owner tops out (`METHOD.md` §11b, "The end game waits there"); until then `/f-setup` won't upgrade. Topping out and the next head stay the owner's (`RULES.md`, "A commission").
+- **Never "Topping out: yes" on the grant, only on the owner's words.** At the board's head, with every job merged or resolved, it records the board close with `close <job> ... --no-next --reason "board's head reached under the commission"`, runs no `topout`, and turns to the commission's close: the measure, its proposal for the next commission, and the owner's walk. With no next job, the ground investigation, handover and opener can't be ticked, so the end game stays owed until the owner tops out (`METHOD.md` §11b, "The end game waits there"); until then `/f-setup` won't upgrade, and the bot's guard holds the first job of a next commission. So ask for that word together with the walk. When they say "top it out", write `Topping out: yes` and their words into the decision, tick it again, and do the topping-out steps above, `topout` with `--quote` included; when they name one more job, write that. Topping out and the next head stay the owner's (`RULES.md`, "A commission").
 - **Every goal at target, and jobs left on the board:** the commission ends all the same. The decision names the job its proposal starts with, and the end game goes on as usual, handover and opener included; that job starts only under the next grant. When the proposal starts with none of them, `--no-next` with the reason, and the end game waits as above.
 
 ---

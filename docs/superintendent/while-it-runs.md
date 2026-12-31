@@ -24,8 +24,8 @@ The bot is Topping Out, in one chat. Every job goes through [every step](https:/
 | What | How |
 |---|---|
 | Your project's own rules | Its `AGENTS.md` or `CLAUDE.md` stays in front of the bot, as in any session in your project, also after the chat was squeezed |
-| Where the job is | Each time the bot is sent on or woken, a hook names the next step and the skill that does it. It reads that from the job's papers, not from the chat |
-| The end of a job | One job is closed before the next goes on: its report, the next ticket, the research for it, the board, the handover. Until then the guard holds the next one |
+| Where the job is | Each time the bot is sent on or woken, a hook names the next step and the skill that does it. It reads that from the job's papers, not from the chat. A step you left out isn't named, and a merge you hold stays yours |
+| The end of a job | One job is closed before the next goes on: its report, the next ticket, the research for it, the board, the handover. Until then the guard holds the next one. After the last job on a board it asks you: one more job, or is the board done? |
 
 ## Between two jobs
 

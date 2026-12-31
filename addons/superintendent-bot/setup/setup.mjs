@@ -22,7 +22,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { VERSION, hosted, loadConfig, low, mergingReads, nextUp, nowIso, openRecord, pathsOf, readJson, readLines, readState, reason, repoId, runOrca, slash, writeJson, writeText } from '../engine/crew.mjs'
-import { COPY, freshen, rulesOf } from '../engine/rules.mjs'
+import { COPY, freshen, rulesOf, theirs as otherRules } from '../engine/rules.mjs'
 import { TOOLS, toolOf } from '../engine/tools.mjs'
 import { approve as approveIn, approved, takeBack } from './codex.mjs'
 import { botWaits, botsOf, receiptRevision } from '../../../skills/f-setup/install.mjs'
@@ -186,13 +186,14 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   const links = wantedLinks(records, folder)
   const blocked = links.filter((l) => { const t = linkAt(l.at); return t === null || (t && !samePath(t, realpathSync(l.to))) })   // a real folder, or a link of someone else's
   if (blocked.length) throw new Refused(`${slash(blocked[0].at)} is already there, and this setup didn't make it${blocked.length > 1 ? ` (and ${blocked.length - 1} more)` : ''}. Move it away first; nothing was written.`)
+  if (otherRules({ home })) throw new Refused(`${slash(join(folder, ...COPY))} is where the bot's copy of the project's rules goes, and what is there now isn't that copy. Give it another name, or take the link away that leads there; nothing was written.`)
 
   // what is not yet as this checkout has it, in the owner's words
   const told = [...(soulNow === soul ? [] : ['SOUL.md']), ...texts.filter(([f, text]) => !same(join(home, f), text)).map(([f]) => f)]
   const scripts = ENGINE.filter((f) => !same(join(home, 'engine', f), readFileSync(join(REPO, 'engine', f)))).length
   const hooks = files.filter(({ tool, now }) => flat(now) !== flat(withEntries(tool, now, entries[tool]))).map(({ tool }) => TOOLS[tool].name)
   const has = readJson(join(home, 'crew.json')), set = has && [...new Set([...Object.keys(has), ...Object.keys(cfg)])].filter((k) => flat(has[k]) !== flat(cfg[k]))
-  const rules = rulesOf(cfg), copy = join(folder, ...COPY), read = rules ? !same(copy, rules.text) : existsSync(copy)
+  const rules = rulesOf(cfg), copy = join(folder, ...COPY), read = rules ? !same(copy, rules.text) : rules === null && existsSync(copy)
   const linked = links.filter((l) => !linkAt(l.at)).length + (old?.links || []).filter((at) => !links.some((l) => samePath(l.at, at))).length
   const changes = [told.length && `its instructions (${told.join(', ')})`, scripts && `${scripts} of its ${ENGINE.length} scripts`, hooks.length && `its hooks for ${hooks.join(', ')}`,
     linked && `${linked} of its links to the project's skills`, read && 'its copy of the project\'s rules', set ? set.length && `its settings (${set.join(', ')})` : 'its settings', !old?.automation && 'its timer, which is missing'].filter(Boolean)
@@ -479,7 +480,7 @@ export async function remove({ bot: name, apply = false, root, say = console.log
     try { rmdirSync(dirname(file)) } catch {}                                             // only when nothing else is in it
   }
   for (const p of receipt.links || []) dropLink(p)
-  rmSync(join(folder, ...COPY), { force: true }); try { rmdirSync(dirname(join(folder, ...COPY))) } catch {}
+  if (!otherRules({ home })) { rmSync(join(folder, ...COPY), { force: true }); try { rmdirSync(dirname(join(folder, ...COPY))) } catch {} }
   if (back) copyFileSync(join(home, back), soulFile); else if (soulIsOurs) rmSync(soulFile, { force: true })
   for (const f of kept) copyFileSync(join(home, f), freeName(folder))
   rmSync(home, { recursive: true, force: true })

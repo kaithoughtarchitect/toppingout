@@ -124,6 +124,11 @@ for (const c of ['gh pr merge 5 --merge', 'gh api -X PUT repos/me/app/pulls/5/me
 for (const c of ['git push origin HEAD:refs/heads/job-7 && gh pr merge 5 --merge', 'git push origin job-7; gh pr merge 5 --merge']) no('merge', c, /in a command of its own/)
 for (const c of ['git push origin HEAD:refs/heads/job-7 :refs/heads/tmp && gh pr merge 5 --merge', 'git push origin HEAD:refs/heads/job-7 main:refs/heads/main && gh pr merge 5 --merge']) no('merge', c, /in a command of its own/)
 yes('delete-branch', 'gh pr merge 5 --merge && git push origin --delete job-7')
+// the other way round: the next job's branch goes up only once the merged one is closed, and that can't be seen before the merge ran
+for (const c of ['gh pr merge 5 --merge && git push origin job-7', 'gh pr merge 5 --merge; git push origin HEAD:refs/heads/job-7', 'gh pr merge 5 --merge && git fetch && git push origin --delete job-5 && git push origin job-7']) no('push', c, /in a command of its own, after the merge/)
+// also beside a deletion, or beside records that go to main
+for (const c of ['gh pr merge 5 --merge && git push origin :job-5 job-6', 'gh pr merge 5 --merge && git push origin main job-6']) no('push', c, /in a command of its own, after the merge/)
+yes('push-records', 'gh pr merge 5 --merge && git push origin main')
 test('a commit\'s pull request is looked for where the merge runs', () => {
   for (const fact of ['held', 'narrowed', 'owes']) { let dir; run('cd "/w/app" && bash land_tested.sh land origin main abc1234 "x"', { [fact]: (o) => { dir = o.dir; return null } }); assert.match(slash(dir ?? ''), /w:?\/app$/, fact) }
 })

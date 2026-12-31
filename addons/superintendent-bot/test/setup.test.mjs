@@ -1,6 +1,6 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { approve, findBot, hold, install, orcaName, orcaProgram, remove, resume, status, timerArgs, withHooks } from '../setup/setup.mjs'
@@ -64,6 +64,10 @@ test('what it refuses to set up', async () => {
   mkdirSync(join(p.bot, '.codex')); writeFileSync(HOOKS.codex, '{'); await assert.rejects(install({ ...o, records: p.records, apply: true }), /\.codex\/hooks\.json isn't a JSON object/); rmSync(join(p.bot, '.codex'), { recursive: true })
   mkdirSync(join(p.bot, 'skills', 'f-commission'), { recursive: true }); await assert.rejects(install({ ...o, records: p.records, apply: true }), /already there, and this setup didn't make it/)
   rmSync(join(p.bot, 'skills'), { recursive: true }); assert.equal(existsSync(p.home), false); said()
+  // where the copy of the project's rules goes stands a file of the owner's, or a link leads out of the bot's folder
+  const rules = join(p.bot, '.claude', 'rules'), far = join(p.top, 'shared rules'), NOT = /project-rules\.md is where the bot's copy of the project's rules goes, and what is there now isn't that copy.*nothing was written/
+  mkdirSync(rules); writeFileSync(join(rules, 'project-rules.md'), 'Mine.\n'); await assert.rejects(install({ ...o, records: p.records, apply: true }), NOT); assert.equal(readFileSync(join(rules, 'project-rules.md'), 'utf8'), 'Mine.\n'); rmSync(rules, { recursive: true })
+  mkdirSync(far); symlinkSync(far, rules, 'junction'); await assert.rejects(install({ ...o, records: p.records, apply: true }), NOT); assert.deepEqual(readdirSync(far), []); unlinkSync(rules); assert.equal(existsSync(p.home), false); said()
 })
 test('the install', async () => {
   assert.equal((await install({ ...o, records: p.records, apply: true })).left, 0); const end = said(); assert.match(end, /make its timer: /); assert.doesNotMatch(end, /goes on in the chat it has/); assert.match(end, /Installed, and a new chat with Superintendent is open\. Two things are left, both in Orca:\n  1\. Check that it has full access: .*\n  2\. In its chat, say what you want done\. It shows you the plan first, and starts when you say "go"\.\n/)
@@ -256,12 +260,14 @@ test('installing again keeps the timer, so that there is never a second one', as
   const f = join(p.home, 'receipt.json'), was = p.json(f).automation; assert.equal(was.id, 'auto-1'); await install({ ...o, records: p.records, apply: true }); assert.deepEqual(p.json(f).automation, was); assert.match(said(), /To switch it to Codex \(GPT\) one day, run `setup\.mjs approve --apply` once first/)
 })
 test('removing it takes away what it made, and nothing else', async () => {
+  const mine = join(p.bot, '.claude', 'rules', 'project-rules.md'); mkdirSync(join(mine, '..'), { recursive: true }); writeFileSync(mine, 'Mine, since.\n')
   assert.equal((await remove(o)).removed, false); assert.match(said(), /would remove the timer auto-1.*Nothing was removed/s); assert.ok(existsSync(p.home))
   await failing('remove', 'runtime unavailable', () => assert.rejects(remove({ ...o, apply: true }), /didn't remove the timer \(runtime unavailable\), so nothing was removed/)); assert.ok(existsSync(join(p.bot, 'skills', 'f-commission')))
   said(); assert.equal((await remove({ ...o, apply: true })).removed, true); assert.deepEqual(orca.calls().at(-1).slice(0, 3), ['automations', 'remove', 'auto-1']); assert.doesNotMatch(said(), /Codex/, 'nothing was approved there')
   assert.deepEqual(JSON.parse(readFileSync(settings, 'utf8')), theirs); assert.equal(readFileSync(join(p.bot, 'SOUL.md'), 'utf8'), 'the first soul\n')
   assert.deepEqual(['SOUL.before.md', 'SOUL.before-2.md'].map((f) => readFileSync(join(p.bot, f), 'utf8')), ['my own words\n', 'and more\n'], 'their other texts are kept beside it'); for (const f of ['SOUL.before.md', 'SOUL.before-2.md']) rmSync(join(p.bot, f))
   assert.equal(existsSync(p.home), false); assert.deepEqual(readdirSync(join(p.bot, 'skills')), []); assert.equal(existsSync(join(p.bot, '.claude', 'agents')), false)
+  assert.equal(readFileSync(mine, 'utf8'), 'Mine, since.\n', 'a file of theirs where its copy of the rules was'); rmSync(join(mine, '..'), { recursive: true })
   rmSync(p.active, { force: true }); assert.deepEqual(shot(), before, 'the project is as it was'); said()
 })
 test('a timer already gone from Orca doesn\'t hold up the removal, and a bot with no crew files says so', async () => {

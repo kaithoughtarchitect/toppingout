@@ -48,10 +48,13 @@ const where = () => { const { records } = loadConfig(home); return `[crew] Your 
 
 /** The project's own rules, which a normal session in it always has in front of it (engine/rules.mjs). Claude loads its copy
  *  by itself when a session begins, and again after each compaction; the other two are told them here. In between, and when
- *  a session goes on after its program was closed, it hears only that they changed. Returns what to note of the session. */
+ *  a session goes on after its program was closed, it hears only that they changed, or are gone. Returns what to note of the
+ *  session: nothing while they can't be read, so that the last it had goes on. */
 function rules(was, begins) {
   try {
-    const cfg = loadConfig(home), its = rulesOf(cfg), mark = its?.mark ?? null, stale = tool === 'claude' && freshen(cfg, its)
+    const cfg = loadConfig(home), its = rulesOf(cfg, tool), mark = its?.mark ?? null, stale = tool === 'claude' && freshen(cfg, its)
+    if (its === undefined) return {}
+    if (!its && was?.rules) say(`[crew] Your project has no rules of its own any more: what you were given of them (AGENTS.md, CLAUDE.md and what they bring in) no longer holds.`)
     if (its && begins && tool !== 'claude') for (const p of tool === 'agy' ? pieces(its.text) : [its.text]) say(p)
     else if (its && (begins ? stale : (was?.rules ?? null) !== mark)) say(`[crew] You don't have your project's rules in front of you as they are now. Read them before you go on, in ${cfg.records}: ${its.names.join(', ')}.`)
     return { rules: mark }

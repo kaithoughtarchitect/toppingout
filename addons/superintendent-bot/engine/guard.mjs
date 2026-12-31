@@ -96,6 +96,7 @@ function judged({ tool, input = {}, cwd = process.cwd(), subagent = false, typed
     if (!v) continue
     if (v.deny) return v
     if (v.act === 'merge' && pushed) return deny('merge', 'Merge in a command of its own, after the push: the guard compares the pull request with what was read, and a push in the same line can change it in between.')
+    if (v.carries && merged.size) return deny('push', 'Push in a command of its own, after the merge: a merge comes with the close of its job, and only then does the next branch go on.')
     pushed ||= /^(push|push-records|delete-branch)$/.test(v.act)                            // the last two can carry another branch along
     if (v.act === 'merge' && merged.add(v.pr ?? v.head).size > 1) return deny('merge', 'One merge per command: each merge is checked on main before the next one.')
     last = v
@@ -326,8 +327,9 @@ function push(g, x) {
     }
     records = t.dst
   }
-  if (records) return allow('push-records', { branch: records })
-  return allow(targets.some((t) => t.gone) ? 'delete-branch' : 'push', { branch: targets.map((t) => t.dst).join(', ') })
+  const carries = sent.some((t) => !main.has(t.dst))                                       // a branch with work, beside records or a deletion as well
+  if (records) return allow('push-records', { branch: records, carries })
+  return allow(targets.some((t) => t.gone) ? 'delete-branch' : 'push', { branch: targets.map((t) => t.dst).join(', '), carries })
 }
 
 // ---------- gh, and GitHub's own address ----------
