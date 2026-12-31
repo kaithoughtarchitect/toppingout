@@ -19,7 +19,7 @@ DATE = "2026-09-25"
 SKILLS = {
     "f-setup": ("Install the method into a repo or upgrade it, write the repo profile, and prove the install",
                "Before the first job, once per repo, and again for each upgrade (never while a job is open).",
-               "The first time, the skill isn't in the repo yet: tell the session to read the package's `skills/f-setup/SKILL.md` and follow it. It reads the repo for the gates, remotes and keys before asking you anything, never overwrites a file the repo already has, and never commits.",
+               "The first time, the skill isn't in the repo yet: tell the session to read the package's `skills/f-setup/SKILL.md` and follow it. It reads the repo for the gates, remotes and keys before asking you anything, never overwrites a file the repo already has, and commits only on your yes. An upgrade brings the project's Superintendent bot up to date as well.",
                ["f-board", "f-signoff"], [], []),
     "f-sketch": ("Write down a rough idea and its open questions, before anything is decided",
                "Before a job, the very first step: when an idea is worth keeping but not ready to decide.",

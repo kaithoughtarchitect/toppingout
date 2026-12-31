@@ -28,7 +28,7 @@ Looking for one thing?
 
 ## What it leaves alone
 
-- **Your own files.** The setup never writes over a file you have, and never commits. It lists what it added, and the commit is yours.
+- **Your own files.** The setup never writes over a file you have, and commits nothing on its own. It lists what it added, and the commit is yours.
 - **Your history.** Code and records never share a commit.
 - **What you changed in Topping Out itself.** An update keeps it, and asks you first.
 

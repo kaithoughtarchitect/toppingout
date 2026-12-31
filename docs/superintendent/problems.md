@@ -41,6 +41,10 @@ Your go is for the plan as you saw it. If the plan has changed since, it needs a
 
 Then your answer didn't reach it as your word. It has to be typed in its chat: an answer on the item in Orca doesn't count.
 
+### It won't run /f-setup
+
+That's on purpose: an update changes its own instructions and its guard. Open a normal session in your project's folder and type `/f-setup` there. That [updates the bot too](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it).
+
 ### It says that its hooks don't run here
 
 After a switch to GPT, or after an update that changed a hook. Run `approve --apply`, as in [Switch to GPT or Gemini](https://toppingout.dev/superintendent/switch-program.html). Until then it does no work, and that's on purpose: without its hooks there's no guard.

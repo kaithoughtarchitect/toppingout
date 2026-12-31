@@ -9,6 +9,6 @@ sign: yellow | Works in progress | Mind the wet paint.
 
 Between two jobs, type `/f-setup` in your project. Is a board finished? Then [top it out](../learn/commission.md#how-it-ends) first. It fetches the newest version, shows what's new for you, and changes nothing before you say yes. Files you changed yourself stay as they are.
 
-Do you use the bot? Then run its install line once more afterwards: [Set up the Orca bot](../superintendent/set-up-the-bot.md) has it.
+Do you use the bot? The same `/f-setup` [updates it too](../superintendent/set-up-the-bot.md#update-it).
 
 <!-- changes: 8 -->

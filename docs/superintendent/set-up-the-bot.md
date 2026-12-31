@@ -44,31 +44,24 @@ node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs statu
 | see what it's doing, what waits for you, when it was woken and what was refused | `status` |
 | stop the timer from waking it, and let it again | `hold --why "holiday"`, then `resume` |
 | let it be [switched to GPT](https://toppingout.dev/superintendent/switch-program.html) | `approve --apply` |
-| repair it, or finish an [update](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it) | `install --records . --apply` |
+| repair it | `install --records . --apply` |
 | take it away | `remove --apply` |
 
 ## Update it
 
-Do it between two jobs. While one is open, the update refuses. A finished board counts as open until you have [topped it out](https://toppingout.dev/learn/commission.html#how-it-ends).
+Open a normal session in your project's folder, not the bot's chat, and type `/f-setup`. It fetches the new version, tells you what's new, and changes nothing before you say yes. Then it updates your project's files, commits and pushes them, and updates the bot. The bot keeps its chat and its work.
 
-1. Type `/f-setup` in your coding agent, in your project. It fetches the new version of Topping Out, tells you what's new and updates your project's files on your yes.
-2. Commit and push what it lists.
-3. Fetch the newest bot and run the install line again, even when `/f-setup` says you're up to date: it doesn't look at the bot. The bot keeps its chat and its work.
+Do it between two jobs: while one is open, it refuses. Is the bot at work? Then type this in its chat first, and wait until it says that it has stopped:
 
-```sh
-git -C scratch/topping-out-package pull --ff-only
-node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records . --apply
+```paste
+Stop when this job is done and its records are pushed. I want to update Topping Out.
 ```
 
-If an update changes a hook, it says that GPT needs your approval once more.
+Afterwards type `go on` there. A finished board counts as open until you have [topped it out](https://toppingout.dev/learn/commission.html#how-it-ends).
 
-Does the bot have [a working copy of its own](https://toppingout.dev/superintendent/set-up-the-bot.html#when-others-work-in-the-same-folder)? Then do steps 1 and 2 in your project's main folder. If the setup asks about that copy, it isn't a job. Bring the update over while the bot rests. Step 3 uses the install line you used for that copy:
+Does the bot have [a working copy of its own](https://toppingout.dev/superintendent/set-up-the-bot.html#when-others-work-in-the-same-folder)? Then type `/f-setup` in your project's main folder. The update goes into that copy as well.
 
-```sh
-git -C ../bookshop-bot pull --ff-only origin main
-git -C scratch/topping-out-package pull --ff-only
-node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records ../bookshop-bot --project bookshop --apply
-```
+If an update changes a hook, GPT needs [your approval](https://toppingout.dev/superintendent/switch-program.html) once more. It says so when that happens.
 
 ## A second project
 

@@ -5,7 +5,7 @@
 - Every profile row is filled; a row nothing can answer yet says `not recorded` and why.
 - The names files exist, are git-ignored and never empty, and the names check proves itself on this machine.
 - The test adapter is proved on two fixtures: only the test failing at head alone is reported.
-- It never stages, commits or pushes: it ends with the list of files for your commit.
+- An install never stages, commits or pushes: it ends with the list of files for your commit. An update does each of those only on your yes to it.
 - It ends with one line: `F-SETUP: READY <profile path>` or `F-SETUP: HALTED <reason>`.
 
 ## Common questions
@@ -16,7 +16,7 @@ In the repo that will hold your records, start a session and say `Read <path to 
 
 ### How do I update later?
 
-Between jobs, run `/f-setup` again. With a receipt in the repo it upgrades: it pulls the newest package, shows what's new from the changelog, and on your yes replaces the files you didn't adapt and lists the ones you did for a merge by hand. On your word it commits exactly the changed files, new ones included. It refuses while a job is open or an end game is owed. An install from before 2026-11-11 updates once by hand first: `git pull` in your Topping Out folder, then `/f-setup`.
+Between jobs, run `/f-setup` again. With a receipt in the repo it upgrades: it pulls the newest package, shows what's new from the changelog, and on your yes replaces the files you didn't adapt and lists the ones you did for a merge by hand. On your word it commits exactly the changed files, new ones included, and pushes them. Then it updates the project's Superintendent bot, if you have one: that keeps its chat and its work. It refuses while a job is open or an end game is owed. An install from before 2026-11-11 updates once by hand first: `git pull` in your Topping Out folder, then `/f-setup`.
 
 ### What does it ask me?
 

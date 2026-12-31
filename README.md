@@ -255,7 +255,7 @@ Whatever runs without you needs Orca, and a computer that stays awake.
 
 ## Updating
 
-Between two jobs, or once a board has topped out, type **`/f-setup`** in your project. It fetches the newest Topping Out, shows [what's new](CHANGELOG.md), and on your yes updates your project and keeps every file you've adapted. Push that commit. [The bot itself is updated separately](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it).
+Between two jobs, or once a board has topped out, type **`/f-setup`** in a normal session in your project, not in the bot's chat. It fetches the newest Topping Out, shows [what's new](CHANGELOG.md), and on your yes updates your project and [your bot](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it). Every file you've adapted is kept, and the bot keeps its chat and its work.
 
 ---
 

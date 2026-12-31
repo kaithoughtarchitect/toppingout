@@ -1,6 +1,6 @@
 // A throwaway project with Topping Out's real commission hook and tool, a real git remote, and a bot folder.
 // The Topping Out used is the checkout these files are in.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -83,6 +83,52 @@ export function standIn(top, name, answers = '() => ({})') {
   const f = join(top, `${name}.mjs`), calls = join(top, `${name}-calls.jsonl`)
   writeFileSync(f, `import { appendFileSync } from 'node:fs'\nconst a = process.argv.slice(2)\nappendFileSync(${JSON.stringify(calls)}, JSON.stringify(a) + '\\n')\nconst r = (${answers})(a)\nif (r.err) { ${/^gh/.test(name) ? 'console.error(r.err)' : "console.log(JSON.stringify({ id: 'x', ok: false, error: { code: 'runtime_error', message: r.err }, _meta: { runtimeId: null } }, null, 2))"}; process.exitCode = 1 } else console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 2))\n`)
   return { program: [process.execPath, f], calls: () => { try { return readFileSync(calls, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) } catch { return [] } } }
+}
+
+/** What Orca answers about the bot: it makes a timer, keeps the check it was given, and says so; and the bot has two chats. */
+const TIMER = (top) => `(a) => { const fs = process.getBuiltinModule('node:fs'); const f = ${JSON.stringify(join(top, 'made.json'))}
+  if (a[1] === 'create') { fs.writeFileSync(f, JSON.stringify(a[a.indexOf('--precheck') + 1])); return { ok: true, result: { automation: { id: 'auto-1' } } } }
+  if (a[1] === 'chats') return { ok: true, result: { chats: [{ id: 'chat-1' }, { id: 'chat-2' }] } }
+  return a[1] === 'show' ? { ok: true, result: { automation: { id: 'auto-1', enabled: true, precheck: { command: JSON.parse(fs.readFileSync(f)) } } } } : { ok: true } }`
+
+/** Topping Out as an owner has it: `up`, where new versions appear, their checkout of it, and a project with its bot, both
+ *  set up from that checkout by the real installer and the real setup. copy: the bot has a working copy of its own. */
+export function shipped({ copy = false } = {}) {
+  const top = mkdtempSync(join(tmpdir(), 'crew ships '))
+  const done = () => rmSync(top, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  process.on('exit', done)
+  const up = join(top, 'upstream'), pkg = join(top, 'package'), app = join(top, 'app'), origin = join(top, 'app.git'), root = join(top, 'bots'), bot = join(root, 'superintendent'), home = join(bot, 'crew')
+  const git = (dir, ...a) => must(spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8' }), `git ${a[0]}`)
+  const ours = (dir) => { for (const [k, v] of [['user.name', 't'], ['user.email', 't@example.com'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(dir, 'config', k, v) }
+  const commit = (dir, message) => { git(dir, 'add', '-A'); git(dir, 'commit', '-qm', message); return git(dir, 'rev-parse', 'HEAD') }
+  const put = (dir, f, text) => { const p = join(dir, f), was = typeof text === 'function' && readFileSync(p, 'utf8'); mkdirSync(join(p, '..'), { recursive: true }); writeFileSync(p, was === false ? text : text(was)) }
+  for (const f of ['.gitattributes', 'METHOD.md', 'RULES.md', 'REHEARSAL.md', 'Superintendent-Playbook.md', 'templates/RECOVERY-PROMPT.txt', 'agents/lens-code.md', 'skills/f-setup', 'skills/f-commission', 'skills/f-board/progress.mjs', 'addons/superintendent-bot']) cpSync(join(TOPPING, f), join(up, f), { recursive: true, filter: (x) => !/__pycache__/.test(x) })
+  put(up, 'CHANGELOG.md', '# Changelog\n\n## 2026-01-01\n\n- the first\n')
+  must(spawnSync('git', ['init', '-q', '-b', 'main', up], { encoding: 'utf8' }), 'git init'); ours(up); commit(up, 'v1')
+  must(spawnSync('git', ['clone', '-q', '-c', 'core.autocrlf=false', up, pkg], { encoding: 'utf8' }), 'git clone')
+  const orca = standIn(top, 'orca', TIMER(top)), env = { CREW_BOTS_ROOT: root, CREW_ORCA: JSON.stringify(orca.program), CREW_CODEX: '[]', ORCA_AGENT_SESSION_ID: '' }
+  const node = (file, args, more = {}) => { const r = spawnSync(process.execPath, [join(pkg, file), ...args], { encoding: 'utf8', timeout: 60000, env: { ...process.env, ...env, ...more } }); return { code: r.status, out: `${r.stdout}${r.stderr}` } }
+  const installer = (...a) => node('skills/f-setup/install.mjs', ['--repo', app, '--pkg', pkg, ...a]), setup = (args, more) => node('addons/superintendent-bot/setup/setup.mjs', args, more)
+  put(app, 'src/a.ts', 'export const a = 1\n'); for (const a of [['init', '-q', '--bare', '-b', 'main', origin], ['init', '-q', '-b', 'main', app]]) must(spawnSync('git', a, { encoding: 'utf8' }), 'git init')
+  ours(app); git(app, 'remote', 'add', 'origin', origin)
+  const ok = (r) => { if (r.code !== 0) throw new Error(r.out); return r }
+  ok(installer()); commit(app, 'Topping Out'); git(app, 'push', '-q', '-u', 'origin', 'main')
+  const records = copy ? join(top, 'the copy') : app
+  if (copy) git(app, 'worktree', 'add', '-q', '-b', 'superintendent', records, 'origin/main')
+  mkdirSync(bot, { recursive: true }); writeFileSync(join(bot, 'bot.json'), JSON.stringify({ id: 'b-1', name: 'Superintendent', agent: 'claude' }))
+  ok(setup(['install', '--records', records, '--project', 'app', '--apply']))
+  // the bot has worked in its chat since, and rests now: nothing here opens a new one any more
+  const session = (over = {}) => { mkdirSync(join(home, 'state'), { recursive: true }); writeFileSync(join(home, 'state', 's1.json'), JSON.stringify({ session: 's1', chat: 'chat-1', phase: 'idle', at: new Date().toISOString(), background: 0, ...over })) }
+  session()
+  return {
+    top, up, pkg, app, origin, records, root, bot, home, orca, env, session, put, git, commit, setup, done,
+    check: () => installer('--check'), upgrade: (...a) => installer('--upgrade', ...a), update: (args = [], more) => setup(['update', '--repo', app, ...args], more),
+    /** A new version: each file with its new text, or with what makes it from the old one. */
+    release: (files, line) => { for (const [f, text] of Object.entries({ ...files, 'CHANGELOG.md': (t) => t.replace('\n- ', `\n- ${line}\n- `) })) put(up, f, text); return commit(up, line) },
+    /** What /f-setup does to the project's own files, up to the push. */
+    land: () => { ok(installer('--upgrade', '--pull')); const r = ok(installer('--upgrade', '--apply')); commit(app, 'Topping Out update'); git(app, 'push', '-q', 'origin', 'HEAD:main'); return r },
+    shot: (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !/[\\/]\.git([\\/]|$)/.test(e.parentPath)).map((e) => { const s = lstatSync(join(e.parentPath, e.name)); return `${join(e.parentPath, e.name)} ${s.size} ${s.mtimeMs}` }).sort()
+  }
 }
 
 /** A stand-in for `codex app-server`, with the parts of it that setup/codex.mjs uses: a folder's hooks are listed only once

@@ -6,10 +6,11 @@ What changed in Topping Out, newest first. Open a line to read more.
 
 Between two jobs, type `/f-setup` in your project. Is a board finished? Then [top it out](https://toppingout.dev/learn/commission.html#how-it-ends) first. It fetches the newest version, shows what's new for you, and changes nothing before you say yes. Files you changed yourself stay as they are.
 
-Do you use the bot? Then run its install line once more afterwards: [Set up the Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.html) has it.
+Do you use the bot? The same `/f-setup` [updates it too](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it).
 
 ## 31 December 2026
 
+- **`/f-setup` updates the Superintendent bot too.** Until now it brought only your project up to date. The bot needed a line of its own afterwards, and `/f-setup` didn't say so. Now one question covers all of it: your project's files, their commit and push, and then the bot, which keeps its chat and its work. It also says when only the bot has something new, and takes the update into the bot's own working copy where it has one. Type it in a normal session in your project, between two jobs. While the bot is in the middle of one it refuses, and gives you the words to type in the bot's chat. Where an older entry here tells you to run the bot's `install` line again, you no longer have to.
 - **A commission ends with a proposal for the next one.** Together with its request for your walk, the Superintendent says what it would do next, from what you put off and what turned up on the way, and drafts that. Nothing of it starts without your go, or your grant line. `commission.py` closes a commission only with a word on what comes after it: `--next <the drafted one>`, the proposal in a line, or `"none: <your words>"`.
 - **A goal you leave for later is really out:** `commission.py take-out --goal <id> --why "<your words>"`, as part of a change to the charter. Until now it stayed in the count, so the goals could never all be reached. `goal --id <id> ...` brings it back.
 - **A charter that has changed enough is written anew,** and not patched once more: when a goal comes or goes, and at every third change. A helper agent compares the two, so that nothing you decided gets lost. And a change goes into the line it belongs to: a merge you held back only in a note beside the table wasn't held by the bot's guard.

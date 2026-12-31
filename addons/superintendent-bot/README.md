@@ -59,10 +59,12 @@ That is all. In its chat, say what you want done.
 | To | Run `node addons/superintendent-bot/setup/setup.mjs` with |
 |---|---|
 | see what is installed, running, waiting for you, woken and refused | `status` |
-| update it, once `/f-setup` has updated the project (which brings this checkout up to date too), or repair it | the `install` line again; it keeps its chat and its work |
+| repair it | the `install` line again; it keeps its chat and its work |
 | stop the waking, and start it again | `hold --why "..."` and `resume` |
 | let it be switched to GPT | `approve --apply`, below |
 | take it all away | `remove --apply`; your project and the bot stay |
+
+**To update it,** type `/f-setup` in a normal session in the project's folder, not in the bot's chat, between two jobs. It fetches the new version, shows what's new, and on your yes updates the project, commits and pushes that, and then updates the bot, which keeps its chat and its work. While a job is open it refuses, and gives you the words to type in the bot's chat. By hand, once the project is up to date: `update --repo "<the project's folder>" --apply`.
 
 ## Switch it between Claude, GPT and Gemini
 

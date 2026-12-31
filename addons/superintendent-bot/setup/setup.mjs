@@ -2,14 +2,17 @@
 // Sets the crew up in the bot's folder with its timer, and takes it all away again.
 //
 //   node setup/setup.mjs install --records <project folder> [--bot <name>] [--repos owner/name,...] [--apply]
-//                                                               everything the bot needs, its timer too; again to update or repair it
+//                                                               everything the bot needs, its timer too; again to repair it
+//   node setup/setup.mjs update --repo <project folder> [--apply]
+//                                                               what /f-setup runs: this project's bot, brought up to this checkout once the project is
 //   node setup/setup.mjs approve [--bot <name>] [--apply]      once, to use Codex: approves the bot's hooks in the owner's Codex settings
 //   node setup/setup.mjs status  [--bot <name>]                 what is installed, bound and running
 //   node setup/setup.mjs hold    [--bot <name>] [--why "..."]   stop waking; nothing else changes
 //   node setup/setup.mjs resume  [--bot <name>]                 wake again
 //   node setup/setup.mjs remove  [--bot <name>] [--apply]      takes the timer and every file of the crew's away
 //
-// install, approve and remove only say what they would do until --apply. The project is read, never written.
+// install, update, approve and remove only say what they would do until --apply. The project is read, never written, but for
+// one thing: `update` merges main into a working copy that is the bot's own, as the bot does itself before it pushes records.
 // Everything the crew owns is in the bot's own folder, ~/.orca/bots/<bot>/, and named in crew/receipt.json. The one
 // thing outside it is what `approve` adds to the owner's Codex settings, and `remove` takes that back.
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -21,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { VERSION, hosted, loadConfig, low, mergingReads, nextUp, nowIso, openRecord, pathsOf, readJson, readLines, readState, reason, repoId, runOrca, slash, writeJson, writeText } from '../engine/crew.mjs'
 import { TOOLS, toolOf } from '../engine/tools.mjs'
 import { approve as approveIn, approved, takeBack } from './codex.mjs'
+import { botWaits, botsOf, receiptRevision } from '../../../skills/f-setup/install.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
@@ -34,7 +38,7 @@ export class Refused extends Error {}
 
 // ---------- finding things ----------
 
-/** The bot's folder, by the name or id in its bot.json. With none given: the one the crew is in, else the one called Superintendent. */
+/** The bot's folder, by that folder, or by the name or id in its bot.json. With none given: the one the crew is in, else the one called Superintendent. */
 export function findBot(name, root = process.env.CREW_BOTS_ROOT || join(homedir(), '.orca', 'bots')) {
   const all = !existsSync(root) ? [] : readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory())
     .map((d) => ({ folder: join(root, d.name), bot: readJson(join(root, d.name, 'bot.json')) })).filter((b) => b.bot)
@@ -42,8 +46,8 @@ export function findBot(name, root = process.env.CREW_BOTS_ROOT || join(homedir(
   const mine = name ? [] : all.filter((b) => existsSync(join(b.folder, 'crew', 'receipt.json')))
   if (mine.length === 1) return mine[0]
   name ||= 'Superintendent'
-  const hits = all.filter((b) => low(b.bot.name) === low(name) || low(basename(b.folder)) === low(name) || b.bot.id === name)
-  if (hits.length === 1) return hits[0]
+  const hits = all.filter((b) => low(b.bot.name) === low(name) || low(basename(b.folder)) === low(name) || b.bot.id === name), itself = all.find((b) => b.folder === name)
+  if (itself || hits.length === 1) return itself ?? hits[0]
   const there = all.map((b) => b.bot.name).join(', ') || 'none'
   throw new Refused(hits.length ? `More than one bot is called ${name}: use its id with --bot.` : `Orca has no bot called ${name} on this computer (bots here: ${there}). Create it in Orca first: New bot, name it ${name}, agent Claude.`)
 }
@@ -142,7 +146,10 @@ function dropLink(p) { let st; try { st = lstatSync(p) } catch { return } if (st
 // ---------- install ----------
 
 // only what changed, and each file whole: an update may come while the bot works, and its hooks start anew at every call
-const put = (file, content) => { if (!existsSync(file) || !readFileSync(file).equals(Buffer.from(content))) writeText(file, content) }
+const same = (file, content) => existsSync(file) && readFileSync(file).equals(Buffer.from(content))
+const put = (file, content) => { if (!same(file, content)) writeText(file, content) }
+/** A value as text, whatever order its names stand in. */
+const flat = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x))
 const fill = (text, cfg) => text.replaceAll('{{PROJECT}}', cfg.project).replaceAll('{{RECORDS}}', slash(cfg.records)).replaceAll('{{HOME}}', slash(cfg.home)).replaceAll('{{SETUP}}', cfg.setup).replaceAll('{{PYTHON}}', cfg.python).replaceAll('{{ORCA}}', orcaName())
 
 export async function install({ bot: name, records, project, main, recordsDirs, repos: more = [], apply = false, root, say = console.log }) {
@@ -179,6 +186,15 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   const blocked = links.filter((l) => { const t = linkAt(l.at); return t === null || (t && !samePath(t, realpathSync(l.to))) })   // a real folder, or a link of someone else's
   if (blocked.length) throw new Refused(`${slash(blocked[0].at)} is already there, and this setup didn't make it${blocked.length > 1 ? ` (and ${blocked.length - 1} more)` : ''}. Move it away first; nothing was written.`)
 
+  // what is not yet as this checkout has it, in the owner's words
+  const told = [...(soulNow === soul ? [] : ['SOUL.md']), ...texts.filter(([f, text]) => !same(join(home, f), text)).map(([f]) => f)]
+  const scripts = ENGINE.filter((f) => !same(join(home, 'engine', f), readFileSync(join(REPO, 'engine', f)))).length
+  const hooks = files.filter(({ tool, now }) => flat(now) !== flat(withEntries(tool, now, entries[tool]))).map(({ tool }) => TOOLS[tool].name)
+  const has = readJson(join(home, 'crew.json')), set = has && [...new Set([...Object.keys(has), ...Object.keys(cfg)])].filter((k) => flat(has[k]) !== flat(cfg[k]))
+  const linked = links.filter((l) => !linkAt(l.at)).length + (old?.links || []).filter((at) => !links.some((l) => samePath(l.at, at))).length
+  const changes = [told.length && `its instructions (${told.join(', ')})`, scripts && `${scripts} of its ${ENGINE.length} scripts`, hooks.length && `its hooks for ${hooks.join(', ')}`,
+    linked && `${linked} of its links to the project's skills`, set ? set.length && `its settings (${set.join(', ')})` : 'its settings', !old?.automation && 'its timer, which is missing'].filter(Boolean)
+
   const verb = apply ? '' : 'would '
   const theirs = soulNow !== null && soulNow !== soul && !(old && hash(soulNow) === old.soul), keepAs = freeName(home)
   say(`${bot.name} (${slash(folder)}) for ${cfg.project} (${cfg.records})`)
@@ -195,7 +211,7 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   if (!old?.automation) say(`  ${verb}make its timer: every 10 minutes it looks whether ${bot.name} has stopped with work left, and only then wakes it`)
   if (fresh) say(`  ${verb}switch "Look around" off for it, which would wake it for nothing, and ${verb}open a new chat with it (the one there now stays in its history)`)
   if (!cfg.orca) say('  note: no orca program was found, so alerts stay in the log')
-  if (!apply) { say('Nothing was written. Add --apply to do it.'); return { applied: false, folder, home, cfg } }
+  if (!apply) { say('Nothing was written. Add --apply to do it.'); return { applied: false, folder, home, cfg, changes } }
 
   mkdirSync(join(home, 'engine'), { recursive: true })
   for (const f of ENGINE) put(join(home, 'engine', f), readFileSync(join(REPO, 'engine', f)))
@@ -231,7 +247,60 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   if (fresh) say(`${left.length ? 'Then two' : `Installed, and a new chat with ${bot.name} is open. Two`} things are left, both in Orca:\n  1. Check that it has full access: the bot's settings, Permissions. Orca gives a new bot that, and it needs it to work while nobody is there. The guard that checks its merges and pushes is in place now.\n  2. In its chat, say what you want done. It shows you the plan first, and starts when you say "go".`)
   if (!old?.codex) say('To switch it to Codex (GPT) one day, run `setup.mjs approve --apply` once first: until then Codex skips these hooks without a word.')
   else if (given?.waiting) say(`${given.waiting} of its hooks for Codex changed. Codex skips those until you approve them: run \`setup.mjs approve --apply\` again before you switch it there.`)
-  return { applied: true, folder, home, cfg, left: left.length }
+  return { applied: true, folder, home, cfg, changes, left: left.length, todo: left, unapproved: old?.codex ? given?.waiting ?? 0 : 0 }
+}
+
+// ---------- update ----------
+
+const TOPPING_OUT = resolve(REPO, '..', '..')
+const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }); return r.status === 0 ? r.stdout.trim() : null }
+// what the bot works by: its instructions name these files, and its hooks call them
+const WORKS_BY = ['skills', 'agents', 'templates', 'snippets', 'METHOD.md', 'RULES.md', 'REHEARSAL.md', 'Superintendent-Playbook.md']
+
+/** The bot and its project's Topping Out go together, and the project goes first. So: { why } while something else has to be
+ *  done before this bot can be updated, { from } when its own working copy still has to take that update in from main, else {}. */
+function before(b, repo) {
+  if (git(b.records, 'rev-parse', '-q', '--verify', 'MERGE_HEAD')) return { why: `a merge is unfinished in ${slash(b.records)}, so its files are half one version and half another. Ask it in its chat to finish that` }
+  const head = git(TOPPING_OUT, 'rev-parse', 'HEAD'), remotes = (git(repo, 'remote') ?? '').split('\n'), remote = remotes.includes('origin') ? 'origin' : remotes[0]
+  const main = `${remote}/${(remote && mainBranches(repo, [remote])[0]) ?? 'main'}`
+  const old = (rev) => !!rev && git(TOPPING_OUT, 'cat-file', '-t', rev) === 'commit' && !!git(TOPPING_OUT, 'diff', '--name-only', rev, head, '--', ...WORKS_BY)
+  const has = receiptRevision(b.records), pushed = { why: `the project's update isn't on ${main} yet. Commit and push it, or merge its pull request, and run this again` }
+  if (!old(has)) return !b.own && git(repo, 'diff', '--name-only', main, '--', 'foreman/INSTALL-RECEIPT.txt') ? pushed : {}        // the bot's guard lets only records go to main: its next push would be refused
+  if (git(TOPPING_OUT, 'merge-base', '--is-ancestor', head, has) !== null) return { why: `this copy of Topping Out is older than the project's. Bring it up to date: git -C "${slash(TOPPING_OUT)}" pull --ff-only` }
+  if (!b.own || old(receiptRevision(repo))) return { why: 'the project\'s own Topping Out comes first: type /f-setup in the project' }
+  git(b.records, 'fetch', '-q', remote)
+  return old(/^revision: (\w+)/m.exec(git(b.records, 'show', `${main}:./foreman/INSTALL-RECEIPT.txt`) ?? '')?.[1] ?? has) ? pushed : { from: main }
+}
+/** Merges main into the bot's own working copy; when that can't be done, the copy is left as it was, and this says why. */
+function takeIn(dir, main) {
+  const r = spawnSync('git', ['-C', dir, 'merge', '--ff', '--no-edit', main], { encoding: 'utf8', windowsHide: true })
+  if (r.status === 0) return null
+  git(dir, 'merge', '--abort')
+  const said = `${r.stderr}\n${r.stdout}`.split('\n').map((l) => l.trim()).filter((l) => l && !/^Auto-merging/.test(l)).slice(0, 2).join(' ')
+  return `${main} couldn't be merged into its working copy, ${slash(dir)}, which is as it was. Git said: ${said}`
+}
+
+export async function update({ repo, apply = false, root, say = console.log }) {
+  if (!repo || !existsSync(repo)) throw new Refused('Say which project: --repo <its folder>.')
+  const bots = botsOf(resolve(repo), root)
+  if (!bots.length) say('No Orca bot on this computer is set up for this project.')
+  let left = 0
+  for (const b of bots) {
+    const o = { bot: b.folder, records: b.records, root, say: () => {} }
+    try {
+      const stop = (why) => { if (why) throw new Refused(why) }
+      stop(botWaits(b)); const { why, from } = before(b, resolve(repo)); stop(why)
+      const { changes } = await install(o), all = [from && `${from} is merged into its working copy, for the project's update`, ...changes].filter(Boolean).join('; ')
+      if (!all) { say(`${b.name} is up to date.`); continue }
+      if (!apply) { say(`An update is ready for ${b.name}. What changes: ${all}. It keeps its chat and its work. Nothing was written: add --apply to do it.`); continue }
+      if (from) stop(takeIn(b.records, from))
+      const done = await install({ ...o, apply: true })
+      say(`${b.name} is updated. What changed: ${all}. It keeps its chat and its work. If it stopped for this, type in its chat: go on`)
+      if (done.left) { left++; say(`Still to do:\n${done.todo.map((l) => `  - ${l}`).join('\n')}`) }
+      if (done.unapproved) say(`${done.unapproved} of its hooks for Codex changed. Codex skips those until its owner approves them, which changes their own Codex settings: node "${slash(join(REPO, 'setup', 'setup.mjs'))}" approve --bot "${b.name}" --apply`)
+    } catch (e) { if (!(e instanceof Refused)) throw e; left++; say(`${b.name} can't be updated yet: ${e.message.replace(/\.$/, '')}.`) }
+  }
+  return { left }
 }
 
 // ---------- Codex's approval ----------
@@ -347,7 +416,7 @@ export async function status({ bot: name, root, say = console.log }) {
   const problems = [...(changed.length ? [`changed since the install: ${changed.join(', ')}`] : []), ...(lost.length ? [`hooks missing or changed: ${lost.join(', ')}`] : []), ...(links.length ? [`${links.length} of the project's skills or inspectors aren't linked: run install again`] : []), ...(on === 'codex' && unready ? [`Codex runs without the guard now: ${unready}`] : [])]
   line('bot', `${bot.name} (${slash(folder)})`)
   line('project', `${cfg.project} (${cfg.records})`)
-  line('installed', `${receipt.installed || 'unknown'}, from commit ${receipt.crew_commit || 'unknown'}${newer.length ? '; this checkout is newer: run install again' : ''}`)
+  line('installed', `${receipt.installed || 'unknown'}, from commit ${receipt.crew_commit || 'unknown'}${newer.length ? '; this checkout is newer: type /f-setup in the project, between two jobs' : ''}`)
   line('files', problems.length ? problems.join('; ') : 'as installed')
   line('runs on', `${TOOLS[on]?.name ?? cfg.agent ?? 'unknown'}, and can be switched to ${Object.keys(TOOLS).filter((t) => t !== on && (t !== 'codex' || !unready)).map((t) => TOOLS[t].name).join(' and ')}${unready && on !== 'codex' ? `. Not to Codex (GPT) yet: ${unready}` : ''}`)
   line('commission', !b.active ? 'none bound' : b.ok ? `${b.active.slug}, bound to this bot's chat ${b.state.chat}` : `${b.active.slug}, bound to another session (${b.active.tool} ${b.active.session})`)
@@ -417,9 +486,9 @@ export async function remove({ bot: name, apply = false, root, say = console.log
 async function main(argv) {
   const opt = (k) => { const n = argv.indexOf(k); return n >= 0 ? argv[n + 1] : undefined }
   const list = (k) => opt(k)?.split(',').map((s) => s.trim()).filter(Boolean)
-  const o = { bot: opt('--bot'), records: opt('--records'), project: opt('--project'), main: list('--main'), recordsDirs: list('--records-dirs'), repos: list('--repos'), why: opt('--why'), apply: argv.includes('--apply') }
-  const run = { install, approve, status, hold, resume, remove }[argv[0]]
-  if (!run) { console.error('usage: setup.mjs install --records <project folder> | approve | status | hold | resume | remove   [--bot <name>] [--apply]'); return 2 }
+  const o = { bot: opt('--bot'), records: opt('--records'), repo: opt('--repo'), project: opt('--project'), main: list('--main'), recordsDirs: list('--records-dirs'), repos: list('--repos'), why: opt('--why'), apply: argv.includes('--apply') }
+  const run = { install, update, approve, status, hold, resume, remove }[argv[0]]
+  if (!run) { console.error('usage: setup.mjs install --records <project folder> | update --repo <project folder> | approve | status | hold | resume | remove   [--bot <name>] [--apply]'); return 2 }
   try { const r = await run(o); return (argv[0] === 'status' && r && !r.ok) || r?.left ? 1 : 0 } catch (e) {
     if (e instanceof Refused) { console.error(`setup: ${e.message}`); return 2 }
     throw e

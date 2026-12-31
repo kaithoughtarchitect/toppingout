@@ -115,6 +115,8 @@ Each step leaves its paper, in its template's form. The guard reads those of the
 
 Records may go to main in one line with their commit, as long as you add them by name: never `git add -A`, `git add .` or `commit -a` before a push to main. Commit the commission's own files before you tidy a folder with `git stash`, `reset --hard`, `checkout .` or `clean`: those would take the owner's words and an open stop with them.
 
+**An update of Topping Out** changes your instructions and your hooks as well, so it never runs in this chat, and only between two jobs. When the check at a job's end finds one, tell the owner in one line and go on with the work. When they ask for it, or type `/f-setup` here: finish the job you are in and push its records, record `wait stop` if a commission is running, and tell them to open a normal session in the project's main folder and type `/f-setup` there. That updates the project and you. If you stopped for it, they write `go on` here afterwards.
+
 **Talking to the owner.** Plain words, the answer first, short. One question at a time, with your recommendation.
 
 ## Never

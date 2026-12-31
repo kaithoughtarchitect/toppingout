@@ -858,8 +858,8 @@ REPO_NEVER = [
      "SETUP.md", "reach `main` only through the pull request"),
     ("A file you already have", "The install copies only what is missing. An upgrade replaces a file only if it is unchanged since the last install, and lists the ones you adapted.",
      "skills/f-setup/SKILL.md", "Copy only what's missing; never overwrite."),
-    ("A commit or a push by setup", "Setup never stages, commits or pushes on its own. It ends with the list of files for your commit.",
-     "skills/f-setup/SKILL.md", "setup never pushes, and never stages or commits on its own"),
+    ("A commit or a push by setup", "Setup never stages, commits or pushes on its own. An install ends with the list of files for your commit. An update asks you first.",
+     "skills/f-setup/SKILL.md", "setup never stages, commits or pushes on its own"),
     ("Your Logbook's cards", "A repo that already has a Logbook keeps its cards, index and links. No install or upgrade touches them.",
      "SETUP.md", "The Logbook's cards, index and links are never touched."),
     ("The builder's model or vendor", "Records say the builder, never its model, vendor or tool. The names to keep out sit in scratch/, and the records push checks for them.",
@@ -8791,7 +8791,7 @@ class Site:
         show_opt = ('<div class="ropt rshow">' + crew_switch("Show", "show", [("all", f'Everything <i>{counts["all"]}</i>'), ("setup", f'At setup <i>{counts["setup"]}</i>'),
                                                                               ("head", f'Once per head <i>{counts["head"]}</i>'), ("job", f'Every job <i>{counts["job"]}</i>')])
                     + f'<p class="s-all">{counts["all"]} rows: every folder, file and set of files, with who writes it and at which step.</p>'
-                    f'<p class="s-setup">Copied or made once, by <code>/f-setup</code>. It never overwrites a file you have, and never commits.</p>'
+                    f'<p class="s-setup">Copied or made once, by <code>/f-setup</code>. It never overwrites a file you have, and commits nothing on its own.</p>'
                     f'<p class="s-head">Written while a head is planned: steps 01 to {once:02d}. No code yet.</p>'
                     f'<p class="s-job">Written by every job: steps {once + 1:02d} to {len(steps):02d}, one ticket at a time.</p></div>')
         folders_pane = ('<section class="spage ovw rv rpv" id="folders-map">'

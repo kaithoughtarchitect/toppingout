@@ -25,7 +25,7 @@ Looking for one thing?
 - The foreman writes the plan, the work orders and the reviews. The builder writes the job file, its reports and the test outputs.
 - Show
 - 68 rows: every folder, file and set of files, with who writes it and at which step.
-- Copied or made once, by /f-setup . It never overwrites a file you have, and never commits.
+- Copied or made once, by /f-setup . It never overwrites a file you have, and commits nothing on its own.
 - Written while a board is planned: steps 01 to 04. No code yet.
 - Written by every job: steps 05 to 11, one ticket at a time.
 - At setup The tools: 32 skills and 16 agents, copied in once.
@@ -314,7 +314,7 @@ Looking for one thing?
 
 ## What it leaves alone
 
-- **Your own files.** The setup never writes over a file you have, and never commits. It lists what it added, and the commit is yours.
+- **Your own files.** The setup never writes over a file you have, and commits nothing on its own. It lists what it added, and the commit is yours.
 - **Your history.** Code and records never share a commit.
 - **What you changed in Topping Out itself.** An update keeps it, and asks you first.
 

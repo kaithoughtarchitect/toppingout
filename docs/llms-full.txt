@@ -1253,31 +1253,24 @@ node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs statu
 | see what it's doing, what waits for you, when it was woken and what was refused | `status` |
 | stop the timer from waking it, and let it again | `hold --why "holiday"`, then `resume` |
 | let it be [switched to GPT](https://toppingout.dev/superintendent/switch-program.html) | `approve --apply` |
-| repair it, or finish an [update](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it) | `install --records . --apply` |
+| repair it | `install --records . --apply` |
 | take it away | `remove --apply` |
 
 ## Update it
 
-Do it between two jobs. While one is open, the update refuses. A finished board counts as open until you have [topped it out](https://toppingout.dev/learn/commission.html#how-it-ends).
+Open a normal session in your project's folder, not the bot's chat, and type `/f-setup`. It fetches the new version, tells you what's new, and changes nothing before you say yes. Then it updates your project's files, commits and pushes them, and updates the bot. The bot keeps its chat and its work.
 
-1. Type `/f-setup` in your coding agent, in your project. It fetches the new version of Topping Out, tells you what's new and updates your project's files on your yes.
-2. Commit and push what it lists.
-3. Fetch the newest bot and run the install line again, even when `/f-setup` says you're up to date: it doesn't look at the bot. The bot keeps its chat and its work.
+Do it between two jobs: while one is open, it refuses. Is the bot at work? Then type this in its chat first, and wait until it says that it has stopped:
 
-```sh
-git -C scratch/topping-out-package pull --ff-only
-node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records . --apply
+```paste
+Stop when this job is done and its records are pushed. I want to update Topping Out.
 ```
 
-If an update changes a hook, it says that GPT needs your approval once more.
+Afterwards type `go on` there. A finished board counts as open until you have [topped it out](https://toppingout.dev/learn/commission.html#how-it-ends).
 
-Does the bot have [a working copy of its own](https://toppingout.dev/superintendent/set-up-the-bot.html#when-others-work-in-the-same-folder)? Then do steps 1 and 2 in your project's main folder. If the setup asks about that copy, it isn't a job. Bring the update over while the bot rests. Step 3 uses the install line you used for that copy:
+Does the bot have [a working copy of its own](https://toppingout.dev/superintendent/set-up-the-bot.html#when-others-work-in-the-same-folder)? Then type `/f-setup` in your project's main folder. The update goes into that copy as well.
 
-```sh
-git -C ../bookshop-bot pull --ff-only origin main
-git -C scratch/topping-out-package pull --ff-only
-node scratch/topping-out-package/addons/superintendent-bot/setup/setup.mjs install --records ../bookshop-bot --project bookshop --apply
-```
+If an update changes a hook, GPT needs [your approval](https://toppingout.dev/superintendent/switch-program.html) once more. It says so when that happens.
 
 ## A second project
 
@@ -1687,6 +1680,10 @@ Your go is for the plan as you saw it. If the plan has changed since, it needs a
 ### It asks for the same thing again
 
 Then your answer didn't reach it as your word. It has to be typed in its chat: an answer on the item in Orca doesn't count.
+
+### It won't run /f-setup
+
+That's on purpose: an update changes its own instructions and its guard. Open a normal session in your project's folder and type `/f-setup` there. That [updates the bot too](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it).
 
 ### It says that its hooks don't run here
 
@@ -2374,7 +2371,7 @@ Looking for one thing?
 - The foreman writes the plan, the work orders and the reviews. The builder writes the job file, its reports and the test outputs.
 - Show
 - 68 rows: every folder, file and set of files, with who writes it and at which step.
-- Copied or made once, by /f-setup . It never overwrites a file you have, and never commits.
+- Copied or made once, by /f-setup . It never overwrites a file you have, and commits nothing on its own.
 - Written while a board is planned: steps 01 to 04. No code yet.
 - Written by every job: steps 05 to 11, one ticket at a time.
 - At setup The tools: 32 skills and 16 agents, copied in once.
@@ -2663,7 +2660,7 @@ Looking for one thing?
 
 ## What it leaves alone
 
-- **Your own files.** The setup never writes over a file you have, and never commits. It lists what it added, and the commit is yours.
+- **Your own files.** The setup never writes over a file you have, and commits nothing on its own. It lists what it added, and the commit is yours.
 - **Your history.** Code and records never share a commit.
 - **What you changed in Topping Out itself.** An update keeps it, and asks you first.
 
@@ -2772,10 +2769,11 @@ What changed in Topping Out, newest first. Open a line to read more.
 
 Between two jobs, type `/f-setup` in your project. Is a board finished? Then [top it out](https://toppingout.dev/learn/commission.html#how-it-ends) first. It fetches the newest version, shows what's new for you, and changes nothing before you say yes. Files you changed yourself stay as they are.
 
-Do you use the bot? Then run its install line once more afterwards: [Set up the Orca bot](https://toppingout.dev/superintendent/set-up-the-bot.html) has it.
+Do you use the bot? The same `/f-setup` [updates it too](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it).
 
 ## 31 December 2026
 
+- **`/f-setup` updates the Superintendent bot too.** Until now it brought only your project up to date. The bot needed a line of its own afterwards, and `/f-setup` didn't say so. Now one question covers all of it: your project's files, their commit and push, and then the bot, which keeps its chat and its work. It also says when only the bot has something new, and takes the update into the bot's own working copy where it has one. Type it in a normal session in your project, between two jobs. While the bot is in the middle of one it refuses, and gives you the words to type in the bot's chat. Where an older entry here tells you to run the bot's `install` line again, you no longer have to.
 - **A commission ends with a proposal for the next one.** Together with its request for your walk, the Superintendent says what it would do next, from what you put off and what turned up on the way, and drafts that. Nothing of it starts without your go, or your grant line. `commission.py` closes a commission only with a word on what comes after it: `--next <the drafted one>`, the proposal in a line, or `"none: <your words>"`.
 - **A goal you leave for later is really out:** `commission.py take-out --goal <id> --why "<your words>"`, as part of a change to the charter. Until now it stayed in the count, so the goals could never all be reached. `goal --id <id> ...` brings it back.
 - **A charter that has changed enough is written anew,** and not patched once more: when a goal comes or goes, and at every third change. A helper agent compares the two, so that nothing you decided gets lost. And a change goes into the line it belongs to: a merge you held back only in a note beside the table wasn't held by the bot's guard.
@@ -4835,7 +4833,7 @@ Install the method into a repo or upgrade it, write the repo profile, and prove 
 
 ## What it does
 
-Before the first job, once per repo, and again for each upgrade (never while a job is open). The first time, the skill isn't in the repo yet: tell the session to read the package's skills/f-setup/SKILL.md and follow it. It reads the repo for the gates, remotes and keys before asking you anything, never overwrites a file the repo already has, and never commits.
+Before the first job, once per repo, and again for each upgrade (never while a job is open). The first time, the skill isn't in the repo yet: tell the session to read the package's skills/f-setup/SKILL.md and follow it. It reads the repo for the gates, remotes and keys before asking you anything, never overwrites a file the repo already has, and commits only on your yes. An upgrade brings the project's Superintendent bot up to date as well.
 
 ## When to reach for it
 
@@ -4848,7 +4846,7 @@ When a repo should start running the method, or a newer package should go over a
 - Every profile row is filled; a row nothing can answer yet says `not recorded` and why.
 - The names files exist, are git-ignored and never empty, and the names check proves itself on this machine.
 - The test adapter is proved on two fixtures: only the test failing at head alone is reported.
-- It never stages, commits or pushes: it ends with the list of files for your commit.
+- An install never stages, commits or pushes: it ends with the list of files for your commit. An update does each of those only on your yes to it.
 - It ends with one line: `F-SETUP: READY <profile path>` or `F-SETUP: HALTED <reason>`.
 
 ## Common questions
@@ -4859,7 +4857,7 @@ In the repo that will hold your records, start a session and say `Read <path to 
 
 ### How do I update later?
 
-Between jobs, run `/f-setup` again. With a receipt in the repo it upgrades: it pulls the newest package, shows what's new from the changelog, and on your yes replaces the files you didn't adapt and lists the ones you did for a merge by hand. On your word it commits exactly the changed files, new ones included. It refuses while a job is open or an end game is owed. An install from before 2026-11-11 updates once by hand first: `git pull` in your Topping Out folder, then `/f-setup`.
+Between jobs, run `/f-setup` again. With a receipt in the repo it upgrades: it pulls the newest package, shows what's new from the changelog, and on your yes replaces the files you didn't adapt and lists the ones you did for a merge by hand. On your word it commits exactly the changed files, new ones included, and pushes them. Then it updates the project's Superintendent bot, if you have one: that keeps its chat and its work. It refuses while a job is open or an end game is owed. An install from before 2026-11-11 updates once by hand first: `git pull` in your Topping Out folder, then `/f-setup`.
 
 ### What does it ask me?
 

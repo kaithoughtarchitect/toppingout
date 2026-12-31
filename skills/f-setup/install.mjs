@@ -22,15 +22,19 @@
 //   or foreman/ENDGAME-PENDING.md, or any lane's foreman/ENDGAME-PENDING-<lane>.md). With --apply it writes, then rewrites the receipt's revision line, and prints
 //   every path to commit (new files included) under "== to commit".
 // What's new: the plan and --check print the lines CHANGELOG.md gained between the receipt's revision and the package's.
+// The Superintendent bot (addons/superintendent-bot) is kept in Orca's folder for it, outside the repo, so no upgrade of the
+//   repo's files reaches it. --check says when this project's bot is behind, an upgrade is refused while that bot has a job
+//   open or is at work, and the plan and --apply give the command that updates it (its own setup.mjs update).
 // A git package must be clean: only its tracked files are copied, so the receipt's revision is exactly what was copied.
 // Add-ons: recorded in the receipt's "addons:" line, so an upgrade includes them; the starter skeleton is copied once
 //   and never upgraded (it becomes product code).
-// Exit: 0 done (adapted files are reported, still exit 0); 1 refused because a job is open or an end game is owed;
+// Exit: 0 done (adapted files are reported, still exit 0); 1 refused because a job is open, an end game is owed or the bot is at work;
 //   2 usage error, a package checkout with uncommitted changes, or a read error.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync, appendFileSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, unlinkSync, appendFileSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { homedir, tmpdir } from "node:os";
 import { join, dirname, resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,11 +100,71 @@ function origin(pkg) {
   try { return git(pkg, "remote", "get-url", "origin").toString().trim(); } catch { return null; }
 }
 
-function receiptRevision(repo) {
+export function receiptRevision(repo) {
   const r = join(repo, "foreman/INSTALL-RECEIPT.txt");
   if (!existsSync(r)) return null;
   const m = readFileSync(r, "utf8").match(/^revision: ([0-9a-f]{7,40})\s*$/m);
   return m ? m[1] : null;
+}
+
+// ---------- this project's Superintendent bot ----------
+
+const BOT = "addons/superintendent-bot";
+const trueName = (p) => { try { return realpathSync.native(p); } catch { return null; } };
+// one name for every working copy of a project: its repository's shared .git folder, and the project's place in it
+const project = (dir) => {
+  try { const [shared, place] = git(dir, "rev-parse", "--git-common-dir", "--show-prefix").toString().split(/\r?\n/); return `${trueName(resolve(dir, shared))}|${place}`; } catch { return null; }
+};
+/** The folder a project's other working copies were made from. */
+export const mainFolder = (dir) => { try { return /^worktree (.+)$/m.exec(git(dir, "worktree", "list", "--porcelain").toString())[1]; } catch { return dir; } };
+
+/** The bots on this computer that run this project: set up for this folder, or for another working copy of it (own). */
+export function botsOf(repo, root = process.env.CREW_BOTS_ROOT || join(homedir(), ".orca", "bots")) {
+  const json = (...f) => { try { return JSON.parse(readFileSync(join(root, ...f), "utf8")); } catch { return null; } };
+  const here = trueName(repo), same = project(repo);
+  return (existsSync(root) ? readdirSync(root).sort() : []).flatMap((id) => {
+    const r = json(id, "crew", "receipt.json"), at = r?.records && trueName(r.records);
+    if (!at || (at !== here && (!same || project(at) !== same))) return [];
+    return [{ name: json(id, "bot.json")?.name || r.bot, folder: join(root, id), records: r.records, own: at !== here, commit: r.crew_commit, engine: r.engine || {} }];
+  });
+}
+
+/** Whether this commit of the package holds a newer bot than the one installed. */
+function botIsOlder(pkg, bot, tip) {
+  const ask = (...a) => { try { return git(pkg, ...a).toString().trim(); } catch { return null; } };
+  if (bot.commit && ask("cat-file", "-t", bot.commit) === "commit") {
+    return ask("merge-base", "--is-ancestor", tip, bot.commit) === null && !!ask("diff", "--name-only", bot.commit, tip, "--", `${BOT}/bot`, `${BOT}/engine`);
+  }
+  // installed from a copy of the package with a history of its own: its scripts are compared instead
+  const now = (ask("ls-tree", "--name-only", tip, `${BOT}/engine/`) || "").split("\n").filter(Boolean);
+  return now.some((f) => createHash("sha256").update(git(pkg, "show", `${tip}:${f}`)).digest("hex").slice(0, 16) !== bot.engine[f.split("/").pop()]);
+}
+
+/** Why this bot, and its project with it, can't be updated now, and what to do about it; null when it can. */
+export function botWaits(bot) {
+  const states = join(bot.folder, "crew", "state"), me = process.env.ORCA_AGENT_SESSION_ID;
+  const mine = me && existsSync(states) && readdirSync(states).some((f) => { try { return JSON.parse(readFileSync(join(states, f), "utf8")).chat === me; } catch { return false; } });
+  if (mine) return `this is its own chat, and an update changes its instructions and its hooks. Open a normal session in the project's main folder, ${mainFolder(bot.records)}, and type /f-setup there`;
+  let why = openJob(bot.records);
+  if (why && !why.startsWith("a job is open")) return `${why}. Let it finish that. When its whole board is finished, type in its chat: top it out`;
+  if (!why) {
+    // the bot's own wake check knows whether it is in the middle of something
+    const r = spawnSync(process.execPath, [join(bot.folder, "crew", "engine", "should-wake.mjs"), "--dry"], { encoding: "utf8", timeout: 60000, windowsHide: true, env: { ...process.env, ORCA_AGENT_SESSION_ID: "" } });
+    why = /^no wake: (?:busy|builder): (.+)$/m.exec(r.stdout || "")?.[1];
+  }
+  if (!why) return null;
+  // in a folder it shares, the open job may be another session's
+  const whose = !bot.own && why.startsWith("a job is open") ? "If another session does that job, finish it there. If it is the bot's, type" : "Type";
+  return `it isn't between two jobs: ${why}. ${whose} in its chat: "Stop when this job is done and its records are pushed. I want to update Topping Out." When it says that it has stopped, type /f-setup again`;
+}
+
+// the bot's own part of a plan and of an upgrade, which comes after the project's
+function botSteps(pkg, repo, bots, log) {
+  if (!bots.length || !existsSync(join(pkg, BOT, "setup", "setup.mjs"))) return;
+  const cmd = `node "${join(pkg, BOT, "setup", "setup.mjs").split(sep).join("/")}" update --repo "${repo.split(sep).join("/")}"`;
+  log(`== then this project's Orca bot: ${bots.map((b) => b.name + (b.own ? ` (in a working copy of its own, which isn't a job's: ${b.records.split(sep).join("/")})` : "")).join(", ")}`);
+  log("   once the project's files are committed and on main, this says what changes in it, and does it with --apply on the owner's yes:");
+  log(`   ${cmd}`);
 }
 
 // the CHANGELOG.md lines the package gained between two revisions (all of it when the old one had none)
@@ -134,6 +198,11 @@ export function pullPackage(pkg, log = console.log) {
 }
 
 // read-only: compare the receipt's revision with the package's upstream
+const brings = (pkg, repo, from, to) => {
+  const opts = { addons: new Set(receiptAddons(readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8"))), starter: false };
+  return git(pkg, "diff", "--name-only", from, to).toString().split("\n").some((f) => f && dest(f, opts) && !LOGBOOK_DATA.test(f));
+};
+
 export function checkUpdate(pkg, repo, log = console.log) {
   const have = receiptRevision(repo);
   if (!have) { log("f-setup: no receipt revision here, nothing to compare (install, or upgrade by hand)"); return 0; }
@@ -142,21 +211,24 @@ export function checkUpdate(pkg, repo, log = console.log) {
   if (up) { try { git(pkg, "fetch", "--quiet"); } catch { log("f-setup: couldn't reach the package's remote; compared with the local checkout only"); up = null; } }
   const tip = up ? git(pkg, "rev-parse", up).toString().trim() : revision(pkg);
   if (!tip) { log("f-setup: the package isn't a git checkout; can't tell"); return 0; }
-  let known = true;
-  try { git(pkg, "cat-file", "-e", `${have}^{commit}`); } catch { known = false; }
-  if (tip.startsWith(have) || have.startsWith(tip)) { log(`f-setup: UP TO DATE at ${have.slice(0, 7)}`); return 0; }
+  const has = (rev) => { try { return git(pkg, "cat-file", "-t", rev).toString().trim() === "commit"; } catch { return false; } };
+  const known = has(have), behind = botsOf(repo).filter((b) => botIsOlder(pkg, b, tip)), names = behind.map((b) => b.name).join(", ");
+  const news = (from) => { const w = has(from) ? whatsNew(pkg, from, tip) : []; if (w.length) { log("== what's new"); for (const l of w) log(`   ${l}`); } };
+  // the project's own files have all there is: then only its bot can be behind
+  const current = (why) => {
+    if (!behind.length) { log(`f-setup: UP TO DATE${why}`); return 0; }
+    log(`f-setup: UPDATE AVAILABLE for this project's Orca bot, ${names}; the project's own files have all of it already. Upgrade between jobs: /f-setup`);
+    news(has(behind[0].commit) ? behind[0].commit : have);
+    return 0;
+  };
+  if (tip.startsWith(have) || have.startsWith(tip)) return current(` at ${have.slice(0, 7)}`);
   const n = known ? git(pkg, "rev-list", "--count", `${have}..${tip}`).toString().trim() : "?";
   if (known) {
-    // only changes that an upgrade would install count (the site and the package's own pages don't)
-    const opts = { addons: new Set(receiptAddons(readFileSync(join(repo, "foreman/INSTALL-RECEIPT.txt"), "utf8"))), starter: false };
-    const changed = git(pkg, "diff", "--name-only", have, tip).toString().split("\n").filter(Boolean);
-    if (!changed.some((f) => dest(f, opts) && !LOGBOOK_DATA.test(f))) {
-      log(`f-setup: UP TO DATE: the package's ${n} newer commit(s) change nothing an upgrade installs (the site or the package's own pages)`);
-      return 0;
-    }
+    if (!brings(pkg, repo, have, tip)) return current(`: the package's ${n} newer commit(s) change nothing here (the site, the package's own pages, or a bot that has it already)`);
   }
   log(`f-setup: UPDATE AVAILABLE: this repo is at ${have.slice(0, 7)}, the package at ${tip.slice(0, 7)} (${n} commit(s) newer). Upgrade between jobs: /f-setup, or install.mjs --upgrade --pull`);
-  if (known) { const w = whatsNew(pkg, have, tip); if (w.length) { log("== what's new"); for (const l of w) log(`   ${l}`); } }
+  if (behind.length) log(`f-setup: this project's Orca bot, ${names}, is behind too: /f-setup updates it after the project's files`);
+  news(have);
   return 0;
 }
 
@@ -291,7 +363,8 @@ export function upgradePlan(pkg, repo) {
 }
 
 export function upgrade(pkg, repo, { apply = false, log = console.log } = {}) {
-  const busy = openJob(repo);
+  const bots = botsOf(repo), held = bots.map((b) => [b.name, botWaits(b)]).find(([, why]) => why);
+  const busy = held ? `this project's Orca bot, ${held[0]}, can't be updated yet: ${held[1]}` : openJob(repo);
   if (busy) { log(`f-setup: REFUSED, ${busy}. Upgrade at a clean point: no job open, no end game owed.`); return 1; }
   const { old, plan } = upgradePlan(pkg, repo);
   const show = (k, label, list) => { log(`== ${label}: ${list.length}`); for (const x of list) log(`   ${Array.isArray(x) ? x[0] : x}`); };
@@ -302,9 +375,16 @@ export function upgrade(pkg, repo, { apply = false, log = console.log } = {}) {
   show("removeAdapted", "gone from the package but adapted here: kept, decide by hand", plan.removeAdapted);
   log(`== unchanged: ${plan.same}`);
   const rev = revision(pkg);
-  const news = whatsNew(pkg, old);
-  if (news.length) { log("== what's new"); for (const l of news) log(`   ${l}`); }
-  if (!apply) { log(`f-setup: upgrade plan ${old.slice(0, 7)} -> ${(rev || "?").slice(0, 7)}; nothing written (add --apply)`); return 0; }
+  // whoever runs this goes by the installed text of the skill, which is the older one: from here on the package's counts
+  const text = plan.replace.find(([d]) => d === ".claude/skills/f-setup/SKILL.md");
+  // what is still to do comes before the news: an old install has a lot of it, and a long output gets cut
+  const goOn = () => {
+    if (text) log(`== this skill's own text is newer in the package: read ${join(pkg, text[1]).split(sep).join("/")} and go on by it from here`);
+    botSteps(pkg, repo, bots, log);
+    const news = whatsNew(pkg, old);
+    if (news.length) { log("== what's new"); for (const l of news) log(`   ${l}`); }
+  };
+  if (!apply) { goOn(); log(`f-setup: upgrade plan ${old.slice(0, 7)} -> ${(rev || "?").slice(0, 7)}; ${brings(pkg, repo, old, rev) ? "nothing written (add --apply)" : "this project's own files have all of it already, so there is nothing to apply here"}`); return 0; }
   for (const [d, p] of [...plan.add, ...plan.replace]) put(join(repo, d), readFileSync(join(pkg, p)));
   for (const d of plan.remove) unlinkSync(join(repo, d));
   for (const d of DIRS) mkdirSync(join(repo, d), { recursive: true });
@@ -314,6 +394,7 @@ export function upgrade(pkg, repo, { apply = false, log = console.log } = {}) {
   const commit = ["foreman/INSTALL-RECEIPT.txt", ...(ignored ? [".gitignore"] : []), ...[...plan.add, ...plan.replace].map(([d]) => d), ...plan.remove].sort();
   log(`== to commit: ${commit.length} path(s), new files and removals included (stage exactly these: git add -A -- <path>)`);
   for (const d of commit) log(`   ${d}`);
+  goOn();
   log(`f-setup: upgraded to ${rev.slice(0, 7)}`);
   return 0;
 }
@@ -323,6 +404,7 @@ function selfTest() {
   const check = (name, ok) => results.push(`${ok ? "ok" : "FAIL"} ${name}`);
   const tmp = mkdtempSync(join(tmpdir(), "f-setup-"));
   const quiet = () => {};
+  process.env.CREW_BOTS_ROOT = join(tmp, "no-bots"); // never the real bots of whoever runs this
   try {
     const pkg = join(tmp, "pkg"), repo = join(tmp, "repo");
     const files = {
@@ -337,6 +419,7 @@ function selfTest() {
       "addons/deep-agents/starter/src/agent/agent.py": "agent v1\n",
       "addons/burst/README.md": "burst readme\n", "addons/burst/burst_files.py": "burst v1\n", "addons/burst/burst-adapter.sh": "hook v1\n",
       "addons/burst/test_burst.py": "not installed\n", "addons/gaffer/gaffer.ts": "not installed\n",
+      "skills/f-setup/SKILL.md": "how v1\n", "addons/superintendent-bot/bot/SOUL.md": "soul v1\n", "addons/superintendent-bot/setup/setup.mjs": "not installed\n",
     };
     for (const [p, c] of Object.entries(files)) put(join(pkg, p), c);
     git(tmp, "init", "-q", pkg);
@@ -357,7 +440,7 @@ function selfTest() {
     check("install ignores the board's progress.js", progressLines() === 1);
     check("a second install adds no second progress.js line", install(pkg, repo, { log: quiet }).length === 0 && progressLines() === 1);
     check("a second install adds nothing", install(pkg, repo, { log: quiet }).length === 0 && readFileSync(join(repo, ".gitignore"), "utf8").match(/scratch\//g).length === 1);
-    check("add-ons aren't installed unless asked", !first.some((d) => /deep|\.mcp\.json|agent\.py|addon|burst|gaffer/.test(d)) && !readFileSync(join(repo, ".gitignore"), "utf8").includes("burst"));
+    check("add-ons aren't installed unless asked", !first.some((d) => /deep|\.mcp\.json|agent\.py|addon|burst|gaffer|SOUL|setup\.mjs/.test(d)) && !readFileSync(join(repo, ".gitignore"), "utf8").includes("burst"));
     const withAddon = install(pkg, repo, { log: quiet, addons: ["deep-agents"] });
     check("--addon deep-agents installs the skill, the reference and .mcp.json, not the skeleton",
       withAddon.includes(".claude/skills/deep/SKILL.md") && withAddon.includes("deepagents-ref/AGENTS.md") && withAddon.includes(".mcp.json")
@@ -440,7 +523,7 @@ function selfTest() {
     git(pkg, "add", "-A"); git(pkg, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=", "commit", "-q", "-m", "site");
     said.length = 0;
     checkUpdate(pc, repo, (l) => said.push(l));
-    check("--check ignores a newer commit that changes only the site", said.some((l) => l.includes("UP TO DATE") && l.includes("change nothing an upgrade installs")));
+    check("--check ignores a newer commit that changes only the site", said.some((l) => l.includes("UP TO DATE") && l.includes("change nothing here (the site,")));
     put(join(pkg, "CHANGELOG.md"), "# Changelog\n\n## v3\n- three\n\n## v2\n- two\n"); put(join(pkg, "METHOD.md"), "method v3\n");
     git(pkg, "add", "-A"); git(pkg, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=", "commit", "-q", "-m", "v3");
     said.length = 0;
@@ -448,14 +531,44 @@ function selfTest() {
     check("--check sees the newer upstream and only its new changelog lines", said.some((l) => l.includes("UPDATE AVAILABLE") && l.includes("2 commit(s) newer")) && said.includes("   - three") && !said.includes("   - two") && revision(pc) === v2);
     pullPackage(pc, quiet);
     check("--pull fast-forwards the package checkout", revision(pc) === revision(pkg));
+
+    // this project's Superintendent bot, known by the receipt its own setup leaves in Orca's folder for it
+    process.env.CREW_BOTS_ROOT = join(tmp, "bots");
+    const as = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath="];
+    const bot = (name, records, commit) => put(join(tmp, "bots", name, "crew/receipt.json"), JSON.stringify({ bot: name, records, crew_commit: commit }));
+    const told = (fn) => { said.length = 0; const code = fn((l) => said.push(l)); return [code, ...said].join("\n"); };
+    upgrade(pkg, repo, { apply: true, log: quiet });
+    git(repo, "add", "-A"); git(repo, ...as, "commit", "-q", "-m", "installed"); git(repo, "worktree", "add", "-q", "-b", "side", join(tmp, "side"));
+    const v3 = revision(pkg);
+    bot("ours", repo, v3); bot("beside", join(tmp, "side"), v3); bot("theirs", pkg, v1);
+    check("this project's bots are found, in another working copy too, and no other project's", botsOf(repo).map((b) => `${b.name} ${b.own}`).join(", ") === "beside true, ours false");
+    check("--check doesn't speak of a bot that is as new as the package", told((log) => checkUpdate(pc, repo, log)) === `0\nf-setup: UP TO DATE at ${v3.slice(0, 7)}`);
+    put(join(pc, "addons/superintendent-bot/bot/SOUL.md"), "soul of a version of one's own\n"); git(pc, ...as, "commit", "-qam", "mine"); bot("ours", repo, revision(pc)); bot("beside", join(tmp, "side"), revision(pc));
+    check("nor of one that is newer than the package's remote", told((log) => checkUpdate(pc, repo, log)) === `0\nf-setup: UP TO DATE at ${v3.slice(0, 7)}`);
+    git(pc, "reset", "-q", "--hard", "@{u}"); bot("ours", repo, v3); bot("beside", join(tmp, "side"), v3);
+    put(join(pkg, "addons/superintendent-bot/bot/SOUL.md"), "soul v4\n"); put(join(pkg, "CHANGELOG.md"), "# Changelog\n\n## v4\n- four\n\n## v3\n- three\n\n## v2\n- two\n");
+    git(pkg, "add", "-A"); git(pkg, ...as, "commit", "-q", "-m", "v4");
+    const only = told((log) => checkUpdate(pc, repo, log));
+    check("--check says when only the bot is behind, with what's new", /^0\nf-setup: UPDATE AVAILABLE for this project's Orca bot, beside, ours;/.test(only) && only.includes("   - four") && !only.includes("UP TO DATE"));
+    put(join(tmp, "side/foreman/jobs/JOB_2026-01-03_y.md"), "open\n");
+    check("upgrade refuses while the bot has a job open in a working copy of its own, and says what to type", /^1\nf-setup: REFUSED, this project's Orca bot, beside, can't be updated yet: it isn't between two jobs: a job is open \(foreman\/jobs\/JOB_2026-01-03_y\.md\)\. Type in its chat: /.test(told((log) => upgrade(pkg, repo, { apply: true, log }))));
+    unlinkSync(join(tmp, "side/foreman/jobs/JOB_2026-01-03_y.md"));
+    check("an upgrade gives the bot's own step, before the news", /^0\n[^]*\n== to commit: [^]*\n== then this project's Orca bot: beside \(in a working copy of its own, [^\n]*\), ours\n[^\n]*\n {3}node "[^"\n]*\/addons\/superintendent-bot\/setup\/setup\.mjs" update --repo "[^"\n]*"\n== what's new\n[^]*- four\nf-setup: upgraded to \w{7}$/.test(told((log) => upgrade(pkg, repo, { apply: true, log }))));
+    check("with nothing new for the repo itself, the plan doesn't ask for --apply", told((log) => upgrade(pkg, repo, { log })).endsWith("so there is nothing to apply here"));
+    put(join(pkg, "skills/f-setup/SKILL.md"), "how v5\n"); git(pkg, ...as, "commit", "-qam", "v5");
+    const newer = (o) => told((log) => upgrade(pkg, repo, { ...o, log })).split("\n").filter((l) => /^== this skill's own text is newer in the package: read .*\/skills\/f-setup\/SKILL\.md and go on by it from here$/.test(l)).length;
+    check("whoever goes by an older text of this skill is sent to the package's", [newer({}), newer({ apply: true }), newer({})].join() === "1,1,0");
   } catch (e) { results.push(`FAIL exception: ${e.message.split("\n")[0]}`); }
   finally { rmSync(tmp, { recursive: true, force: true }); }
   console.log(results.join("\n"));
   process.exit(results.every((r) => r.startsWith("ok")) ? 0 : 1);
 }
 
+// real paths on both sides: through a linked folder the two differ, and the script would do nothing without a word
+const isMain = (() => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
 const argv = process.argv.slice(2);
-if (argv[0] === "--self-test") selfTest();
+if (!isMain) { /* the bot's setup takes a few functions from here */ }
+else if (argv[0] === "--self-test") selfTest();
 else {
   let repo, pkg, dryRun = false, up = false, apply = false, starter = false, pull = false, check = false;
   const addons = [];

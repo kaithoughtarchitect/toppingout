@@ -2,7 +2,7 @@
 
 One Orca bot, and a timer that wakes it. The bot is Topping Out's Superintendent (`Superintendent-Playbook.md`), unchanged: one chat, one charter, the foreman of every job, carried across compactions by the commission's own hooks (`skills/f-commission/hooks/`). This add-on gives that session what it can't do for itself: start on a typed `go`, go on when a turn ends with work left, be woken when it has stopped, and be refused what no grant covers.
 
-It copies none of Topping Out. The setup links the skills and inspectors your project has installed and calls that install's own hook and tool, so an update reaches the bot with the project's next `/f-setup`. Run the add-on's `install` after one.
+It copies none of Topping Out. The setup links the skills and inspectors your project has installed and calls that install's own hook and tool, so an update of those reaches the bot with the project's next `/f-setup`. That then updates this add-on's own files in the bot's folder too (`setup.mjs update`), in the one order that works: the project first, on main, then the bot, and only between two jobs.
 
 **What Orca does already,** so nothing here repeats it: it carries a chat on after a usage limit has reset and after a restart cut a reply off, and it closes an idle chat's program and brings it back with the next message, in the same session.
 
