@@ -4,6 +4,16 @@ One Orca bot, and a timer that wakes it. The bot is Topping Out's Superintendent
 
 It copies none of Topping Out. The setup links the skills and inspectors your project has installed and calls that install's own hook and tool, so an update of those reaches the bot with the project's next `/f-setup`. That then updates this add-on's own files in the bot's folder too (`setup.mjs update`), in the one order that works: the project first, on main, then the bot, and only between two jobs.
 
+**It is Topping Out, in a folder of its own.** What a session in the project's folder has, the bot has too:
+
+| | How it gets there |
+|---|---|
+| The skills and the inspectors | links to the project's own |
+| The project's rules: `AGENTS.md`, `CLAUDE.md`, what they bring in with `@`, and `.claude/rules/` | Claude Code puts the rule files of the folder it runs in in front of a session, and again after each compaction. For the bot that is its own folder, so the setup writes a copy there, `.claude/rules/project-rules.md`, and a hook keeps it the same as the project's (`engine/rules.mjs`). GPT and Gemini are told the text by a hook, when a session begins and after a compaction. When a rule changes in between, the bot is told to read them again. A file from outside the project is named and not copied, and a rule that holds for some files only is named with those files |
+| Its place in the method | each time it is sent on, woken or compacted, a hook names the next step of the job in hand, by its papers, and the skill that does it. The project's own `skills/f-board/progress.mjs` works it out. A step of the start that has no paper is named too, for the owner to hear of |
+
+Why: on the first real board, a skill that the project's rules ask for before any planning or review was used until the chat's first compaction, and then not once through the next ten, until the owner asked. A session in that project's folder, with the same rules, went back to it 79 times across 84 compactions. The rules were in front of the one and not of the other.
+
 **What Orca does already,** so nothing here repeats it: it carries a chat on after a usage limit has reset and after a restart cut a reply off, and it closes an idle chat's program and brings it back with the next message, in the same session.
 
 ## 1. The hooks
@@ -13,7 +23,7 @@ A bot runs in its own folder, so the project's hooks don't load there. The setup
 | Hook | What it does |
 |---|---|
 | `prompt`, on each message | Sorts the owner's messages from the machine's, by how each begins (`engine/message.mjs`). The owner's go on to Topping Out's hook, which logs them, and binds the commission when they are a go. A machine's never do: a wake, Orca's own notes, another agent's mail and a background task finishing are not the owner's word, whatever they say. When Orca puts notes of its own ahead of a message, Orca is asked what was typed |
-| `state`, when a session or a turn starts and ends | Tells a new or compacted session where its project is, sends a turn on that ends with work left, and notes how each turn ended: by itself, with an error, stopped by the owner, or cut off. The wake check reads these notes |
+| `state`, when a session or a turn starts and ends | Tells a new or compacted session where its project is, what its rules are and which step comes next (above), sends a turn on that ends with work left, and notes how each turn ended: by itself, with an error, stopped by the owner, or cut off. The wake check reads these notes |
 | `guard`, before every tool call | The guard, below. It is attached to all tools, because more than one runs commands |
 
 **One engine, three programs** (`engine/tools.mjs`). What differs:
@@ -77,8 +87,8 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 
 | Act | Allowed when |
 |---|---|
-| Merging a pull request, or landing a proven commit with `land_tested.sh`, in a command without a push before it | this chat is bound, the grant is recorded and names the charter's commit, the charter file still matches it, no stop is open, that pull request isn't held, and it is this project's repository. Where the charter keeps merging for the owner, their answer for that pull request is needed too. And the job has been through the steps before its merge, below |
-| Pushing or deleting a feature branch | the same grant, with nothing in the folder's git settings that would send it elsewhere |
+| Merging a pull request, or landing a proven commit with `land_tested.sh`, in a command without a push before it | this chat is bound, the grant is recorded and names the charter's commit, the charter file still matches it, no stop is open, that pull request isn't held, and it is this project's repository. Where the charter keeps merging for the owner, their answer for that pull request is needed too. And the job has been through the steps before its merge, and the job before it is closed, both below |
+| Pushing or deleting a feature branch | the same grant, with nothing in the folder's git settings that would send it elsewhere. A push of a job's branch also waits until the job before it is closed |
 | Pushing to main | the same, and only when main gets nothing but records, compared with main as the remote has it at that moment. For an hour after the commission is closed too: that it is closed stands in its last records |
 | Clearing an item that waits for the owner | in the bound chat, and only when the owner has typed there since it was opened |
 | Recording a grant | the owner's go was to the commit the record has |
@@ -87,7 +97,9 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 | Changing the timer or the bot's own setup, writing the owner's words or the binding | never |
 | A merge or push by a helper agent, through a connector, typed into another terminal, or inside something the guard can't read; asking the owner with a question box | never: it is told how to do it plainly |
 
-**The checks before a merge** are the method's own (`METHOD.md`, "The flow, on one page"): the plan check, gate 2 (base-vs-head where one session plans and builds), the lens inspection, the independent inspection, the review of the last repairs when there is one, the acceptance ledger and Greptile. Each leaves a paper, and the guard has the project's own `skills/f-board/progress.mjs`, which draws the job's progress bar, read them. A paper that is missing, unfinished, says `fail` or is about older code refuses the merge, and the reason names the step and its skill. So does a ledger with a PENDING row, a branch no job file names, and a job whose code it can't find on this computer. Main brought into the branch by a merge doesn't make a paper old; another branch, or code changed by hand in that merge, does. Two things take a check away, and nothing else: a line for it in the charter's "Steps left out" with the owner's answer in it, and `none` in the repo profile for Greptile. The line can hold for every job, for every small one (QUICK) or for the jobs it names; a small job skips the lens inspection only while its job file says that the diff was checked for risky paths at this very code (`METHOD.md` §4), and runs it when one is touched. The independent inspection always stays, and so does the review of the last repairs. How many rounds Greptile gets is the owner's to say: one is enough. A pull request of the records' own repository that holds only records owes none. The owner sees what each merge waits for, and what is left out, before their go. The method's other steps (the site walk, the review of each work order, the rehearsal, green CI) the guard doesn't check: those are the bot's to do, and protection of `main` on GitHub can hold CI.
+**The checks before a merge** are the method's own (`METHOD.md`, "The flow, on one page"): the plan check, gate 2 (base-vs-head where one session plans and builds), the lens inspection, the independent inspection, the review of the last repairs when there is one, the acceptance ledger and Greptile. Each leaves a paper, and the guard has the project's own `skills/f-board/progress.mjs`, which draws the job's progress bar, read them. A paper that is missing, unfinished, says `fail` or is about older code refuses the merge, and the reason names the step and its skill. So does a ledger with a PENDING row, or without a `Framework` row where the repo profile names a framework check such as `/deep`, a branch no job file names, and a job whose code it can't find on this computer. Main brought into the branch by a merge doesn't make a paper old; another branch, or code changed by hand in that merge, does. Two things take a check away, and nothing else: a line for it in the charter's "Steps left out" with the owner's answer in it, and `none` in the repo profile for Greptile. The line can hold for every job, for every small one (QUICK) or for the jobs it names; a small job skips the lens inspection only while its job file says that the diff was checked for risky paths at this very code (`METHOD.md` §4), and runs it when one is touched. The independent inspection always stays, and so does the review of the last repairs. How many rounds Greptile gets is the owner's to say: one is enough. A pull request of the records' own repository that holds only records owes none. The owner sees what each merge waits for, and what is left out, before their go. The method's other steps (the site walk, the review of each work order, the rehearsal, green CI) the guard doesn't check: those are the bot's to do, and protection of `main` on GitHub can hold CI.
+
+**One job is closed before the next goes on.** After a merge the method still owes the sign-off, the dev report, the next ticket, the research for it, the board and the handover. In a long chat with the next job already open, that is what gets lost. So while a job of this commission is merged and its file is still in `foreman/jobs/`, or `/f-signoff`'s end-game lock is open, the guard refuses the pushes and the merge of any other job, and says what is owed. Merged is what the commission's record says, or GitHub. Records may go to main all the time, since the close needs that. A job of another session, or the lock of another lane, holds nothing.
 
 **It is a guard rail, not a sandbox.** It sees that a review's paper says `pass` for this code, not whether the review was any good. It reads the command it is given. A merge inside a script file isn't seen, the publish and deploy commands are a list of the common ones, and nothing on GitHub tells the bot from the owner. Branch protection on main, admins included, is worth having where your plan has it.
 
@@ -138,7 +150,9 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 
 **The steps before a merge,** 30 December 2026, through the real `gh`, on copies of the papers of 25 finished jobs: three would have been merged. Eighteen had a gap in a paper: a line that was never written or names no commit, and in six of them a check that wasn't repeated after a later repair. Four had a branch that is gone from the computer. Two pull requests that a bot had merged without Greptile would have been refused. An answer took one to four seconds.
 
-**The tests:** about 900, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
+**The next step and the framework check,** 31 December 2026, on copies of the papers of a real project whose profile names one: for 33 of 34 finished jobs the progress script named a gap, mostly a line that was never written or a check that wasn't repeated after a later repair, in 0.2 to 1.7 seconds. For four of them it was only the new `Framework` row. The merge lock names the same ones. Of the project's 147 research papers 138 say what the framework check found. Its rules, one file of 13 KB, came through word for word.
+
+**The tests:** about 940, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
 
 **Not tried:**
 
@@ -148,6 +162,7 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 4. A master builder's job.
 5. A live run on Linux or macOS: only its tests have run there.
 6. A merge refused for a missing review inside Orca, in a running commission.
+7. The project's rules, the next step and the hold on the next job, inside Orca. That Claude Code loads the copy of the rules by itself, and again after a compaction, is what its documentation says.
 
 **Orca updates itself.** The texts by which a machine's message is told from the owner's were checked against Orca 1.4.326. One it words differently one day would be taken for the owner's.
 

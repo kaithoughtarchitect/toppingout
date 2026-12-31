@@ -103,7 +103,7 @@ Only under your go, or on your word, and only when every required check is green
 
 ## Close
 
-The record is filed, the lessons are written down, and the notes for the next job are ready. Nothing new starts before that is done. This is one of the few rules a script holds.
+The record is filed, the lessons are written down, the next job is chosen and researched, and the notes for it are ready. Nothing new starts before that is done. This is one of the few rules a script holds.
 
 **What it stops:** the end of a job that gets skipped because the next one is more fun.
 

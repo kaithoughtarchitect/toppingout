@@ -13,10 +13,11 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { approval, grantable, homeOf, guardFacts, loadConfig, log, nextUp, nowIso, openRecord, otherChat, pathsOf, readJson, readLines, readRecord, readState, sameChat, sameCommit, tidyState, turnNow, unitMark, writeState } from './crew.mjs'
+import { approval, grantable, homeOf, guardFacts, loadConfig, log, nextStep, nextUp, nowIso, openRecord, otherChat, pathsOf, readJson, readLines, readRecord, readState, sameChat, sameCommit, tidyState, turnNow, unitMark, writeState } from './crew.mjs'
 import { aside, asksSomething, classify, hasLine, isGo, standing } from './message.mjs'
 import { judge } from './guard.mjs'
 import { TOOLS, callsOf, context, grantLine, onwardAnswer, read, textOf, verdict } from './tools.mjs'
+import { freshen, pieces, rulesOf } from './rules.mjs'
 import { LIMITS } from './wake.mjs'
 
 const [use, event] = process.argv.slice(2)
@@ -44,6 +45,26 @@ function topping(cfg, name, raw, words) {
 }
 // a chat runs in the bot's folder: without this a new or compacted session goes looking for its project
 const where = () => { const { records } = loadConfig(home); return `[crew] Your project is ${records}. Start every shell command there: cd "${records}" && ... Every path in the charter and in Topping Out's files is relative to it. Who you are and how you work is in ${join(home, '..', 'SOUL.md').replace(/\\/g, '/')}: read it before anything else, unless you have it in front of you.` }
+
+/** The project's own rules, which a normal session in it always has in front of it (engine/rules.mjs). Claude loads its copy
+ *  by itself when a session begins, and again after each compaction; the other two are told them here. In between, and when
+ *  a session goes on after its program was closed, it hears only that they changed. Returns what to note of the session. */
+function rules(was, begins) {
+  try {
+    const cfg = loadConfig(home), its = rulesOf(cfg), mark = its?.mark ?? null, stale = tool === 'claude' && freshen(cfg, its)
+    if (its && begins && tool !== 'claude') for (const p of tool === 'agy' ? pieces(its.text) : [its.text]) say(p)
+    else if (its && (begins ? stale : (was?.rules ?? null) !== mark)) say(`[crew] You don't have your project's rules in front of you as they are now. Read them before you go on, in ${cfg.records}: ${its.names.join(', ')}.`)
+    return { rules: mark }
+  } catch { return {} }
+}
+/** Where the method stands in the commission that is bound here, as the start of a session or a compaction finds it. */
+function place(i) {
+  try {
+    const cfg = loadConfig(home), a = readJson(pathsOf(cfg).active)
+    const next = a?.tool === tool && a.session === i.session_id && !readRecord(cfg, a.slug).closed && nextStep(cfg, a.slug)
+    if (next) say(`[crew] ${next}`)
+  } catch {}
+}
 
 /** The open commission, when it is still bound to a session that answered in this chat before: the chat was switched to
  *  another program, or cleared. Null when it is none of this chat's. same: that it is this chat is known, not only likely. */
@@ -115,8 +136,9 @@ function prompt(raw, i, more = {}) {
   // message is theirs too, but never their word (RULES.md). pushed: how often a turn was sent on starts anew with a
   // message of theirs, and with a wake
   const typed = !m.kind && !/^\s*\[voice\]/.test(m.words), shown = was?.ask?.last ? was.ask : null
+  const given = more.rules === undefined ? rules(was, false) : {}
   const notes = m.kind ? (m.kind === 'wake' ? { pushed: null } : {}) : { owner_at: nowIso(), stopped_at: null, pushed: null, nudged: null, ...(typed ? { typed_at: nowIso(), ...(shown ? { ask: { ...shown, more: true } } : {}) } : {}) }
-  writeState(home, i.session_id, { ...seen(i, chat), ...more, phase: 'busy', background: 0, error: null, ...notes })
+  writeState(home, i.session_id, { ...seen(i, chat), ...more, ...given, phase: 'busy', background: 0, error: null, ...notes })
   const cfg = loadConfig(home), file = pathsOf(cfg).active
   const mine = (a) => !!a && a.tool === tool && a.session === i.session_id
   if (m.kind === null) {
@@ -129,7 +151,7 @@ function prompt(raw, i, more = {}) {
     if (note) say(mine(now) ? note : '[crew] Topping Out\'s hook didn\'t take the owner\'s message as the grant, so nothing is bound here. Do no work, and tell them.')
     say(answer)
     // it was moved here: this session has seen none of the work, so it starts as after a compaction
-    if (mine(now) && before && !mine(before) && before.slug === now.slug) say(topping(cfg, 'session', { ...raw, source: 'startup' }))
+    if (mine(now) && before && !mine(before) && before.slug === now.slug) { say(topping(cfg, 'session', { ...raw, source: 'startup' })); place(i) }
     return
   }
   log(home, 'messages.jsonl', { session: i.session_id, kind: m.kind })
@@ -144,7 +166,7 @@ function prompt(raw, i, more = {}) {
   }
   // the check that let this wake through wrote why just before it; a run started by hand has no such line
   const why = last?.event === 'wake' && Date.now() - Date.parse(last.at) < 6 * 3600000 ? last : {}
-  say(aside('wake', { why: why.why, count: why.count, max: { ...LIMITS, ...cfg.limits }.wakes, wakeFile }))
+  say(aside('wake', { why: why.why, count: why.count, max: { ...LIMITS, ...cfg.limits }.wakes, next: active && nextStep(cfg, active.slug), wakeFile }))
 }
 
 /** agy runs this before every model call, and gives the last message each time. Topping Out's hook counts the messages in
@@ -155,8 +177,11 @@ function invocation(raw, i) {
   const again = topping(cfg, 'invocation', raw, '')
   const input = readJson(join(pathsOf(cfg).commissions, '.agy', `${String(i.session_id).replace(/[^A-Za-z0-9_-]/g, '_')}.json`))?.inputs ?? i.prompt
   if (!was || again) say(where())
+  const given = !was || again ? rules(was, true) : null
   say(again)
-  if (input !== was?.input) return prompt(raw, i, { input })
+  if (again) place(i)
+  if (input !== was?.input) return prompt(raw, i, { input, ...given })
+  if (given) writeState(home, i.session_id, given)
   if (was.phase !== 'busy') writeState(home, i.session_id, { ...seen(i), phase: 'busy', background: 0 })      // it goes on by itself: background work ended
 }
 
@@ -205,8 +230,8 @@ function onward(i, was) {
     const units = unitMark(cfg, a.slug), n = was?.pushed?.units === units ? was.pushed.n + 1 : 1
     if (n > { ...LIMITS, ...cfg.limits }.onward) return null
     log(home, 'wakes.jsonl', { event: 'sent-on', commission: a.slug, count: n })
-    const items = open.map((w) => w.id), one = items.length === 1
-    return { pushed: { n, units }, why: `[crew] The commission ${a.slug} isn't finished, and no stop is recorded, so carry on with its next step.${items.length ? ` Item${one ? '' : 's'} ${items.join(', ')} still wait${one ? 's' : ''} for the owner: do the work that doesn't depend on ${one ? 'it' : 'them'}.` : ''} If something you started still runs, wait for it${tool === 'codex' ? ' within this turn' : ' with a background command'}. If the owner told you to pause, or nothing can go on without them, record that (\`commission.py <file> wait stop --text "<why>"\`), tell them in one line, and end your turn.` }
+    const items = open.map((w) => w.id), one = items.length === 1, next = nextStep(cfg, a.slug)
+    return { pushed: { n, units }, why: `[crew] The commission ${a.slug} isn't finished, and no stop is recorded, so carry on with its next step.${next ? ` ${next}` : ''}${items.length ? ` Item${one ? '' : 's'} ${items.join(', ')} still wait${one ? 's' : ''} for the owner: do the work that doesn't depend on ${one ? 'it' : 'them'}.` : ''} If something you started still runs, wait for it${tool === 'codex' ? ' within this turn' : ' with a background command'}. If the owner told you to pause, or nothing can go on without them, record that (\`commission.py <file> wait stop --text "<why>"\`), tell them in one line, and end your turn.` }
   } catch { return null }
 }
 
@@ -228,9 +253,10 @@ function state(raw, i) {
   const now = seen(i)
   if (event === 'SessionStart') {
     const again = i.source !== 'compact' && was?.phase === 'busy' && was.pid !== now.pid            // it was in a turn when its program went
-    writeState(home, i.session_id, { ...now, at: was && !again ? was.at : now.at, phase: again ? 'cut' : was?.phase || 'idle', ended: null })
-    tidyState(home)
     say(where())
+    writeState(home, i.session_id, { ...now, at: was && !again ? was.at : now.at, phase: again ? 'cut' : was?.phase || 'idle', ended: null, ...rules(was, i.source !== 'resume') })
+    tidyState(home)
+    place(i)
   } else if (event === 'Stop') {
     if (tool !== 'claude' && i.error) return                   // how it ended is for Orca to say, as for a turn that runs no hook at all (engine/should-wake.mjs)
     const running = (i.background_tasks || []).filter((t) => !/^(completed|failed|killed|stopped|cancell?ed)$/.test(t?.status || ''))

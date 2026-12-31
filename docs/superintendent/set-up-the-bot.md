@@ -20,6 +20,7 @@ Without `--apply` it changes nothing and only says what it would do.
 |---|---|
 | Puts its instructions, its hooks and its guard in the bot's own folder, `~/.orca/bots/` | Your project gets none of it |
 | Links your project's skills and inspectors to it | It works by the version your project has |
+| Keeps a copy of your project's rules, its `AGENTS.md` or `CLAUDE.md`, in the bot's folder | It has them in front of it like any session in your project, and the copy follows yours |
 | Makes a timer in Orca | It wakes the bot when it has stopped with work left |
 | Switches Orca's "Look around" off for this bot | That would wake it for nothing |
 | Opens a new chat with it | The hooks load when a chat begins |

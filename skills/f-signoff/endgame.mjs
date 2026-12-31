@@ -32,7 +32,7 @@
  *
  * Steps, in order: dev-report, next-ticket-decision, ground-investigation, board, handover. The decision must name
  * the board version it chose from ("board v<n>"); the ground investigation ticks a JOB-<next>-GROUND-INVESTIGATION.md
- * (METHOD.md §10 step 7b). When the decision says "Topping out: yes" (the board's head is reached, METHOD.md §11b),
+ * (METHOD.md §10 step 7b), which has to say what the repo profile's framework check found, where it names one. When the decision says "Topping out: yes" (the board's head is reached, METHOD.md §11b),
  * the same steps take the topping-out files instead: the report (TOPPING-OUT-REPORT.md) in place of the
  * ground investigation, a topped-out BOARD.json, and NEXT-HEADS.md in place of the handover (no opener). NEXT-HEADS.md
  * must carry a filled "Audit:" line, pasted from skills/f-audit/audit-due.mjs: "due (<n> jobs since <date>)",
@@ -89,6 +89,22 @@ function laneArg(argv) {
   if (v !== undefined && !LANES.includes(v)) throw new Usage(`--lane must be one of ${LANES.join(", ")}, not '${v}'`);
   return v;
 }
+
+const FRAMEWORK = /^\|\s*Framework check\s*\|(?![\s`*]*(?:none\b|<))(?:[^|\n]*?[\s`(*])?(\/[a-z][\w:-]*)/im;
+/** The skill a repo profile's "Framework check" row names, such as /deep; null when none does. */
+export function frameworkCheck(root) {
+  for (const dir of [join(root, "foreman"), root]) {
+    let names = [];
+    try { names = readdirSync(dir).filter((f) => /^REPO-PROFILE.*\.md$/i.test(f)); } catch { /* none here */ }
+    for (const f of names) {
+      const m = FRAMEWORK.exec(readFileSync(join(dir, f), "utf8"));
+      if (m) return m[1];
+    }
+  }
+  return null;
+}
+/** Pure. Does a ground investigation speak of that check? The template's own words about it don't count. */
+export const namesCheck = (text, skill) => new RegExp(`framework check|${skill}(?![\\w-])`, "i").test(text.replace(/<[^<>]*>/g, "").replace(/the repo's framework check if its profile names one/i, ""));
 
 /** Pure. Parse the lock file into {job, lane, steps:{name:{done, note}}}; throws on a malformed file.
  *  `lane` is the lane the file's name says (undefined for the one-lane lock); the file's "lane:" line must match it. */
@@ -216,6 +232,9 @@ export function tick(root, step, { file, na, opener, lane }) {
   const text = readFileSync(resolve(root, file), "utf8");
   if (step === "next-ticket-decision" && !citesBoard(text))
     throw new Refused(`'${file}' doesn't say which board version it chose from: write "board v<n>" (render_board.py <project>/BOARD.json check)`);
+  const skill = step === "ground-investigation" && !topping ? frameworkCheck(root) : null;
+  if (skill && !namesCheck(text, skill))
+    throw new Refused(`'${file}' doesn't say what the framework check found: the repo profile names ${skill}. Run it for the next job and fill in its row, or say there why it doesn't apply`);
   const note = step === "next-ticket-decision" && toppingOut(text) ? `${file} (topping out)` : file;
   if (step === "board") {
     let top = null;
@@ -311,6 +330,17 @@ function selfTest() {
     t("the template placeholder doesn't count as confirmed", () => refuses(() => tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" })));
     writeFileSync(join(root, "ntd.md"), "# decision\n\nChosen from the project board **v6**.\n\n**Owner confirmed:** decided under the standing goal \"run the demos through demo 6\"\n");
     t("the ground investigation only takes its own file", () => refuses(() => tick(root, "ground-investigation", { file: "ho.md" })));
+    {
+      const profile = join(root, "foreman", "REPO-PROFILE-x.md"), inv = join(root, "JOB-05-GROUND-INVESTIGATION.md"), was = readFileSync(inv, "utf8");
+      const row = (v) => writeFileSync(profile, `| Field | Value |\n|---|---|\n| Framework check | ${v} |\n`), refused = () => refuses(() => tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" }));
+      const blank = "plus the repo's framework check if its profile names one (<e.g. `/deep`>)\n\n| + | <the framework check, if the profile names one> | <the pages it loaded> |\n";
+      row("`/deep` (see the notes): run with the ground investigation"); writeFileSync(inv, blank);
+      t("a framework check the profile names has to be in the investigation", () => frameworkCheck(root) === "/deep" && refused());
+      t("another skill's name is not that check", () => { writeFileSync(inv, `${blank}\nran /deep-research\n`); return refused(); });
+      t("filled in, by its name or by the skill's, it counts", () => namesCheck(`${blank}| + | Framework check | wiki/models.md |`, "/deep") && namesCheck("plus `/deep`: nothing new", "/deep"));
+      t("a profile that names none asks for nothing", () => ["`none`", "none (was `/deep`)", "`<a skill, e.g. /deep, or none>`"].every((v) => { row(v); return frameworkCheck(root) === null; }));
+      rmSync(profile); writeFileSync(inv, was);
+    }
     t("tick ground-investigation with its file", () => !!tick(root, "ground-investigation", { file: "JOB-05-GROUND-INVESTIGATION.md" }));
     t("--na is retired", () => refuses(() => tick(root, "board", { na: "hand-maintained project" })));
     t("the board step only takes the project's BOARD.json", () => refuses(() => tick(root, "board", { file: "ho.md" })));

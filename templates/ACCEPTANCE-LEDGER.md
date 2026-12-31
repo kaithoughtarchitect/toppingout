@@ -26,6 +26,8 @@ What a job can break without any requirement failing. Every row is filled: eithe
 | Privacy | | e.g. no personal data newly stored, logged or sent; retention as agreed |
 | Cost | | e.g. paid calls added per request, the measured spend |
 
+**The framework check** (only where the repo profile's "Framework check" row names a skill, such as `/deep`): run it on the final diff and add a row `Framework` to the table above, with PASS, FAIL or `not touched: <why>`, and as evidence the pages it loaded and what it found. The progress script counts this ledger only with that row, and so does the Superintendent bot's guard before a merge.
+
 ## Page check (page changes only)
 
 When the job changes something a user sees in a page, the foreman (or the master builder) opens the app at the final head in a browser tool and drives each changed screen the way its requirement describes (`METHOD.md` §10, "The page check"). Unit tests and a code read don't stand in for it. Save the evidence beside this ledger as `JOB-<N>-PAGE-<screen>.png` (or `.txt` for a snapshot), with no login value or personal data showing; a repair after it that touches a checked screen re-takes that row at the new head. **No browser tool loaded:** `owed: no browser tool`, listed for the owner in the PR body, never a PASS; attended, the owner does it before the merge or records that they won't; in an autonomous run it stops the job, as an UNTESTED row does. A job that changes no page writes `not applicable`.

@@ -792,7 +792,7 @@ Only under your go, or on your word, and only when every required check is green
 
 ## Close
 
-The record is filed, the lessons are written down, and the notes for the next job are ready. Nothing new starts before that is done. This is one of the few rules a script holds.
+The record is filed, the lessons are written down, the next job is chosen and researched, and the notes for it are ready. Nothing new starts before that is done. This is one of the few rules a script holds.
 
 **What it stops:** the end of a job that gets skipped because the next one is more fun.
 
@@ -1175,7 +1175,7 @@ The Superintendent stays in one chat for a whole board. That chat will be squeez
 
 1. **Your words are kept.** From your go on, a hook, a small script that runs by itself, writes down each message the moment you send it. Only what looks like a key is blacked out. They don't depend on the agent remembering. What you agreed before the go is in the charter.
 2. **After each piece of work it writes one line:** what's done, what the proof is, what comes next.
-3. **After a squeeze, a hook puts them back in front of it:** your go, the goal and the last line.
+3. **After a squeeze, a hook puts them back in front of it:** your go, the goal and the last line. The Orca bot also gets your project's rules back, and the name of the next step with the skill that does it.
 4. **It treats the summary as a rumour.** It checks the plan, the repository and your words again, looks for a message that's missing, and writes down what doesn't match as drift.
 
 So a squeeze can cost it the work since the last line. What you told it is on file.
@@ -1229,6 +1229,7 @@ Without `--apply` it changes nothing and only says what it would do.
 |---|---|
 | Puts its instructions, its hooks and its guard in the bot's own folder, `~/.orca/bots/` | Your project gets none of it |
 | Links your project's skills and inspectors to it | It works by the version your project has |
+| Keeps a copy of your project's rules, its `AGENTS.md` or `CLAUDE.md`, in the bot's folder | It has them in front of it like any session in your project, and the copy follows yours |
 | Makes a timer in Orca | It wakes the bot when it has stopped with work left |
 | Switches Orca's "Look around" off for this bot | That would wake it for nothing |
 | Opens a new chat with it | The hooks load when a chat begins |
@@ -1411,6 +1412,16 @@ You find yours in your project, at `foreman/projects/<name>/board.html`. Open it
 | **Now** | The job being built. Its bar counts steps that have left proof |
 | The bones of the fish | Every job, and what it's waiting for |
 
+## It runs the whole method
+
+The bot is Topping Out, in one chat. Every job goes through [every step](https://toppingout.dev/learn/one-job.html), each with its own skill and its own paper, also a small one. But a long chat forgets, so three things don't depend on its memory:
+
+| What | How |
+|---|---|
+| Your project's own rules | Its `AGENTS.md` or `CLAUDE.md` stays in front of the bot, as in any session in your project, also after the chat was squeezed |
+| Where the job is | Each time the bot is sent on or woken, a hook names the next step and the skill that does it. It reads that from the job's papers, not from the chat |
+| The end of a job | One job is closed before the next goes on: its report, the next ticket, the research for it, the board, the handover. Until then the guard holds the next one |
+
 ## Between two jobs
 
 One Superintendent runs the whole board in one chat, on purpose: it keeps the whole picture. That's also how a wrong idea from the first day can stay.
@@ -1436,7 +1447,7 @@ Before the bot runs a command, a hook reads it.
 | It reads | Goes through | Is refused |
 |---|---|---|
 | A merge | A pull request of this project, under your go, once the papers of its job show [every check](https://toppingout.dev/learn/one-job.html) as passed: the reviews, the proof for each requirement, Greptile | When the charter isn't the one you saw, while that job is held for you, or while a review is missing |
-| A push | A job's branch, and records to `main` | A force push, and product code straight to `main` |
+| A push | A job's branch, once the job before it is closed, and records to `main` | A force push, and product code straight to `main` |
 | The usual commands for a release or a deploy, or new rules for `main` | Never | Always |
 | A file it writes | Code and records | Its own hooks, its timer, and the record of your words |
 
@@ -1625,6 +1636,7 @@ Paste it as a message of its own, exactly as it was printed. The commit in it pi
 | It stops with work left | A timer wakes it | You notice, and write to it |
 | It needs you | It shows in Orca | You see it when you look |
 | A merge your go doesn't cover | A hook refuses it | Its instructions forbid it |
+| Its chat was squeezed | Hooks put your go, the last line of work and the next step back | Hooks put your go and the last line of work back. Your project's rules stay in front of it either way |
 | Your plan is used up | It waits, or you switch the chat | It waits. A new session in another program takes the same line |
 
 Everything else is the same: the jobs, the checks, the records, and what stays yours. A [night shift](https://toppingout.dev/guides/night-shift.html) needs Orca too.
@@ -1669,6 +1681,7 @@ The reason stands in its chat, and most of the time it puts it right by itself. 
 - the charter was changed after your go: read the new plan and say go
 - the job is held for you: answer the question
 - a step of the job is missing, a review for example: it does that step now. To leave a step out for good, tell it: that goes into the charter, and takes a new go
+- the job before it is merged but not closed: it finishes that one first, which takes the report, the next ticket and the research for it
 - the pull request is in another repository than the one the bot was set up for
 
 You can always merge a pull request yourself, on GitHub.
@@ -2319,9 +2332,9 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Script cross-review-dispatch.mjs
 - How it holds A script, when used. scripts/cross-review-dispatch.mjs seats the reviewer on another vendor's CLI, in a separate process, from a brief ( /pack-review ).
 - What it doesn’t stop The foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation.
-- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover, and no merge before the job's reviews are done A hook, when used
+- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover, no merge before the job's reviews are done, and no next job before the last one is closed A hook, when used
 - Script guard.mjs
-- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner. For a merge it also reads the job's papers: the plan check, gate 2, both inspections, the acceptance ledger and Greptile. It refuses the rest.
+- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner. For a merge it also reads the job's papers: the plan check, gate 2, both inspections, the acceptance ledger and Greptile. It holds the pushes and the merge of the next job while the last one is merged and not signed off, or its end game is open. It refuses the rest.
 - What it doesn’t stop It sees that a review's paper says pass for this code, not whether the review was any good. A step you agreed to leave out isn't asked for. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
 - 2 Site rule 2 of 9
 - The agents follow it. No script in the package holds it.
@@ -2773,6 +2786,9 @@ Do you use the bot? The same `/f-setup` [updates it too](https://toppingout.dev/
 
 ## 31 December 2026
 
+- **The Superintendent bot runs Topping Out whole.** On a real board it stopped using a skill that the project's rules ask for, and left jobs without their close. There were two reasons. The project's `AGENTS.md` or `CLAUDE.md` is always in front of a session in the project's folder, but the bot has a folder of its own, so after a compaction it was gone. And nothing told it where in the method it was. Now your project's rules stay in front of it. Each time it is sent on, woken or compacted, a hook names the next step by the job's papers, with the skill that does it. And its guard holds the next job while the one before it is merged and not closed: the sign-off, the report, the next ticket, the research for it, the board, the handover. To get this: `/f-setup`, between two jobs.
+- **A framework check in the repo profile, such as `/deep`, is a row of each job's acceptance ledger,** run on the final diff. Until now it ran only with the research for the next job. Where the profile names one, the progress script counts the ledger only with that row, and so does the bot's guard before a merge. The end game takes the research paper only when it says what the check found.
+- **The progress script says what comes next:** under the line for the status block, the next step with the skill or the part of `METHOD.md` that does it, and any step of the start that has no paper.
 - **`/f-setup` updates the Superintendent bot too.** Until now it brought only your project up to date. The bot needed a line of its own afterwards, and `/f-setup` didn't say so. Now one question covers all of it: your project's files, their commit and push, and then the bot, which keeps its chat and its work. It also says when only the bot has something new, and takes the update into the bot's own working copy where it has one. Type it in a normal session in your project, between two jobs. While the bot is in the middle of one it refuses, and gives you the words to type in the bot's chat. Where an older entry here tells you to run the bot's `install` line again, you no longer have to.
 - **A commission ends with a proposal for the next one.** Together with its request for your walk, the Superintendent says what it would do next, from what you put off and what turned up on the way, and drafts that. Nothing of it starts without your go, or your grant line. `commission.py` closes a commission only with a word on what comes after it: `--next <the drafted one>`, the proposal in a line, or `"none: <your words>"`.
 - **A goal you leave for later is really out:** `commission.py take-out --goal <id> --why "<your words>"`, as part of a change to the charter. Until now it stayed in the count, so the goals could never all be reached. `goal --id <id> ...` brings it back.

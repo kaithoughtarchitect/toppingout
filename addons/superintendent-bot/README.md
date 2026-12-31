@@ -1,14 +1,16 @@
 # Superintendent bot
 
-**Topping Out's Superintendent as an Orca bot. Say what you want done, look at the plan it shows you, type `go`, and it runs the board in one chat until the goal is met or it needs you.** Optional: without it, a commission runs as it always did.
+**Topping Out's Superintendent as an Orca bot. Say what you want done, look at the plan it shows you, type `go`, and it runs the board in one chat until the goal is met or it needs you.** Every job goes through the whole method, each step with its own skill, as in a session in your project. Optional: without it, a commission runs as it always did.
 
 | | A commission in any session | With this bot |
 |---|---|---|
 | You start it | by pasting the grant line | by typing `go` to the plan it shows you |
 | Its turn ends with work left | `/goal` sends it on, while that session is open | it is sent on, and a timer wakes it when that wasn't enough |
+| Its chat gets long and forgets where it is | after a compaction its hooks put the grant and the last line of work back | that, and each time it is sent on or woken they name the next step of the job, by its papers, and the skill that does it |
 | It needs you | you see it when you look | it says so in its chat, and without an answer it shows under **Needs you** in Orca |
 | A merge or a push your grant doesn't cover | its instructions forbid it | a hook refuses it as well |
 | A merge while a review of the job is missing | its instructions forbid it | the same hook refuses it, and names the review |
+| The next job, while the last one is merged and not closed | the end-game lock stops some of it | the same hook holds its pushes and its merge |
 | Your Claude plan is used up | it waits for the reset | it waits, or you switch the same chat to GPT or Gemini |
 
 **Status: new.** It has run one real board on Windows 11, on Claude, since 29 December 2026: it merged its first job by itself, the timer woke it three times, and the guard refused two commands, which it then put right. Starting with a typed `go` has been tried on throwaway projects only, inside Orca too. On Linux and macOS only its tests have run. The full list: [HOW-IT-WORKS.md](HOW-IT-WORKS.md), "What was tried, and what wasn't".
@@ -18,6 +20,7 @@
 - **It works with full access while nobody is there,** like any agent you let run alone. A guard checks its merges, pushes and releases, and the commission's own files, and refuses what your grant doesn't cover. It is a guard rail, not a sandbox: it reads the commands it is given, so a merge inside a script file isn't seen. Protect `main` on GitHub as well, where your plan has that.
 - **It merges by itself,** once every check of the method has passed. To keep merging for yourself, tell it when it drafts the charter: each pull request then waits for your yes.
 - **It runs on your own plans,** with no key or account of its own. The timer's check reads files and uses no model, so looking costs nothing.
+- **It works by your project's own rules,** its `AGENTS.md` or `CLAUDE.md`, as every session there does. It keeps a copy of them in its own folder, which follows yours.
 - **What it adds is in the bot's own folder,** `~/.orca/bots/<bot>/`. Your project gets only what any Superintendent writes there. One thing goes elsewhere, and only when you run it: `approve`, for GPT, below.
 
 ## What you need

@@ -314,7 +314,7 @@ The owner talks to **one Superintendent session** for the whole commission. That
 
 **Keep the desk light.** You write no product code, except in a ticket the owner gave you to build ("Who builds each job"). The Builder reads and writes code; inspectors and rehearsal seats work in their own fresh sessions; searches go to subagents. You read diffs, captures and verdicts.
 
-**What still happens at every job:** the site walk with its outside grade, the 5-line status block on every reply (`templates/J-STATUS.md`), and the handover and opener at each close, written as for a fresh session.
+**What still happens at every job:** the site walk with its outside grade, the 5-line status block on every reply (`templates/J-STATUS.md`), and the whole close before the next job goes on (`METHOD.md` §10, steps 5 to 9): the sign-off, the dev report, the next ticket, the research for it, the board, and the handover and opener, written as for a fresh session.
 
 **Write it down as it happens.**
 - **The owner's words** are logged by a hook on every message the owner submits, to `foreman/commissions/<slug>/OWNER-WORDS.md`, with time and source (a `[voice]` message is logged as voice and is never a word for a reserved act). You never rely on remembering them.

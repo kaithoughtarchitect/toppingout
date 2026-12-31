@@ -101,6 +101,7 @@ test('how many Greptile rounds there are is the owner\'s to say: one is enough, 
 test('what the owner left out is not owed, and what they see before their go says so', () => {
   const G = '- Greptile (every job): a second reader on the open pull request. The owner: "skip it"'
   assert.match(plan(), /Each merge +waits for the plan check, the gate 2 review, base-vs-head \(instead of gate 2, where one session plans and builds\), the lens inspection, the independent inspection, the acceptance ledger, Greptile\n/); assert.doesNotMatch(plan(), /Left out/)
+  assert.match(plan(), /After it +the job is closed before the next one goes on: the sign-off, the report, the next ticket and the research for it, the board and the handover/)
   assert.doesNotMatch(grantable(p.configure(), 'demo').plan.join('\n'), /Each merge/, 'nothing merges without a repository on GitHub')
   job.lose('greptile', 'lens')
   with_(G, () => { const why = owes(); assert.match(why, /lens inspection/); assert.doesNotMatch(why, /Greptile,/) })

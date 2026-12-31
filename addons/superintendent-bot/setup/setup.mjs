@@ -22,6 +22,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { VERSION, hosted, loadConfig, low, mergingReads, nextUp, nowIso, openRecord, pathsOf, readJson, readLines, readState, reason, repoId, runOrca, slash, writeJson, writeText } from '../engine/crew.mjs'
+import { COPY, freshen, rulesOf } from '../engine/rules.mjs'
 import { TOOLS, toolOf } from '../engine/tools.mjs'
 import { approve as approveIn, approved, takeBack } from './codex.mjs'
 import { botWaits, botsOf, receiptRevision } from '../../../skills/f-setup/install.mjs'
@@ -29,7 +30,7 @@ import { botWaits, botsOf, receiptRevision } from '../../../skills/f-setup/insta
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
 const WIN = process.platform === 'win32'
-const ENGINE = ['shell.mjs', 'message.mjs', 'tools.mjs', 'guard.mjs', 'wake.mjs', 'crew.mjs', 'hook.mjs', 'gate.mjs', 'ready.mjs', 'should-wake.mjs']
+const ENGINE = ['shell.mjs', 'message.mjs', 'tools.mjs', 'guard.mjs', 'wake.mjs', 'crew.mjs', 'rules.mjs', 'hook.mjs', 'gate.mjs', 'ready.mjs', 'should-wake.mjs']
 const MINE = 'crew/engine/'                               // how the crew's own hook entries are told from anyone else's
 const TOPPING = 'f-commission/hooks/hook.mjs'
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -191,9 +192,10 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   const scripts = ENGINE.filter((f) => !same(join(home, 'engine', f), readFileSync(join(REPO, 'engine', f)))).length
   const hooks = files.filter(({ tool, now }) => flat(now) !== flat(withEntries(tool, now, entries[tool]))).map(({ tool }) => TOOLS[tool].name)
   const has = readJson(join(home, 'crew.json')), set = has && [...new Set([...Object.keys(has), ...Object.keys(cfg)])].filter((k) => flat(has[k]) !== flat(cfg[k]))
+  const rules = rulesOf(cfg), copy = join(folder, ...COPY), read = rules ? !same(copy, rules.text) : existsSync(copy)
   const linked = links.filter((l) => !linkAt(l.at)).length + (old?.links || []).filter((at) => !links.some((l) => samePath(l.at, at))).length
   const changes = [told.length && `its instructions (${told.join(', ')})`, scripts && `${scripts} of its ${ENGINE.length} scripts`, hooks.length && `its hooks for ${hooks.join(', ')}`,
-    linked && `${linked} of its links to the project's skills`, set ? set.length && `its settings (${set.join(', ')})` : 'its settings', !old?.automation && 'its timer, which is missing'].filter(Boolean)
+    linked && `${linked} of its links to the project's skills`, read && 'its copy of the project\'s rules', set ? set.length && `its settings (${set.join(', ')})` : 'its settings', !old?.automation && 'its timer, which is missing'].filter(Boolean)
 
   const verb = apply ? '' : 'would '
   const theirs = soulNow !== null && soulNow !== soul && !(old && hash(soulNow) === old.soul), keepAs = freeName(home)
@@ -201,6 +203,7 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   say(`  ${verb}write crew/: ${ENGINE.length} scripts, ${texts.map((t) => t[0]).join(', ')}, crew.json, receipt.json`)
   say(`  ${verb}${soulNow === null || soulNow === soul ? 'write' : 'replace'} SOUL.md${theirs ? ` (the one there now is kept as crew/${basename(keepAs)})` : ''}`)
   say(`  ${verb}link the project's ${links.length - 1} skills and its inspectors`)
+  if (rules) say(`  ${verb}keep the project's rules in front of it, as every session in the project has them (${rules.names.join(', ')})`)
   say(`  ${verb}let a grant cover merges and pushes in ${cfg.repos.join(', ') || 'no repository (the project has no remote)'} only`)
   if (!hosted(cfg)) say('  note: the project has no repository on GitHub. The bot can build there and push branches, but it can\'t merge: code lands only through a pull request')
   say(`  ${verb}treat a push to ${cfg.main.join(', ')} as a push to main`)
@@ -219,6 +222,7 @@ export async function install({ bot: name, records, project, main, recordsDirs, 
   writeJson(join(home, 'crew.json'), cfg)
   if (theirs) writeFileSync(keepAs, soulNow)
   put(soulFile, soul)
+  freshen({ ...cfg, home }, rules)
   const made = []
   for (const l of links) {
     if (linkAt(l.at)) { made.push(l.at); continue }
@@ -418,6 +422,7 @@ export async function status({ bot: name, root, say = console.log }) {
   line('project', `${cfg.project} (${cfg.records})`)
   line('installed', `${receipt.installed || 'unknown'}, from commit ${receipt.crew_commit || 'unknown'}${newer.length ? '; this checkout is newer: type /f-setup in the project, between two jobs' : ''}`)
   line('files', problems.length ? problems.join('; ') : 'as installed')
+  line('rules', rulesOf(cfg)?.names.join(', ') ?? 'the project has none (no AGENTS.md or CLAUDE.md)')
   line('runs on', `${TOOLS[on]?.name ?? cfg.agent ?? 'unknown'}, and can be switched to ${Object.keys(TOOLS).filter((t) => t !== on && (t !== 'codex' || !unready)).map((t) => TOOLS[t].name).join(' and ')}${unready && on !== 'codex' ? `. Not to Codex (GPT) yet: ${unready}` : ''}`)
   line('commission', !b.active ? 'none bound' : b.ok ? `${b.active.slug}, bound to this bot's chat ${b.state.chat}` : `${b.active.slug}, bound to another session (${b.active.tool} ${b.active.session})`)
   const next = nextUp(cfg); if (next) line('next', `${next.slug} is drafted to come after ${next.after}, and waits for your go`)
@@ -474,6 +479,7 @@ export async function remove({ bot: name, apply = false, root, say = console.log
     try { rmdirSync(dirname(file)) } catch {}                                             // only when nothing else is in it
   }
   for (const p of receipt.links || []) dropLink(p)
+  rmSync(join(folder, ...COPY), { force: true }); try { rmdirSync(dirname(join(folder, ...COPY))) } catch {}
   if (back) copyFileSync(join(home, back), soulFile); else if (soulIsOurs) rmSync(soulFile, { force: true })
   for (const f of kept) copyFileSync(join(home, f), freeName(folder))
   rmSync(home, { recursive: true, force: true })

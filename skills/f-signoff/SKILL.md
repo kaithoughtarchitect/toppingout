@@ -403,8 +403,8 @@ END-GAME OWED for job <NN> (foreman/ENDGAME-PENDING.md; in lane mode foreman/END
    then the owner confirms (or, under a /goal, the foreman records the goal): the file's
    "Owner confirmed:" line must be filled before step 2b
 2b. ground investigation -> endgame.mjs tick ground-investigation --file <day folder>/JOB-<next>-GROUND-INVESTIGATION.md
-   (METHOD.md §10 step 7b: four read-only research agents, one per angle, plus the profile's framework check;
-   the handover and the opener point to it)
+   (METHOD.md §10 step 7b: four read-only research agents, one per angle, plus the profile's framework check,
+   and the file says what that check found: the tick is refused without it; the handover and the opener point to it)
 3. board close event     -> endgame.mjs tick board --file <project>/BOARD.json   (every project has one; none yet: render_board.py … init)
 4. shift handover + opener -> endgame.mjs tick handover --file <handover> --opener foreman/handovers/OPENER-JOB-<next>.txt, then endgame.mjs clear
    (the opener's Crew: line is this job's crew with its source, the owner's crew word quoted and the job it was said in, unless the owner named another for the next job; no owner's word on record: foreman and builder: METHOD.md, "The crew carries over")

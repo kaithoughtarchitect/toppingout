@@ -32,6 +32,7 @@ The reason stands in its chat, and most of the time it puts it right by itself. 
 - the charter was changed after your go: read the new plan and say go
 - the job is held for you: answer the question
 - a step of the job is missing, a review for example: it does that step now. To leave a step out for good, tell it: that goes into the charter, and takes a new go
+- the job before it is merged but not closed: it finishes that one first, which takes the report, the next ticket and the research for it
 - the pull request is in another repository than the one the bot was set up for
 
 You can always merge a pull request yourself, on GitHub.

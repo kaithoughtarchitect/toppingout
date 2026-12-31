@@ -167,6 +167,7 @@ export function aside(kind, facts = {}) {
       `[crew] The timer wrote this, not the owner. ${NOT_YOURS}`,
       `Why you were woken: ${facts.why || 'not recorded (a run started by hand skips the check, so read the state first)'}.`,
       ...(facts.count ? [`Wake ${facts.count} of ${facts.max} since the last unit line or the owner's last message.${facts.count >= facts.max ? ' It is the last one: if you can\'t move the work on now, record `wait stop` with the reason and tell the owner in one line.' : ''}`] : []),
+      ...(facts.next ? [facts.next] : []),
       `Now do what ${facts.wakeFile || 'crew/WAKE.md in your folder'} says.`
     ].join('\n')
   }

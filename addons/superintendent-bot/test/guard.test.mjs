@@ -21,6 +21,7 @@ const facts = (over = {}) => ({
   isTag: (dir, name) => /^v\d/.test(name),
   settings: () => null,
   keeps: () => null,
+  before: () => null,
   undoes: () => null,
   notMine: (file) => (/commissions\/x\/COMMISSION\.json$/.test(file) ? null : 'not the open commission'),
   ...over
@@ -238,6 +239,10 @@ test('settings are asked with how the push is written', () => {
 no('push', 'git push origin main', /keeps records/, { keeps: (act) => (act === 'records' ? 'keeps records' : null) })
 no('push', 'git push origin job-7', /keeps feature/, { keeps: (act) => (act === 'feature' ? 'keeps feature' : null) })
 yes('delete-branch', 'git push origin --delete job-7', { keeps: () => 'kept' })
+// one job is closed before the next goes on: a job's branch asks for that, main (the records of that very close) and a deletion don't
+no('push', 'git push origin job-6 job-7', /job-6 isn't closed/, { before: (branch) => (branch === 'job-7' ? 'job-6 isn\'t closed' : null) })
+yes('push-records', 'git push origin main', { before: () => 'x' })
+yes('delete-branch', 'git push origin --delete job-7', { before: () => 'x' })
 for (const c of ['export GH_REPO=you/app; gh pr merge 5 --merge', 'export GH_REPO=you/app\nbash -c "gh pr merge 5 --merge"']) no('merge', c, /another project/)
 test('and in PowerShell', () => assert.match(show(run("$env:GH_REPO = 'you/app'; gh pr merge 5 --merge", {}, { tool: 'PowerShell' })), /another project/))
 // tags, releases and deploys

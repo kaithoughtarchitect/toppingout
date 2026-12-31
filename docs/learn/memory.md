@@ -117,7 +117,7 @@ The Superintendent stays in one chat for a whole board. That chat will be squeez
 
 1. **Your words are kept.** From your go on, a hook, a small script that runs by itself, writes down each message the moment you send it. Only what looks like a key is blacked out. They don't depend on the agent remembering. What you agreed before the go is in the charter.
 2. **After each piece of work it writes one line:** what's done, what the proof is, what comes next.
-3. **After a squeeze, a hook puts them back in front of it:** your go, the goal and the last line.
+3. **After a squeeze, a hook puts them back in front of it:** your go, the goal and the last line. The Orca bot also gets your project's rules back, and the name of the next step with the skill that does it.
 4. **It treats the summary as a rumour.** It checks the plan, the repository and your words again, looks for a message that's missing, and writes down what doesn't match as drift.
 
 So a squeeze can cost it the work since the last line. What you told it is on file.

@@ -107,7 +107,7 @@ your-repo/
 
 - **Layer 1:** `deepagents-ref/`, a wiki checked against the real `deepagents` code. The code wins over the docs.
 - **Layer 2:** LangChain's live docs server (MCP), for everything layer 1 doesn't cover.
-- **`/deep`:** the skill that makes any agent use the two layers instead of memory. Topping Out's ground investigation runs it as the framework check at every end game that has a next job.
+- **`/deep`:** the skill that makes any agent use the two layers instead of memory. In Topping Out it is the framework check: each job runs it on its final diff, and the ground investigation at every end game that has a next job.
 - **Topping Out:** the working method (the foreman plans and reviews, a builder builds, you approve).
 
 ### How the running skeleton was made

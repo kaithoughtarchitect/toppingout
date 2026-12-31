@@ -17,6 +17,16 @@ You find yours in your project, at `foreman/projects/<name>/board.html`. Open it
 | **Now** | The job being built. Its bar counts steps that have left proof |
 | The bones of the fish | Every job, and what it's waiting for |
 
+## It runs the whole method
+
+The bot is Topping Out, in one chat. Every job goes through [every step](https://toppingout.dev/learn/one-job.html), each with its own skill and its own paper, also a small one. But a long chat forgets, so three things don't depend on its memory:
+
+| What | How |
+|---|---|
+| Your project's own rules | Its `AGENTS.md` or `CLAUDE.md` stays in front of the bot, as in any session in your project, also after the chat was squeezed |
+| Where the job is | Each time the bot is sent on or woken, a hook names the next step and the skill that does it. It reads that from the job's papers, not from the chat |
+| The end of a job | One job is closed before the next goes on: its report, the next ticket, the research for it, the board, the handover. Until then the guard holds the next one |
+
 ## Between two jobs
 
 One Superintendent runs the whole board in one chat, on purpose: it keeps the whole picture. That's also how a wrong idea from the first day can stay.
@@ -42,7 +52,7 @@ Before the bot runs a command, a hook reads it.
 | It reads | Goes through | Is refused |
 |---|---|---|
 | A merge | A pull request of this project, under your go, once the papers of its job show [every check](https://toppingout.dev/learn/one-job.html) as passed: the reviews, the proof for each requirement, Greptile | When the charter isn't the one you saw, while that job is held for you, or while a review is missing |
-| A push | A job's branch, and records to `main` | A force push, and product code straight to `main` |
+| A push | A job's branch, once the job before it is closed, and records to `main` | A force push, and product code straight to `main` |
 | The usual commands for a release or a deploy, or new rules for `main` | Never | Always |
 | A file it writes | Code and records | Its own hooks, its timer, and the record of your words |
 

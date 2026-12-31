@@ -24,18 +24,18 @@ test('the plan ends with the bot\'s step, which says what changes and writes not
   const step = /== then this project's Orca bot: Superintendent\n.*\n {3}node "(.*)" update --repo "(.*)"\n/.exec(plan.out); assert.deepEqual(step?.slice(1), [slash(join(t.pkg, 'addons/superintendent-bot/setup/setup.mjs')), slash(t.app)])
   assert.match(t.setup(['status']).out, /; this checkout is newer: type \/f-setup in the project, between two jobs\n/)
   const before = [t.shot(t.bot), t.shot(t.app)], r = t.update(); assert.equal(r.code, 0)
-  assert.equal(r.out, 'An update is ready for Superintendent. What changes: its instructions (SOUL.md); 1 of its 10 scripts. It keeps its chat and its work. Nothing was written: add --apply to do it.\n'); assert.deepEqual([t.shot(t.bot), t.shot(t.app)], before)
+  assert.equal(r.out, 'An update is ready for Superintendent. What changes: its instructions (SOUL.md); 1 of its 11 scripts. It keeps its chat and its work. Nothing was written: add --apply to do it.\n'); assert.deepEqual([t.shot(t.bot), t.shot(t.app)], before)
 })
 test('it updates the bot, which keeps its chat and its timer, and the project isn\'t written', () => {
   const before = t.shot(t.app), n = verbs().length, r = t.update(['--apply']); assert.equal(r.code, 0, r.out)
-  assert.equal(r.out, 'Superintendent is updated. What changed: its instructions (SOUL.md); 1 of its 10 scripts. It keeps its chat and its work. If it stopped for this, type in its chat: go on\n')
+  assert.equal(r.out, 'Superintendent is updated. What changed: its instructions (SOUL.md); 1 of its 11 scripts. It keeps its chat and its work. If it stopped for this, type in its chat: go on\n')
   assert.match(soul(), /A new line for the bot\.\n$/); assert.match(readFileSync(join(t.home, 'engine', 'guard.mjs'), 'utf8'), /\/\/ newer\n$/); assert.deepEqual(verbs().slice(n), ['automations show'], 'no second timer and no new chat')
   assert.deepEqual(t.shot(t.app), before); assert.match(t.check().out, /^f-setup: UP TO DATE: /); assert.equal(t.update().out, 'Superintendent is up to date.\n')
 })
 test('a change for the add-on\'s makers is no news; one to its scripts is, from the bot\'s own version on', () => {
   t.release({ 'addons/superintendent-bot/README.md': 'x\n', 'addons/superintendent-bot/test/x.test.mjs': '// x\n' }, 'for its makers'); assert.match(t.check().out, /^f-setup: UP TO DATE: the package's 2 newer commit\(s\) change nothing here \(.*\)\n$/)
   t.release({ [GUARD]: (s) => `${s}// newer still\n` }, 'a script changed'); assert.match(t.check().out, /^f-setup: UPDATE AVAILABLE for this project's Orca bot, Superintendent; .*\n== what's new\n {3}- a script changed\n {3}- for its makers\n$/)
-  assert.equal(t.upgrade('--pull').code, 0); assert.match(t.update(['--apply']).out, /What changed: 1 of its 10 scripts\. /)
+  assert.equal(t.upgrade('--pull').code, 0); assert.match(t.update(['--apply']).out, /What changed: 1 of its 11 scripts\. /)
 })
 test('with both behind, the project comes first, and it has to be on main', () => {
   t.release({ [SOUL]: (s) => `${s}\nAnd another.\n`, [TOOL]: (s) => `${s}# newer\n`, 'skills/f-new/SKILL.md': '---\nname: f-new\n---\n', 'skills/f-setup/SKILL.md': (s) => `${s}\nA new step.\n` }, 'both changed')
@@ -97,6 +97,14 @@ test('a bot that can\'t be updated doesn\'t hold up another, and one of another 
 test('a bot from a copy of Topping Out with another history is compared by its scripts', () => {
   const f = join(t.home, 'receipt.json'), r = JSON.parse(readFileSync(f, 'utf8')); writeFileSync(f, JSON.stringify({ ...r, crew_commit: '0123abc' })); assert.match(t.check().out, /UP TO DATE/)
   writeFileSync(f, JSON.stringify({ ...r, crew_commit: '0123abc', engine: { ...r.engine, 'guard.mjs': 'another' } })); assert.match(t.check().out, /UPDATE AVAILABLE for this project's Orca bot, Superintendent;/); writeFileSync(f, JSON.stringify(r))
+})
+test('the project\'s rules: the setup keeps a copy in the bot\'s folder, says so, brings it up to date and takes it away', () => {
+  const copy = join(t.bot, '.claude', 'rules', 'project-rules.md'), rules = (text) => { t.put(t.app, 'AGENTS.md', text); t.commit(t.app, 'rules'); t.git(t.app, 'push', '-q', 'origin', 'HEAD:main') }, install = (...a) => t.setup(['install', '--records', t.records, '--project', 'app', ...a]).out
+  assert.match(t.setup(['status']).out, /^rules: +the project has none \(no AGENTS\.md or CLAUDE\.md\)$/m); rules('# Rules\n\nLoad /deep first.\n')
+  assert.match(install(), /would keep the project's rules in front of it, as every session in the project has them \(AGENTS\.md\)/); assert.ok(!existsSync(copy)); assert.match(install('--apply'), /\n +keep the project's rules in front of it/); assert.match(readFileSync(copy, 'utf8'), /Load \/deep first\./)
+  assert.match(t.setup(['status']).out, /^rules: +AGENTS\.md$/m); assert.equal(t.update().out, 'Superintendent is up to date.\n'); rules('# Rules\n\nAnother rule.\n')
+  assert.match(t.update().out, /What changes: its copy of the project's rules\. /); assert.match(t.update(['--apply']).out, /What changed: its copy of the project's rules\. /); assert.match(readFileSync(copy, 'utf8'), /Another rule\./); assert.equal(t.update().out, 'Superintendent is up to date.\n')
+  assert.equal(t.setup(['remove', '--apply']).code, 0); assert.ok(!existsSync(join(copy, '..')), 'and the folder it made'); assert.equal(readFileSync(join(t.app, 'AGENTS.md'), 'utf8'), '# Rules\n\nAnother rule.\n')
 })
 test('it wants to know which project', () => {
   for (const a of [['update'], ['update', '--repo', join(t.top, 'nowhere')]]) { const r = t.setup(a); assert.equal(r.code, 2); assert.match(r.out, /Say which project: --repo <its folder>/) }

@@ -76,9 +76,9 @@ Most of this is an instruction, and agents follow instructions most of the time.
 - Script cross-review-dispatch.mjs
 - How it holds A script, when used. scripts/cross-review-dispatch.mjs seats the reviewer on another vendor's CLI, in a separate process, from a brief ( /pack-review ).
 - What it doesn’t stop The foreman (or the master builder) writes the brief, so it chooses what the reviewer is pointed at and told (the reviewer can also read the checkout, read-only); seats exist only for Claude, codex and Gemini hosts; this is separation, not adversarial isolation.
-- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover, and no merge before the job's reviews are done A hook, when used
+- When used With the optional bot, no push, merge or release goes out that the grant doesn't cover, no merge before the job's reviews are done, and no next job before the last one is closed A hook, when used
 - Script guard.mjs
-- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner. For a merge it also reads the job's papers: the plan check, gate 2, both inspections, the acceptance ledger and Greptile. It refuses the rest.
+- How it holds A hook, when used. The bot's guard ( addons/superintendent-bot/engine/guard.mjs ) compares each one with the grant, the charter, the repository and what still waits for the owner. For a merge it also reads the job's papers: the plan check, gate 2, both inspections, the acceptance ledger and Greptile. It holds the pushes and the merge of the next job while the last one is merged and not signed off, or its end game is open. It refuses the rest.
 - What it doesn’t stop It sees that a review's paper says pass for this code, not whether the review was any good. A step you agreed to leave out isn't asked for. For a merge you kept for yourself, it sees that you have answered, not what you said. A merge inside a script file isn't seen, and the release and deploy commands are a list of the common ones.
 - 2 Site rule 2 of 9
 - The agents follow it. No script in the package holds it.

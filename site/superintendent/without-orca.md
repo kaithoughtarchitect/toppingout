@@ -63,6 +63,7 @@ Paste it as a message of its own, exactly as it was printed. The commit in it pi
 | It stops with work left | A timer wakes it | You notice, and write to it |
 | It needs you | It shows in Orca | You see it when you look |
 | A merge your go doesn't cover | A hook refuses it | Its instructions forbid it |
+| Its chat was squeezed | Hooks put your go, the last line of work and the next step back | Hooks put your go and the last line of work back. Your project's rules stay in front of it either way |
 | Your plan is used up | It waits, or you switch the chat | It waits. A new session in another program takes the same line |
 
 Everything else is the same: the jobs, the checks, the records, and what stays yours. A [night shift](../guides/night-shift.md) needs Orca too.

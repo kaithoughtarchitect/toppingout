@@ -311,7 +311,7 @@ function push(g, x) {
   const grant = x.facts.grant()
   if (!grant.ok && !(grant.closing && targets.every((t) => main.has(t.dst) && !t.gone))) return deny('push', grant.why)
   const sent = targets.filter((t) => !t.gone)
-  const no = x.facts.elsewhere({ dir, remote }) || (dir && x.facts.settings(dir, remote, { loose: sent.some((t) => t.loose), tags: !has(/^--no-follow-tags$/) })) || (sent.length && x.facts.keeps(sent.some((t) => main.has(t.dst)) ? 'records' : 'feature'))
+  const no = x.facts.elsewhere({ dir, remote }) || (dir && x.facts.settings(dir, remote, { loose: sent.some((t) => t.loose), tags: !has(/^--no-follow-tags$/) })) || (sent.length && x.facts.keeps(sent.some((t) => main.has(t.dst)) ? 'records' : 'feature')) || sent.filter((t) => !main.has(t.dst)).map((t) => x.facts.before(t.dst)).find(Boolean)
   if (no) return deny('push', no)
   let records = null
   for (const t of targets) {

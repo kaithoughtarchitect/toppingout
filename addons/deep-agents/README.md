@@ -4,7 +4,7 @@ For a product that is an AI agent built on LangChain, LangGraph or the Deep Agen
 
 | Part | Installed to | What it does |
 |---|---|---|
-| `skill/deep/` | `.claude/skills/deep/` | `/deep`: sends any agent to the reference before it plans, builds or reviews agent code. The repo profile's **framework check** is set to `/deep`, so the ground investigation runs it at every end game that has a next job |
+| `skill/deep/` | `.claude/skills/deep/` | `/deep`: sends any agent to the reference before it plans, builds or reviews agent code. The repo profile's **framework check** is set to `/deep`, so each job runs it on its final diff, as a row of its acceptance ledger, and the ground investigation runs it at every end game that has a next job |
 | `deepagents-ref/` | `deepagents-ref/` | the reference: a wiki checked against the real `deepagents` code (constitution, decisions, anti-patterns, a symptom to cause table, topic pages, checked recipes), its scripts, and `LEARN.md`, a beginner's guide to LangChain, LangGraph and Deep Agents |
 | `mcp.json` | `.mcp.json` (only if the repo has none) | LangChain's live docs server, layer 2, for what the reference doesn't cover. A repo with its own `.mcp.json` gets the `docs-langchain` entry added by hand |
 | `starter/` | the repo root, **only for a new agent project** | a running agent skeleton: `src/agent/` (memory per workspace, no shell, persistence on SQLite or Postgres), 6 tests on a fake model including a real two-process restart, `langgraph.json`, `requirements.txt`, a CI workflow, and an `AGENTS.md` to fill in. Never copied over existing files |

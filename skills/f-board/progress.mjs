@@ -8,6 +8,8 @@
  *
  * It prints one line for the status block:
  *   where: J122, board 17 · build: task 5 of 8 (+1 repair) · 47% as of 14:02 (verified 4, recorded 2)
+ * and under it what comes next, with the skill or the part of the method that does it, and what was passed over:
+ *   next: the lens inspection, with /f-inspect · passed over, no paper: the scoping
  * --json prints the whole result instead; the Superintendent bot's guard reads its steps, by their names, before a merge. --write <dir> also writes <dir>/progress.js
  * (`window.TOPPING_PROGRESS = {...}`: head, time, steps), which the local board.html loads by a script tag.
  *
@@ -30,6 +32,7 @@
  *   when the head has moved since. Gate 2 and the two inspections are stale when the head has moved and no later
  *   review record reads the new head (METHOD.md §8 step 5: nobody signs off their own repair).
  *   A merge that only brings main into the branch is not the job's own commit: those checks stand, CI must be at the head.
+ * - Where the profile names a framework check (`/deep`), the ledger counts once it has that check's row.
  * - A failed gate, a red CI, a FAIL ledger row or a closed PR is `failed`; a halt on the board is `stopped`.
  * - `gh` is optional: without it, or offline, the PR and CI steps are `unchecked` (never counted, never a crash).
  *   TOPPING_PROGRESS_NO_GH=1 turns it off. A PR is read only when its branch is the job's branch.
@@ -48,7 +51,18 @@ import vm from "node:vm";
 const SELF = fileURLToPath(import.meta.url);
 export const BANDS = [["setup", 10], ["plan", 15], ["build", 45], ["checks", 20], ["close", 10]];
 const ENDGAME_STEPS = ["dev-report", "next-ticket-decision", "ground-investigation", "board", "handover"];
+/** Each step as something to do, with what does it: the skill to load, or the part of the method to read. */
+const DO = {
+  "job-file": ["the job file", "METHOD.md §4"], branch: ["the worktree and its branch", "METHOD.md §4"], t0: ["work order 1 and its baseline", "METHOD.md §4"],
+  scoping: ["the scoping", "METHOD.md §6"], plan: ["the plan", "METHOD.md §5"], "gate-1": ["the plan check", "/f-plancheck"], tasks: ["the plan's tasks", "METHOD.md §7"],
+  "gate-2": ["the gate 2 review", "METHOD.md §8"], "base-vs-head": ["base-vs-head", "METHOD.md §8"], lens: ["the lens inspection", "/f-inspect"],
+  independent: ["the independent inspection", "/pack-review, then /adjudicate"], "fix-review": ["the review of the last repairs", "METHOD.md §8"], ledger: ["the acceptance ledger", "METHOD.md §10"],
+  pr: ["the pull request", "METHOD.md §10"], greptile: ["the Greptile rounds", "/f-greploop"], ci: ["CI green at the head", "METHOD.md §10"], merged: ["the merge", "METHOD.md §10"],
+  archived: ["the sign-off", "/f-signoff"], "endgame-dev-report": ["the dev report", "/f-signoff"], "endgame-next-ticket-decision": ["the next ticket", "/f-signoff"],
+  "endgame-ground-investigation": ["the research for the next job", "/f-signoff"], "endgame-board": ["the job's close on the board", "/f-board"], "endgame-handover": ["the handover and the opener", "/f-signoff"],
+};
 const SHA = /(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/gi;
+const FRAMEWORK = /^\|\s*Framework check\s*\|(?![\s`*]*(?:none\b|<))(?:[^|\n]*?[\s`(*])?(\/[a-z][\w:-]*)/im;
 
 class Usage extends Error {}
 class NotFound extends Error {}
@@ -251,6 +265,8 @@ function readProfile(root, given, job) {
   const texts = files.map((f) => { try { return { f, t: read(f) }; } catch { return null; } }).filter(Boolean);
   const row = (t, name) => { const m = new RegExp(`^\\|\\s*${reEsc(name)}\\s*\\|([^\\n]*)`, "im").exec(t); return m ? m[1] : ""; };
   const hasBot = (x) => !/^[\s`*]*none\b/i.test(row(x.t, "PR review bot"));
+  // the skill in the "Framework check" row; null for "none", and for the template's own text
+  const framework = (x) => (FRAMEWORK.exec(x.t) || [])[1] || null;
   // the same folder can be written C:\app, c:/app and /c/app; and c:/app is neither c:/app-two nor c:/app/api
   const plain = (s) => s.trim().replace(/\\/g, "/").replace(/^\/([a-z])(?=\/)/i, "$1:").replace(/\/+$/, "").toLowerCase();
   const its = plain(job.target || ""), first = (cell) => plain((/`([^`]+)`/.exec(cell) || /([^,(|]+)/.exec(cell) || ["", ""])[1]);
@@ -258,11 +274,12 @@ function readProfile(root, given, job) {
   // main, and never a reason to leave Greptile out.
   const own = its && texts.find((x) => first(row(x.t, "Target repo")) === its);
   const mine = own || (its && texts.find((x) => [...x.t.matchAll(/`([^`\n]+)`/g)].some((m) => plain(m[1]) === its))) || (texts.length === 1 ? texts[0] : null);
-  if (!mine) return { file: null, bot: !texts.length || texts.some(hasBot), remote: null, main: null };
+  if (!mine) return { file: null, bot: !texts.length || texts.some(hasBot), framework: null, remote: null, main: null };
   const tr = row(mine.t, "Target repo");
   return {
     file: mine.f,
     bot: own ? hasBot(own) : texts.some(hasBot),
+    framework: framework(mine),
     remote: (/remote\s+`([^`<]+)`/.exec(tr) || [])[1] || null,
     main: (/main branch\s+`([^`<]+)`/.exec(tr) || [])[1] || null,
   };
@@ -339,10 +356,11 @@ function verdicts(cell, must) {
   return choice ? [] : all.flatMap((x) => x.split(OTHER));
 }
 
-/** The acceptance ledger's state: {head, failed, open, pending} from its "Final reviewed head" line and Result cells. */
+/** The acceptance ledger's state: {head, failed, open, pending, framework} from its "Final reviewed head" line and Result cells;
+ *  framework: whether it has that check's row. */
 function readLedger(text) {
   const head = firstSha((/Final reviewed head:[^\n]*/i.exec(text) || /Final reviewed head\b[^\n]*/i.exec(text) || [""])[0].split(/\bon\b/)[0]);
-  let failed = 0, open = 0, pending = 0;
+  let failed = 0, open = 0, pending = 0, framework = false;
   for (const t of tables(text)) {
     const ir = col(t, /^result$/i);
     if (ir < 0) continue;
@@ -350,6 +368,7 @@ function readLedger(text) {
     const must = /^(id|check)$/i.test(t.head[0].replace(/[*`]/g, ""));
     for (const r of t.rows) {
       if (r.every((c) => !c)) continue;
+      if (/^[*`]*framework\b/i.test(r[0])) framework = true;
       const got = verdicts(r[ir] || "", must), has = (re) => got.some((x) => re.test(x));   // the worst of them counts
       if (!got.length) { if (must) open++; }
       else if (has(/^FAIL\b/i)) failed++;
@@ -357,7 +376,7 @@ function readLedger(text) {
       else if (has(/^PENDING\b/i)) pending++;   // it holds the merge, not the PR (METHOD.md §8), so the step is done and says how many
     }
   }
-  return { head, failed, open, pending };
+  return { head, failed, open, pending, framework };
 }
 
 // ---------------------------------------------------------------- compute
@@ -621,6 +640,7 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
       const L = readLedger(text(led));
       if (L.failed) steps.push(step("checks", "ledger", "acceptance ledger", "failed", null, `${L.failed} FAIL row(s) in the ledger`));
       else if (L.open) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, `${L.open} row(s) blank, UNTESTED, INCONCLUSIVE or PARTIAL`));
+      else if (prof.framework && !L.framework) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, `no Framework row in the ledger: the repo profile's framework check is ${prof.framework}, run on the final diff`));
       else if (!L.head) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, "the ledger names no final reviewed head"));
       else steps.push({ ...bound("ledger", "acceptance ledger", L.head, "recorded"), ...(L.pending ? { pending: L.pending } : {}) });
     }
@@ -691,6 +711,16 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
   const counts = { verified: count((s) => s.grade === "verified"), recorded: count((s) => s.grade === "recorded"), stale: count((s) => s.state === "stale"),
     failed: count((s) => s.state === "failed"), unchecked: count((s) => s.state === "unchecked"), todo: count((s) => s.state === "todo") };
   const stopped = !closed && bj && bj.halted ? bj.halted : null;
+  // What comes next, in the method's order. A step that can't be looked up from here (no gh, no repo) says nothing. The
+  // checks are owed however late it is; a step of the start that was passed over is only named, once later ones have their
+  // paper (a pull request can be open from the first day).
+  const lastDone = steps.map((s) => s.state === "done" && !/^(pr|ci)$/.test(s.id)).lastIndexOf(true);
+  const owed = closed ? [] : steps.filter((s) => s.state !== "done" && s.state !== "unchecked");
+  const passed = owed.filter((s) => s.state === "todo" && steps.indexOf(s) < lastDone && /^(setup|plan|build)$/.test(s.band) && s.id !== "gate-1");
+  const told = (s) => { const [what, by] = DO[s.id] || [s.label, DO.tasks[1]]; return { id: s.id, what, by, state: s.state, why: s.why }; };
+  const task = (s) => (/^task-(.+)/.exec(s.id) || [])[1], tasksOver = passed.map(task).filter(Boolean);
+  const over = [...passed.filter((s) => !task(s)).map((s) => told(s).what), ...(tasksOver.length ? [`task${tasksOver.length > 1 ? "s" : ""} ${tasksOver.join(" ")}`] : [])];
+  const first = owed.find((s) => !passed.includes(s)), next = first ? { ...told(first), passed: over } : null;
 
   const firstFailed = steps.find((s) => s.state === "failed");
   const build = !frozen ? "build: tasks counted at gate 1"
@@ -704,8 +734,11 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
   return { ...base0, bar: true, label: "share of steps done", percent, state: closed ? "closed" : stopped ? "stopped" : "running", stopped,
     head, head_from: headFrom || null, base, repo, profile: prof.file, review_bot: prof.bot,
     quick_check: job.size !== "QUICK" || !job.lensSkipped ? null : !job.quickAt ? "todo" : atHead(job.quickAt) ? "done" : "stale",
-    tasks: tasksOut, repairs, counts, bands, steps, where };
+    framework_check: prof.framework, next, tasks: tasksOut, repairs, counts, bands, steps, where };
 }
+
+/** The line under the progress line: what comes next, and what does it. */
+const nextLine = (next) => `next: ${next.what}, with ${next.by}${next.state === "todo" ? "" : ` (${next.state}: ${next.why})`}${next.passed.length ? ` · passed over, no paper: ${next.passed.join(", ")}` : ""}`;
 
 /** progress.js for the board: one global, loaded by a script tag (a file:// page can't fetch JSON). */
 export function progressJs(result) {
@@ -848,6 +881,20 @@ function selfTest() {
     const without = (key, id, want = "todo") => t(`without its evidence, ${id} is ${want}`, () => { const f = fixture(); rmSync(f.files[key]); const r = f.run(); return st(r, id) === want && r.percent < 90; });
     without("scoping", "scoping"); without("plan", "plan"); without("gate2", "gate-2"); without("lens", "lens"); without("indep", "independent");
     without("ledger", "ledger"); without("greptile", "greptile"); without("r3", "task-T2");
+    // ---- what comes next ----
+    t("what comes next is the first step that isn't done, with the skill that does it", () => { const f = fixture(), next = () => { const n = f.run().next; return n && `${n.what} | ${n.by}`; }, all = [["gate2", "the gate 2 review | METHOD.md §8"], ["lens", "the lens inspection | /f-inspect"], ["indep", "the independent inspection | /pack-review, then /adjudicate"], ["ledger", "the acceptance ledger | METHOD.md §10"], ["greptile", "the Greptile rounds | /f-greploop"]];
+      return all.reverse().map(([file, want]) => { rmSync(f.files[file]); return next() === want; }).every(Boolean); });
+    t("a step of the start that was passed over is named, and holds nothing up; the plan check is owed however late", () => { const f = fixture(), say = () => { const n = f.run().next; return `${n.what} | ${n.passed}`; }, none = say(); rmSync(f.files.scoping); const a = say(); writeFileSync(f.files.plan, read(f.files.plan).replace(/gate: plancheck/, "gate:")); const b = say(); rmSync(f.files.plan); const c = say();
+      return none === "the merge | " && a === "the merge | the scoping" && b === "the plan check | the scoping" && c === "the plan check | the scoping,the plan"; });
+    t("tasks without a commit in the job file are named together", () => { const f = fixture(); rmSync(f.files.r3); const one = f.run().next.passed; rmSync(f.files.r4); return `${one}` === "task T2" && `${f.run().next.passed}` === "tasks T2 T3"; });
+    t("at the start each step waits its turn, and none was passed over", () => { const f = fixture({ noT0: true }); for (const p of Object.values(f.files)) rmSync(p, { force: true }); const n = f.run().next; return n.what === "work order 1 and its baseline" && n.passed.length === 0; });
+    t("a step that can't be looked up from here is passed over", () => fixture().run({ gh: NOGH }).next.id === "merged");
+    // ---- the framework check ----
+    t("a framework check the profile names has to be a row of the ledger", () => { const f = fixture(), led = read(f.files.ledger), at = join(f.root, "foreman", "REPO-PROFILE-demo.md"), own = read(at), row = (v) => writeFileSync(at, `${own}| Framework check | ${v} |\n`), why = () => f.run().steps.find((s) => s.id === "ledger");
+      const none = ["`none`", "none, `/deep` was tried", "`<a skill: /deep with the add-on, or none>`", ""].every((v) => { row(v); return why().state === "done" && f.run().framework_check === null; });
+      row("`/deep` (see the notes): run with the ground investigation"); const owed = why(), put = (v) => writeFileSync(f.files.ledger, `${led}\n| Check | Result | Evidence |\n|---|---|---|\n| Speed | not touched | |\n${v}`);
+      put("| **Framework** | PASS | wiki/models.md |\n"); const pass = why().state; put("| Framework | not touched: no agent code | |\n"); const not = why().state; put("| Framework | | |\n"); const blankRow = why().state; put("| Framework | FAIL | a deleted key |\n"); const fail = why().state;
+      return none && owed.state === "todo" && owed.why.includes("/deep") && pass === "done" && not === "done" && blankRow === "todo" && fail === "failed"; });
     t("without a work order 1 report or a Phase 0 tick, t0 is todo", () => { const f = fixture({ noT0: true }); rmSync(f.files.wo1); return st(f.run(), "t0") === "todo"; });
     t("a Phase 0 tick alone is t0's evidence (a master builder has no work order 1)", () => { const f = fixture(); rmSync(f.files.wo1); return st(f.run(), "t0") === "done"; });
     t("without a base sha the job file step is todo", () => { const f = fixture(); writeFileSync(f.jobPath, f.jobText().replace(/\*\*Base:\*\* [0-9a-f]+/, "**Base:** <full sha>")); const r = f.run(); return st(r, "job-file") === "todo" && st(r, "branch") === "todo"; });
@@ -964,6 +1011,9 @@ function selfTest() {
     t("after a squash merge the job's own commits still count while the branch is here", () => { const f = fixture(); const m = mergeIt(f, true); writeFileSync(f.jobPath, f.jobText({ merge: m })); const r = f.run({ gh: NOGH }); return st(r, "merged") === "done" && r.tasks.done === 3; });
     t("archived with the end game open: each tick is a step", () => { const f = fixture(); const m = mergeIt(f); archive(f, f.jobText({ merge: m })); writeFileSync(join(f.root, "foreman", "ENDGAME-PENDING.md"), lockText("17", ["dev-report", "next-ticket-decision"]));
       const r = f.run(); return st(r, "archived") === "done" && st(r, "endgame-dev-report") === "done" && st(r, "endgame-board") === "todo" && r.percent === 95 && r.state === "running"; });
+    t("after the merge come the sign-off, the end game step by step, and then nothing", () => { const f = fixture(), m = mergeIt(f), next = () => { const n = f.run().next; return n && `${n.what} | ${n.by}`; }, lock = (...done) => writeFileSync(join(f.root, "foreman", "ENDGAME-PENDING.md"), lockText("17", done));
+      writeFileSync(f.jobPath, f.jobText({ merge: m })); const a = next(); archive(f, f.jobText({ merge: m })); lock(); const b = next(); lock("dev-report", "next-ticket-decision", "ground-investigation"); const c = next(); rmSync(join(f.root, "foreman", "ENDGAME-PENDING.md"));
+      return a === "the sign-off | /f-signoff" && b === "the dev report | /f-signoff" && c === "the job's close on the board | /f-board" && next() === null && (rmSync(f.files.lens), next() === null); });   // an old gap in a closed job is no next step
     t("archived and the end-game lock cleared: 100", () => { const f = fixture(); const m = mergeIt(f); g(f.repo, "branch", "-q", "-D", "j7-work"); archive(f, f.jobText({ merge: m })); const r = f.run({ gh: NOGH });
       return r.percent === 100 && r.state === "closed" && r.where === "where: J7, board 17 · closed · 100% as of 14:02 (archived, end game cleared)"; });
     t("a lane's lock for this job keeps it under 100; another job's lock does not", () => { const f = fixture(); const m = mergeIt(f); archive(f, f.jobText({ merge: m })); writeFileSync(join(f.root, "foreman", "ENDGAME-PENDING-A.md"), lockText("17", [])); const a = f.run().percent;
@@ -996,7 +1046,8 @@ function selfTest() {
     // the command line, progress.js, the status block
     const cli = (...a) => { try { return { code: 0, out: execFileSync(process.execPath, [SELF, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, TOPPING_PROGRESS_NO_GH: "1" } }) }; } catch (e) { return { code: e.status, out: String(e.stdout || "") + String(e.stderr || "") }; } };
     const cf = fixture();
-    t("the command prints exactly one line, starting where:", () => { const r = cli("J7", "--root", cf.root); return r.code === 0 && /^where: J7, board 17 · build: task 3 of 3 · 84% as of \d\d:\d\d \(verified 4, recorded 10, unchecked 2\)\n$/.test(r.out); });
+    t("the command prints the line for the status block, and under it what comes next with what does it", () => { const r = cli("J7", "--root", cf.root); return r.code === 0 && /^where: J7, board 17 · build: task 3 of 3 · 84% as of \d\d:\d\d \(verified 4, recorded 10, unchecked 2\)\nnext: the merge, with METHOD\.md §10\n$/.test(r.out); });
+    t("a paper that fell behind is what comes next, with the reason", () => { const f = fixture(); writeFileSync(f.files.lens, read(f.files.lens).replace("pass", "fail")); return / \(verified \d+, recorded \d+, failed 1: [^\n]*\)\nnext: the lens inspection, with \/f-inspect \(failed: JOB-7-LENS-ADJUDICATION\.md says fail\)\n$/.test(cli("J7", "--root", f.root).out); });
     t("--json prints the whole result", () => { const r = cli("J7", "--root", cf.root, "--json"); const j = JSON.parse(r.out); return j.percent === 84 && j.steps.length === 23 && j.head === cf.headSha; });
     t("--write writes progress.js with the head, the time and the steps, and it loads as a plain script", () => { const out = join(cf.root, "foreman", "projects", "demo"); const r = cli("J7", "--root", cf.root, "--write", out);
       const src = read(join(out, "progress.js")); const window = {}; vm.runInNewContext(src, { window });
@@ -1042,7 +1093,7 @@ function main(argv) {
     const result = compute({ root, n: Number(m[1]), target: arg("target", argv), profile: arg("profile", argv) });
     const dir = arg("write", argv);
     if (dir) writeProgress(resolve(dir), result);
-    console.log(argv.includes("--json") ? JSON.stringify(result, null, 1) : result.where);
+    console.log(argv.includes("--json") ? JSON.stringify(result, null, 1) : [result.where, ...(result.next ? [nextLine(result.next)] : [])].join("\n"));
   } catch (e) {
     if (e instanceof Usage) { console.error(`progress: ${e.message}`); process.exit(2); }
     if (e instanceof NotFound) { console.error(`progress: ${e.message}`); process.exit(1); }
