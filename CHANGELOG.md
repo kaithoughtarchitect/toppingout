@@ -2,6 +2,12 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2026-12-31
+
+- **The Superintendent bot's merge check reads its papers more strictly.** A review by another company's model found ways past it, and each one is closed, with a test: a review of late repairs that is unfinished or says fail, a verdict such as `FAIL (0/4)`, a plan check whose result line was never filled in, another branch or a change by hand hidden in a merge commit, your yes to one pull request taken for another, a push and a merge in one command line, and a product's pull request that passed for records where the records have a repository of their own. A small job now skips the lens inspection only when its job file says that the final diff was checked for risky paths, at that very code; one that touches such a path runs it, whatever your charter says of small jobs. To get it: `/f-setup`, then the bot's `install` line again, between two jobs.
+- **The job templates name each paper by the job's J-number.** They said the board's number, while the progress bar and the bot look for the J-number. On a first board the two are often the same; later a finished paper was not found. If a running job has papers named by the board's number, rename them.
+- **The progress script** finds a project written as Git Bash does (`/c/...`), picks the repo profile of the job's own product where there are several, counts the last base-vs-head result at the current head, and says which file is missing.
+
 ## 2026-12-30
 
 - **In the Superintendent bot, a merge waits for every step of the method.** On a real board the charter said "few papers": two pull requests were merged without Greptile, and the inspectors never ran. The rule against that was only an instruction. Now the bot's instructions name the sequence of skills each job runs, and its guard refuses a merge while the job's papers don't show the plan check, gate 2, both inspections, the acceptance ledger and Greptile as passed. It says which one is missing. A step goes away only with your answer, as a line in the charter's "Steps left out" (for every job, every small one, or the jobs you name), and you see what each merge waits for before you type `go`. To get it: `/f-setup`, then the bot's `install` line again. A commission that is running then asks for every step your charter doesn't leave out, so do it between two jobs.

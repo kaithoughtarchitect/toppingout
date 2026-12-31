@@ -121,6 +121,11 @@ yes('merge', 'gh pr merge https://github.com/me/app/pull/5 --merge')
 no('merge', 'gh pr merge 5 --merge', /kept for the owner/, { narrowed: () => 'kept for the owner' })
 for (const c of ['gh pr merge 5 --merge', 'gh api -X PUT repos/me/app/pulls/5/merge', 'bash land_tested.sh land origin main abc1234 "x"']) no('merge', c, /still owes Greptile/, { owes: () => 'J5 still owes Greptile' })
 for (const c of ['git push origin HEAD:refs/heads/job-7 && gh pr merge 5 --merge', 'git push origin job-7; gh pr merge 5 --merge']) no('merge', c, /in a command of its own/)
+for (const c of ['git push origin HEAD:refs/heads/job-7 :refs/heads/tmp && gh pr merge 5 --merge', 'git push origin HEAD:refs/heads/job-7 main:refs/heads/main && gh pr merge 5 --merge']) no('merge', c, /in a command of its own/)
+yes('delete-branch', 'gh pr merge 5 --merge && git push origin --delete job-7')
+test('a commit\'s pull request is looked for where the merge runs', () => {
+  for (const fact of ['held', 'narrowed', 'owes']) { let dir; run('cd "/w/app" && bash land_tested.sh land origin main abc1234 "x"', { [fact]: (o) => { dir = o.dir; return null } }); assert.match(slash(dir ?? ''), /w:?\/app$/, fact) }
+})
 test('the steps are asked for this very pull request', () => {
   const seen = []; const owes = (o) => { seen.push(o); return null }
   run('cd "/w/app" && gh pr merge 5 --merge', { owes }); run('gh pr merge 5 -R me/app --merge', { owes }); run('bash land_tested.sh land origin main abc1234 "x"', { owes }); run('gh pr merge 9 --merge', { owes })

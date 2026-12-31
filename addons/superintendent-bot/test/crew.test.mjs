@@ -109,7 +109,7 @@ test('a charter that keeps merging for the owner', () => {
   assert.match(facts().narrowed({ pr: 5 }), /keeps merging/)
   writeFileSync(log, line({}))
   assert.equal(facts().narrowed({ pr: 5 }), null)
-  const gh = standIn(p.top, 'gh2', '() => "5"')
+  const gh = standIn(p.top, 'gh2', '() => [{ number: 5, headRefOid: "abcdef1234567890" }]')
   assert.equal(facts({ gh: gh.program }).narrowed({ head: 'abcdef1' }), null)
   facts({ gh: ['no-such-program'] })
   assert.match(facts().narrowed({ head: 'abcdef1' }), /keeps merging/)
@@ -144,6 +144,29 @@ test('what a push to main would carry', () => {
   assert.deepEqual(productFiles(['foreman/a.md', 'foreman/test-adapter.sh', 'work-sessions/x.py', 'foremanx/a.md', 'README.md'], ['foreman', 'work-sessions']), ['foreman/test-adapter.sh', 'work-sessions/x.py', 'foremanx/a.md', 'README.md'])
   assert.deepEqual(productFiles(['foreman', 'foreman/jobs', 'src', ''], ['foreman']), ['src', ''])
   assert.deepEqual(productFiles(['a.ts'], ['.']), [])
+})
+test('records in a repository of their own: the product has none, wherever its files are', () => {
+  const app = join(p.top, 'product'), far = join(p.top, 'product.git'), at = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr) }
+  for (const d of [far, app]) mkdirSync(join(d, 'foreman'), { recursive: true })
+  at(far, 'init', '-q', '--bare', '-b', 'main'); at(app, 'init', '-q', '-b', 'main'); writeFileSync(join(app, 'a.ts'), 'a\n'); at(app, 'add', '-A'); at(app, 'commit', '-qm', 'a'); at(app, 'remote', 'add', 'origin', far); at(app, 'push', '-q', 'origin', 'main')
+  for (const f of ['auth.ts', 'foreman/x.md']) writeFileSync(join(app, f), 'x\n'); at(app, 'add', '-A'); at(app, 'commit', '-qm', 'product')
+  for (const dirs of [['.'], ['foreman', 'work-sessions']]) for (const remote of ['origin', far]) assert.deepEqual(facts({ records_dirs: dirs }).outgoing(app, remote, 'main', 'HEAD').product, ['auth.ts', 'foreman/x.md'], `${dirs} ${remote}`)
+  // nothing fetched yet, and the product's address is called origin: it can't be told which is the records' own, so none is
+  p.git('remote', 'rename', 'origin', 'papers'); p.git('update-ref', '-d', 'refs/remotes/papers/main'); p.git('remote', 'add', 'origin', far); assert.deepEqual(facts({ records_dirs: ['.'] }).outgoing(app, 'origin', 'main', 'HEAD').product, ['auth.ts', 'foreman/x.md'])
+  p.git('remote', 'remove', 'origin'); p.git('remote', 'rename', 'papers', 'origin'); p.git('fetch', '-q', 'origin')
+  p.git('remote', 'add', 'product', far); p.git('fetch', '-q', 'product'); assert.deepEqual(facts({ records_dirs: ['.'] }).outgoing(app, 'origin', 'main', 'HEAD').product, ['auth.ts', 'foreman/x.md'], 'its address among the records\' remotes doesn\'t make it theirs')
+  p.git('checkout', '-q', '-b', 'own'); p.put('anything.py', 'x\n'); p.git('add', '-A'); p.git('commit', '-qm', 'records'); assert.deepEqual(facts({ records_dirs: ['.'] }).outgoing(p.records, 'origin', 'main', 'HEAD').product, [])
+  p.git('checkout', '-q', 'main'); p.git('branch', '-q', '-D', 'own'); p.git('remote', 'remove', 'product'); facts({ records_dirs: ['foreman', 'work-sessions'] })
+  // land_tested.sh names a commit, and only the product's repository knows its pull request
+  const gh = standIn(p.top, 'gh-there', `(a) => (!process.cwd().endsWith('product') ? { err: 'no such pull request here' } : a[1] === 'list' ? [{ number: 5, headRefOid: 'fffffff234567890' }, { number: 8, headRefOid: 'abcdef1234567890' }] : 'abcdef1234567890')`)
+  reset(); set((c) => { c.waiting.push({ id: 6, kind: 'held', job: '7', pr: { number: 42 } }) }); assert.match(facts({ gh: gh.program }).held({ head: 'abcdef1', dir: app }), /#42 is held/); reset()
+  const f = join(p.records, p.charter), was = readFileSync(f, 'utf8'); writeFileSync(f, was.replace(/covered:.*\|/, 'narrowed: "hold every merge" |')); mkdirSync(join(p.home, 'log'), { recursive: true }); const log = join(p.home, 'log', 'guard.jsonl'), old = existsSync(log) ? readFileSync(log, 'utf8') : ''
+  // the search also finds the pull request this commit was built on, and the owner's yes to that one is no yes to this one
+  const say = (n) => writeFileSync(log, `${JSON.stringify({ act: 'answer', slug: 'demo', pr: n })}\n`); say(5); assert.match(facts().narrowed({ head: 'abcdef1', dir: app }) ?? 'may merge', /keeps merging/); say(8); assert.equal(facts().narrowed({ head: 'abcdef1', dir: app }), null);
+  // one that was closed and opened again under a new number, and two that are open: the same commit, and not the same pull request
+  const two = (name, a, b) => standIn(p.top, name, `() => [{ number: 5, state: '${a}', headRefOid: 'abcdef1234567890' }, { number: 8, state: '${b}', headRefOid: 'abcdef1234567890' }]`).program, may = (g, n) => { say(n); return facts({ gh: g }).narrowed({ head: 'abcdef1', dir: app }) === null }
+  const again = two('gh-again', 'CLOSED', 'OPEN'), both = two('gh-both', 'OPEN', 'OPEN'); assert.deepEqual([may(again, 5), may(again, 8), may(both, 5), may(both, 8)], [false, true, false, false])
+  writeFileSync(log, old); writeFileSync(f, was); facts({ gh: ['no-such-program'] })
 })
 test('against main as the remote has it now, not as it was last fetched', () => {
   const other = join(p.top, 'other'), at = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim() }

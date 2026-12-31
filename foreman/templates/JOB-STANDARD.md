@@ -13,7 +13,7 @@
 **Builder:** the builder
 **Target repo:** <path> · **Worktree:** <absolute path> · **Branch:** <branch>
 **Base:** <full sha> (`git -C <wt> rev-parse <remote>/<main>` at the cut) · **Final head:** <full sha, filled at Phase 7> · **Started:** <YYYY-MM-DD HH:MM>
-**Acceptance ledger:** <day folder>/JOB-<NN>-ACCEPTANCE-LEDGER.md
+**Acceptance ledger:** <day folder>/JOB-<n>-ACCEPTANCE-LEDGER.md
 
 ## Risk Assessment
 
@@ -28,12 +28,12 @@ _Score = Impact × Probability. 15-25 critical, 10-14 high, 5-9 medium, 1-4 low.
 | Phase | Topping Out artifact | Status | Done |
 | --- | --- | --- | --- |
 | 0: Setup and t0 | work order 1 report | ⬜ | |
-| 1: Requirements | `JOB-<NN>-SCOPING.md` | ⬜ | |
-| 2: Design | settled decisions `D-…` in `JOB-<NN>-SCOPING.md` | ⬜ | |
-| 3: Plan and gate 1 | `JOB-<NN>-PLAN.md` + its `gate: plancheck` line | ⬜ | |
+| 1: Requirements | `JOB-<n>-SCOPING.md` | ⬜ | |
+| 2: Design | settled decisions `D-…` in `JOB-<n>-SCOPING.md` | ⬜ | |
+| 3: Plan and gate 1 | `JOB-<n>-PLAN.md` + its `gate: plancheck` line | ⬜ | |
 | 4: Tasks | the plan in force (below) | ⬜ | |
 | 5: Build | one or several tasks per work order, each work order reviewed | ⬜ | |
-| 6: Gate 2 and inspections | `JOB-<NN>-GATE2-REVIEW.md`, lens inspection, independent inspection | ⬜ | |
+| 6: Gate 2 and inspections | `JOB-<n>-GATE2-REVIEW.md`, lens inspection, independent inspection | ⬜ | |
 | 7: Verification | final re-run + acceptance ledger | ⬜ | |
 
 ## State Summary
@@ -66,7 +66,7 @@ _One paragraph the foreman rewrites at every phase boundary: what's decided and 
 
 ## Phase 3: Plan and gate 1
 
-**Plan:** <day folder>/JOB-<NN>-PLAN.md (the foreman's) · **Gate 1:** <the `**gate: plancheck**` line f-plancheck wrote>
+**Plan:** <day folder>/JOB-<n>-PLAN.md (the foreman's) · **Gate 1:** <the `**gate: plancheck**` line f-plancheck wrote>
 
 | Finding | Fate (applied / rejected with reason) |
 | --- | --- |

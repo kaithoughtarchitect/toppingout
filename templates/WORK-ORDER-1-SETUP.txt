@@ -99,7 +99,7 @@ PART 5 - THE JOB FILE
 **Builder:** the builder
 **Target repo:** <path> · **Worktree:** <absolute path> · **Branch:** <branch>
 **Base:** <full sha> (<the exact command>) · **Final head:** <filled at Phase 7> · **Started:** <YYYY-MM-DD HH:MM>
-**Acceptance ledger:** <day folder>/JOB-<NN>-ACCEPTANCE-LEDGER.md
+**Acceptance ledger:** <day folder>/JOB-<n>-ACCEPTANCE-LEDGER.md
 <any decided-again grants (e.g. a disposable-database arm), the
 uncovered-code note>
 ----8<----

@@ -41,7 +41,7 @@ Before the bot runs a command, a hook reads it.
 
 | It reads | Goes through | Is refused |
 |---|---|---|
-| A merge | A pull request of this project, under your go, once its job has been through [every step](https://toppingout.dev/learn/one-job.html) | When the charter isn't the one you saw, while that job is held for you, or while a review is missing |
+| A merge | A pull request of this project, under your go, once the papers of its job show [every check](https://toppingout.dev/learn/one-job.html) as passed: the reviews, the proof for each requirement, Greptile | When the charter isn't the one you saw, while that job is held for you, or while a review is missing |
 | A push | A job's branch, and records to `main` | A force push, and product code straight to `main` |
 | The usual commands for a release or a deploy, or new rules for `main` | Never | Always |
 | A file it writes | Code and records | Its own hooks, its timer, and the record of your words |

@@ -59,7 +59,7 @@ const read = (p) => readFileSync(p, "utf8");
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const blank = (v) => !v || /^<[^>]*>/.test(v.trim()) || /^[`*\s]*$/.test(v);
 /** A path as a header field gives it: code ticks and a trailing "(note)" dropped, spaces inside the path kept. */
-const pathOf = (v) => (blank(v) ? "" : v.replace(/`/g, "").replace(/\s+\(.*$/, "").trim());
+const pathOf = (v) => (blank(v) ? "" : v.replace(/`/g, "").replace(/\s+\(.*$/, "").trim().replace(/^\/([a-z])(?=\/)/i, (m, d) => (process.platform === "win32" ? `${d}:` : m)));   // /c/app, as Git Bash writes it
 const firstSha = (v) => ((v || "").match(SHA) || [])[0] || null;
 const shas = (text) => (text || "").match(SHA) || [];
 /** Does a short or long sha name the same commit as `head`? */
@@ -115,7 +115,7 @@ function git(repo, ...args) {
     const out = execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30000 });
     return { ok: true, out: out.trim(), status: 0 };
   } catch (e) {
-    return { ok: false, out: "", status: typeof e.status === "number" ? e.status : null };
+    return { ok: false, out: "", said: String(e.stdout || "").trim(), status: typeof e.status === "number" ? e.status : null };
   }
 }
 /** true / false, or null when git could not answer (a missing commit, no repo). */
@@ -124,6 +124,15 @@ function isAncestor(repo, a, b) {
   return r.ok ? true : r.status === 1 ? false : null;
 }
 const revParse = (repo, ref) => { const r = git(repo, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`); return r.ok && r.out ? r.out : null; };
+
+/** The files a merge changed by itself: where it differs from git's own merge of its two parents. A git before 2.38 can't
+ *  make that one: there, the files with lines that neither parent has. null when git couldn't answer. */
+function byHand(repo, merge, mine, theirs, ask = git) {
+  const auto = ask(repo, "merge-tree", "--write-tree", mine, theirs);   // 1: it has conflicts, and the tree still comes first
+  if (auto.status === 0 || auto.status === 1) { const d = git(repo, "diff", "--name-only", (auto.out || auto.said).split("\n")[0], merge); return d.ok ? d.out.split("\n").filter(Boolean) : null; }
+  const d = git(repo, "diff-tree", "--cc", "--no-commit-id", merge);
+  return d.ok ? [...d.out.matchAll(/^diff --cc (.+)$/gm)].map((m) => m[1]) : null;
+}
 
 /** `gh` as a function: {ok, out, err}, or null when gh is missing, switched off or could not run. */
 function defaultGh(args, cwd) {
@@ -172,7 +181,7 @@ export function parseJob(text) {
   const p6 = tables(section(text, /Phase 6/i))[0];
   const bvhRow = p6 ? p6.rows.find((r) => /^base-vs-head/i.test(r[0])) : null;
   const p7 = section(text, /Phase 7/i);
-  const bvh = /red[-_ ]at[-_ ]head[-_ ]only[ \t*`=:]*(\d+)(?:[ \t*`,]*at[ \t*`]*([0-9a-f]{7,40}))?/i;   // "red-at-head-only 0 at <sha>", also with = or :
+  const bvh = /red[-_ ]at[-_ ]head[-_ ]only[ \t*`=:]*(\d+)(?:[ \t*`,]*at[ \t*`]*([0-9a-f]{7,40}))?/gi;   // "red-at-head-only 0 at <sha>", also with = or :
   return {
     n: num ? Number(num[1]) : null,
     board: blank(board) ? "" : board.replace(/[^0-9A-Za-z.-]/g, ""),
@@ -182,6 +191,7 @@ export function parseJob(text) {
     master: /^master builder/i.test(size) || /^master builder/i.test(crew),
     // A QUICK job whose final diff touched a risky path runs the lens inspection after all, and its header then says `lens inspection: run` (METHOD.md, "QUICK size").
     lensSkipped: /lens inspection:\s*SKIP/i.test(insp) || (/^quick/i.test(size) && !/lens inspection:\s*run/i.test(insp)),
+    quickAt: (/QUICK check:[ \t*`]*no risky path\b[^<·|]*?\bat[ \t`]+([0-9a-f]{7,40})\b/i.exec(insp) || [])[1] || null,   // the code its paths were checked at
     target: pathOf(field(text, "Target repo")), worktree: pathOf(field(text, "Worktree")),
     branch: blank(field(text, "Branch")) ? "" : field(text, "Branch").replace(/`/g, "").split(/\s/)[0],
     base: blank(field(text, "Base")) ? null : firstSha(field(text, "Base")),
@@ -192,7 +202,7 @@ export function parseJob(text) {
     plan: blank(field(text, "Plan")) ? "" : field(text, "Plan").replace(/`/g, "").split(/\s+\(/)[0].trim(),
     tasks,
     t0Ticked: !!phase0 && phase0.some((c) => c.includes("✅")),
-    bvh: bvh.exec(p7) || (bvhRow ? bvh.exec(bvhRow.join(" | ")) : null),
+    bvh: [bvhRow ? bvhRow.join(" | ") : "", p7].flatMap((t) => [...t.matchAll(bvh)]),
   };
 }
 
@@ -230,7 +240,8 @@ function lockIsFor(lock, job) {
   return job.board ? idNorm(lock.job) === idNorm(job.board) : idNorm(lock.job) === String(job.n);
 }
 
-/** The repo profile's rows this script reads. Missing profile: Greptile applies, origin/main is tried. */
+/** The repo profile's rows this script reads. Missing profile, or several and none for this job's product: Greptile applies
+ *  unless each says none, origin/main is tried. */
 function readProfile(root, given, job) {
   let files = [];
   if (given) files = [resolve(given)];
@@ -238,13 +249,20 @@ function readProfile(root, given, job) {
     try { files.push(...readdirSync(d).filter((f) => /^REPO-PROFILE.*\.md$/i.test(f)).sort().map((f) => join(d, f))); } catch { /* none here */ }
   }
   const texts = files.map((f) => { try { return { f, t: read(f) }; } catch { return null; } }).filter(Boolean);
-  const mine = texts.find((x) => job.target && x.t.includes(job.target)) || texts[0];
-  if (!mine) return { file: null, bot: true, remote: null, main: null };
-  const row = (name) => { const m = new RegExp(`^\\|\\s*${reEsc(name)}\\s*\\|([^\\n]*)`, "im").exec(mine.t); return m ? m[1] : ""; };
-  const tr = row("Target repo");
+  const row = (t, name) => { const m = new RegExp(`^\\|\\s*${reEsc(name)}\\s*\\|([^\\n]*)`, "im").exec(t); return m ? m[1] : ""; };
+  const hasBot = (x) => !/^[\s`*]*none\b/i.test(row(x.t, "PR review bot"));
+  // the same folder can be written C:\app, c:/app and /c/app; and c:/app is neither c:/app-two nor c:/app/api
+  const plain = (s) => s.trim().replace(/\\/g, "/").replace(/^\/([a-z])(?=\/)/i, "$1:").replace(/\/+$/, "").toLowerCase();
+  const its = plain(job.target || ""), first = (cell) => plain((/`([^`]+)`/.exec(cell) || /([^,(|]+)/.exec(cell) || ["", ""])[1]);
+  // The product's own profile has it in its "Target repo" row. One that only mentions it is a guess: good for the name of
+  // main, and never a reason to leave Greptile out.
+  const own = its && texts.find((x) => first(row(x.t, "Target repo")) === its);
+  const mine = own || (its && texts.find((x) => [...x.t.matchAll(/`([^`\n]+)`/g)].some((m) => plain(m[1]) === its))) || (texts.length === 1 ? texts[0] : null);
+  if (!mine) return { file: null, bot: !texts.length || texts.some(hasBot), remote: null, main: null };
+  const tr = row(mine.t, "Target repo");
   return {
     file: mine.f,
-    bot: !/^[\s`*]*none\b/i.test(row("PR review bot")),
+    bot: own ? hasBot(own) : texts.some(hasBot),
     remote: (/remote\s+`([^`<]+)`/.exec(tr) || [])[1] || null,
     main: (/main branch\s+`([^`<]+)`/.exec(tr) || [])[1] || null,
   };
@@ -291,6 +309,9 @@ function records(root, job) {
   };
 }
 
+/** A fix review's number: FIX-REVIEW-<k>. */
+const fixNo = (a) => Number((/^FIX-REVIEW-0*(\d+)/i.exec(a.rest) || [])[1] || 0);
+
 /** Which round an adjudication file records: lens, independent, or greptile with its round number. */
 function adjudicationKind(a, text) {
   const name = a.rest.toUpperCase();
@@ -307,6 +328,17 @@ function adjudicationKind(a, text) {
   return { kind: null };
 }
 
+const VERDICT = "PASS|FAIL|UNTESTED|INCONCLUSIVE|PENDING|PARTIAL", BARE = new RegExp(`^(?:${VERDICT}|not touched|owed)$`, "i");
+const SLASH = new RegExp(`\\s*/\\s*(?=(?:${VERDICT}|not touched|owed)\\b)`, "i"), OTHER = new RegExp(`\\s*(?:[.,;+&]|\\band\\b|\\bbut\\b)\\s*(?=(?:${VERDICT})\\b)`);
+/** The verdicts in a Result cell: "PASS (3/3) / FAIL (0/4)" has two. None while it is blank or still the template's own choice:
+ *  any mix of bare words where the row has to be filled (its last one can have a note), exactly this one in a page check. */
+function verdicts(cell, must) {
+  const all = cell.replace(/[*`]/g, "").trim().split(SLASH).filter(Boolean);
+  const words = all.map((x, k) => (k + 1 === all.length ? x.replace(/\s*\(.*$/, "") : x).toLowerCase());
+  const choice = must ? new Set(words).size > 1 && words.every((x) => BARE.test(x)) : all.join("/").toLowerCase() === "pass/fail/owed";
+  return choice ? [] : all.flatMap((x) => x.split(OTHER));
+}
+
 /** The acceptance ledger's state: {head, failed, open, pending} from its "Final reviewed head" line and Result cells. */
 function readLedger(text) {
   const head = firstSha((/Final reviewed head:[^\n]*/i.exec(text) || /Final reviewed head\b[^\n]*/i.exec(text) || [""])[0].split(/\bon\b/)[0]);
@@ -318,11 +350,11 @@ function readLedger(text) {
     const must = /^(id|check)$/i.test(t.head[0].replace(/[*`]/g, ""));
     for (const r of t.rows) {
       if (r.every((c) => !c)) continue;
-      const v = (r[ir] || "").replace(/[*`]/g, "").trim();
-      if (/^FAIL\b/i.test(v) && !v.includes("/")) failed++;
-      else if (/^(UNTESTED|INCONCLUSIVE|PARTIAL)\b/i.test(v) && !v.includes("/")) open++;
-      else if (/^PENDING\b/i.test(v)) pending++;   // it holds the merge, not the PR (METHOD.md §8), so the step is done and says how many
-      else if (must && (!v || v.includes(" / "))) open++;
+      const got = verdicts(r[ir] || "", must), has = (re) => got.some((x) => re.test(x));   // the worst of them counts
+      if (!got.length) { if (must) open++; }
+      else if (has(/^FAIL\b/i)) failed++;
+      else if (has(/^(UNTESTED|INCONCLUSIVE|PARTIAL)\b/i)) open++;
+      else if (has(/^PENDING\b/i)) pending++;   // it holds the merge, not the PR (METHOD.md §8), so the step is done and says how many
     }
   }
   return { head, failed, open, pending };
@@ -396,9 +428,21 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
   if (repo && !head) {
     for (const s of [job.finalHead, job.reviewedHead]) { if (s && revParse(repo, s)) { head = revParse(repo, s); headFrom = "the job file's final head"; break; } }
   }
-  // The job's own newest commit: the head, or, when the head is a merge that brought main in (METHOD.md §10 step 1),
+  // The job's own newest commit: the head, or, when the head is a merge that only brought main in (METHOD.md §10 step 1),
   // the commit under it on the branch's own line. A check taken there still stands; CI alone must be at the head.
-  const workHead = head ? git(repo, "rev-list", "--first-parent", "--no-merges", "-n", "1", head).out || head : null;
+  // Another branch merged in, or code changed by hand in the merge, is the job's own change (a changelog isn't).
+  // Main is the one the profile names, at its remote: when that can't be found here, nothing is told. A local main counts only
+  // in a repo that has no remote.
+  const mains = prof.main ? [prof.main] : ["main", "master"], alone = repo && !git(repo, "remote").out;
+  const trunk = repo && [...mains.map((b) => `${prof.remote || "origin"}/${b}`), ...(alone ? mains : [])].find((r) => revParse(repo, r));
+  const under = (sha) => {
+    const [, mine, theirs, more] = git(repo, "rev-list", "--parents", "-n", "1", sha).out.split(" ");
+    if (!theirs || more || !trunk || isAncestor(repo, theirs, trunk) !== true) return null;
+    const files = byHand(repo, sha, mine, theirs);
+    return files && files.every((f) => /(^|\/)CHANGELOG\.md$/i.test(f)) ? mine : null;
+  };
+  let workHead = head;
+  for (let at = head; at; at = under(at)) workHead = at;
   const atHead = (sha) => same(sha, head) || same(sha, workHead);
   const headTime = head ? Number(git(repo, "show", "-s", "--format=%ct", workHead).out) || null : null;
   const own = head && base ? git(repo, "rev-list", "--first-parent", `${base}..${head}`).out.split("\n").filter(Boolean) : [];
@@ -422,13 +466,13 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
 
   // --- plan ---
   const scoping = rec.one(/^SCOPING\b/i, /^SCOPING.*\.md$/i);
-  steps.push(step("plan", "scoping", "scoping written", scoping ? "done" : "todo", "recorded", scoping ? "" : "no JOB-<N>-SCOPING.md"));
+  steps.push(step("plan", "scoping", "scoping written", scoping ? "done" : "todo", "recorded", scoping ? "" : `no JOB-${n}-SCOPING.md`));
   let plan = rec.one(/^PLAN\b/i, /^PLAN\.md$/i);
   if (!plan && job.plan) {
     const p = isAbsolute(job.plan) ? job.plan : join(root, job.plan);
     if (existsSync(p) && statSync(p).isFile()) plan = { path: p, rest: basename(p), mtime: statSync(p).mtimeMs };
   }
-  steps.push(step("plan", "plan", "plan written", plan ? "done" : "todo", "recorded", plan ? "" : "no JOB-<N>-PLAN.md"));
+  steps.push(step("plan", "plan", "plan written", plan ? "done" : "todo", "recorded", plan ? "" : `no JOB-${n}-PLAN.md`));
   let planText = "";
   if (plan) { try { planText = read(plan.path); } catch { /* unreadable: no gate line */ } }
   {
@@ -439,9 +483,11 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
     const ft = tables(findings).find((t) => col(t, /^fate/i) >= 0);
     const blanks = ft ? ft.rows.filter((r) => !blank(r[1]) && (blank(r[col(ft, /^fate/i)]) || r[col(ft, /^fate/i)].includes(" / "))).length : 0;
     let s = "todo", why = "", grade = "recorded";
-    if (!gate) why = "no gate: plancheck line in the plan";
+    if (!plan) why = `no JOB-${n}-PLAN.md`;
+    else if (!gate) why = "no gate: plancheck line in the plan";
     else if (res && res.result === "fail") { s = "failed"; why = "gate 1 failed: a second read is owed"; }
     else if (blanks) why = `${blanks} plan check finding(s) with no fate`;
+    else if (!res && /^[ \t>*-]*result:[ \t*`]*</im.test(findings)) why = "the plan check's result line isn't filled in (result: pass or fail)";
     else {
       s = "done";
       const scratch = (gate[0].split("·").pop() || "").replace(/[`*\s]/g, "");
@@ -525,8 +571,10 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
     .map((a) => { const t = text(a); return { a, t, ...adjudicationKind(a, t), res: resultLine(t) }; });
   const gate2 = rec.one(/^GATE-?2(-REVIEW)?\b/i, /^GATE-?2.*\.md$/i);
   // a later review that reads the current head: it carries the range for the reviews before it
-  const reviewRecords = [gate2, ...adjs.map((x) => x.a), ...rec.all(/^FIX-REVIEW/i), ...rec.all(/^WORK-ORDER-\w+-REVIEW\b/i)].filter(Boolean);
-  const covering = reviewRecords.find((a) => { const t = text(a), r = resultLine(t); return (!r || r.result === "pass") && freshAt(a, t); });
+  // (a work order review has no result line; every other one counts only once it says pass)
+  const fixes = rec.all(/^FIX-REVIEW/i).sort((a, b) => fixNo(b) - fixNo(a) || b.mtime - a.mtime);
+  const reviewRecords = [gate2, ...adjs.map((x) => x.a), ...fixes, ...rec.all(/^WORK-ORDER-\w+-REVIEW\b/i)].filter(Boolean);
+  const covering = reviewRecords.find((a) => { const t = text(a), r = resultLine(t); return (r ? r.result === "pass" : /^WORK-ORDER/i.test(a.rest)) && freshAt(a, t); });
   const reviewStep = (id, label, a, missing, grade = "recorded") => {
     if (!a) return step("checks", id, label, "todo", null, missing);
     const t = text(a), r = resultLine(t);
@@ -540,18 +588,19 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
     : step("checks", id, label, "stale", null, why || `checked at ${String(at).slice(0, 7)}, the head is now ${head.slice(0, 7)}`));
 
   if (job.master) {
-    if (!job.bvh) steps.push(step("checks", "base-vs-head", "base-vs-head", "todo", null, "no red-at-head-only count in the job file"));
-    else if (Number(job.bvh[1]) > 0) steps.push(step("checks", "base-vs-head", "base-vs-head", "failed", null, `red at head only: ${job.bvh[1]}`));
-    else if (!job.bvh[2]) steps.push(step("checks", "base-vs-head", "base-vs-head", "todo", null, "its result names no head sha"));
-    else steps.push(bound("base-vs-head", "base-vs-head", job.bvh[2], "recorded"));
+    const run = job.bvh.filter((m) => m[2] && atHead(m[2])).at(-1) || job.bvh.at(-1);   // each run is written below the one before it
+    if (!run) steps.push(step("checks", "base-vs-head", "base-vs-head", "todo", null, "no red-at-head-only count in the job file"));
+    else if (Number(run[1]) > 0) steps.push(step("checks", "base-vs-head", "base-vs-head", "failed", null, `red at head only: ${run[1]}`));
+    else if (!run[2]) steps.push(step("checks", "base-vs-head", "base-vs-head", "todo", null, "its result names no head sha"));
+    else steps.push(bound("base-vs-head", "base-vs-head", run[2], "recorded"));
   } else {
-    steps.push(reviewStep("gate-2", "gate 2 review", gate2, "no JOB-<N>-GATE2-REVIEW.md"));
+    steps.push(reviewStep("gate-2", "gate 2 review", gate2, `no JOB-${n}-GATE2-REVIEW.md`));
   }
   if (!job.lensSkipped) {
     const lens = adjs.filter((x) => x.kind === "lens").sort((a, b) => b.a.mtime - a.a.mtime)[0];
     const record = rec.one(/^LENS-INSPECTION\b/i);
     steps.push(reviewStep("lens", "lens inspection adjudicated", lens ? lens.a : record && resultLine(text(record)) ? record : null,
-      record ? "the lens inspection's findings are not adjudicated yet" : "no JOB-<N>-LENS-INSPECTION.md"));
+      record ? "the lens inspection's findings are not adjudicated yet" : `no JOB-${n}-LENS-INSPECTION.md`));
   }
   {
     const ind = adjs.filter((x) => x.kind === "independent").sort((a, b) => b.a.mtime - a.a.mtime)[0];
@@ -562,11 +611,12 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
         try { const r = JSON.parse(read(f)); if (r.ok === true && String(r.cwd || "").replace(/[\\/]+$/, "").replace(/\\/g, "/").toLowerCase() === wt) { grade = "verified"; break; } } catch { /* not a receipt */ }
       }
     }
-    steps.push(reviewStep("independent", "independent inspection adjudicated", ind ? ind.a : null, "no JOB-<N>-XREVIEW-ADJUDICATION.md", grade));
+    steps.push(reviewStep("independent", "independent inspection adjudicated", ind ? ind.a : null, `no JOB-${n}-XREVIEW-ADJUDICATION.md`, grade));
   }
+  if (fixes.length) steps.push(reviewStep("fix-review", "last repairs reviewed", fixes[0]));   // nobody signs off their own repair (METHOD.md §8)
   {
     const led = rec.one(/^ACCEPTANCE-LEDGER\b/i);
-    if (!led) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, "no JOB-<N>-ACCEPTANCE-LEDGER.md"));
+    if (!led) steps.push(step("checks", "ledger", "acceptance ledger", "todo", null, `no JOB-${n}-ACCEPTANCE-LEDGER.md`));
     else {
       const L = readLedger(text(led));
       if (L.failed) steps.push(step("checks", "ledger", "acceptance ledger", "failed", null, `${L.failed} FAIL row(s) in the ledger`));
@@ -653,6 +703,7 @@ export function compute({ root, n, target, profile: profilePath, gh = defaultGh,
 
   return { ...base0, bar: true, label: "share of steps done", percent, state: closed ? "closed" : stopped ? "stopped" : "running", stopped,
     head, head_from: headFrom || null, base, repo, profile: prof.file, review_bot: prof.bot,
+    quick_check: job.size !== "QUICK" || !job.lensSkipped ? null : !job.quickAt ? "todo" : atHead(job.quickAt) ? "done" : "stale",
     tasks: tasksOut, repairs, counts, bands, steps, where };
 }
 
@@ -844,6 +895,37 @@ function selfTest() {
     t("bringing main into the branch is not the job's own commit: the checks stand, and only CI must be at the new head", () => { const f = fixture(); g(f.repo, "checkout", "-q", "main"); commit(f.repo, "m.txt", "m\n", "main moved"); g(f.repo, "checkout", "-q", "j7-work");
       clock += 60; g(f.repo, "merge", "-q", "--no-ff", "-m", "merge main", "main"); const r = f.run({ state: { oid: f.headSha } });
       return ["gate-2", "lens", "independent", "ledger", "greptile"].every((id) => st(r, id) === "done") && st(r, "ci") === "stale" && st(f.run(), "ci") === "done" && r.repairs === 0; });
+    t("a fix review is a step once there is one: failed or without a result it is open, and carries nothing", () => { const f = fixture(); const h = commit(f.repo, "late.txt", "l\n", "late fix"), at = "JOB-7-FIX-REVIEW-1.md", before = ids(f.run()).includes("fix-review");
+      f.w(f.day2, at, `# J7: fix review 1\n\nRange ${f.headSha}..${h}\n`); const a = f.run(); f.w(f.day2, at, `# J7: fix review 1\n\n${f.mark("fail", h)}`); const b = f.run(); f.w(f.day2, at, `# J7: fix review 1\n\n${f.mark("pass", h)}`); const c = f.run();
+      return !before && st(a, "fix-review") === "todo" && st(a, "lens") === "stale" && st(b, "fix-review") === "failed" && st(b, "independent") === "stale" && st(c, "fix-review") === "done" && st(c, "lens") === "done"; });
+    t("the last fix review counts, not an earlier one", () => { const f = fixture(); f.w(f.day2, "JOB-7-FIX-REVIEW-2.md", `# J7: fix review 2\n\n${f.mark("fail")}`); f.w(f.day2, "JOB-7-FIX-REVIEW-10.md", `# J7: fix review 10\n\n${f.mark()}`); return st(f.run(), "fix-review") === "done"; });
+    t("a plan check whose result line is still the template's keeps gate 1 open", () => { const f = fixture(); writeFileSync(f.files.plan, read(f.files.plan).replace(/^result: pass$/m, "**result:** <pass | fail>")); const s = f.run().steps.find((x) => x.id === "gate-1"); return s.state === "todo" && /result line/.test(s.why); });
+    const ledger = read(fixture().files.ledger), judged = (text) => { const L = readLedger(text); return L.failed ? "failed" : L.open ? "todo" : "done"; };
+    t("a verdict with a slash in it counts; only the template's own choice is an unfilled one", () => { const put = (v) => ledger.replace("| PASS |", `| ${v} |`), is = (v) => judged(put(v));
+      return ["FAIL (0/4)", "FAIL: 2 / 5 in src/auth.ts", "PASS (3/3) / FAIL (0/4)", "PASS on Windows / PASS on Mac / FAIL on Linux", "PASS on Windows/FAIL on Linux", "PASS (3/3), FAIL (0/4)", "PASS on Windows but FAIL on Linux"].every((v) => is(v) === "failed") && ["PASS (3/3) / UNTESTED (no Mac)", "PASS on Windows; UNTESTED on Mac", "PASS / FAIL", "PASS/FAIL"].every((v) => is(v) === "todo") && ["PARTIAL (2/3)", "UNTESTED (see a/b.ts)", "PASS / FAIL / UNTESTED / INCONCLUSIVE / PENDING (CI on the PR)"].every((v) => is(v) === "todo") && ["PASS (3/3)", "PASS (3 / 3)", "PASS on Windows / PASS on Linux", "PASS (it was a FAIL at base)", "PASS, nothing pending"].every((v) => is(v) === "done") && is("PASS (3/3) / PENDING (CI)") === "done" && readLedger(put("PASS (3/3) / PENDING (CI)")).pending === readLedger(ledger).pending + 1; });
+    t("a page check with a FAIL in it counts too; its unfilled row doesn't", () => { const is = (v) => judged(`${ledger}\n| Page and what was driven | Result |\n|---|---|\n| /login | ${v} |\n`); return ["PASS on a phone / FAIL (0/4)", "PASS / FAIL (0/4)", "FAIL/PASS", "PASS / FAIL"].every((v) => is(v) === "failed") && is("PASS / FAIL / owed") === "done" && is("PASS") === "done"; });
+    t("without a plan gate 1 says which file is missing, not that a line in it is", () => { const f = fixture(); rmSync(f.files.plan); const s = f.run().steps.find((x) => x.id === "gate-1"); return s.state === "todo" && s.why === "no JOB-7-PLAN.md"; });
+    const CHECKED = ["gate-2", "lens", "independent", "ledger", "greptile"], all = (r, s) => CHECKED.every((id) => st(r, id) === s);
+    const moved = (f, file = "m.txt", body = "m\n") => { g(f.repo, "checkout", "-q", "main"); commit(f.repo, file, body, "main moved"); g(f.repo, "checkout", "-q", "j7-work"); clock += 60; };
+    t("another branch merged in is not main brought in: what was checked before it is stale", () => { const f = fixture(); g(f.repo, "checkout", "-q", "-b", "other", f.baseSha); commit(f.repo, "o.txt", "o\n", "nobody read this"); g(f.repo, "checkout", "-q", "j7-work"); clock += 60; g(f.repo, "merge", "-q", "--no-ff", "-m", "merge main", "other"); return all(f.run(), "stale"); });
+    t("code changed by hand inside the merge that brings main in is the job's own change", () => { const f = fixture(); moved(f); g(f.repo, "merge", "-q", "--no-ff", "--no-commit", "main"); writeFileSync(join(f.repo, "t1.txt"), "by hand\n"); g(f.repo, "commit", "-qam", "merge main"); return all(f.run(), "stale"); });
+    t("a fork's own main is not the main the profile names", () => { const f = fixture(), up = g(f.repo, "rev-parse", "main"); moved(f); g(f.repo, "update-ref", "refs/remotes/origin/main", "main"); g(f.repo, "update-ref", "refs/remotes/upstream/main", up); g(f.repo, "merge", "-q", "--no-ff", "-m", "merge main", "origin/main"); const at = join(f.root, "foreman", "REPO-PROFILE-demo.md"), was = read(at), a = all(f.run(), "done"); writeFileSync(at, was.replace("remote `origin`", "remote `upstream`")); const b = all(f.run(), "stale"); g(f.repo, "update-ref", "-d", "refs/remotes/upstream/main"); g(f.repo, "remote", "add", "upstream", "https://example.invalid/up.git"); const c = all(f.run(), "stale"); g(f.repo, "remote", "rename", "upstream", "other"); return a && b && c && all(f.run(), "stale"); });
+    t("a git before 2.38 sees a change by hand in a merge too", () => { const old = () => ({ ok: false, out: "", said: "", status: 129 }), tip = (f) => g(f.repo, "rev-list", "--parents", "-n", "1", "HEAD").split(" "), f = fixture(), h = fixture(); moved(f); g(f.repo, "merge", "-q", "--no-ff", "-m", "merge main", "main"); moved(h); g(h.repo, "merge", "-q", "--no-ff", "--no-commit", "main"); writeFileSync(join(h.repo, "t1.txt"), "by hand\n"); g(h.repo, "commit", "-qam", "merge main");
+      return byHand(f.repo, ...tip(f), old).length === 0 && byHand(f.repo, ...tip(f)).length === 0 && byHand(h.repo, ...tip(h), old).join() === "t1.txt" && byHand(h.repo, ...tip(h)).join() === "t1.txt"; });
+    t("so is a conflict in the code, settled by hand", () => { const f = fixture(); moved(f, "t1.txt", "main's own\n"); try { g(f.repo, "merge", "-q", "--no-ff", "main"); return false; } catch { /* the conflict */ } writeFileSync(join(f.repo, "t1.txt"), "1\nmain's own\n"); g(f.repo, "commit", "-qam", "merge main"); return all(f.run(), "stale"); });
+    t("a changelog settled by hand in that merge is not", () => { const f = fixture(), h = commit(f.repo, "CHANGELOG.md", "ours\n", "changelog"); for (const k of ["gate2", "lens", "indep", "greptile", "ledger"]) writeFileSync(f.files[k], read(f.files[k]).replace(f.headSha, h));
+      moved(f, "CHANGELOG.md", "theirs\n"); try { g(f.repo, "merge", "-q", "--no-ff", "main"); return false; } catch { /* the conflict */ } writeFileSync(join(f.repo, "CHANGELOG.md"), "ours\ntheirs\n"); g(f.repo, "commit", "-qam", "merge main"); return all(f.run(), "done"); });
+    t("of several base-vs-head lines the last one at the current head counts", () => { const f = fixture({ master: true }), h = commit(f.repo, "late.txt", "l\n", "late fix"), at = (n, sha) => `red-at-head-only ${n} at \`${sha}\``, is = (...l) => { writeFileSync(f.jobPath, f.jobText().replace("**Final head:** pending", l.join("\n"))); return st(f.run(), "base-vs-head"); };
+      return is(at(0, f.headSha)) === "stale" && is(at(2, h), at(0, h), at(0, f.headSha)) === "done" && is(at(0, f.headSha), at(2, h)) === "failed" && (f.jobText = ((was) => (x = {}) => was({ ...x, bvhAt: h }))(f.jobText), is(at(0, f.headSha))) === "done"; });
+    t("a missing paper is named with the job's own number", () => { const f = fixture(); rmSync(f.files.ledger); rmSync(f.files.indep); const why = (id) => f.run().steps.find((s) => s.id === id).why; return why("ledger") === "no JOB-7-ACCEPTANCE-LEDGER.md" && why("independent") === "no JOB-7-XREVIEW-ADJUDICATION.md"; });
+    t("the profile is the one of the job's own product, however its path is written", () => { const f = fixture(), dir = join(f.root, "foreman"), own = read(join(dir, "REPO-PROFILE-demo.md")), not = (path) => own.replaceAll(f.repo, path).replace(/\| PR review bot \|[^|]*\|/, "| PR review bot | `none` |"), other = not(`${f.repo}-two`); ["-two", join("x", "api").slice(1), " old", ".git"].forEach((tail, k) => writeFileSync(join(dir, `REPO-PROFILE-a${k}.md`), not(f.repo + tail)));
+      const got = () => readProfile(f.root, null, parseJob(read(f.jobPath))), asks = () => got().bot, ways = [f.repo, f.repo.replace(/\\/g, "/")]; if (process.platform === "win32") ways.push(`/${f.repo[0].toLowerCase()}${f.repo.slice(2).replace(/\\/g, "/")}`, f.repo.toLowerCase());
+      return ways.every((w) => { writeFileSync(join(dir, "REPO-PROFILE-demo.md"), own.replaceAll(f.repo, w)); return ways.every((j) => { writeFileSync(f.jobPath, f.jobText().replaceAll(f.repo, j)); return asks() && basename(got().file) === "REPO-PROFILE-demo.md"; }); }) && (writeFileSync(join(dir, "REPO-PROFILE-demo.md"), own.replaceAll(f.repo, `${f.repo}-three`)), asks() && got().file === null) && (writeFileSync(join(dir, "REPO-PROFILE-demo.md"), other), !asks()); });
+    t("a profile that only mentions the job's product never takes Greptile away", () => { const f = fixture(), at = (name, target, bot, more = "") => writeFileSync(join(f.root, "foreman", name), `| Field | Value |\n|---|---|\n| Target repo | \`${target}\`, remote \`origin\`, main branch \`main\` |\n| PR review bot | \`${bot}\` |\n${more}`), bot = () => readProfile(f.root, null, parseJob(read(f.jobPath))).bot; rmSync(join(f.root, "foreman", "REPO-PROFILE-demo.md"));
+      at("REPO-PROFILE-api.md", `${f.repo}-api`, "none", `| Threat model | records repo \`${f.repo}\` is private, target repo \`${f.repo}-api\` is public |\n`); const one = bot(); at("REPO-PROFILE-web.md", f.repo, "Greptile"); const two = bot(); at("REPO-PROFILE-web.md", `${f.repo}-web`, "Greptile"); return one === false && two === true && bot() === true; });
+    t("a small job's check for risky paths is read with the code it was made at", () => { const f = fixture({ quick: true }), is = (x) => { writeFileSync(f.jobPath, f.jobText().replace("SKIP (QUICK)", x)); return f.run().quick_check; };
+      return [`<no risky path at <final head sha>, filled after gate 2>`, `not checked at ${f.headSha}`, `risky path .github/workflows/ci.yml at ${f.headSha}`].every((x) => is(`SKIP (QUICK), QUICK check: ${x}`) === "todo") && is(`SKIP (QUICK), QUICK check: no risky path at \`${f.c1}\``) === "stale" && is(`SKIP (QUICK), QUICK check: no risky path at ${f.headSha}`) === "done" && r0.quick_check === null; });
+    t("a path as Git Bash writes it finds the product's repo", () => { if (process.platform !== "win32") return true; const f = fixture(), bash = `/${f.repo[0].toLowerCase()}${f.repo.slice(2).replace(/\\/g, "/")}`; writeFileSync(f.jobPath, f.jobText().replaceAll(f.repo, bash)); return f.run().head === f.headSha; });
     t("a master builder's base-vs-head at an older head is stale", () => { const f = fixture({ master: true }); commit(f.repo, "late.txt", "l\n", "late fix"); return st(f.run(), "base-vs-head") === "stale"; });
 
     // gh: the PR, CI, Greptile

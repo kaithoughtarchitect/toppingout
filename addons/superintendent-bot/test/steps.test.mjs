@@ -1,7 +1,8 @@
 // A merge waits for the method's own sequence: Topping Out's real progress script reads the papers of a real job.
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { grantable, guardFacts, leftOut } from '../engine/crew.mjs'
 import { project, readyJob, standIn, TOPPING } from './helpers.mjs'
@@ -24,7 +25,7 @@ test('without a job file there is nothing to go by', () => {
 })
 test('a job with every step done may merge', () => {
   assert.equal(owes(), null)
-  assert.deepEqual(job.calls().at(-1), ['pr', 'view', '5', '--json', 'number,headRefName,headRefOid,changedFiles,files'])
+  assert.deepEqual(job.calls().at(-1), ['pr', 'view', '5', '--json', 'number,url,state,headRefName,headRefOid,changedFiles,files'])
   assert.equal(owes({}, { spec: 'me/app' }), null); assert.deepEqual(job.calls().at(-1).slice(0, 5), ['pr', 'view', '5', '--repo', 'me/app'])
 })
 test('each step that is missing is named, with what does it', () => {
@@ -45,6 +46,11 @@ test('what merges is what was read', () => {
   const gh = standIn(p.top, 'gh-later', `() => ({ number: 5, headRefName: ${JSON.stringify(job.branch)}, headRefOid: "b".repeat(40), changedFiles: 1, files: [{ path: "src/a.ts" }] })`)
   assert.match(owes({ gh: gh.program }), new RegExp(`PR #5 is at bbbbbbb, and its branch here is at ${job.head.slice(0, 7)}`)); readyAgain()
 })
+test('a late repair waits for its own review', () => {
+  const at = 'work-sessions/2026-01-10/JOB-5-FIX-REVIEW-1.md', say = (line) => p.put(at, `# J5: fix review 1\n\n${line}\n`)
+  say(`Range ${job.base}..${job.head}, findings still open`); assert.match(owes(), /^J5 still owes, before its merge: the review of the last repairs, METHOD\.md §8 \(JOB-5-FIX-REVIEW-1\.md has no result line/)
+  say(job.pass().replace('pass', 'fail')); assert.match(owes(), /the review of the last repairs.*says fail.*It is never left out/); say(job.pass()); assert.equal(owes(), null); rmSync(join(p.records, at))
+})
 test('papers that can\'t be compared with the code are no pass', () => {
   const at = join(p.records, job.paper.job), was = readFileSync(at, 'utf8')
   writeFileSync(at, was.replace(job.base, 'f'.repeat(40))); assert.match(owes(), /can't find the code of J5 here/); writeFileSync(at, was); assert.equal(owes(), null)
@@ -55,16 +61,24 @@ test('every job on the branch has to be ready, not only the first', () => {
   const why = owes(); assert.match(why, /^J6 still owes/); assert.match(why, /its template asks for/); rmSync(join(p.records, other)); assert.equal(owes(), null)
 })
 test('a small job skips the lens inspection only on the owner\'s word', () => {
-  const at = join(p.records, job.paper.job), was = readFileSync(at, 'utf8'), small = was.replace('STANDARD', 'QUICK (agreed at "go")').replace('lens inspection: run', 'lens inspection: SKIP (QUICK)')
+  const at = join(p.records, job.paper.job), was = readFileSync(at, 'utf8'), bare = was.replace('STANDARD', 'QUICK (agreed at "go")').replace('lens inspection: run', 'lens inspection: SKIP (QUICK)'), small = bare.replace('SKIP (QUICK)', `SKIP (QUICK), QUICK check: no risky path at ${job.head}`)
   job.lose('lens'); writeFileSync(at, small); assert.match(owes(), /^J5 still owes, before its merge: the lens inspection, \/f-inspect \(the job file skips it/)
   for (const scope of ['every small job', 'QUICK jobs', 'job 5']) with_(`- The lens inspection (${scope}): fresh eyes on the code. The owner: "small ones can skip it"`, () => assert.equal(owes(), null, scope))
+  // the check for risky paths is made on the final diff, and one made before a later change says nothing about it
+  for (const old of [bare, small.replace(job.head, job.base), bare.replace('lens inspection: SKIP (QUICK) · ', '')]) { writeFileSync(at, old); with_('- The lens inspection (every small job): fresh eyes. The owner: "small ones can skip it"', () => assert.match(owes() ?? 'may merge', /the lens inspection, \/f-inspect \(a small job skips it once its diff is checked for risky paths at this very code \(METHOD\.md §4\)/)); with_('- The lens inspection (job 5): fresh eyes. The owner: "this one too"', () => assert.equal(owes(), null)) }
+  const s = join(p.records, '.claude/skills/f-board/progress.mjs'), script = readFileSync(s, 'utf8'); writeFileSync(at, small); writeFileSync(s, script.replace('quick_check:', 'before_it:')); try { with_('- The lens inspection (every small job): fresh eyes. The owner: "small ones can skip it"', () => assert.match(owes() ?? 'may merge', /too old.*\/f-setup/)) } finally { writeFileSync(s, script) }
+  // a small job whose diff turns out to touch a risky path runs it after all (METHOD.md §4), and its job file says so
+  writeFileSync(at, bare.replace('SKIP (QUICK)', 'run (QUICK check: `.github/workflows/ci.yml`)')); with_('- The lens inspection (every small job): fresh eyes. The owner: "small ones can skip it"', () => assert.match(owes(), /the lens inspection, \/f-inspect \(no JOB-5-LENS-INSPECTION\.md\)/))
+  with_('- The lens inspection (job 5): fresh eyes. The owner: "this one too"', () => assert.equal(owes(), null))
   writeFileSync(at, was); with_('- The lens inspection (every small job): fresh eyes. The owner: "small ones can skip it"', () => assert.match(owes(), /lens inspection/, 'this one isn\'t small'))
   writeFileSync(at, was.replace('lens inspection: run', 'lens inspection: SKIP')); assert.match(owes(), /the job file skips it/); writeFileSync(at, was); job.write()
 })
 test('a project without Greptile has no Greptile step', () => {
   job.lose('greptile'); p.put('foreman/REPO-PROFILE-app.md', '| Field | Value |\n|---|---|\n| PR review bot | `none` (the owner: "too dear") |\n'); assert.equal(owes(), null)
   assert.match(plan(), /Left out +Greptile \(the repo profile says none\)/)
-  rmSync(join(p.records, 'foreman/REPO-PROFILE-app.md')); assert.match(owes(), /Greptile/); job.write()
+  const text = readFileSync(join(p.records, 'foreman/REPO-PROFILE-app.md'), 'utf8'); rmSync(join(p.records, 'foreman/REPO-PROFILE-app.md')); assert.match(owes(), /Greptile/)
+  p.put('REPO-PROFILE-app.md', text); assert.equal(owes(), null); assert.match(plan(), /Left out +Greptile \(the repo profile says none\)/, 'also where a repository of records keeps it')
+  p.put('foreman/REPO-PROFILE-a.md', text.replace('none', 'Greptile')); assert.doesNotMatch(plan(), /Left out/, 'two products, and one has it'); for (const f of ['REPO-PROFILE-app.md', 'foreman/REPO-PROFILE-a.md']) rmSync(join(p.records, f)); job.write()
 })
 test('only a line with the owner\'s answer leaves a step out, for the jobs it names', () => {
   const read = (l) => leftOut(`# C\n\n## Steps left out\n\n${l}\n\n## End\n\n- Greptile (every job): x. The owner: "no"\n`)
@@ -86,29 +100,43 @@ test('how many Greptile rounds there are is the owner\'s to say: one is enough, 
 })
 test('what the owner left out is not owed, and what they see before their go says so', () => {
   const G = '- Greptile (every job): a second reader on the open pull request. The owner: "skip it"'
-  assert.match(plan(), /Each merge +waits for the plan check, the gate 2 review, the lens inspection, the independent inspection, the acceptance ledger, Greptile\n/); assert.doesNotMatch(plan(), /Left out/)
+  assert.match(plan(), /Each merge +waits for the plan check, the gate 2 review, base-vs-head \(instead of gate 2, where one session plans and builds\), the lens inspection, the independent inspection, the acceptance ledger, Greptile\n/); assert.doesNotMatch(plan(), /Left out/)
   assert.doesNotMatch(grantable(p.configure(), 'demo').plan.join('\n'), /Each merge/, 'nothing merges without a repository on GitHub')
   job.lose('greptile', 'lens')
   with_(G, () => { const why = owes(); assert.match(why, /lens inspection/); assert.doesNotMatch(why, /Greptile,/) })
   job.write('lens'); with_(G, () => assert.equal(owes(), null))
-  for (const [jobs, ok] of [['job 5', true], ['job 05', true], ['job J5', true], ['jobs 4, 5', true], ['job 6', false], ['job J05x', false], ['the small jobs', false]]) with_(G.replace('every job', jobs), () => assert.equal(owes() === null, ok, jobs))
+  for (const [jobs, ok] of [['job 5', true], ['job 05', true], ['job J5', true], ['jobs 4, 5', true], ['job 6', false], ['job J05x', false], ['the small jobs', false], ['every small job', false]]) with_(G.replace('every job', jobs), () => assert.equal(owes() === null, ok, jobs))
   job.write(); job.lose('independent'); with_('- The independent inspection (every job): another company\'s eyes. The owner: "skip it"', () => assert.match(owes(), /the independent inspection, \/pack-review/)); job.write()
   writeFileSync(CHARTER, `${charter}\n## Steps left out\n\n${G}\n- The lens inspection (job 5): x. The owner: "y"\n`); p.git('add', p.charter); p.git('commit', '-qm', 'charter'); const c = p.json(p.record), was = JSON.stringify(c); c.charter.commit = p.git('rev-parse', '--short=9', 'HEAD'); writeFileSync(p.record, JSON.stringify(c))
-  assert.match(plan(), /Each merge +waits for the plan check, the gate 2 review, the lens inspection, the independent inspection, the acceptance ledger\n.*Left out +Greptile \(every job\), the lens inspection \(job 5\)/)
+  assert.match(plan(), /Each merge +waits for the plan check, the gate 2 review, base-vs-head \(.*\), the lens inspection, the independent inspection, the acceptance ledger\n.*Left out +Greptile \(every job\), the lens inspection \(job 5\)/); assert.doesNotMatch(plan(), /Not clear/)
+  writeFileSync(CHARTER, `${charter}\n## Steps left out\n\n- The lens inspection (every job except 48): x. The owner: "y"\n`); p.git('commit', '-qam', 'charter'); const again = p.json(p.record); again.charter.commit = p.git('rev-parse', '--short=9', 'HEAD'); writeFileSync(p.record, JSON.stringify(again))
+  assert.match(plan(), /Not clear +the lens inspection: the guard can't read for which jobs the charter leaves it out, so it stays in/); assert.doesNotMatch(plan(), /Left out/); p.git('reset', '-q', '--soft', 'HEAD~1')
   p.git('reset', '-q', '--soft', 'HEAD~1'); p.git('restore', '--staged', p.charter); writeFileSync(CHARTER, charter); writeFileSync(p.record, was)
 })
 test('a decision job has no merge', () => {
   const at = join(p.records, job.paper.job), was = readFileSync(at, 'utf8'); writeFileSync(at, was.replace('**Kind:** build', '**Kind:** decision')); assert.match(owes(), /J5 is a decision job/); writeFileSync(at, was); assert.equal(owes(), null)
 })
 test('a pull request that holds only records owes nothing', () => {
-  const gh = (files, changed = files.length) => standIn(p.top, `gh-r${changed}${files.length}${files[0].length}`, `() => ({ number: 7, headRefName: "records", headRefOid: "c".repeat(40), changedFiles: ${changed}, files: ${JSON.stringify(files.map((path) => ({ path })))} })`).program
+  const gh = (files, changed = files.length) => standIn(p.top, `gh-r${changed}${files.length}${files[0].length}`, `() => ({ number: 7, url: ${JSON.stringify(`${p.origin}/pull/7`)}, headRefName: "records", headRefOid: "c".repeat(40), changedFiles: ${changed}, files: ${JSON.stringify(files.map((path) => ({ path })))} })`).program
   assert.equal(owes({ gh: gh(['foreman/projects/x/BOARD.json', 'work-sessions/a.md']) }), null)
   for (const [files, n] of [[['foreman/a.md', 'src/a.ts']], [['foreman/tool.py']], [['foreman/a.md'], 101]]) assert.match(owes({ gh: gh(files, n) }), /No job file/, String(files))
   readyAgain()
 })
+test('where the records have a repository of their own, a pull request of the product is never only records', () => {
+  const app = join(p.top, 'product'), git = (...a) => { const r = spawnSync('git', ['-C', app, ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr) }; mkdirSync(app); git('init', '-q'); git('remote', 'add', 'origin', 'https://github.com/me/app.git')
+  const at = (url) => standIn(p.top, `gh-two-${url.length}`, `() => ({ number: 8, url: ${JSON.stringify(url)}, headRefName: "job-9-auth", headRefOid: "d".repeat(40), changedFiles: 1, files: [{ path: "foreman/auth.md" }] })`).program, gh = at('https://github.com/me/app/pull/8')
+  p.git('remote', 'add', 'product', 'https://github.com/me/app.git')                // the product's address in the records' own folder doesn't make it theirs
+  for (const dirs of [['.'], ['foreman', 'work-sessions']]) {
+    for (const from of [{ dir: app }, { dir: p.records, spec: 'me/app' }, { dir: p.records }]) assert.match(owes({ gh, records_dirs: dirs }, { pr: 8, ...from }) ?? 'may merge', /No job file/, JSON.stringify([dirs, from]))
+    assert.equal(owes({ gh: at(`${p.origin}/pull/8`), records_dirs: dirs }, { pr: 8, dir: p.records }), null, 'one of the records\' own')
+  }
+  p.git('remote', 'remove', 'product')
+  p.configure({ records_dirs: ['foreman', 'work-sessions'] }); readyAgain()
+})
 test('what it can\'t find out is a refusal, never a pass', () => {
   assert.match(owes({ gh: ['no-such-program'] }), /couldn't look up PR #5/); assert.match(owes({ gh: ['no-such-program'] }, { pr: null, head: job.head }), /couldn't look up the pull request of this commit/); readyAgain()
   assert.match(owes({}, { pr: null, head: '$H' }), /commit's own id/)
+  for (const said of ['{ error: "unavailable" }', '[null]', '[]', 'null']) assert.match(owes({ gh: standIn(p.top, `gh-odd${said.length}`, `() => (${said === 'null' ? '"null"' : said})`).program }, { pr: null, head: job.head }), /couldn't look up the pull request of this commit/, said); readyAgain()
   const s = join(p.records, '.claude/skills/f-board/progress.mjs')
   renameSync(s, `${s}.off`); try { assert.match(owes(), /\/f-setup/) } finally { renameSync(`${s}.off`, s) }
   const was = readFileSync(s, 'utf8'); writeFileSync(s, 'console.error("broken"); process.exit(3)\n'); try { assert.match(owes(), /steps of J5 can't be read.*broken/) } finally { writeFileSync(s, was) }
@@ -126,6 +154,8 @@ test('the papers as the templates give them: empty they pass nothing, filled in 
     ledger: fill('templates/ACCEPTANCE-LEDGER.md', ['`<full sha>` on `<branch>`', `\`${job.head}\` on \`${job.branch}\``]).replace(/^\| R1 \|.*$/m, '| R1 | P1 | it works | PASS | executed test | t |').replace(/^\| VP1 \|.*$/m, '| VP1 | P1 | it holds | PASS | probe | p |').replace(/^\| (Speed|Security|Privacy|Cost) \|.*$/gm, '| $1 | not touched: a text | |')
   }
   const forms = { STANDARD: raw('foreman/templates/JOB-STANDARD.md'), 'MASTER BUILDER': raw('foreman/templates/JOB-MASTER-BUILDER.md') }
+  // a paper is found by the job's J-number: a template that names it by the board's number sends it where nothing looks
+  for (const f of ['foreman/templates/JOB-STANDARD.md', 'foreman/templates/JOB-QUICK.md', 'foreman/templates/JOB-MASTER-BUILDER.md', 'templates/WORK-ORDER-1-SETUP.txt']) assert.deepEqual(raw(f).match(/JOB-<NN>-[A-Z0-9-]+/g), null, f)
   for (const [size, form] of Object.entries(forms)) {
     for (const [a] of header) assert.ok(form.includes(a), `${size} still has: ${a}`)
     p.put(job.paper.job, header.reduce((t, [a, b]) => t.replaceAll(a, b), form).replaceAll('red-at-head-only <n> at `<sha>`', `red-at-head-only 0 at \`${job.head}\``))

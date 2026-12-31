@@ -91,14 +91,14 @@ Until they answer, what they chose for that job holds, else a builder. Their wor
 | 2 | Models of other companies read the plan | `/f-plancheck` |
 | 3 | The builder builds, order by order, and you check each one | `METHOD.md` §7 |
 | 4 | Gate 2 (base-vs-head instead, when a master builder or you build it), and the rehearsal at the job's level | `METHOD.md` §8, `REHEARSAL.md` |
-| 5 | The inspectors. A small (QUICK) job skips them only on the owner's word, like any step | `/f-inspect` |
+| 5 | The inspectors. A small (QUICK) job skips them only on the owner's word, like any step, and with its QUICK check made at the final head (`METHOD.md` §4) | `/f-inspect` |
 | 6 | Another company's model inspects the result | `/pack-review`, then `/adjudicate` |
 | 7 | The acceptance ledger, then the pull request | `METHOD.md` §10 |
 | 8 | Greptile reads the pull request (not where the repo profile says `none`) | `/f-greploop` |
 | 9 | The merge | "The guard", below |
 | 10 | The close | `/f-signoff`, the dev report, the next ticket, `/f-board` |
 
-Each step leaves its paper, in its template's form, and the guard reads them: while one is missing or out of date it refuses the merge, and says which. To see what it will see: `node .claude/skills/f-board/progress.mjs J<N> --root . --json`. Write a paper only for a step that was done.
+Each step leaves its paper, in its template's form. The guard reads those of the checks (2, gate 2 or base-vs-head in 4, 5, 6, the ledger in 7, 8, and your last review of repairs): while one is missing, unfinished or out of date it refuses the merge, and says which. The rest it can't see, and they are owed all the same: the site walk, each work order's review, the rehearsal, and CI green at the head you merge. To see what it will see: `node .claude/skills/f-board/progress.mjs J<N> --root . --json`. Write a paper only for a step that was done.
 
 "Few papers", a handover or an older way of working shortens nothing. When words like those would drop a step, say which one and what it protects, and ask. Only the owner's answer takes it away, as a line in the charter's "Steps left out" in the form its template gives. The independent inspection always stays.
 
