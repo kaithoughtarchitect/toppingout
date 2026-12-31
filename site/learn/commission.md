@@ -65,7 +65,9 @@ Three things are never in it, because you said yes to them elsewhere:
 
 It ends when the goal is measured as reached **and** you have gone through it yourself on the real product. Or on a date, if you set one. Or when you say stop: it finishes the step it's in, writes down where things stand, and ends.
 
-A Superintendent never tops out your board. That's the last thing you do: after your own walk through it, type **top it out**. Then you get the [report](goal-to-board.md#the-day-it-tops-out) and the ideas for the next goal, and the last job's papers are closed. Until then no new plan starts in this project, and Topping Out can't be updated.
+With the request for your walk comes a proposal: what it would do next, from what you put off and what turned up on the way. Say yes, change it, or say no. It writes the next charter from your answer, and starts nothing before your go.
+
+**Is the board finished too?** Then type **top it out** after your walk. A Superintendent never does that by itself. You get the [report](goal-to-board.md#the-day-it-tops-out) and the ideas for the next goal, and the last job's papers are closed. Until then no new board starts in this project, and Topping Out can't be updated.
 
 ## In one line
 

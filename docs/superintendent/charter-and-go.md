@@ -59,7 +59,21 @@ Your go is for the plan as you saw it, down to the version. If the charter has c
 
 ## Change the plan while it runs
 
-Tell it, in its chat: "you may spend up to 20 dollars", or "from now on, hold the merges for me". It writes that down at once, in your words, shows you what is different, and goes on when you say go.
+Tell it, in its chat. It writes that down at once, in your words, shows you what is different from your last go, and carries on when you say go.
+
+| You say | What it does |
+|---|---|
+| "You may spend up to 20 dollars" | It raises the limit |
+| "Leave the refunds for after the launch" | It takes that goal out, so it no longer holds up the end, and keeps it on a list for the next commission |
+| "I also want gift cards" | It asks whether that belongs in this commission or the next, with a suggestion |
+
+After every third change, and when a goal comes or goes, it writes the charter anew instead of patching it once more. A second agent compares the two, so that nothing you decided gets lost.
+
+## When it's done, the next one
+
+A commission doesn't end in silence. When the last goal is reached, the bot asks you to go through the result yourself, and in the same message says what it would do next: what you put off, what it found on the way, or the jobs still on the board.
+
+Answer in one go: is it right, and is that what you want next? It closes this commission, shows you the plan for the next one, and waits for your `go`. If you want something else, or nothing, say that. Meanwhile the plan stands under **Needs you** in Orca.
 
 ## Bring in one that runs somewhere else
 

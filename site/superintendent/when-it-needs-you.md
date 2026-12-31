@@ -36,7 +36,7 @@ You don't have to hurry. It goes on with whatever doesn't depend on the answer, 
 | **Several jobs, and the goal hasn't moved** | Another way, or another goal. Go through it together |
 | **The board has grown** | Whether the extra jobs are worth it to you |
 | **Something still fails after two repairs** | Whether to try another way, or let it be |
-| **Every goal is reached** | You, going through it yourself, as a customer would |
+| **Every goal is reached** | You, going through it yourself, as a customer would. It also says what it would do next: yes, no, or something else |
 
 [Lesson 7](../learn/commission.md#what-always-comes-back-to-you) says why each of these is yours.
 
@@ -46,4 +46,4 @@ You don't have to hurry. It goes on with whatever doesn't depend on the answer, 
 |---|---|
 | a pause | Write "pause" in its chat. It notes that down, and the timer leaves it alone until you say go on |
 | it to stop this second | Press Stop in its chat. It stays quiet until you write again |
-| the end of it | Write "stop the commission". It finishes the step it's in, writes down where things stand, and ends |
+| the end of it | Write "stop the commission". It finishes the step it's in, writes down where things stand, says what it would do next, and ends |

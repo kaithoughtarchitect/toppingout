@@ -219,7 +219,11 @@ test('status says how merging is read, and what waits for the owner', async () =
   await status(o); assert.match(said(), /merging: +covered by the grant.*for you: +nothing waits/s)
   p.commission(['wait', 'held', '--job', '7', '--pr', '42', '--deferral', 'x', '--answer-in', 'chat']); await status(o); assert.match(said(), /for you: +1 \(held PR #42\)/)
   const was = readFileSync(p.record, 'utf8'); writeFileSync(p.record, JSON.stringify({ ...JSON.parse(was), waiting: [] })); await status(o); assert.match(said(), /1 \(held PR #42, gone from the record without an answer\)/)
-  writeFileSync(p.record, '{'); await status(o); assert.match(said(), /merging: +can't be told.*for you: .*can't be read/s); writeFileSync(p.record, was); p.commission(['clear', '--id', '1']); rmSync(join(p.home, 'open.json')); before = shot().filter((l) => !l.includes('.active.json'))      // this test wrote in the project itself
+  writeFileSync(p.record, '{'); await status(o); assert.match(said(), /merging: +can't be told.*for you: .*can't be read/s); writeFileSync(p.record, was)
+  // one that is closed, and the next one drafted
+  const c = JSON.parse(was), dir = join(p.records, 'foreman', 'commissions', 'later'); mkdirSync(dir); writeFileSync(join(dir, 'COMMISSION.json'), JSON.stringify({ ...c, slug: 'later', state: 'ready' })); await status(o); assert.doesNotMatch(said(), /next: /)
+  writeFileSync(p.record, JSON.stringify({ ...c, closed: { met: true, at: '2026-01-11T00:00:00Z', next: 'later' } })); await status(o); assert.match(said(), /\nnext: +later is drafted to come after demo, and waits for your go\n/); rmSync(dir, { recursive: true }); writeFileSync(p.record, was)
+  p.commission(['clear', '--id', '1']); rmSync(join(p.home, 'open.json')); before = shot().filter((l) => !l.includes('.active.json'))      // this test wrote in the project itself
 })
 test('without an orca program it still installs, and says what that means', async () => {
   const f = join(p.home, 'crew.json'), r = join(p.home, 'receipt.json'), kept = p.json(r); writeFileSync(r, JSON.stringify({ ...kept, automation: null }))

@@ -109,7 +109,7 @@ SUPERINTENDENT · one session, any tool
 │  │                                │ no
 │  │                                ▼
 │  │    2 PICK      the next job = the goal gap it closes
-│  │                add or split jobs · no gap ──► a next head for the owner
+│  │                add or split jobs · no gap ──► the list for the next commission
 │  │                choose its rehearsal level, with the question that decided it
 │  │                say who builds it: the way the owner chose, or suggest another
 │  │                                │
@@ -136,8 +136,9 @@ SUPERINTENDENT · one session, any tool
 │             acts outside the charter's table ──► the owner
 │             both budgets ──► never passed
 
-CLOSE  the fixed measure ──► the owner's walk, end to end ──► a fresh-lead handover check
-       ──► commission closed · lessons · your scorecard
+CLOSE  the fixed measure ──► what you would do next ──► the owner's walk, end to end
+       ──► a fresh-lead handover check ──► commission closed · lessons · your scorecard
+       ──► the next commission, drafted ──► the owner's grant, or their no
 ```
 
 ---
@@ -150,6 +151,7 @@ CLOSE  the fixed measure ──► the owner's walk, end to end ──► a fres
 | Which way of building to suggest for each job | **Who builds each job** (above) |
 | The design, every order to the Builder, ordinary repairs | Product decisions and changes to an accepted ADR |
 | The "go" after each site walk, the survey answers, pushing and opening each PR, Greptile rounds 1 to 3, the walkthrough, the records pushes | Acts 2, 3 and 4, a force push, a fourth Greptile round, production, live customer data, removing or merging jobs, topping out the board |
+| What to propose for after this commission, and its draft | Whether a next commission starts, and with what |
 | **Merging each job** once every gate, exam, inspection and review has passed | Each finding that would be left for later (the job is held before its merge until the owner answers) |
 | Each job's rehearsal level and kind of proof, world briefs, reading sealed triage | Recipe changes and freezes in a clean rebuild, repairs that change what users hear, every score-changing exception, a level downgrade, two or more design signals (`REHEARSAL.md` §10) |
 | | **The final walk** |
@@ -171,7 +173,7 @@ Merging is delegated on purpose: it is the point of handing over a commission. I
 - No top score from one carefully prepared case set. Records say exactly what the evidence covers.
 - A job counts toward a goal only when it is merged.
 
-**Choose the next job by the gap it closes.** Every job names the goal it serves; a job that maps to no gap goes to the owner as a next head. Rank by consequence: a wording slip and an invented price deserve different priority. Start narrow, prove one change a user can see, then widen.
+**Choose the next job by the gap it closes.** Every job names the goal it serves; a job that maps to no gap isn't for this commission, and goes on the list for the next one ("The next commission", below). Rank by consequence: a wording slip and an invented price deserve different priority. Start narrow, prove one change a user can see, then widen.
 
 **Add, split and reorder within the guards** (`RULES.md`, "A commission"): the board tool, a ticket from the template, a `PROJECT.md` line naming the gap, the ripple check, every acceptance line carried word for word into a split.
 
@@ -204,15 +206,46 @@ While waiting, continue granted work that does not depend on the answer, and say
 | A drift line | `drift --job <id> --text "<what differed>"` |
 | A planned restart | `restart` (the hooks record each recovered compaction) |
 | A recovery done by hand (no hooks) | `reset --recovered` |
-| The owner changes the charter | `/f-commission --amend` records the new commit (`amend --commit <sha>`), and any changed goal or budget; no work is recorded until the owner's new grant line, once submitted, is `grant` (`amend --cancel` undoes an amend, goals and budgets included) |
+| The owner changes the charter | `/f-commission --amend` records the new commit (`amend --commit <sha>`), and any changed goal or budget, or a goal they leave for later (`take-out --goal <id> --why "<their words>"`); no work is recorded until the owner's new grant line, once submitted, is `grant` (`amend --cancel` undoes an amend, goals and budgets included) |
 | Each job close | `hook.mjs audit`, then `audit --unguarded <n>`; `words --count <n>`, the figure `hook.mjs status` gives |
-| The end | `close --met` or `--not-met`, with `--walked <date of the owner's walk>` (`--walked "not walked: <why>"` when the owner stops without one) |
+| The end | `close --met` or `--not-met`, with `--walked <date of the owner's walk>` (`--walked "not walked: <why>"` when the owner stops without one) and `--next <what comes after it>` ("The next commission", below) |
 
 Commit `COMMISSION.json`, `OWNER-WORDS.md` and the commission record with each records commit, so the records always carry them.
 
 **Keep regression across jobs.** Each job runs its own cases and every earlier job's; each job gets its own fresh held-out world; each keeps its own clean pair, inspections, PR and review.
 
-**Close the commission** with the fixed measure, **the owner's walk** through the whole goal on the real product (the hard paths included: a change before approval, an interruption and a resume without duplication, a verified external effect), and a fresh-lead handover check: a new session, from the ordinary records alone, names the next eligible job, the goal, the roles, the remaining proof and the budget. Then remove `held by commission` from each board's `PROJECT.md`, clear the board's pointer (`render_board.py BOARD.json commission --clear`), and delete `foreman/commissions/.active.json` so the hooks go quiet. The board's next head stays the owner's: a Superintendent never tops out a board.
+**Close the commission** with the fixed measure, **the owner's walk** through the whole goal on the real product (the hard paths included: a change before approval, an interruption and a resume without duplication, a verified external effect), and a fresh-lead handover check: a new session, from the ordinary records alone, names the next eligible job, the goal, the roles, the remaining proof and the budget. Then record the close, remove `held by commission` from each board's `PROJECT.md`, clear the board's pointer (`render_board.py BOARD.json commission --clear`), and push these last records. When that is done, delete `foreman/commissions/.active.json` so the hooks go quiet. The board's next head stays the owner's: a Superintendent tops out a board only on their words.
+
+---
+
+## The charter stays true
+
+You read the charter after every compaction, and every merge is checked against it. So it says what the owner wants now, not what they wanted on the first day.
+
+- **Hear a change, even when they don't call it one:** a goal to leave for later, a new wish, another order, more money. Say that it is one, write it in, and take their new grant (`/f-commission --amend`). Never carry on from a line of chat that the charter contradicts.
+- **Into this commission, or the next?** A new wish belongs here when it serves this goal and they want it before the end. Anything else goes on the list for the next one. Suggest which.
+- **A goal they leave for later is taken out,** never crossed through (`take-out`). It holds the end up no longer, it doesn't count as missed, and it goes on that list. Its jobs stay open on the board, and none of them starts in this commission.
+- **Once it has changed enough, it is written anew:** when a goal is added, taken out or replaced, and at every third change. One whole text then, and not one more patch (`/f-commission`, step 5).
+
+## The next commission
+
+What comes next is the owner's to decide. Yours is to see that all they have to do is say yes, change it, or say no.
+
+**Keep a list as you go.** Whatever is put off or turns up, and no goal here covers, gets a line under "For the next commission" in the commission record at that moment: a goal taken out, a job that closes no gap, a finding the owner lets wait, a wish of theirs for later.
+
+**Propose before you ask for the walk,** when the last goal reaches its target or the owner ends the commission early:
+
+1. Go through that list, the goals taken out or short of their target, and the jobs still open on your boards. Check each against the code and the records of today. What has been solved since, or nobody needs any more, gets a line that says so.
+2. Take what belongs together and matters most: one outcome, two to five goals. The rest stays on the list, and the next record starts with it. If nothing is worth a commission, say so and ask what they want next. Never make up work to keep going.
+3. Send one message, the end card (`templates/COMMISSION-CARDS.md`): what was reached, how to walk it, and what you would do next, with who builds, the money and what they keep as you suggest it. So one answer of theirs can settle all of it.
+
+**After the walk,** in this order:
+
+1. What the walk found is repaired, or goes on the list, as they say.
+2. When the board is finished, or the next work is on another one, their "top it out" comes now (`METHOD.md` §11b), while the grant still covers the records. Its candidate next heads and your proposal are then one list, with your pick on top.
+3. Draft the next charter from their answers, add a job its board still lacks, and make its record (`/f-commission`, step 6). Work that has no board yet needs one first: then the proposal is all there is for now.
+4. Close this one with `--next <slug of the draft>`. Without a draft it takes the proposal in a line, and when they want nothing more, `"none: <their words>"`. The tool doesn't close without it.
+5. Ask for the grant of the next one, as for any commission. Until they give it, nothing of it starts. When they turn it down, close the draft too: `close --not-met --walked "not started: <their words>" --next "<what they want instead, or none: <their words>>"`.
 
 ---
 

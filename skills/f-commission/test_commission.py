@@ -241,7 +241,7 @@ class StateAndHealth(Base):
         self.ok("wait", "stop", "--text", "t")
         self.refused("close", "--met", "--walked", "2026-11-01", says="items still wait")
         self.ok("clear", "--id", "1")
-        self.ok("close", "--met", "--walked", "2026-11-01")
+        self.ok("close", "--met", "--walked", "2026-11-01", "--next", "none: \"that was all\"")
         self.assertEqual(self.status()["state"], "finished")
         self.refused("drift", "--job", "05", "--text", "t", says="closed")
 
@@ -355,7 +355,7 @@ class Amend(Base):
         self.assertEqual(self.data()["amend"]["from"], "3f9a2c1")
         self.refused("measure", "--goal", "1", "--job", "05", "--value", "5", "--branch", "--evidence", "e", says="no work is recorded")
         self.refused("spend", "extras", "--spent", "31", "--reserved", "5", says="no work is recorded")
-        self.refused("close", "--met", "--walked", "2026-10-20", says="new grant line")
+        self.refused("close", "--met", "--walked", "2026-10-20", "--next", "x y", says="new grant line")
         self.refused("budget", "extras", "--limit", "20", says="already spent or booked")
         self.ok("budget", "extras", "--limit", "80")
         self.ok("goal", "--id", "1", "--name", "Find and keep books", "--how", "14 checks", "--unit", "checks",
@@ -407,10 +407,130 @@ class Amend(Base):
         g = self.goal(1)
         self.assertEqual((g["now"], g["last_job"], g["status"]), (4, "A", "fell"))
 
+    def test_an_amend_can_change_the_goal_in_a_sentence_and_a_cancel_puts_it_back(self):
+        self.grant()
+        self.ok("amend", "--commit", "9e8d7c6", "--outcome", "A customer can buy and return a book.")
+        self.assertEqual(self.data()["outcome"], "A customer can buy and return a book.")
+        self.ok("amend", "--commit", "aaaa111")
+        self.ok("amend", "--cancel")
+        self.assertEqual(self.data()["outcome"], "A customer can buy a book.")
+        self.refused("amend", "--commit", "9e8d7c6", "--outcome", " ", says="--outcome")
+
     def test_an_amend_can_change_the_stall_trigger(self):
         self.grant()
         self.ok("amend", "--commit", "9e8d7c6", "--stall-after", "5")
         self.assertEqual(self.data()["stall_after"], 5)
+
+
+class TakeOut(Base):
+    """The owner leaves a goal for later: it is out of the commission, and not one that was missed."""
+
+    def test_only_with_a_change_of_the_charter_and_with_a_reason(self):
+        self.refused("take-out", "--goal", "9", "--why", "later", says="no goal 9")
+        self.grant()
+        self.refused("take-out", "--goal", "2", "--why", "after launch", says="amend --commit")
+        self.ok("amend", "--commit", "9e8d7c6")
+        self.refused("take-out", "--goal", "2", "--why", "  ", says="in the owner's words")
+        self.ok("take-out", "--goal", "2", "--why", "after launch")
+        self.ok("grant")
+        s = self.status()
+        self.assertEqual([g["id"] for g in s["goals"]], [1])
+        self.assertEqual([(g["id"], g["name"], g["why"]) for g in s["taken_out"]], [(2, "Packing in a minute", "after launch")])
+        self.refused("measure", "--goal", "2", "--job", "05", "--value", "70", "--branch", "--evidence", "e", says="no goal 2")
+
+    def test_before_the_grant_it_is_only_a_draft(self):
+        self.ok("take-out", "--goal", "2", "--why", "too much for one go")
+        self.assertEqual([g["id"] for g in self.data()["goals"]], [1])
+
+    def test_it_no_longer_holds_the_end_up(self):
+        self.grant()
+        self.ok("measure", "--goal", "1", "--job", "05", "--value", "12", "--branch", "--evidence", "e")
+        self.merge("05")
+        self.assertEqual((self.status()["at_target"], len(self.status()["goals"])), (1, 2))
+        self.ok("amend", "--commit", "9e8d7c6")
+        self.ok("take-out", "--goal", "2", "--why", "after launch")
+        self.assertEqual((self.status()["at_target"], len(self.status()["goals"])), (1, 1))
+
+    def test_brought_back_it_has_its_measurements_the_merges_in_between_too(self):
+        self.grant()
+        self.ok("measure", "--goal", "2", "--job", "05", "--value", "80", "--branch", "--evidence", "e")
+        self.ok("amend", "--commit", "9e8d7c6")
+        self.ok("take-out", "--goal", "2", "--why", "later")
+        self.ok("grant")
+        self.merge("05")
+        self.ok("amend", "--commit", "aaaa111")
+        self.ok("goal", "--id", "2", "--name", "Packing in a minute", "--how", "slowest of 50 orders", "--unit", "s",
+                "--better", "lower", "--start", "95", "--target", "50")
+        self.ok("grant")
+        d = self.data()
+        self.assertEqual(([g["id"] for g in d["goals"]], d["taken_out"], d["goals"][1]["target"]), ([1, 2], [], 50))
+        self.assertEqual((self.goal(2)["now"], self.goal(2)["status"]), (80, "moving"))
+        self.assertFalse({"why", "out"} & set(d["goals"][1]))
+
+    def test_cancelled_it_is_a_goal_again_as_it_was(self):
+        self.grant()
+        before = self.data()
+        self.ok("amend", "--commit", "9e8d7c6")
+        self.ok("take-out", "--goal", "1", "--why", "later")
+        self.ok("amend", "--cancel")
+        self.assertEqual((self.data()["goals"], self.status()["taken_out"]), (before["goals"], []))
+        self.ok("amend", "--commit", "9e8d7c6")
+        self.ok("take-out", "--goal", "1", "--why", "later")
+        self.ok("grant")
+        self.ok("amend", "--commit", "aaaa111")
+        self.ok("goal", "--id", "1", "--name", "n", "--how", "h", "--unit", "u", "--better", "higher", "--start", "0", "--target", "1")
+        self.ok("amend", "--cancel")
+        self.assertEqual(([g["id"] for g in self.data()["goals"]], [g["id"] for g in self.status()["taken_out"]]), ([2], [1]))
+
+    def test_with_every_goal_taken_out_nothing_can_be_granted(self):
+        self.ok("take-out", "--goal", "1", "--why", "later")
+        self.ok("take-out", "--goal", "2", "--why", "later")
+        self.refused("grant", says="no goals")
+
+
+class Next(Base):
+    """A commission closes only with a word on what comes after it."""
+
+    def setUp(self):
+        super().setUp()
+        self.grant()
+
+    def beside(self, slug, *events):
+        """Another commission of the same project."""
+        there = os.path.join(os.path.dirname(self.dir), slug)
+        os.makedirs(there, exist_ok=True)
+        self.addCleanup(__import__("shutil").rmtree, there, True)
+        f = os.path.join(there, "COMMISSION.json")
+        for e in (("init", "--slug", slug, "--name", "n", "--charter", "c", "--commit", "1234567", "--approved", "d", "--outcome", "o"), *events):
+            code, _, err = run(f, *e)
+            self.assertEqual(code, 0, err)
+
+    def test_it_asks_what_comes_next(self):
+        for more in ((), ("--next", ""), ("--next", "  ")):
+            self.refused("close", "--met", "--walked", "2026-11-01", *more, says="The next commission")
+        self.assertEqual(self.status()["state"], "at work")
+
+    def test_a_drafted_one_by_its_name(self):
+        slug = "next-" + os.path.basename(self.dir)
+        self.refused("close", "--met", "--walked", "d", "--next", slug, says="no commission of that name")
+        self.refused("close", "--met", "--walked", "d", "--next", "none", says="no commission of that name")
+        self.beside(slug)
+        self.ok("close", "--met", "--walked", "d", "--next", f" {slug} ")
+        self.assertEqual(self.status()["closed"]["next"], slug)
+
+    def test_never_one_that_is_over_nor_itself(self):
+        slug = "over-" + os.path.basename(self.dir)
+        self.beside(slug, ("close", "--not-met", "--walked", "never started", "--next", "none: \"no\""))
+        self.refused("close", "--met", "--walked", "d", "--next", slug, says="is closed")
+        os.rename(self.dir, os.path.join(os.path.dirname(self.dir), "shop"))
+        self.addCleanup(__import__("shutil").rmtree, os.path.join(os.path.dirname(self.dir), "shop"), True)
+        self.f = os.path.join(os.path.dirname(self.dir), "shop", "COMMISSION.json")
+        self.refused("close", "--met", "--walked", "d", "--next", "shop", says="this one")
+
+    def test_or_in_words_when_it_has_no_board_yet_or_the_owner_wants_none(self):
+        self.ok("close", "--not-met", "--walked", "not walked: she stopped it", "--next", "none: \"let's leave it there\"")
+        self.assertEqual(self.status()["closed"]["next"], "none: \"let's leave it there\"")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

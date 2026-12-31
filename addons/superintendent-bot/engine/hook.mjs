@@ -13,8 +13,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { approval, grantable, homeOf, guardFacts, loadConfig, log, nowIso, openRecord, otherChat, pathsOf, readJson, readLines, readRecord, readState, sameChat, sameCommit, tidyState, turnNow, unitMark, writeState } from './crew.mjs'
-import { aside, classify, hasLine, isGo, standing } from './message.mjs'
+import { approval, grantable, homeOf, guardFacts, loadConfig, log, nextUp, nowIso, openRecord, otherChat, pathsOf, readJson, readLines, readRecord, readState, sameChat, sameCommit, tidyState, turnNow, unitMark, writeState } from './crew.mjs'
+import { aside, asksSomething, classify, hasLine, isGo, standing } from './message.mjs'
 import { judge } from './guard.mjs'
 import { TOOLS, callsOf, context, grantLine, onwardAnswer, read, textOf, verdict } from './tools.mjs'
 import { LIMITS } from './wake.mjs'
@@ -210,6 +210,18 @@ function onward(i, was) {
   } catch { return null }
 }
 
+/** A turn is ending with no commission at work and one drafted to come next: sent on once, to ask for their go. Not when
+ *  the owner was shown its plan already, or was asked something else. */
+function upNext(i, was, { ask }, said) {
+  try {
+    if (ask || was?.stopped_at || asksSomething(said) || (i.ended && i.ended !== 'NO_TOOL_CALL') || existsSync(join(home, 'HOLD'))) return null
+    const n = nextUp(loadConfig(home))
+    if (!n || was?.next === n.slug) return null
+    log(home, 'wakes.jsonl', { event: 'sent-on', commission: n.slug, for: 'the next commission' })
+    return { next: n.slug, why: `[crew] The commission ${n.after} is closed, and ${n.slug} is drafted to come after it. ${askAgain(n.slug)} If you need something else from them first, just end your turn.` }
+  } catch { return null }
+}
+
 function state(raw, i) {
   if (i.helper) return
   const was = readState(home, i.session_id)
@@ -224,7 +236,7 @@ function state(raw, i) {
     const running = (i.background_tasks || []).filter((t) => !/^(completed|failed|killed|stopped|cancell?ed)$/.test(t?.status || ''))
     const background = running.length + (i.session_crons || []).length + (i.idle === false ? 1 : 0), said = lastSaid(i)
     let plan = { ask: null }; try { plan = asking(was, said) } catch {}                       // their next words answer what they read last
-    const { why, ...sent } = (!background && (unasked(i, was, plan, said) ?? onward(i, was))) || {}
+    const { why, ...sent } = (!background && (unasked(i, was, plan, said) ?? onward(i, was) ?? upNext(i, was, plan, said))) || {}
     writeState(home, i.session_id, { ...now, phase: why ? 'busy' : 'idle', background, error: null, ...(was?.ask ? { ask: plan.ask } : {}), ...sent })
     noteOpen()
     if (why) return onwardAnswer(why)

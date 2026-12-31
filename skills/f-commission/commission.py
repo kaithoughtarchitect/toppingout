@@ -8,6 +8,10 @@ here, never stored.
   python commission.py <COMMISSION.json> init --slug S --name N --charter PATH --commit SHA --approved DATE --outcome TEXT
                                                 [--stall-after 3] [--quiet-after 120]
   python commission.py <file> goal --id N --name NAME --how TEXT --unit UNIT --better higher|lower --start V --target V
+  python commission.py <file> amend --commit SHA --approved DATE [--outcome TEXT] [--stall-after N]
+                                                               the owner changed the charter: it waits for a new grant
+  python commission.py <file> amend --cancel                   back to what the last grant covered
+  python commission.py <file> take-out --goal N --why TEXT     the owner leaves a goal for later (`goal --id N` brings it back)
   python commission.py <file> budget extras|testing --limit USD [--check-at 0.5,0.75]      0: nothing may be spent, any spend is a stop
   python commission.py <file> grant [--at ISO]                 the owner's grant was used: state working
   python commission.py <file> heard [--at ISO]                 the Superintendent is alive (the recovery and job closes)
@@ -27,7 +31,8 @@ here, never stored.
   python commission.py <file> restart                          a planned restart
   python commission.py <file> audit --unguarded N              the guard audit at a job close (0 = clean)
   python commission.py <file> words --count N                  the owner's words log's line count
-  python commission.py <file> close (--met | --not-met) --walked DATE
+  python commission.py <file> close (--met | --not-met) --walked DATE --next SLUG|TEXT
+                                                               what comes after it: the drafted commission, or it in words
   python commission.py <file> status [--now ISO]               computed statuses, for the Superintendent and the page
 
 Exit codes: 0 ok · 2 bad usage or a refused event (the message says why) · 3 a file error.
@@ -261,6 +266,7 @@ def summary(data, now=None):
     return {"state": state_of(data), "quiet": quiet(data, now), "goals": goals, "counts": counts,
             "at_target": counts.get("at target", 0), "budgets": {k: budget_line(v) for k, v in data["budgets"].items()},
             "waiting": data["waiting"], "jobs": data["jobs"], "merged": data["merged"], "health": data["health"],
+            "taken_out": [{k: g[k] for k in ("id", "name", "why", "out")} for g in data.get("taken_out", [])],
             "closed": data.get("closed"),
             "amend": {k: v for k, v in data["amend"].items() if k != "before"} if data.get("amend") else None}
 
@@ -286,6 +292,7 @@ def ev_init(path, a):
 
 def ev_goal(data, a):
     old = next((g for g in data["goals"] if g["id"] == a.id), None)
+    away = next((g for g in data.get("taken_out", []) if g["id"] == a.id), None)
     if data["state"] != "ready" and not data.get("amend"):
         raise Refused("goals are fixed once the grant is used; a change is a new charter commit: `amend --commit <sha>`, then the new grant")
     if old and not data.get("amend"):
@@ -297,12 +304,29 @@ def ev_goal(data, a):
         raise Refused("start and target are the same: nothing to measure")
     if toward({"better": a.better}, target, start):
         raise Refused(f"target {a.target} is not on the {a.better} side of start {a.start}")
+    if away and not old:   # one that was taken out comes back
+        data["taken_out"].remove(away)
+        old = {k: v for k, v in away.items() if k not in ("why", "out")}
+        data["goals"] = sorted([*data["goals"], old], key=lambda g: g["id"])
     if old:   # an amended goal keeps its measurements
         old.update(name=a.name, how=a.how, unit=a.unit, better=a.better, start=clean_num(start), target=clean_num(target))
         return f"goal {a.id} amended: {a.name}"
     data["goals"].append({"id": a.id, "name": a.name, "how": a.how, "unit": a.unit, "better": a.better,
                           "start": clean_num(start), "target": clean_num(target), "waits_on": [], "history": []})
     return f"goal {a.id}: {a.name}"
+
+
+def ev_take_out(data, a):
+    """The owner leaves a goal for later, or wants it no more. It isn't measured here any longer, so it doesn't hold the end
+    up, and it doesn't count as missed. The next commission can take it up."""
+    if data["state"] != "ready" and not data.get("amend"):
+        raise Refused("goals are fixed once the grant is used; taking one out is a new charter commit: `amend --commit <sha>`, then the new grant")
+    g = goal_by_id(data, a.goal)
+    if not a.why.strip():
+        raise Refused("--why says why it is taken out, in the owner's words")
+    data["goals"].remove(g)
+    data.setdefault("taken_out", []).append({**g, "why": a.why, "out": now_iso()})
+    return f"goal {a.goal} taken out: {g['name']}"
 
 
 def ev_budget(data, a):
@@ -352,7 +376,7 @@ def ev_amend(data, a):
     """The owner changed the charter: the record pins the new commit, and goals and budgets may change until the
     owner's new grant line is recorded (`grant`). Until then the commission waits for the owner, and records no work.
     A second amend before the grant replaces the first (a typo corrected); --cancel puts back the commit, goals,
-    budgets, approval date and stall count the grant covered, whatever was changed under the amend."""
+    budgets, outcome, approval date and stall count the grant covered, whatever was changed under the amend."""
     if data["state"] == "ready":
         raise Refused("nothing is granted yet: change the charter and its record before the grant")
     open_amend = data.get("amend")
@@ -361,8 +385,9 @@ def ev_amend(data, a):
             raise Refused("no amend is open")
         before = open_amend.get("before")
         if before:   # nothing else changes goals or budgets while an amend is open (WHILE_AMENDING)
-            data["goals"], data["budgets"] = before["goals"], before["budgets"]
+            data["goals"], data["budgets"], data["taken_out"] = before["goals"], before["budgets"], before.get("taken_out", [])
             data["charter"]["approved"], data["stall_after"] = before["approved"], before["stall_after"]
+            data["outcome"] = before.get("outcome", data["outcome"])
         data["charter"]["commit"] = open_amend["from"]
         data.pop("amend")
         return f"amend cancelled: the charter is pinned at {open_amend['from']} again, with the goals and budgets it granted"
@@ -373,11 +398,16 @@ def ev_amend(data, a):
         raise Refused("that is the commit already granted: to undo an open amend, use --cancel")
     before = open_amend["before"] if open_amend and open_amend.get("before") else {
         "goals": copy.deepcopy(data["goals"]), "budgets": copy.deepcopy(data["budgets"]),
-        "approved": data["charter"].get("approved"), "stall_after": data["stall_after"]}
+        "taken_out": copy.deepcopy(data.get("taken_out", [])),
+        "outcome": data["outcome"], "approved": data["charter"].get("approved"), "stall_after": data["stall_after"]}
     data["amend"] = {"commit": a.commit, "from": base, "at": now_iso(), "before": before}
     data["charter"]["commit"] = a.commit
     if a.approved:
         data["charter"]["approved"] = a.approved
+    if a.outcome is not None:
+        if not a.outcome.strip():
+            raise Refused("--outcome is the goal in one sentence")
+        data["outcome"] = a.outcome
     if a.stall_after is not None:
         if a.stall_after < 1:
             raise Refused("--stall-after must be at least 1")
@@ -454,7 +484,7 @@ def ev_merged(data, a):
         raise Refused(f"job {a.job} is already recorded as merged")
     t = at_or_now(a)
     data["merged"].append({"job": a.job, "sha": a.sha, "at": t})
-    for g in data["goals"]:
+    for g in [*data["goals"], *data.get("taken_out", [])]:
         for h in g["history"]:
             if h["job"] == a.job and not h["merged"]:
                 h["merged"], h["merged_at"] = True, t      # a branch value counts from the merge
@@ -537,12 +567,31 @@ def ev_words(data, a):
     return "words counted"
 
 
+def what_next(data, a):
+    """What comes after this commission: one drafted beside it, by its slug, or words."""
+    said = (a.next or "").strip()
+    how = ("the slug of the commission drafted to come after it (/f-commission, step 6); what you proposed to the owner, in a few "
+           "words, when it has no board yet; or, when they want nothing more, \"none: <their words>\"")
+    if not said:
+        raise Refused(f"it closes with a word on what comes next (Superintendent-Playbook.md, \"The next commission\"): --next takes {how}")
+    if re.fullmatch(r"[\w-]+", said):
+        if said == data["slug"]:
+            raise Refused("--next names this one")
+        try:
+            one = load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(a.file))), said, "COMMISSION.json"))
+        except (OSError, Refused):
+            raise Refused(f"--next {said}: there is no commission of that name here. It takes {how}")
+        if one.get("closed"):
+            raise Refused(f"--next {said}: that one is closed")
+    return said
+
+
 def ev_close(data, a):
     if data.get("amend"):
         raise Refused("an amend waits for the owner's new grant line: record it with grant, or cancel it, first")
     if data["waiting"]:
         raise Refused("items still wait for the owner: a commission closes with nothing waiting")
-    data["closed"] = {"met": bool(a.met), "walked": a.walked, "at": now_iso()}
+    data["closed"] = {"met": bool(a.met), "walked": a.walked, "next": what_next(data, a), "at": now_iso()}
     data["state"] = "finished"
     return "closed: goal " + ("met" if a.met else "not met")
 
@@ -560,6 +609,9 @@ def build_parser():
     s.add_argument("--id", type=int, required=True)
     for f in ("--name", "--how", "--unit", "--better", "--start", "--target"):
         s.add_argument(f, required=True)
+    s = sub.add_parser("take-out")
+    s.add_argument("--goal", type=int, required=True)
+    s.add_argument("--why", required=True)
     s = sub.add_parser("budget")
     s.add_argument("which", choices=BUDGETS)
     s.add_argument("--limit", required=True)
@@ -571,6 +623,7 @@ def build_parser():
     s.add_argument("--commit")
     s.add_argument("--cancel", action="store_true")
     s.add_argument("--approved")
+    s.add_argument("--outcome")
     s.add_argument("--stall-after", type=int)
     s = sub.add_parser("measure")
     s.add_argument("--goal", type=int, required=True)
@@ -627,6 +680,7 @@ def build_parser():
     m.add_argument("--met", action="store_true")
     m.add_argument("--not-met", action="store_true")
     s.add_argument("--walked", required=True)
+    s.add_argument("--next")          # required, and the refusal says what it takes
     s = sub.add_parser("status")
     s.add_argument("--now")
     return p
@@ -634,9 +688,9 @@ def build_parser():
 
 # what may be recorded while an amend waits for the owner's new grant line: the amend's own changes, and the record
 # of the session itself. Measurements, merges, spend and board changes wait.
-WHILE_AMENDING = {"amend", "goal", "budget", "grant", "heard", "wait", "clear", "drift", "reset", "restart", "words", "audit"}
+WHILE_AMENDING = {"amend", "goal", "take-out", "budget", "grant", "heard", "wait", "clear", "drift", "reset", "restart", "words", "audit"}
 
-EVENTS = {"goal": ev_goal, "budget": ev_budget, "grant": ev_grant, "amend": ev_amend, "heard": ev_heard, "measure": ev_measure,
+EVENTS = {"goal": ev_goal, "take-out": ev_take_out, "budget": ev_budget, "grant": ev_grant, "amend": ev_amend, "heard": ev_heard, "measure": ev_measure,
           "waits-on": ev_waits_on, "clear-waits-on": ev_clear_waits_on, "add-job": ev_add_job, "split": ev_split,
           "merged": ev_merged, "spend": ev_spend, "wait": ev_wait, "clear": ev_clear, "drift": ev_drift,
           "reset": ev_reset, "restart": ev_restart, "audit": ev_audit, "words": ev_words, "close": ev_close}

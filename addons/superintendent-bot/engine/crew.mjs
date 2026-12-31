@@ -77,6 +77,16 @@ export function readRecord(cfg, slug) {
   return c
 }
 
+/** The commission drafted to come after the one closed last, while it waits for the owner's go: { slug, after, at }, or null. */
+export function nextUp(cfg) {
+  const p = pathsOf(cfg), closed = ({ c }) => Date.parse(c.closed.at) || 0
+  let all = []; try { all = readdirSync(p.commissions).map((slug) => ({ slug, c: readJson(p.record(slug)) })).filter((x) => x.c) } catch {}
+  if (all.some(({ c }) => !c.closed && c.state !== 'ready')) return null                    // one is at work
+  const last = all.filter(({ c }) => c.closed).sort((a, b) => closed(b) - closed(a))[0]
+  const next = last && all.find((x) => x.slug === last.c.closed.next && !x.c.closed)
+  return next ? { slug: next.slug, after: last.slug, at: last.c.closed.at } : null
+}
+
 // ---------- what is known of each session, written by the hooks ----------
 const stateFile = (home, session) => join(home, 'state', `${String(session).replace(/[^A-Za-z0-9_-]/g, '_')}.json`)
 export const readState = (home, session) => session ? readJson(stateFile(home, session)) : null
@@ -249,10 +259,8 @@ export function charterCell(charter, act) {
 }
 const charterText = (cfg, c) => readFileSync(join(cfg.records, c.charter.path), 'utf8')
 /** How the crew reads the charter's merge row, in words for the owner. */
-export function mergingReads(cfg, slug) {
-  let cell; try { cell = charterCell(charterText(cfg, readRecord(cfg, slug)), 'merging') } catch (e) { return `can't be told: ${e.message.split('\n')[0]}` }
-  return cell ? `for the owner, PR by PR ("${cell}")` : 'covered by the grant'
-}
+const merges = (charter) => { const cell = charterCell(charter, 'merging'); return cell ? `for the owner, PR by PR ("${cell}")` : 'covered by the grant' }
+export function mergingReads(cfg, slug) { try { return merges(charterText(cfg, readRecord(cfg, slug))) } catch (e) { return `can't be told: ${e.message.split('\n')[0]}` } }
 
 // ---------- the steps before a merge ----------
 /** The steps of a job that check its work and come before its merge (METHOD.md, "The flow, on one page"), by the names
@@ -308,35 +316,42 @@ function jobsOn(cfg, branch) {
 }
 const OLD = 'The guard reads a job\'s steps with the project\'s own Topping Out, and that one is too old. The owner updates it with /f-setup.'
 /** What each merge waits for, what the owner left out, and what the charter leaves out in words the guard can't read. */
-function stepLines(cfg, charter, line) {
+function stepLines(cfg, charter) {
   const all = leftOut(charter), clear = (x) => !x.jobs || x.jobs.length > 0, left = all.filter(clear), bot = !noGreptile(cfg), every = (step) => left.some((x) => x.step === step && !x.jobs)
   const name = (s) => CHECKS[s].name + (s === 'base-vs-head' ? ' (instead of gate 2, where one session plans and builds)' : '')
   const waits = Object.keys(CHECKS).filter((s) => s !== 'fix-review' && !every(s) && (s !== 'greptile' || bot)).map(name)
   const out = [...left.map((x) => `${CHECKS[x.step].name} (${!x.jobs ? 'every job' : x.jobs === 'QUICK' ? 'every small job' : `job ${x.jobs.join(', ')}`})`), ...(bot ? [] : ['Greptile (the repo profile says none)'])]
-  return [line('Each merge', `waits for ${waits.join(', ')}`), ...(out.length ? [line('Left out', out.join(', '))] : []),
-    ...all.filter((x) => !clear(x)).map((x) => line('Not clear', `${CHECKS[x.step].name}: the guard can't read for which jobs the charter leaves it out, so it stays in`))]
+  return [['Each merge', `waits for ${waits.join(', ')}`], ...(out.length ? [['Left out', out.join(', ')]] : []),
+    ...all.filter((x) => !clear(x)).map((x) => ['Not clear', `${CHECKS[x.step].name}: the guard can't read for which jobs the charter leaves it out, so it stays in`])]
 }
 
-/** What the owner is shown of a commission before their go. The goals and the money are the record's, not the charter's. */
-function planLines(cfg, c) {
-  const merging = mergingReads(cfg, c.slug), cap = (b) => (b.none ? 'none (anything that costs extra stops and asks them)' : b.limit)
-  const line = (k, v) => `  ${k.padEnd(12)}${v}`
+/** What the owner is shown of a commission before their go, as [label, text]. The goals and the money are the record's, not the charter's. */
+function planOf(cfg, c, charter) {
+  const merging = merges(charter), cap = (b) => (b.none ? 'none (anything that costs extra stops and asks them)' : b.limit)
   return [
-    line('Commission', `${c.name} (${c.slug}): ${c.outcome}`),
-    ...c.goals.map((x, n) => line(n ? '' : 'Goals', `${x.id}. ${x.name}: ${x.start} -> ${x.target} ${x.unit} (${x.how})`)),
-    line('Budgets', `spend cap ${cap(c.budgets.extras)}, rehearsals ${cap(c.budgets.testing)}`),
-    line('Merging', !hosted(cfg) ? 'not possible here: this project has no repository on GitHub, and code lands only through a pull request there. Branches can be built and pushed'
-      : merging === 'covered by the grant' ? 'by itself, once every check has passed' : merging.replace(/^for the owner/, 'yours')),
-    ...(hosted(cfg) ? stepLines(cfg, charterText(cfg, c), line) : []),
-    line('Charter', `${c.charter.path} @ ${c.charter.commit}`)
+    ['Commission', `${c.name} (${c.slug}): ${c.outcome}`],
+    ...c.goals.map((x) => ['Goals', `${x.id}. ${x.name}: ${x.start} -> ${x.target} ${x.unit} (${x.how})`]),
+    ['Budgets', `spend cap ${cap(c.budgets.extras)}, rehearsals ${cap(c.budgets.testing)}`],
+    ['Merging', !hosted(cfg) ? 'not possible here: this project has no repository on GitHub, and code lands only through a pull request there. Branches can be built and pushed'
+      : merging === 'covered by the grant' ? 'by itself, once every check has passed' : merging.replace(/^for the owner/, 'yours')],
+    ...(hosted(cfg) ? stepLines(cfg, charter) : []),
+    ['Charter', `${c.charter.path} @ ${c.charter.commit}`]
   ]
+}
+/** What a changed plan has different from the one of the owner's last go: { from, was, is }, both null when that charter can't be read. */
+function different(cfg, c, plan) {
+  const { from, before } = c.amend, old = git(cfg.records, 'show', `${from}:./${c.charter.path}`)
+  if (old.status !== 0 || !before) return { from, was: null, is: null }
+  const then = planOf(cfg, { ...c, ...before }, old.stdout)
+  const only = (a, b) => a.filter(([k, v]) => !b.some(([l, w]) => l === k && w === v)).map((x) => x.join(': '))
+  return { from, was: only(then, plan), is: only(plan, then) }
 }
 
 /**
  * Whether a commission's charter can be granted as it stands: { ok, slug, charter, commit, again, recorded, line, plan,
- * mark }, or { ok: false, why }. again: it was changed since the owner's last grant. recorded: a grant of this very
- * charter is on record. line: what asks the owner for their go. plan: what they are shown first, and mark says whether it
- * still reads the same.
+ * mark }, or { ok: false, why }. again: it was changed since the owner's last grant, and what of the plan with that.
+ * recorded: a grant of this very charter is on record. line: what asks the owner for their go. plan: what they are shown
+ * first, and mark says whether it still reads the same.
  */
 export function grantable(cfg, slug) {
   const no = (why) => ({ ok: false, why })
@@ -353,9 +368,10 @@ export function grantable(cfg, slug) {
   const d = git(cfg.records, 'diff', '--quiet', commit, '--', path)
   const file = `foreman/commissions/${slug}/COMMISSION.json`
   if (d.status === 1) return no(`The charter file differs from the commit in its record (${commit}). Commit it, and ${c.state === 'ready' ? `put that commit in the record: its "commit" under "charter", in ${file}` : `record it: \`commission.py ${file} amend --commit <commit> --approved <today>\``}. Put a changed goal or budget into the record too. None of this needs the owner's go.`)
-  const again = !!c.amend, recorded = c.state !== 'ready' && !again
+  const recorded = c.state !== 'ready' && !c.amend
   if (d.status !== 0) return no(`Git couldn't compare the charter with the commit in its record (${commit}).`)
-  const plan = planLines(cfg, c), mark = createHash('sha256').update(plan.join('\n')).digest('hex').slice(0, 16)
+  let pairs; try { pairs = planOf(cfg, c, charterText(cfg, c)) } catch (e) { return no(`Its charter can't be read: ${e.message.split('\n')[0]}.`) }
+  const plan = pairs.map(([k, v], n) => `  ${(k === 'Goals' && pairs[n - 1][0] === k ? '' : k).padEnd(12)}${v}`), again = c.amend ? different(cfg, c, pairs) : null, mark = createHash('sha256').update(plan.join('\n')).digest('hex').slice(0, 16)
   return { ok: true, slug, charter: path, commit, again, recorded, line: `Say "go" to ${again ? 'carry on with the change' : recorded ? 'carry on with it in this chat' : 'start'}.`, plan, mark }
 }
 
@@ -472,7 +488,8 @@ export function guardFacts(cfg, i) {
       const no = (why) => ({ ok: false, why })
       if (!mine()) return no('This chat isn\'t bound to an open commission, so no grant covers this. The owner\'s go comes first (SOUL.md, "Starting").')
       let c; try { c = record() } catch (e) { return no(`No grant can be checked: ${e.message}.`) }
-      if (c.closed) return no('The commission is closed: its grant covers nothing any more.')
+      // that it is closed is in its last records, so those are pushed after it
+      if (c.closed) return { ...no('The commission is closed: its grant covers nothing any more but its last records on main, within the hour.'), closing: Date.now() - Date.parse(c.closed.at) < 3600000 }
       if (c.amend) return no('The charter was changed, and waits for the owner\'s go (SOUL.md, "Starting").')
       const stop = c.waiting.find((w) => w.kind === 'stop')
       if (stop) return no(`The commission is stopped for the owner (item ${stop.id}: ${stop.text}). Go on only when they say so. A record that isn't pushed yet waits until then as well, and they needn't hear of it.`)

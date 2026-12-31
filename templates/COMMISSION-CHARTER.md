@@ -1,6 +1,6 @@
 # Commission charter: <title>
 
-Saved as `foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md` in the records repo. The Superintendent may draft it; the owner reviews it, and it is committed before the grant. Every field that states a decision quotes the owner's own words. Only the owner changes it: a change is a new commit and a new grant line.
+Saved as `foreman/commissions/<slug>/COMMISSION-CHARTER-<slug>.md` in the records repo. The Superintendent may draft it; the owner reviews it, and it is committed before the grant. Every field that states a decision quotes the owner's own words. Only the owner changes it: a change is a new commit and a new grant line. When a goal comes or goes, and at every third change, it is written anew as one text, not patched once more (`/f-commission`, step 5).
 
 **The grant line is never written here:** writing it would change the file the grant pins. It is copied into each job file (rule 17) and kept in the owner's words log, `foreman/commissions/<slug>/OWNER-WORDS.md`.
 

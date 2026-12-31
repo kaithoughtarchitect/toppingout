@@ -166,10 +166,28 @@ class Page(Base):
         self.assertIn("not heard from since 12 Oct, 14:02", self.page("2026-10-13T09:00:00+00:00"))
 
     def test_finished(self):
-        self.ev("close", "--met", "--walked", "2026-11-01")
+        self.ev("close", "--met", "--walked", "2026-11-01", "--next", "the web <shop>, once its board is made")
         h = self.page()
         self.assertIn("Commission finished</h2><span class=\"sup-state\">Goal met</span>", h)
         self.assertIn("walked <b>2026-11-01</b>", h)
+        self.assertIn("next <b>the web &lt;shop&gt;, once its board is made</b>", h)
+        d = json.loads(self.cfile.read_text(encoding="utf-8"))
+        del d["closed"]["next"]                        # closed by an earlier version
+        self.cfile.write_text(json.dumps(d), encoding="utf-8")
+        self.assertIn("walked <b>2026-11-01</b> · <a", self.page())
+
+    def test_a_goal_taken_out_is_named_with_its_reason_and_no_longer_counted(self):
+        self.assertIn('id="goal-2"', self.page())
+        self.ev("add-job", "--job", "11", "--serves", "2", "--why", "refunds by card")
+        self.ev("amend", "--commit", "abcdef1")
+        self.ev("take-out", "--goal", "2", "--why", "after <launch>")
+        self.ev("grant")
+        h = self.page()
+        self.assertNotIn('id="goal-2"', h)
+        self.assertRegex(h, r"Taken out: <b>[^<]+</b>: after &lt;launch&gt;")
+        self.assertNotIn("not in the commission", h)
+        self.assertIn("serves: Find and keep books, Pay and refund (taken out)", h)
+        self.assertIn("for Pay and refund (taken out): refunds by card", h)
 
     def test_a_missing_commission_file_is_shown_not_hidden(self):
         self.cfile.unlink()

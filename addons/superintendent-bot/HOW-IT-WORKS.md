@@ -43,11 +43,14 @@ A commission normally starts with a line the owner pastes, which is both the gra
 - **It answers what they read last.** When the last message asked for the go, any yes will do. When it asked nothing, or the go and something else, before or after it, only a plain `go`, `start` or `begin`. When it asked only something else, or can't be read, neither. "Yes, but ..." is another answer.
 - **It has to be typed, in that chat.** A voice message, a wake, another agent's message or a helper's order is no go.
 - **The same `go`** starts a commission, accepts a changed charter, and brings one that runs in another session into this chat. A change is written down at once, in the owner's words. Only going on with the work waits.
+- **A change is shown as a change.** `ready.mjs` compares the plan with the one of the owner's last go and prints what reads differently: the goals, the money, who merges, what each merge waits for. For the rest of the charter's text it gives the `git diff`.
 - **After a switch of program, or a cleared chat,** no `go` is needed: the grant was given in this chat, so the owner's next typed message there carries it over. Only when Orca's own ids say that it is the same chat; else it takes a `go`.
 - **A message that would waste the go is sent back once:** one that doesn't ask for it though the plan is ready, asks for it though the charter can't be granted, hands over a line to paste, or doesn't say that the charter was changed.
 - **A pasted grant line works too.**
 
 **Going on.** When a turn ends, the commission is bound here and not finished, no stop is open, the owner didn't press Stop and nothing runs in the background, a hook sends it on. Three times at most without a new unit line. Then the timer looks after it.
+
+**When it ends,** the next one is ready to go. `commission.py` closes a commission only with a word on what comes after it (`close --next`): one that is drafted already, a proposal in a line, or the owner's own "none". When one is drafted and a turn ends without the owner having been shown its plan or asked anything, a hook sends the bot on once, to ask for their go.
 
 ## 3. The timer
 
@@ -66,7 +69,7 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 
 - **It gives up after three wakes that moved nothing,** 10, 30 and 90 minutes apart. Then it records a stop with the reason and tells the owner.
 - **A fault is never "nothing to do".** A file it can't read is a fault, and after three in a row the owner is told that nothing is waking the bot.
-- **Telling the owner** is an Orca item under "Needs you", once for each thing, marked done when it is over. What the bot has asked in its chat gets one at the first look after 10 minutes without an answer, what the timer finds out by itself at once. All of this begins with the first go: while a board is still being planned, no timer looks and no item is made, so a question waits in the chat only. They answer in the chat: an answer on the item isn't their typed word.
+- **Telling the owner** is an Orca item under "Needs you", once for each thing, marked done when it is over. What the bot has asked in its chat gets one at the first look after 10 minutes without an answer, what the timer finds out by itself at once. A next commission that is drafted and waits for their go counts as asked. All of this begins with the first go: while a board is still being planned, no timer looks and no item is made, so a question waits in the chat only. They answer in the chat: an answer on the item isn't their typed word.
 
 ## 4. The guard
 
@@ -76,7 +79,7 @@ One Orca automation, every 10 minutes, runs `engine/should-wake.mjs` and wakes t
 |---|---|
 | Merging a pull request, or landing a proven commit with `land_tested.sh`, in a command without a push before it | this chat is bound, the grant is recorded and names the charter's commit, the charter file still matches it, no stop is open, that pull request isn't held, and it is this project's repository. Where the charter keeps merging for the owner, their answer for that pull request is needed too. And the job has been through the steps before its merge, below |
 | Pushing or deleting a feature branch | the same grant, with nothing in the folder's git settings that would send it elsewhere |
-| Pushing to main | the same, and only when main gets nothing but records, compared with main as the remote has it at that moment |
+| Pushing to main | the same, and only when main gets nothing but records, compared with main as the remote has it at that moment. For an hour after the commission is closed too: that it is closed stands in its last records |
 | Clearing an item that waits for the owner | in the bound chat, and only when the owner has typed there since it was opened |
 | Recording a grant | the owner's go was to the commit the record has |
 | `git stash`, `reset --hard`, `clean` and the like in the records folder | when they put no older version of the commission's record or of the owner's words back |
@@ -124,19 +127,27 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 - "Typing cafe should find a book called Café": a board of one job, its ticket and a charter.
 - What it showed: nothing sends the bot on before the go, so its instructions now tell it to carry on by itself. And "no extra money" couldn't be recorded, because `commission.py` took no budget of 0. It does now.
 
+**The end of a commission, and a change of plan,** 31 December 2026, in two throwaway bookshops. Helper agents played the bot from its `SOUL.md`, without Orca and without its hooks, up to the owner's next `go`:
+
+- With the last goal reached, one message had the result, how to walk through it and what it would do next. Of the five things on its list it had checked two off as solved, and going through the shop itself it had found three more. After one line of answer it drafted the next charter, added the job its board lacked, closed the old commission, pushed the closing records and showed the plan.
+- "Leave the refunds for after the launch. And you can spend up to 20 dollars on tests with a real card": it took the goal out, raised that one limit, wrote the charter anew and showed what was different.
+- What it showed: an earlier change had held a merge for the owner in a note beside the table, where the guard doesn't read it. `ready.mjs` and `/f-commission` now say to change the line itself.
+- A helper that compared two charters found the three decisions that had been left out on purpose, and nothing lost in the complete one.
+
 **The guard on past commands:** about 71,000 different ones from past work with Claude Code and Codex, with a grant assumed. It let through the merges and pushes a grant covers, and refused five others by mistake.
 
 **The steps before a merge,** 30 December 2026, through the real `gh`, on copies of the papers of 25 finished jobs: three would have been merged. Eighteen had a gap in a paper: a line that was never written or names no commit, and in six of them a check that wasn't repeated after a later repair. Four had a branch that is gone from the computer. Two pull requests that a bot had merged without Greptile would have been refused. An answer took one to four seconds.
 
-**The tests:** about 880, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
+**The tests:** about 900, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
 
 **Not tried:**
 
 1. A switch to GPT inside Orca.
 2. The way from a wish to a board inside Orca, with the bot's hooks (above).
-3. A master builder's job.
-4. A live run on Linux or macOS: only its tests have run there.
-5. A merge refused for a missing review inside Orca, in a running commission.
+3. The end of a commission and the go for the next one inside Orca, with the bot's hooks (above).
+4. A master builder's job.
+5. A live run on Linux or macOS: only its tests have run there.
+6. A merge refused for a missing review inside Orca, in a running commission.
 
 **Orca updates itself.** The texts by which a machine's message is told from the owner's were checked against Orca 1.4.326. One it words differently one day would be taken for the owner's.
 

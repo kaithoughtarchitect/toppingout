@@ -5,7 +5,8 @@ description: >
   what the files can't answer (at most four questions), commit the charter and
   print the one grant line for the owner to paste. Use for /f-commission,
   "start a commission", "make me a superintendent for <goal>", "commission
-  <goal>". It never grants anything itself: the owner's typed grant line
+  <goal>", to change a running charter (--amend), and to draft the next
+  commission as one ends. It never grants anything itself: the owner's typed grant line
   does. Not for running the commission (that is the Superintendent, from the
   grant), a single job (the opener), or a board (f-schedule).
 ---
@@ -24,7 +25,7 @@ The owner's whole effort: one line to start, at most four answers, one page to r
 
 1. You are in the records repo, with Topping Out installed (`foreman/method/METHOD.md`, `RULES.md` and the repo profile exist). Otherwise stop and say so.
 2. A board exists for the work, or the owner names one. With none, stop and offer `/f-schedule` first: a commission runs jobs on a board.
-3. No other commission is running in this records repo (with `--amend`, other than the one being amended): none holds a board (`grep -rn "held by commission" foreman/projects/*/PROJECT.md`), and no `foreman/commissions/*/COMMISSION.json` is still open (its `state` isn't `finished`). The hooks bind one session per records repo, so a second commission waits. If one is running, stop and name it.
+3. No other commission is running in this records repo (with `--amend`, other than the one being amended): none holds a board (`grep -rn "held by commission" foreman/projects/*/PROJECT.md`), and no `foreman/commissions/*/COMMISSION.json` is at work (its `state` is `finished`, or `ready`, which is only a draft). The hooks bind one session per records repo, so a second commission waits. If one is running, stop and name it. Only its own Superintendent drafts the next one before it is closed (step 6).
 4. Nothing here grants anything. You write files and print a line; the owner types or pastes the grant.
 5. A tool that doesn't load skills can follow the same steps from `templates/START-COMMISSION.txt`.
 
@@ -41,6 +42,7 @@ Collect, from files and commands only, each with its source:
 | Who builds | The repo profile's "Builders", "Builder delivery" and "Master builder launch command" rows; the owner's last crew word (a `Crew:` line with its source, `METHOD.md` §4); each job's size and kind, from its ticket |
 | Acts | The closed table in `RULES.md`, "A commission"; the repo profile's standing grant row (does its wording name commissions?) |
 | Boards | `foreman/projects/*/BOARD.json`: open jobs, their `needs` |
+| After an earlier commission | Its record, "For the next commission"; the goals it took out or left short (`commission.py <file> status`) |
 
 ## 2. Ask only what the files can't answer
 
@@ -103,14 +105,31 @@ Then show the owner a short summary (the goal, each part with its target, budget
 
 ## 5. Changing a charter later
 
-The same skill with `--amend <slug>`: show the current charter, take the owner's change in their words (a raised budget, a changed goal or trigger, a narrowed act, a step left out), commit it, then record it. Who builds a job needs none of this: the owner's typed answer in the Superintendent's chat is enough.
+The same skill with `--amend <slug>`: show the current charter, take the owner's change in their words (a raised budget, a changed goal or trigger, a goal left for later, a narrowed act, a step left out), commit it, then record it. Change the line that says it (the goal's row, the budget's, the merge row, "Steps left out"), and never write a note beside it: the Superintendent bot's guard reads those lines, so a merge the owner holds back in a note isn't held. Who builds a job needs none of this: the owner's typed answer in the Superintendent's chat is enough.
 
 ```text
 C="python .claude/skills/f-commission/commission.py foreman/commissions/<slug>/COMMISSION.json"
-$C amend --commit <new commit> --approved <today> [--stall-after <n>]
+$C amend --commit <new commit> --approved <today> [--outcome "<the goal>"] [--stall-after <n>]
 $C budget extras --limit <new cap>        (only what the owner changed)
 $C goal --id <n> ...                       (a changed goal keeps its measurements; a new id adds one)
+$C take-out --goal <n> --why "<their words>"     (a goal they leave for later; `goal --id <n> ...` brings it back)
 (a changed check-in number: --stall-after <n> on the amend line)
 ```
 
-Then print the new grant line with the new commit (in the Superintendent bot, ask for their `go` instead). Until the owner submits it, the commission waits for them and the record takes no work (no measurement, merge, spend or board change): the board page shows the line to paste, and the recovery tells the Superintendent to wait. The Superintendent records the owner's new line with `$C grant`. A wrong commit is corrected with another `amend --commit`. `amend --cancel` puts back what the last grant covered: the commit, the goals, the budgets, the approval date and the stall count.
+Then print the new grant line with the new commit (in the Superintendent bot, ask for their `go` instead). Until the owner submits it, the commission waits for them and the record takes no work (no measurement, merge, spend or board change): the board page shows the line to paste, and the recovery tells the Superintendent to wait. The Superintendent records the owner's new line with `$C grant`. A wrong commit is corrected with another `amend --commit`. `amend --cancel` puts back what the last grant covered: the commit, the goals, the budgets, the outcome, the approval date and the stall count.
+
+**Write it anew once it has changed enough:** when a goal is added, taken out or replaced, and at every third change. A charter made of patches is hard to read, and the Superintendent reads it after every compaction. So fill the template again, as if it were drafted today:
+
+- **Only what counts now:** the goals and their targets (one that is reached already stays), the jobs still to do and who builds each, the money as it stands, what the owner keeps, what is left out. No "changed on", and no goal crossed through: git has the old text.
+- **Every decision of theirs that still holds is in it,** in their words, with its date.
+- **Then have the two compared.** Give one new helper agent the old text (`git show <commit>:<charter path>`), the new one, the words log and which jobs are merged, and ask it one thing: which goal, measure, limit, kept act, step or decision of the owner's is in the old text, and is missing or weaker in the new one without the owner having taken it back? Put each back, or ask them.
+- **The owner sees what changed,** and not the whole text again.
+
+## 6. The next one
+
+When a commission ends, its Superintendent drafts the one after it (`Superintendent-Playbook.md`, "The next commission"). Steps 1 to 4 hold, but for this:
+
+- The goal comes out of the last record's list and is proposed to the owner. No sentence of theirs starts it.
+- Each goal's start is measured again, never copied.
+- What they chose last time (who builds, the money, what they keep, a step left out) is your suggestion, quoted with its date. It is not their answer for these jobs: that comes with the end card.
+- The charter is committed and its record made before the old commission closes, which then names it: `close ... --next <slug>`. They reach main with the closing records, and a draft grants nothing there either. Step 4.4 falls away, since the hooks are there. The grant line is printed after the close.

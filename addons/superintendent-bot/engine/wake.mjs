@@ -50,6 +50,7 @@ function limitAlert(tool, plans = {}) {
  *   alive       whether the session's program is running; null when it can't be told
  *   wakes       wakes in a row that brought no new unit line, since the owner's last message
  *   plans       how much of each program's plan is used, when it stopped on a limit
+ *   next        the commission drafted to come after the last one, only for reminders()
  * Returns { wake, outcome, why, alert, stop }. alert is one line for the owner; stop is the reason to record as a stop.
  *
  * Only a stop, or a changed charter, holds the waking. An open question or a held PR does not: there may be other work,
@@ -131,17 +132,18 @@ export function decide(x) {
 const SAYS = {
   stop: (w) => `The Superintendent is stopped until you answer in its chat: ${w.text}`,
   held: (w) => `PR #${w.pr?.number}${w.job ? ` (job ${w.job})` : ''} is held for your yes or no, in the Superintendent's chat.`,
+  next: (w) => `The commission ${w.after} is finished, and ${w.id} is drafted to come after it. Say go to it in the Superintendent's chat, or say there what you want instead.`,
   amend: () => 'The charter was changed. Say go in the Superintendent\'s chat to go on with the change.',
   stopped: () => 'The Superintendent was stopped with the Stop button, and waits for your next message in its chat.'
 }
 /** The same in a few words, for a list where several stand under each other. */
-const TITLES = { stop: (w) => `Stopped: ${w.text}`, held: (w) => `PR #${w.pr?.number} waits for your yes or no`, amend: () => 'The charter changed: say go', stopped: () => 'Stopped with the Stop button' }
+const TITLES = { stop: (w) => `Stopped: ${w.text}`, held: (w) => `PR #${w.pr?.number} waits for your yes or no`, next: () => 'The next commission is drafted: say go to it', amend: () => 'The charter changed: say go', stopped: () => 'Stopped with the Stop button' }
 /** What waits for the owner, as alerts: { key, title, text, due }. due: still open some minutes after it was opened, or after their last message. */
 export function reminders(x) {
-  const c = x.commission
-  if (x.hold || !x.session || !c || c.closed) return []
-  const L = { ...LIMITS, ...x.limits }, typed = Date.parse(x.session.typed_at) || 0
-  const all = [...c.waiting, ...(c.amend ? [{ kind: 'amend', id: c.amend.commit, at: c.amend.at }] : []), ...(x.session.stopped_at ? [{ kind: 'stopped', id: 'stop-button', at: x.session.stopped_at }] : [])]
+  const c = x.commission, works = x.session && c && !c.closed
+  if (x.hold || !(works || x.next)) return []
+  const L = { ...LIMITS, ...x.limits }, typed = Date.parse(x.session?.typed_at) || 0
+  const all = !works ? [{ kind: 'next', id: x.next.slug, at: x.next.at, after: x.next.after }] : [...c.waiting, ...(c.amend ? [{ kind: 'amend', id: c.amend.commit, at: c.amend.at }] : []), ...(x.session.stopped_at ? [{ kind: 'stopped', id: 'stop-button', at: x.session.stopped_at }] : [])]
   return all.map((w) => {
     const at = Date.parse(w.at) || 0
     return { key: `wait:${w.id}:${w.at}`, title: (TITLES[w.kind] ?? ((o) => `Question: ${o.text}`))(w).replace(/\s+/g, ' ').slice(0, 80), text: (SAYS[w.kind] ?? ((o) => `The Superintendent needs your answer, in its chat: ${o.text}`))(w).slice(0, 600), due: x.now - Math.max(at, typed) >= L.tell * 60000 }

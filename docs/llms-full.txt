@@ -1043,7 +1043,9 @@ Three things are never in it, because you said yes to them elsewhere:
 
 It ends when the goal is measured as reached **and** you have gone through it yourself on the real product. Or on a date, if you set one. Or when you say stop: it finishes the step it's in, writes down where things stand, and ends.
 
-A Superintendent never tops out your board. That's the last thing you do: after your own walk through it, type **top it out**. Then you get the [report](https://toppingout.dev/learn/goal-to-board.html#the-day-it-tops-out) and the ideas for the next goal, and the last job's papers are closed. Until then no new plan starts in this project, and Topping Out can't be updated.
+With the request for your walk comes a proposal: what it would do next, from what you put off and what turned up on the way. Say yes, change it, or say no. It writes the next charter from your answer, and starts nothing before your go.
+
+**Is the board finished too?** Then type **top it out** after your walk. A Superintendent never does that by itself. You get the [report](https://toppingout.dev/learn/goal-to-board.html#the-day-it-tops-out) and the ideas for the next goal, and the last job's papers are closed. Until then no new board starts in this project, and Topping Out can't be updated.
 
 ## In one line
 
@@ -1367,7 +1369,21 @@ Your go is for the plan as you saw it, down to the version. If the charter has c
 
 ## Change the plan while it runs
 
-Tell it, in its chat: "you may spend up to 20 dollars", or "from now on, hold the merges for me". It writes that down at once, in your words, shows you what is different, and goes on when you say go.
+Tell it, in its chat. It writes that down at once, in your words, shows you what is different from your last go, and carries on when you say go.
+
+| You say | What it does |
+|---|---|
+| "You may spend up to 20 dollars" | It raises the limit |
+| "Leave the refunds for after the launch" | It takes that goal out, so it no longer holds up the end, and keeps it on a list for the next commission |
+| "I also want gift cards" | It asks whether that belongs in this commission or the next, with a suggestion |
+
+After every third change, and when a goal comes or goes, it writes the charter anew instead of patching it once more. A second agent compares the two, so that nothing you decided gets lost.
+
+## When it's done, the next one
+
+A commission doesn't end in silence. When the last goal is reached, the bot asks you to go through the result yourself, and in the same message says what it would do next: what you put off, what it found on the way, or the jobs still on the board.
+
+Answer in one go: is it right, and is that what you want next? It closes this commission, shows you the plan for the next one, and waits for your `go`. If you want something else, or nothing, say that. Meanwhile the plan stands under **Needs you** in Orca.
 
 ## Bring in one that runs somewhere else
 
@@ -1486,7 +1502,7 @@ You don't have to hurry. It goes on with whatever doesn't depend on the answer, 
 | **Several jobs, and the goal hasn't moved** | Another way, or another goal. Go through it together |
 | **The board has grown** | Whether the extra jobs are worth it to you |
 | **Something still fails after two repairs** | Whether to try another way, or let it be |
-| **Every goal is reached** | You, going through it yourself, as a customer would |
+| **Every goal is reached** | You, going through it yourself, as a customer would. It also says what it would do next: yes, no, or something else |
 
 [Lesson 7](https://toppingout.dev/learn/commission.html#what-always-comes-back-to-you) says why each of these is yours.
 
@@ -1496,7 +1512,7 @@ You don't have to hurry. It goes on with whatever doesn't depend on the answer, 
 |---|---|
 | a pause | Write "pause" in its chat. It notes that down, and the timer leaves it alone until you say go on |
 | it to stop this second | Press Stop in its chat. It stays quiet until you write again |
-| the end of it | Write "stop the commission". It finishes the step it's in, writes down where things stand, and ends |
+| the end of it | Write "stop the commission". It finishes the step it's in, writes down where things stand, says what it would do next, and ends |
 
 
 ---
@@ -2760,6 +2776,10 @@ Do you use the bot? Then run its install line once more afterwards: [Set up the 
 
 ## 31 December 2026
 
+- **A commission ends with a proposal for the next one.** Together with its request for your walk, the Superintendent says what it would do next, from what you put off and what turned up on the way, and drafts that. Nothing of it starts without your go, or your grant line. `commission.py` closes a commission only with a word on what comes after it: `--next <the drafted one>`, the proposal in a line, or `"none: <your words>"`.
+- **A goal you leave for later is really out:** `commission.py take-out --goal <id> --why "<your words>"`, as part of a change to the charter. Until now it stayed in the count, so the goals could never all be reached. `goal --id <id> ...` brings it back.
+- **A charter that has changed enough is written anew,** and not patched once more: when a goal comes or goes, and at every third change. A helper agent compares the two, so that nothing you decided gets lost. And a change goes into the line it belongs to: a merge you held back only in a note beside the table wasn't held by the bot's guard.
+- **In the Superintendent bot:** after a change it shows you what is different from your last go. With one commission closed and the next one drafted, it asks for your go, and Orca shows that under "Needs you". The fresh look between two jobs also compares the charter with what you have said since. And the closing records reach `main`: the guard refused them, since the commission was closed by then. To get this: `/f-setup`, then the bot's `install` line again, between two jobs.
 - **The Superintendent bot's merge check reads its papers more strictly.** A review by another company's model found ways past it, and each one is closed, with a test: a review of late repairs that is unfinished or says fail, a verdict such as `FAIL (0/4)`, a plan check whose result line was never filled in, another branch or a change by hand hidden in a merge commit, your yes to one pull request taken for another, a push and a merge in one command line, and a product's pull request that passed for records where the records have a repository of their own. A small job now skips the lens inspection only when its job file says that the final diff was checked for risky paths, at that very code; one that touches such a path runs it, whatever your charter says of small jobs. To get it: `/f-setup`, then the bot's `install` line again, between two jobs.
 - **The job templates name each paper by the job's J-number.** They said the board's number, while the progress bar and the bot look for the J-number. On a first board the two are often the same; later a finished paper was not found. If a running job has papers named by the board's number, rename them.
 - **The progress script** finds a project written as Git Bash does (`/c/...`), picks the repo profile of the job's own product where there are several, counts the last base-vs-head result at the current head, and says which file is missing.

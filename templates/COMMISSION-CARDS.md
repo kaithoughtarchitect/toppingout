@@ -50,4 +50,19 @@ Next             [the next-ticket recommendation, prepared read-only]
 If you're here   [paste into its session to free its memory: /compact <keep the commission core and J<n+1>; drop J<n>'s detail>]
 ```
 
+## End card (when the last goal is reached, or the owner ends the commission)
+
+A line for each row, the walk's steps apart: it is read in a chat.
+
+```text
+🏁 YOUR WALK · <the goal, in one line>
+Reached          [each goal: start → now, with evidence; then any goal taken out, or short of its target]
+Walk it          [the steps on the real product, the hard paths included, as a customer would go through them]
+Next, I would    [one outcome, its two to five goals, why now, and where each comes from: what was put off, what turned up]
+Who builds       [your suggestion for each job; when it is what they chose last time, their words and the date]
+Money and yours  [both budgets, with what the last ones came to; what they kept for themselves; a step left out last time: again, or back in?]
+Later            [what stays on the list]
+Your answer      [is it right, or what isn't? on a finished board, "top it out" when it is; and yes, no or something else to the next]
+```
+
 Every answer the owner types is logged by the prompt hook (the Superintendent Playbook, "Continuity"), with its time and source.

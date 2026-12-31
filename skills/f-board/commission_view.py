@@ -89,11 +89,13 @@ class View:
             self.check = charter_check(ctx)
             self.held = {w.get("job") for w in self.data["waiting"] if w["kind"] == "held"}
             self.goal_names = {g["id"]: g["name"] for g in self.data["goals"]}
+            out = {g["id"]: f'{g["name"]} (taken out)' for g in self.s.get("taken_out", [])}
             for b in board["jobs"]:
                 if b.get("serves"):
                     ids = sorted(set(b["serves"]), key=lambda g: (0, g, "") if isinstance(g, int) else (1, 0, str(g)))
                     self.serves[b["id"]] = ("all goals" if set(ids) == set(self.goal_names) and len(ids) > 1
-                                            else ", ".join(self.goal_names.get(g, f"goal {g} (not in the commission)") for g in ids))
+                                            else ", ".join({**out, **self.goal_names}.get(g, f"goal {g} (not in the commission)") for g in ids))
+            self.goal_names = {**out, **self.goal_names}
             self.titles = {b["id"]: b["title"] for b in board["jobs"]}
         except Exception as e:  # noqa: BLE001: any shape of damage is shown, not raised
             self.error = f"the commission file can't be read: {type(e).__name__}: {str(e).replace(str(ctx.get('path')), ctx.get('rel', ''))}"
@@ -210,6 +212,7 @@ def banner(view, done, total):
     used = {k: "none" if b["none"] else f'{b["percent"]}%' for k, b in s["budgets"].items()}
     meta = (f'Jobs <b>{done} of {total}</b> done · Budgets: paid extras <b>{used["extras"]}</b>, testing <b>{used["testing"]}</b>'
             + (f' · walked <b>{esc(s["closed"]["walked"])}</b>' if s["closed"] else "")
+            + (f' · next <b>{esc(s["closed"]["next"])}</b>' if s["closed"] and s["closed"].get("next") else "")
             + ' · <a href="#superintendent-detail">How each goal is going</a>')
     acts = []
     if d.get("amend"):
@@ -312,6 +315,8 @@ def detail(view):
     since = []
     if d["merged"]:
         since.append(f'<li>Merged by the Superintendent: <b>{esc(", ".join(m["job"] for m in d["merged"]))}</b></li>')
+    for g in s.get("taken_out", []):
+        since.append(f'<li>Taken out: <b>{esc(g["name"])}</b>: {esc(g["why"])}</li>')
     held = [w["job"] for w in d["waiting"] if w["kind"] == "held"]
     if held:
         since.append(f'<li>Held for you: <b>{esc(", ".join(held))}</b></li>')

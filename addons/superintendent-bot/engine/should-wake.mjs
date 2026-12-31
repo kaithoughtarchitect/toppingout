@@ -13,7 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { alive, approval, chatsNow, homeOf, lastActivity, loadConfig, log, newerSession, nowIso, openRecord, otherChat, pathsOf, plansNow, readJson, readLines, readState, settleAlerts, tellOwner, unitMark, writeJson, writeState } from './crew.mjs'
+import { alive, approval, chatsNow, homeOf, lastActivity, loadConfig, log, newerSession, nextUp, nowIso, openRecord, otherChat, pathsOf, plansNow, readJson, readLines, readState, settleAlerts, tellOwner, unitMark, writeJson, writeState } from './crew.mjs'
 import { TOOLS } from './tools.mjs'
 import { FULL, decide, reminders } from './wake.mjs'
 
@@ -41,6 +41,7 @@ function gather(cfg) {
   const x = { now, limits: cfg.limits, hold: existsSync(holdFile) && (readFileSync(holdFile, 'utf8').trim() || true) }
   if (x.hold) return x
   if (!existsSync(p.hook) || !existsSync(p.tool)) throw new Error(`Topping Out's commission skill isn't at ${cfg.records}`)
+  x.next = nextUp(cfg)
   x.active = readJson(p.active)
   if (!x.active) { if (existsSync(p.active)) throw new Error(`${p.active} can't be read`); return x }
   x.session = readState(home, x.active.session)

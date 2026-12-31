@@ -57,6 +57,23 @@ test('ready.mjs prints what the owner has to see, and writes down only which pla
   writeFileSync(CHARTER, charter.replace(/covered: .*? \|/, 'for the owner, each one |')); p.git('add', '-A'); p.git('commit', '-qm', 'narrowed'); const at = p.git('rev-parse', '--short=9', 'HEAD'); set({ charter: { ...p.json(p.record).charter, commit: at } })
   assert.match(ready().out, /Merging +yours, PR by PR \("for the owner, each one"\)/); p.configure({ repos: folder }); p.git('reset', '-q', '--hard', p.commit); fresh()
 })
+test('a changed plan is printed with what is different from their last go', () => {
+  const folder = p.cfg.repos; p.configure({ repos: ['o/app'] }); p.commission(['grant']); assert.doesNotMatch(ready().out, /different/, 'nothing changed: it only goes on in another chat')
+  const change = (text) => { writeFileSync(CHARTER, text); p.git('add', '-A'); p.git('commit', '-qm', 'changed'); const at = p.git('rev-parse', '--short=9', 'HEAD'); p.commission(['amend', '--commit', at]); return at }
+  const goal = (id, target) => ['goal', '--id', String(id), '--name', `n${id}`, '--how', 'h', '--unit', 'u', '--better', 'higher', '--start', '0', '--target', String(target)]
+  const at = change(charter.replace(/covered: .*? \|/, 'for the owner, each one |')); p.commission(['take-out', '--goal', '1', '--why', 'later'], goal(2, 4), ['budget', 'extras', '--limit', '50'])
+  const out = ready().out, part = out.slice(out.indexOf('Different from'), out.indexOf('The goals and budgets are'))
+  assert.equal(part, ['Different from what they last said go to (- as it was, + as it is now). Begin with this, in plain words:', '',
+    '  - Goals: 1. g: 0 -> 3 u (h)', '  - Budgets: spend cap 5, rehearsals 5', '  - Merging: by itself, once every check has passed',
+    '  + Goals: 2. n2: 0 -> 4 u (h)', '  + Budgets: spend cap 50, rehearsals 5', '  + Merging: yours, PR by PR ("for the owner, each one")', '',
+    `The rest of the charter's text (who builds, what they keep): \`git diff ${p.commit} ${at} -- ${p.charter}\``, '',
+    'A change of who merges, or of a step left out, that doesn\'t show here isn\'t in the line the guard reads: a note beside that line changes nothing. Put it into the line itself, commit, record that commit, and run this again.', '', ''].join('\n'))
+  const mark = p.json(join(p.home, 'shown.json')).mark; ready(); assert.equal(p.json(join(p.home, 'shown.json')).mark, mark)
+  // only the text: said as well, so that nobody looks for a goal that moved
+  p.commission(['amend', '--cancel']); change(`${charter}\nMore about who builds.\n`); assert.match(ready().out, /now\)\. Begin with this, in plain words:\n\n  Nothing in the goals, the money, who merges and what each merge waits for\.\n\nThe rest of the charter/)
+  const c = p.json(p.record); set({ amend: { ...c.amend, from: 'abcdef1' } }); assert.match(ready().out, /Different from what they last said go to: the charter of that go \(abcdef1\) can't be read here, so tell them from the words log what changed\.\n/); assert.equal(ready().code, 0)
+  p.configure({ repos: folder }); p.git('reset', '-q', '--hard', p.commit); fresh()
+})
 test('what can\'t be granted as it stands, and why', () => {
   const no = (why, slug) => { const r = ready(slug); assert.equal(r.code, 1, r.out); assert.match(r.err, why); assert.equal(r.out, '') }
   const c = p.json(p.record), { extras, testing } = c.budgets

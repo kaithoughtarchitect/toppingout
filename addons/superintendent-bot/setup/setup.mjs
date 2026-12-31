@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process'
 import { basename, dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { VERSION, hosted, loadConfig, low, mergingReads, nowIso, openRecord, pathsOf, readJson, readLines, readState, reason, repoId, runOrca, slash, writeJson, writeText } from '../engine/crew.mjs'
+import { VERSION, hosted, loadConfig, low, mergingReads, nextUp, nowIso, openRecord, pathsOf, readJson, readLines, readState, reason, repoId, runOrca, slash, writeJson, writeText } from '../engine/crew.mjs'
 import { TOOLS, toolOf } from '../engine/tools.mjs'
 import { approve as approveIn, approved, takeBack } from './codex.mjs'
 
@@ -351,6 +351,7 @@ export async function status({ bot: name, root, say = console.log }) {
   line('files', problems.length ? problems.join('; ') : 'as installed')
   line('runs on', `${TOOLS[on]?.name ?? cfg.agent ?? 'unknown'}, and can be switched to ${Object.keys(TOOLS).filter((t) => t !== on && (t !== 'codex' || !unready)).map((t) => TOOLS[t].name).join(' and ')}${unready && on !== 'codex' ? `. Not to Codex (GPT) yet: ${unready}` : ''}`)
   line('commission', !b.active ? 'none bound' : b.ok ? `${b.active.slug}, bound to this bot's chat ${b.state.chat}` : `${b.active.slug}, bound to another session (${b.active.tool} ${b.active.session})`)
+  const next = nextUp(cfg); if (next) line('next', `${next.slug} is drafted to come after ${next.after}, and waits for your go`)
   if (b.active) {
     line('merging', mergingReads(cfg, b.active.slug))
     let open; try { const c = openRecord(cfg, b.active.slug); open = [...c.waiting, ...c.lost.map((w) => ({ ...w, lost: true }))].map((w) => `${w.id} (${w.kind}${w.pr ? ` PR #${w.pr.number}` : ''}${w.lost ? ', gone from the record without an answer' : ''})`).join(', ') } catch (e) { open = e.message }

@@ -43,6 +43,14 @@ Not here: the owner's-words hook writes them to `foreman/commissions/<slug>/OWNE
 <date> asked: <the decision> · trigger: <which> · recommendation: <…> · answer: "<owner's words>" · continued meanwhile: <what>
 ```
 
+## For the next commission
+
+What is put off or turns up, and no goal here covers: a line each, when it comes up. At the end the proposal is made from it (`Superintendent-Playbook.md`, "The next commission"). The next commission's record starts with what that one doesn't take up.
+
+```text
+<date> <what> · from: <the goal, job or finding, with its file; or "<the owner's words>"> · why not now: <…>
+```
+
 ## Drift
 
 ```text

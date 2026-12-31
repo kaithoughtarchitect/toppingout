@@ -309,7 +309,7 @@ function push(g, x) {
   const live = targets.find((t) => DEPLOY_BRANCH.test(t.dst) && !main.has(t.dst))
   if (live) return deny('release', `A push to a branch called ${live.dst} can start a deploy or a release, and those are the owner's acts.`)
   const grant = x.facts.grant()
-  if (!grant.ok) return deny('push', grant.why)
+  if (!grant.ok && !(grant.closing && targets.every((t) => main.has(t.dst) && !t.gone))) return deny('push', grant.why)
   const sent = targets.filter((t) => !t.gone)
   const no = x.facts.elsewhere({ dir, remote }) || (dir && x.facts.settings(dir, remote, { loose: sent.some((t) => t.loose), tags: !has(/^--no-follow-tags$/) })) || (sent.length && x.facts.keeps(sent.some((t) => main.has(t.dst)) ? 'records' : 'feature'))
   if (no) return deny('push', no)

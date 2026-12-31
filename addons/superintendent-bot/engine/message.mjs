@@ -137,6 +137,8 @@ export function isGo(words) {
   const t = String(words ?? '').toLowerCase().replace(/’/g, "'"), all = t.match(/[\p{L}\p{N}']+/gu) ?? []
   return !QUESTION.test(t) && all.length < 9 && all.some((w) => YES.test(w)) && all.every((w) => YES.test(w) || BESIDE.test(w))
 }
+/** Whether a message of the Superintendent's has a question in it. */
+export const asksSomething = (said) => QUESTION.test(String(said ?? '').replace(/https?:\/\/\S+/g, ''))
 const tail = (text) => String(text ?? '').slice(-600)
 /** Whether a message of the Superintendent's ends by asking for it. */
 export const asksForGo = (text) => /["“”'‘’*_`]go[.!]?["“”'‘’*_`]|\b(say|type|reply|write|answer|send)\b[^\n]{0,24}\bgo\b/i.test(tail(text))
@@ -151,7 +153,7 @@ export const hasLine = (said) => /\bsay\W{1,6}go\W{1,6}to (?:start|carry on)\b/i
  */
 export function standing(ask, said) {
   if (said === undefined) return ask.last ? { ...ask, last: 'unread' } : null
-  const other = QUESTION.test(String(said).replace(/https?:\/\/\S+/g, ''))
+  const other = asksSomething(said)
   if (hasLine(said) || (!ask.last && asksForGo(said))) return { ...ask, last: other ? 'none' : 'go' }
   return ask.last ? { ...ask, last: other || asksForGo(said) ? 'question' : 'none' } : null
 }

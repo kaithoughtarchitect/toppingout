@@ -173,7 +173,7 @@ For levels 1 to 3 your project builds its own exam: Topping Out brings the metho
 
 ## The Superintendent
 
-It goes on by itself, job after job. Each one is planned, built, checked by another company's model and merged with its proof. A timer wakes it when it has stopped with work left, and a guard refuses a merge, push or release your `go` doesn't cover. At the end you go through the whole goal on the real product. Until then, `foreman/projects/<name>/board.html` [says where it stands](https://toppingout.dev/superintendent/while-it-runs.html#the-board-page). This is the top of one, from a made-up bookshop:
+It goes on by itself, job after job. Each one is planned, built, checked by another company's model and merged with its proof. A timer wakes it when it has stopped with work left, and a guard refuses a merge, push or release your `go` doesn't cover. At the end you go through the whole goal on the real product, and it tells you what it would do next. Until then, `foreman/projects/<name>/board.html` [says where it stands](https://toppingout.dev/superintendent/while-it-runs.html#the-board-page). This is the top of one, from a made-up bookshop:
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/readme/board-phone.webp">
