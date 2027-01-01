@@ -63,6 +63,8 @@ summaries), then run `render`.
   render_board.py BOARD.json commission --path <COMMISSION.json, relative to BOARD.json> | --clear
                                      (a commission holds this board: the page shows it; --clear when it ends)
   render_board.py BOARD.json serves  <job> --goals 1,2 | none   (the commission's goals a job moves)
+  render_board.py BOARD.json pr      <job> --pr "#22"     (its pull request is open: the page says so until the close)
+  render_board.py BOARD.json later   <job> --why "..."    (the owner put it off: it isn't offered as next; later <job> --clear takes that back)
   render_board.py BOARD.json summary <job> --text "..."   (what the job builds, in plain words; check warns on a summary of plan references only)
   render_board.py BOARD.json topout --report <path to the topping out report> [--quote "<the owner's words>"] [--head yes|partly|no]
   render_board.py BOARD.json report                    a topped-out board: print the mechanical part of the topping out
@@ -327,7 +329,7 @@ def shown_state(b, by_id):
     s = stored(b)
     if s != "open":
         return s
-    if kind(b) == "placeholder":
+    if kind(b) == "placeholder" or b.get("later"):
         return "blocked"
     if not all(stored(by_id[n]) in DONE for n in b.get("needs", [])):
         return "blocked"
@@ -1296,6 +1298,41 @@ def ev_summary(board, args):
     bump(board, None)
 
 
+def ev_pr(board, args):
+    pos, vals, _ = parse(args, ("--pr",))
+    b = job(board, one_job(pos, "pr"))
+    if kind(b) != "build" or stored(b) != "in-progress":
+        raise Usage(f"pr is for a build job in progress; {b['id']} is {kind(b)}/{stored(b)}")
+    pr = need(vals, "--pr").strip()
+    if not re.search(r"\d", pr):
+        raise Usage(f"--pr is the pull request's number (\"#22\"), got {pr!r}")
+    b["pr"] = pr
+    bump(board, None)
+
+
+def ev_later(board, args):
+    """An open job the owner put off. It stays on the board, isn't offered as next, and the page doesn't call it stuck."""
+    pos, vals, flags = parse(args, ("--why",), ("--clear",))
+    b = job(board, one_job(pos, "later"))
+    if "--clear" in flags:
+        if "--why" in vals:
+            raise Usage("later takes --why or --clear, not both")
+        if not b.pop("later", None):
+            raise Usage(f"job {b['id']} isn't put off")
+    else:
+        if stored(b) != "open":
+            raise Usage(f"later is for an open job; {b['id']} is {stored(b)}")
+        if b.get("reserved"):
+            raise Usage(f"job {b['id']} is reserved by Lane {b['reserved']['lane']}: unreserve it first")
+        if b["id"] in next_ids(board):
+            raise Usage(f"job {b['id']} is the next job: choose another with set-next first")
+        why = need(vals, "--why").strip()
+        if not why:
+            raise Usage("--why says until when, or the owner's words")
+        b["later"] = why
+    bump(board, None)
+
+
 def ev_promote(board, args):
     """A placeholder becomes a build job, with its ticket, footprint and estimate (at a re-cut point)."""
     pos, vals, _ = parse(args, ("--title", "--summary", "--standfirst") + V2_OPTS)
@@ -1497,7 +1534,7 @@ def ev_set_next(board, args):
 
 
 EVENTS = {"start": ev_start, "close": ev_close, "halt": ev_halt, "decided": ev_decided,
-          "add": ev_add, "split": ev_split, "covered": ev_covered, "set-next": ev_set_next, "summary": ev_summary, "topout": ev_topout,
+          "add": ev_add, "split": ev_split, "covered": ev_covered, "set-next": ev_set_next, "summary": ev_summary, "pr": ev_pr, "later": ev_later, "topout": ev_topout,
           "promote": ev_promote, "footprint-check": ev_footprint_check, "reserve": ev_reserve, "unreserve": ev_unreserve,
           "requires": ev_requires, "footprint": ev_footprint, "rate": ev_rate, "ask": ev_ask,
           "commission": ev_commission, "serves": ev_serves}
@@ -1861,7 +1898,7 @@ def job_detail(i, b, by_id, nxt):
     side = "".join(flags) or '<p class="flag none">Nothing recorded against this job.</p>'
     return (f'<article class="jobp{"" if flags else " solo"}" id="job-{esc(b["id"])}" data-i="{i}" data-state="{st}"><div class="jobmain">'
             f'<div class="jobhead"><span class="jn">{esc(b["id"])}</span><h3 class="jt">{esc(b["title"])}</h3>'
-            f'<span class="pill {st}">{"next · " if b["id"] in nxt and not held_now(b, st) else ""}{(" Lane " + esc(b["lane"]) + " · ") if b.get("lane") else ""}{"held for you" if held_now(b, st) else esc(LABEL[st])}</span></div>'
+            f'<span class="pill {st}">{"next · " if b["id"] in nxt and not held_now(b, st) else ""}{(" Lane " + esc(b["lane"]) + " · ") if b.get("lane") else ""}{"held for you" if held_now(b, st) else "put off" if b.get("later") and st == "blocked" else esc(LABEL[st])}</span></div>'
             f'<dl class="spec">{spec}</dl>'
             f'<p class="jbody">{esc(b.get("summary") or "")}</p>{parts}{figs}{lesson}{ticket}</div>'
             f'<div class="jside"><div class="lbl">Notes and flags · {len(flags) or "none"}</div><div class="flags">{side}</div></div>'
@@ -1886,7 +1923,9 @@ def job_rows(jobs, by_id, nxt):
     for b in jobs:
         st = shown_state(b, by_id)
         isn = b["id"] in nxt
-        if st == "blocked" and kind(b) == "placeholder":
+        if b.get("later") and st == "blocked":
+            detail = f"Put off: {esc(b['later'])}"
+        elif st == "blocked" and kind(b) == "placeholder":
             detail = "Placeholder: detailed and promoted at a re-cut"
         elif st == "blocked":
             waits = [x for x in b.get("needs") or [] if x in by_id and shown_state(by_id[x], by_id) not in DONE]
@@ -1915,7 +1954,7 @@ def job_rows(jobs, by_id, nxt):
                    f'<b aria-hidden="true">{rating} · {band(rating)}</b><span class="vh">difficulty {rating} · {band(rating)}</span></span>')
         # the state plate speaks the rib plates' language; the full state is spoken for a screen reader
         word = {"merged": "✓ merged", "resolved": "✓ decided", "in-progress": "held" if held_now(b, st) else "now",
-                "ready": "next" if isn else "ready", "blocked": "blocked", "decision": "decide"}[st]
+                "ready": "next" if isn else "ready", "blocked": "put off" if b.get("later") else "blocked", "decision": "decide"}[st]
         long = "held for you" if held_now(b, st) else f'{"next, " if isn else ""}{LABEL[st]}'
         serves = f'<span class="cm-serves">serves: {esc(_CV.goals_for(b["id"]))}</span>' if _CV and _CV.goals_for(b["id"]) else ""
         out.append(f'<li class="cr {st}{" isnext" if isn else ""}" data-job="{esc(b["id"])}"><span class="ck">{esc(b["id"])}</span>'
@@ -2085,6 +2124,19 @@ svg.fish{display:block;width:100%;height:100%}
 .jc:hover{color:var(--ink);background:var(--line)}
 .jc.in-progress{--c:var(--run)}.jc.decision{--c:var(--decision)}.jc.blocked{--c:var(--blocked);border-bottom-style:dotted}.jc.ready{--c:var(--ink-2);border-bottom-style:dashed}.jc.merged,.jc.resolved{--c:var(--merged)}.jc.isnext{--c:var(--hivis)}
 .jc[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.glance{--t:var(--ink-3);background:var(--panel);border:2px solid var(--ink);border-left:12px solid var(--t);padding:18px 22px 16px;display:flex;flex-direction:column;gap:6px}
+.glance.ok{--t:var(--merged)}.glance.wait{--t:var(--hivis)}.glance.bad{--t:var(--fail)}
+.gv{margin:0;display:flex;align-items:center;gap:14px;font:800 clamp(34px,4.4vw,56px)/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+.gv i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--t)}
+.gs{margin:0;font-size:19px;line-height:1.45;color:var(--ink-2)}.gs b{color:var(--ink)}
+.small{margin:0;font-size:13.5px;color:var(--ink-3)}
+.plain{margin:10px 0 2px;font-size:17px;line-height:1.5;color:var(--ink);max-width:70ch}
+.fold{background:var(--panel);border:2px solid var(--line)}
+.fold>summary{cursor:pointer;padding:13px 16px;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink)}
+.fold>summary b{font-weight:400;color:var(--ink-3)}.fold>summary:hover{background:var(--panel-2)}
+.fold[open]>summary{border-bottom:2px solid var(--line)}
+.fold>.cards{border:0}.foldin{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.foldin .ht{font:500 16px/1.55 "Public Sans",system-ui,sans-serif;max-width:80ch;text-wrap:wrap}
 /* 5 · the job card: a work docket */
 .cards{background:var(--panel);border:2px solid var(--ink);display:flex;flex-direction:column}
 .jnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 0 0;border-bottom:2px solid var(--ink)}
@@ -2333,7 +2385,7 @@ function keys(e, i, tape){
   e.preventDefault(); pick(to, false);
   const t = tape ? chips[to] : ribs[to]; if (t) t.focus({preventScroll:true});
 }
-function pick(i, go){
+function pick(i, go){ if (go && $("jobfold")) $("jobfold").open = true;
   cur = i; const j = jobs[i];
   ribs.forEach((g, k) => g.classList.toggle("on", k === i));
   if (ribs[i]) { const f = document.activeElement === ribs[i]; svg.appendChild(ribs[i]); if (f) ribs[i].focus({preventScroll:true});
@@ -2520,13 +2572,12 @@ def render(board, standalone=False, commission=None, now=None):
     owed_items = [f'<li class="need owed"><b>Owed</b><span>{esc(o)}</span></li>' for o in owed]
     # a job about to run (in progress, ready, or next) that needs the owner, a screen, a browser or a login set up first
     setup = [b for b in jobs if shown_state(b, by_id) not in DONE and (shown_state(b, by_id) in ("in-progress", "ready") or b["id"] in nset)
-             and any(attention(r) for r in b.get("requires", [])) and not held_now(b, shown_state(b, by_id))]
+             and any(attention(r) for r in b.get("requires", [])) and shown_state(b, by_id) != "in-progress"]   # a job at work has what it needs
     items += [f'<li class="need setup" data-job="{esc(b["id"])}"><b>Set up · {esc(b["id"])}</b><span><span class="nt">{esc(b["title"])}.</span> '
               f'Before it runs: {tag_html([r for r in b["requires"] if attention(r)])}</span></li>' for b in setup]
-    items += owed_items
     cm_rows = cvm.needs_rows(_CV) if _CV else []
     items = cm_rows + items
-    n_need = len(asks) + len(owed) + len(setup) + len(cm_rows)
+    n_need = len(alerts) + len(asks) + len(setup) + len(cm_rows)
     needs_id = ' id="needs-you"' if _CV else ""
     needs_html = (f'<section class="box"{needs_id} aria-label="Needs you"><div class="lbl">Needs you <b>· {n_need or "nothing"}</b></div>'
                   + (f'<ul class="needs">{"".join(items)}</ul>' if items else '<p class="calm">Nothing waits on you.</p>') + '</section>')
@@ -2560,7 +2611,9 @@ def render(board, standalone=False, commission=None, now=None):
         meta = " · ".join(x for x in (run.get("run"), run.get("pr") and f'PR {run["pr"]}') if x)
         held = held_now(run, "in-progress")
         now = (f'<div class="nowrow{" cm-wait" if held else ""}" data-job="{esc(run["id"])}"><span class="ck">{esc(run["id"])}</span><span class="nt">{esc(run["title"])}</span>'
-               f'<span class="nm">{"held for you" if held else "in progress"}{(" · " + esc(meta)) if meta else ""}</span>{prog(run)}</div>')
+               f'<span class="nm">{"held for you" if held else "pull request open, last checks" if run.get("pr") else "being built"}</span>{prog(run)}</div>'
+               + (f'<p class="plain">{esc(run["summary"])}</p>' if run.get("summary") else "")
+               + (f'<p class="small">{esc(meta)}</p>' if meta else ""))
     elif board.get("topped_out"):
         t = board["topped_out"]
         now = f'<p class="stand">Topped out {esc(t["date"])} · {len(t.get("carried", []))} carried over.</p>'
@@ -2569,11 +2622,30 @@ def render(board, standalone=False, commission=None, now=None):
     if not run and not board.get("topped_out"):
         now += (f'<div class="nowrow next" data-job="{esc(nb["id"])}"><span class="ck">{esc(nb["id"])}</span><span class="nt">{esc(nb["title"])}</span>'
                 f'<span class="nm">next · {esc(LABEL[shown_state(nb, by_id)])}</span></div>' if nb else '<p class="stand">Next: not chosen.</p>')
-    if project.get("standfirst"):
-        now += f'<p class="stand">{esc(project["standfirst"])}</p>'
     now_html = f'<section class="box" aria-label="Now"><div class="lbl">Now</div>{now}</section>'
-    sup_html = cvm.banner(_CV, done, len(jobs)) if _CV else ""
-    detail_html = cvm.detail(_CV) if _CV else ""
+    detail_html, track_html = cvm.detail(_CV) if _CV else ("", "")
+
+    # the first thing read: how it goes, in words
+    later = [b for b in jobs if b.get("later") and shown_state(b, by_id) not in DONE]
+    blocked = count["blocked"] - sum(1 for b in later if shown_state(b, by_id) == "blocked")
+    if cm_on:
+        word, tone = cvm.verdict(_CV, n_need)
+    elif board.get("topped_out"):
+        word, tone = "Finished", "ok"
+    elif n_need:
+        word, tone = "Waiting for you", "wait"
+    else:
+        word, tone = ("Going well", "ok") if run else ("Ready for the next job" if nb else "No next job chosen", "calm")
+    parts = [f"<b>{done} of {len(jobs)}</b> jobs done"]
+    parts += [f"<b>{n}</b> {w}" for n, w in ((count["in-progress"], "being finished now" if done + len(later) + count["in-progress"] == len(jobs) else "being built now"),
+                                             (count["ready"] - sum(1 for b in later if shown_state(b, by_id) == "ready"), "ready to start"),
+                                             (blocked, "waiting for other jobs"), (count["decision"], "for you to decide"), (len(later), "put off")) if n]
+    heard = _CV.data.get("last_heard") if cm_on else None
+    closed = _CV.s["closed"] if cm_on else None
+    if closed:
+        parts.append(f'walked <b>{esc(closed["walked"])}</b>' + (f' · next <b>{esc(closed["next"])}</b>' if closed.get("next") else ""))
+    glance_html = (f'<section class="glance {tone}" aria-label="At a glance"><p class="gv"><i aria-hidden="true"></i><span>{esc(word)}</span></p><p class="gs">{" · ".join(parts)}</p>'
+                   + (cvm.heard_html(_CV) if heard else "") + '</section>')
 
     # 4 · the spine
     chips = "".join(f'<button type="button" class="jc {shown_state(b, by_id)}{" isnext" if b["id"] in nset else ""}" id="jc-{esc(b["id"])}" '
@@ -2581,7 +2653,7 @@ def render(board, standalone=False, commission=None, now=None):
     spine_html = (f'<section class="fishwrap" aria-label="The spine">'
                   f'<div class="fishbar"><div class="plate">Fishbone <b>· {len(jobs)} job{"s" if len(jobs) != 1 else ""} to the head</b></div>'
                   f'<div class="leg"><span class="l-done"><i></i>merged / decided<b>{done}</b></span><span class="l-run"><i></i>in progress<b>{count["in-progress"]}</b></span>'
-                  f'<span class="l-ready"><i></i>ready<b>{count["ready"]}</b></span><span class="l-blocked"><i></i>blocked<b>{count["blocked"]}</b></span>'
+                  f'<span class="l-ready"><i></i>ready<b>{count["ready"]}</b></span><span class="l-blocked"><i></i>{"put off" if later and not blocked else "blocked"}<b>{count["blocked"]}</b></span>'
                   f'<span class="l-decision"><i></i>to decide<b>{count["decision"]}</b></span><span class="l-next"><i></i>next</span></div>'
                   f'<span class="fsel" id="fsel" aria-live="polite">{esc(jobs[start]["id"])} · {esc(jobs[start]["title"])}</span></div>'
                   f'<p class="slide" aria-hidden="true">Slide the drawing sideways: the head is at its right end.</p>'
@@ -2597,6 +2669,15 @@ def render(board, standalone=False, commission=None, now=None):
     # 6 · every job
     list_html = f'<section aria-label="All jobs" class="list"><div class="plate">All jobs <b>· {len(jobs)}</b></div>{job_rows(jobs, by_id, nset)}</section>'
 
+    def fold(title, n, html):
+        return f'<details class="fold"><summary>{title}{f" <b>· {n}</b>" if n else ""}</summary><div class="foldin">{html}</div></details>' if html else ""
+    job_fold = (f'<details class="fold" id="jobfold"><summary>Job details <b>· choose a job in the drawing</b></summary>{cards_html}</details>')
+    folds = (fold("What done means, in full", 0, head_html + (f'<p class="stand">{esc(project["standfirst"])}</p>' if project.get("standfirst") else ""))
+             + fold("Owed, and notes for later", len(owed), f'<ul class="needs">{"".join(owed_items)}</ul>' if owed else "")
+             + fold("What the Superintendent did", 0, track_html)
+             + fold("All jobs", len(jobs), list_html)
+             + fold("Standing facts", len(project.get("facts") or []), "".join(f'<p class="stand">{esc(a)}</p>' for a in project.get("facts") or [])))
+
     # footer
     foot = [f'<p>{"Audit board" if project.get("audit") else "Iteration board" if project.get("mode") == "iteration" else "Project board"} v{esc(board["version"])}'
             f'{(" · " + esc(project["eyebrow"])) if project.get("eyebrow") else ""}{(" · " + esc(project["project_file"])) if project.get("project_file") else ""}</p>']
@@ -2606,9 +2687,6 @@ def render(board, standalone=False, commission=None, now=None):
     tally = builder_tally(jobs)
     if tally:
         foot.append(f"<p>{esc(tally)}</p>")
-    facts = project.get("facts") or []
-    if facts:
-        foot.append('<p>Standing facts</p><ul>' + "".join(f"<li>{esc(a)}</li>" for a in facts) + "</ul>")
     foot.append(f'<p>Generated from BOARD.json v{esc(board["version"])} by render_board.py. Edit the data, not this page.</p>')
     foot_html = f'<footer class="foot">{"".join(foot)}</footer>'
 
@@ -2623,22 +2701,21 @@ def render(board, standalone=False, commission=None, now=None):
     kick = (f'Topping Out · {"audit board" if project.get("audit") else "iteration board" if project.get("mode") == "iteration" else "project board"}'
             f'{cvm.kick_tag() if _CV and not _CV.error else ""}'
             f'{(" · topped out " + esc(board["topped_out"]["date"])) if board.get("topped_out") else ""} · {esc(board["updated"])}')
-    eyebrow = f'<span class="eyb">{esc(project["eyebrow"])}</span>' if project.get("eyebrow") else ""
     body = f"""<title>{esc(project["title"])}</title>{icon}<script>try{{var t=localStorage.getItem("foreman-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Martian+Mono:wght@400;500;600&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>{CSS}{cvm.CSS if _CV else ""}</style>
 <div class="wrap">
 <header class="bar">
-<div class="kick">{mark}<span>{kick}</span>{eyebrow}<button type="button" class="theme-toggle" data-theme-toggle>Light</button></div>
-<div class="barrow"><h1>{esc(project["title"])}</h1><div class="hright">{gauge}<div class="status">{status}</div></div></div>
+<div class="kick">{mark}<span>{kick}</span><button type="button" class="theme-toggle" data-theme-toggle>Light</button></div>
+<div class="barrow"><h1>{esc(project["title"])}</h1><div class="hright">{gauge}</div></div>
 </header>
-{sup_html}{head_html}
+{glance_html}
 {needs_html}
 {now_html}
 {detail_html}{spine_html}
-{cards_html}
-{list_html}
+{job_fold}
+{folds}
 {foot_html}
 </div>
 <script type="application/json" id="board-data">{blob}</script>

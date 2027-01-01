@@ -104,29 +104,106 @@ class Page(Base):
 
     def test_the_banner_names_the_superintendent_its_state_goal_and_goals(self):
         h = self.page()
-        self.assertIn('<h2 class="sup-t" id="sup-t">Superintendent</h2><span class="sup-state">At work</span>', h)
+        self.assertIn("<span>Waiting for your answer</span>", h)   # 04 is for the owner to decide
+        self.assertIn("<b>2 of 5</b> jobs done · <b>1</b> being built now · <b>1</b> waiting for other jobs · <b>1</b> for you to decide", h)
         self.assertIn("A customer can buy and get a book.", h)
-        self.assertIn("last heard from 12 Oct, 14:02", h)
+        self.assertIn("The Superintendent last wrote 12 Oct, 14:02", h)
         self.assertIn("run by a Superintendent", h)
-        self.assertEqual(h.count('href="#goal-'), 2)
-        self.assertIn("not started</b>", h)
-        self.assertNotIn('class="sup-act"', h)   # nothing waits: no action strip
+        self.assertEqual(h.count('id="goal-'), 2)
+        self.assertLess(h.index('class="glance'), h.index('id="needs-you"'))
+        self.assertLess(h.index('id="needs-you"'), h.index('aria-label="Now"'))
+        self.assertLess(h.index('aria-label="Now"'), h.index('id="superintendent-detail"'))
+
+    def calm(self):
+        """The same board with its question answered."""
+        b = board()
+        b["jobs"][3].update(kind="decision", state="resolved", resolution="Card only.")
+        b["jobs"][3].pop("decision")
+        return b
+
+    def test_going_well_when_nothing_waits(self):
+        h = self.page(b=self.calm())
+        self.assertIn('class="glance ok"', h)
+        self.assertIn("<span>Going well</span>", h)
+        self.assertIn("Nothing waits on you.", h)
+        self.assertNotIn("<b>Set up · 03</b>", h)       # a job at work has what it needs
+        self.assertIn(">being built</span>", h)
+
+    def test_what_is_owed_is_folded_and_asks_nothing(self):
+        b = self.calm()
+        b["project"]["owed"] = ["a small thing for later"]
+        h = self.page(b=b)
+        self.assertIn("<span>Going well</span>", h)
+        needs = h.split('id="needs-you"')[1].split("</section>")[0]
+        self.assertNotIn("a small thing for later", needs)
+        self.assertIn("Owed, and notes for later <b>· 1</b>", h)
+
+    def test_when_it_last_wrote_and_the_kept_messages_come_from_its_records(self):
+        (self.cdir / "COMMISSION-RECORD-shop.md").write_text("UNIT 2026-10-12T16:20:00+02:00 | x\nUNIT soon | x\n", encoding="utf-8")
+        (self.cdir / "OWNER-WORDS.md").write_text("# Words\n\n- 2026-10-02T09:00:00Z [typed] go\n- 2026-10-03T09:00:00Z [typed] yes\n", encoding="utf-8")
+        h = self.page()
+        self.assertIn("last wrote 12 Oct, 16:20", h)
+        self.assertIn("your messages kept: <b>2</b>", h)
+
+    def run_tool(self, *a):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                code = render_board.main(["render_board.py", str(self.bpath), *a])
+            except render_board.Usage as e:
+                return 2, str(e)
+        return code, err.getvalue()
+
+    def test_a_job_put_off_is_not_stuck_and_not_next(self):
+        b = self.calm()
+        b["jobs"] += [{"id": "06", "title": "Gift cards", "state": "open", "summary": "s", "serves": [2]}]
+        b["jobs"][2]["serves"] = b["jobs"][4]["serves"] = [1]
+        self.bpath.write_text(json.dumps(b), encoding="utf-8")
+        self.assertEqual(self.run_tool("later", "06", "--why", "after <launch>")[0], 0)
+        b = json.loads(self.bpath.read_text(encoding="utf-8"))
+        self.assertEqual([x["id"] for x in render_board.eligible(b)], [])
+        h = self.page(b=b)
+        self.assertIn("<b>1</b> put off", h)
+        self.assertIn('<span class="cm-st">put off</span>', h)
+        self.assertIn("Put off: after &lt;launch&gt;", h)
+        self.assertEqual(self.run_tool("start", "06", "--run", "J6")[0], 2)
+        self.assertEqual(self.run_tool("later", "06", "--clear")[0], 0)
+        self.assertEqual([x["id"] for x in render_board.eligible(json.loads(self.bpath.read_text(encoding="utf-8")))], ["06"])
+        self.assertIn("is for an open job", self.run_tool("later", "03", "--why", "x")[1])
+
+    def test_an_open_pull_request_shows_on_the_job(self):
+        self.assertEqual(self.run_tool("pr", "03", "--pr", "#41")[0], 0)
+        self.assertIn("pull request open, last checks", (self.bdir / "board.html").read_text(encoding="utf-8"))
+        self.assertEqual(self.run_tool("pr", "05", "--pr", "#42")[0], 2)
+
+    def test_each_event_makes_the_page_again(self):
+        page = self.bdir / "board.html"
+        self.ev("heard", "--at", "2026-10-12T14:03:00+00:00")
+        self.assertFalse(page.exists())                 # a board whose page was never made stays without one
+        self.assertEqual(self.run_tool("render")[0], 0)
+        self.ev("wait", "call", "--topic", "Packing time", "--text", "t", "--recommendation", "r", "--answer-in", "here", "--meanwhile", "m")
+        self.assertIn("Your call · Packing time", page.read_text(encoding="utf-8"))
+        self.ev("clear", "--id", "1")
+        self.assertNotIn("Your call · Packing time", page.read_text(encoding="utf-8"))
+
+    def test_a_page_that_cannot_be_made_does_not_fail_the_event(self):
+        self.assertEqual(self.run_tool("render")[0], 0)
+        self.bpath.write_text("{", encoding="utf-8")
+        self.ev("heard", "--at", "2026-10-12T14:04:00+00:00")
+        self.assertIn("14:04", json.loads(self.cfile.read_text(encoding="utf-8"))["last_heard"])
 
     def test_a_held_merge_shows_the_same_everywhere(self):
         self.ev("measure", "--goal", "2", "--job", "03", "--value", "18", "--branch", "--evidence", "e")
         self.ev("wait", "held", "--job", "03", "--pr", "41", "--deferral", "a declined card shows a generic message",
                 "--answer-in", "the Superintendent's session")
         h = self.page()
-        self.assertIn('<span class="sup-state">Waiting for you</span>', h)
-        self.assertIn("1 thing needs you", h)
-        self.assertIn("03 is held: accept or send back 1 finding", h)
+        self.assertIn("<span>Waiting for your answer</span>", h)
         self.assertIn("<b>Held for you · 03</b>", h)
         self.assertIn("<li>a declined card shows a generic message</li>", h)
-        self.assertIn("held for you · J3", h)          # Now
+        self.assertIn('<span class="nm">held for you</span>', h)          # Now
         self.assertIn(">03 · held</text>", h)           # the fishbone plate
         self.assertIn('<span class="pill in-progress">held for you</span>', h)   # the job card
         self.assertIn('title="held for you">held<', h)  # the jobs table
-        self.assertIn('<b>1</b> held for you</span>', h)   # the header count
         self.assertNotIn("<b>Set up · 03</b>", h)       # a job that has run needs no set-up row
         self.assertIn("held for you</span></li>", h)    # goal 2's status in the detail box
         self.assertIn("18/22 on job 03's branch: counts once it is merged", h)
@@ -148,33 +225,31 @@ class Page(Base):
                 "--recommendation", "trace first", "--answer-in", "the session", "--meanwhile", "05 waits.")
         h = self.page()
         self.assertIn("<b>Your call · Packing time</b>", h)
-        self.assertIn("Packing time: your call", h)
         self.ev("wait", "stop", "--text", "a security-class finding in 03")
         h = self.page()
-        self.assertIn('<span class="sup-state">Stopped</span>', h)
-        self.assertIn("Stopped: a security-class finding in 03", h)
+        self.assertIn("<span>Stopped: it needs you</span>", h)
+        self.assertIn("<b>Stopped</b><span>a security-class finding in 03</span>", h)
 
     def test_the_plan_pin(self):
         self.assertIn("Your plan: unchanged since you approved it", self.page())
         self.charter.write_text(self.charter.read_text(encoding="utf-8") + "\nAn edit after the grant.\n", encoding="utf-8")
         h = self.page()
         self.assertIn("Your plan changed since you approved it", h)
-        self.assertIn('<span class="sup-state">Stopped</span>', h)
-        self.assertIn("Stopped: your plan changed since you approved it", h)
+        self.assertIn("<span>Stopped: it needs you</span>", h)
 
     def test_quiet_after_the_limit(self):
-        self.assertIn("not heard from since 12 Oct, 14:02", self.page("2026-10-13T09:00:00+00:00"))
+        self.assertIn("<span>Nothing heard since 12 Oct, 14:02</span>", self.page("2026-10-13T09:00:00+00:00", self.calm()))
 
     def test_finished(self):
         self.ev("close", "--met", "--walked", "2026-11-01", "--next", "the web <shop>, once its board is made")
         h = self.page()
-        self.assertIn("Commission finished</h2><span class=\"sup-state\">Goal met</span>", h)
+        self.assertIn("<span>Finished: the goal is met</span>", h)
         self.assertIn("walked <b>2026-11-01</b>", h)
         self.assertIn("next <b>the web &lt;shop&gt;, once its board is made</b>", h)
         d = json.loads(self.cfile.read_text(encoding="utf-8"))
         del d["closed"]["next"]                        # closed by an earlier version
         self.cfile.write_text(json.dumps(d), encoding="utf-8")
-        self.assertIn("walked <b>2026-11-01</b> · <a", self.page())
+        self.assertIn("walked <b>2026-11-01</b></p>", self.page())
 
     def test_a_goal_taken_out_is_named_with_its_reason_and_no_longer_counted(self):
         self.assertIn('id="goal-2"', self.page())
@@ -193,7 +268,7 @@ class Page(Base):
         self.cfile.unlink()
         h = self.page()
         self.assertIn("the board names a commission whose file is missing", h)
-        self.assertNotIn('<h2 class="sup-t"', h)
+        self.assertNotIn("Going well", h)
 
     def test_a_damaged_commission_file_is_shown_not_a_crash(self):
         good = self.cfile.read_text(encoding="utf-8")
@@ -205,7 +280,7 @@ class Page(Base):
             self.cfile.write_text(broken, encoding="utf-8")
             h = self.page()
             self.assertIn("the commission file can", h)
-            self.assertNotIn('<h2 class="sup-t"', h)
+            self.assertNotIn("Going well", h)
 
     def test_only_a_web_address_becomes_a_link(self):
         self.ev("wait", "held", "--job", "03", "--pr", "41", "--deferral", "d", "--answer-in", "here", "--url", "javascript:alert(1)")
@@ -222,7 +297,7 @@ class Page(Base):
             if env is not None:
                 os.environ["FOREMAN_BOARD_NOW"] = env
         self.assertIn('data-heard="', live)
-        self.assertIn('e.textContent="not heard from since "', live)
+        self.assertIn('textContent="Nothing heard since "', live)
         self.assertNotIn("data-heard=", self.page())          # a fixed now (an example) keeps its text as rendered
 
     def test_an_amend_asks_for_the_new_grant_line(self):
@@ -231,8 +306,8 @@ class Page(Base):
         new = git(self.root, "log", "-1", "--format=%h")
         self.ev("amend", "--commit", new)
         h = self.page()
-        self.assertIn('<span class="sup-state">Waiting for you</span>', h)
-        self.assertIn("Your charter changed: give the new grant", h)
+        self.assertIn("<span>Waiting for your answer</span>", h)
+        self.assertIn("Your new grant line", h)
         self.assertIn("In the Superintendent bot, answer its question in the chat with <code>go</code> instead.", h)
         self.assertIn(f"/goal commission: foreman/commissions/shop/COMMISSION-CHARTER-shop.md @ {new}, until done or stopped", h)
         self.assertIn("Your plan: unchanged since you approved it", h)
@@ -253,7 +328,7 @@ class Page(Base):
         d = json.loads(self.bpath.read_text(encoding="utf-8"))
         self.assertEqual((d["project"]["commission"], next(j for j in d["jobs"] if j["id"] == "03")["serves"]),
                          ("../../commissions/shop/COMMISSION.json", [2]))
-        self.assertIn('<h2 class="sup-t"', (self.bdir / "board.html").read_text(encoding="utf-8"))
+        self.assertIn('id="superintendent-detail"', (self.bdir / "board.html").read_text(encoding="utf-8"))
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(run("commission", "--clear"), 0)
         self.assertNotIn("commission", json.loads(self.bpath.read_text(encoding="utf-8"))["project"])
@@ -312,7 +387,6 @@ class Page(Base):
         self.ev("amend", "--commit", "9e8d7c6")
         self.ev("budget", "extras", "--limit", "0")
         h = self.page()
-        self.assertIn('Budgets: paid extras <b>none</b>, testing <b>0%</b>', h)
         self.assertIn('<span class="pct">none</span><span class="n">Nothing may be spent here: it stops and asks you first</span>', h)
 
 

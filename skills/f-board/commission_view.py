@@ -48,6 +48,26 @@ def load(board_path, board):
     return {"data": data, "path": path, "rel": rel, "mod": mod}
 
 
+def from_records(ctx):
+    """When the Superintendent last wrote, and how many messages of the owner's it kept, as its own records say. The
+    commission file has both as well, but only as fresh as the last command that touched them."""
+    heard, words = ctx["data"].get("last_heard"), 0
+    try:
+        for f in sorted(ctx["path"].parent.glob("COMMISSION-RECORD*.md")):
+            for iso in re.findall(r"^UNIT (\S+)", f.read_text(encoding="utf-8", errors="replace"), re.M):
+                try:
+                    if not heard or datetime.fromisoformat(iso) > datetime.fromisoformat(heard):
+                        heard = iso
+                except (TypeError, ValueError):
+                    continue   # a stamp without a zone, or a typing error
+        log = ctx["path"].parent / "OWNER-WORDS.md"
+        if log.exists():
+            words = len(re.findall(r"^- \d{4}-\d\d-\d\dT", log.read_text(encoding="utf-8", errors="replace"), re.M))
+    except OSError:
+        pass
+    return heard, words
+
+
 def charter_check(ctx):
     """unchanged | changed | not checked: <why>. The charter is pinned to the commit the owner's grant names."""
     data, path = ctx["data"], ctx["path"]
@@ -79,13 +99,19 @@ class View:
         if self.error:
             return
         try:   # a hand-edited or damaged file becomes the error row in Needs you, never a crash of the board
-            self.data = ctx["data"]
+            heard, words = from_records(ctx)
+            self.data = dict(ctx["data"], last_heard=heard)
+            self.data["health"] = dict(self.data["health"], owner_words=max(words, self.data["health"]["owner_words"]))
             am = self.data.get("amend")
             if am is not None and not isinstance(am, dict):
                 raise TypeError("amend is not an object")
             if am and not isinstance(am.get("commit"), str):
                 raise TypeError("the open amend names no commit")
             self.s = ctx["mod"].summary(self.data, now)
+            for g in self.s["goals"]:   # one whose every open job the owner put off isn't one that failed to start
+                left = [b for b in board["jobs"] if g["id"] in (b.get("serves") or []) and b["state"] not in ("merged", "resolved")]
+                if g["status"] == "not started" and left and all(b.get("later") for b in left):
+                    g["status"], g["later"] = "put off", left[0]["later"]
             self.check = charter_check(ctx)
             self.held = {w.get("job") for w in self.data["waiting"] if w["kind"] == "held"}
             self.goal_names = {g["id"]: g["name"] for g in self.data["goals"]}
@@ -150,6 +176,8 @@ def value_text(g):
 
 
 def note_text(g, stall_after):
+    if g.get("later"):
+        return f"Put off: {esc(g['later'])}"
     st, waits = g["status"], " · ".join(esc(w["text"]) for w in g["waits_on"])
     if st == "at target":
         n = f"At target since job {esc(g['last_job'])}"
@@ -184,57 +212,35 @@ def kick_tag():
     return ' · <span class="cm-held">run by a Superintendent</span>'
 
 
-def banner(view, done, total):
-    """The Superintendent banner, directly under the title."""
-    if view.error:
-        return ""
-    s, d = view.s, view.data
-    state = view.state()
+def heard_html(view):
+    """When the Superintendent last wrote. The page is rendered only when something writes the board, so a silent one
+    renders nothing: the open page checks its own clock on each load, and then stops saying that all goes well."""
+    heard, d = view.data["last_heard"], view.data
+    line = f"The Superintendent last wrote {esc(when(heard))}"
+    if view.pinned or view.s["quiet"] or view.s["closed"]:
+        return f'<p class="small">{line}</p>'
+    return (f'<p class="small" id="heard" data-heard="{esc(heard)}" data-quiet="{esc(d["quiet_after"])}" data-when="{esc(when(heard))}">{line}</p>'
+            '<script>(function(){var e=document.getElementById("heard"),g=e&&e.closest(".glance");if(!g)return;'
+            'var h=Date.parse(e.getAttribute("data-heard")),q=+e.getAttribute("data-quiet");'
+            'if(!h||!q||Date.now()-h<q*60000||!g.classList.contains("ok"))return;g.className="glance wait";'
+            'g.querySelector(".gv span").textContent="Nothing heard since "+e.getAttribute("data-when")})()</script>')
+
+
+def verdict(view, n_need):
+    """How it goes, in a few words, and the colour of its dot."""
+    s, state = view.s, view.state()
     if s["closed"]:
-        title, pill = "Commission finished", "Goal met" if s["closed"]["met"] else "Goal not met"
-    else:
-        title, pill = "Superintendent", {"waiting for you": "Waiting for you", "stopped": "Stopped",
-                                         "at work": "At work", "not started": "Not started"}[state]
-    heard = d.get("last_heard")
-    heard_html = (f'<span class="sup-heard warn">not heard from since {when(heard)}</span>' if s["quiet"]
-                  else f'<span class="sup-heard">last heard from {when(heard)}</span>' if heard else "")
-    if heard and not s["quiet"] and not s["closed"] and not view.pinned:
-        # the page is rendered only when something writes the board: a silent Superintendent renders nothing, so the
-        # open page checks its own clock on each load
-        heard_html = (heard_html.replace('<span class="sup-heard">', f'<span class="sup-heard" data-heard="{esc(heard)}" '
-                                         f'data-quiet="{esc(d["quiet_after"])}" data-when="{esc(when(heard))}">', 1)
-                      + '<script>(function(){var e=document.querySelector(".sup-heard[data-heard]");if(!e)return;'
-                      'var h=Date.parse(e.getAttribute("data-heard")),q=+e.getAttribute("data-quiet");'
-                      'if(!h||!q||Date.now()-h<q*60000)return;e.className+=" warn";'
-                      'e.textContent="not heard from since "+e.getAttribute("data-when")})()</script>')
-    chips = "".join(f'<li><a class="{chip_class(g["status"])}" href="#goal-{esc(g["id"])}"><i></i>{esc(g["name"])}<b>{esc(g["status"])}</b></a></li>'
-                    for g in s["goals"])
-    used = {k: "none" if b["none"] else f'{b["percent"]}%' for k, b in s["budgets"].items()}
-    meta = (f'Jobs <b>{done} of {total}</b> done · Budgets: paid extras <b>{used["extras"]}</b>, testing <b>{used["testing"]}</b>'
-            + (f' · walked <b>{esc(s["closed"]["walked"])}</b>' if s["closed"] else "")
-            + (f' · next <b>{esc(s["closed"]["next"])}</b>' if s["closed"] and s["closed"].get("next") else "")
-            + ' · <a href="#superintendent-detail">How each goal is going</a>')
-    acts = []
-    if d.get("amend"):
-        acts.append('<a href="#needs-you">Your charter changed: give the new grant</a>')
-    if view.changed():
-        acts.append('<a href="#needs-you">Stopped: your plan changed since you approved it</a>')
-    for w in d["waiting"]:
-        if w["kind"] == "held":
-            k = len(w["deferrals"])
-            acts.append(f'<a href="#needs-you">{esc(w["job"])} is held: accept or send back {k} finding{"s" if k != 1 else ""}</a>')
-        elif w["kind"] == "call":
-            acts.append(f'<a href="#needs-you">{esc(w["topic"])}: your call</a>')
-        else:
-            acts.append(f'<a href="#needs-you">Stopped: {esc(w["text"])}</a>')
-    n = len(acts)
-    act = (f'<div class="sup-act"><b>{n} thing{"s" if n != 1 else ""} need{"" if n != 1 else "s"} you</b>{"".join(acts)}</div>' if acts else "")
-    return (f'<section class="sup" aria-labelledby="sup-t"><div class="sup-in">'
-            f'<div class="sup-head"><h2 class="sup-t" id="sup-t">{title}</h2><span class="sup-state">{pill}</span>{heard_html}</div>'
-            f'<p class="sup-what">Runs this board\'s jobs for you: plans each one, directs the builder, checks the work and merges it. You make the calls only you can make.</p>'
-            f'<dl class="sup-goal"><dt>Goal</dt><dd>{esc(d["outcome"])}</dd></dl>'
-            f'<ul class="sup-goals" aria-label="Goals">{chips}</ul>'
-            f'<p class="sup-meta">{meta}</p></div>{act}</section>')
+        return ("Finished: the goal is met", "ok") if s["closed"]["met"] else ("Finished, and the goal isn't met", "wait")
+    if state == "stopped":
+        return "Stopped: it needs you", "bad"
+    if n_need:
+        return "Waiting for your answer", "wait"
+    if state == "not started":
+        return "Not started yet", "calm"
+    if s["quiet"]:
+        return f'Nothing heard since {when(view.data["last_heard"])}', "wait"
+    stuck = [g["name"] for g in s["goals"] if g["status"] in ("stalled", "fell")]
+    return (f"Working, but this goal is stuck: {stuck[0]}", "wait") if stuck else ("Going well", "ok")
 
 
 def needs_rows(view):
@@ -287,13 +293,13 @@ def unblocks(view, job):
 
 
 def detail(view):
-    """How each goal is going."""
+    """How each goal is going, with the budgets; and, for the fold below, what was merged and how it kept on track."""
     if view.error:
-        return ""
+        return "", ""
     s, d = view.s, view.data
     rows = []
     for g in s["goals"]:
-        big, small = value_text(g)
+        big, small = ("", "") if g.get("later") else value_text(g)
         rows.append(f'<li id="goal-{esc(g["id"])}" class="{chip_class(g["status"])}"><span class="cm-id">{esc(g["id"])}</span>'
                     f'<span class="cm-nm">{esc(g["name"])}<small>{esc(g["how"])}</small></span>'
                     f'<span class="cm-track">{bar_html(g)}<span class="cm-note">{note_text(g, d["stall_after"])}</span></span>'
@@ -335,45 +341,18 @@ def detail(view):
               f'<li>Context resets <b>{esc(h["resets"])}</b>, recovered <b>{esc(h["recovered"])}</b> · fresh restarts <b>{esc(h["restarts"])}</b></li>',
               f'<li>Builder instructions checked: <b>{"all" if not h["unguarded"] else esc(h["unguarded"]) + " sent unchecked"}</b> · '
               f'your messages kept: <b>{esc(h["owner_words"])}</b></li>']
-    return (f'<section class="box cm" id="superintendent-detail" aria-labelledby="cm-t"><h2 class="lbl" id="cm-t">Superintendent <b>· how each goal is going</b></h2>'
-            f'<div class="cm-top"><p class="cm-since">Commission <b>{esc(d["name"])}</b>, since {esc((d.get("granted") or "")[:10]) or "not granted yet"}. '
-            f'Each bar runs from where the goal started to its target; hatched counts once merged.</p>{pin}</div>'
+    return (f'<section class="box cm" id="superintendent-detail" aria-labelledby="cm-t"><h2 class="lbl" id="cm-t">Goals and budgets</h2>'
+            f'<div class="cm-top"><p class="cm-since">{esc(d["outcome"])}</p>{pin}</div>'
             f'<ul class="cm-sc">{"".join(rows)}</ul>'
-            f'<div class="cm-grid"><div class="cm-panel"><h3 class="cm-h">Budgets</h3>{"".join(buds)}</div>'
-            f'<div class="cm-panel"><h3 class="cm-h">Since you said go</h3><ul class="cm-list">{"".join(since)}</ul></div>'
-            f'<div class="cm-panel"><h3 class="cm-h">Keeping on track</h3><ul class="cm-list">{"".join(health)}</ul></div></div></section>')
+            f'<div class="cm-two">{"".join(buds)}</div></section>',
+            f'<div class="cm-grid"><div class="cm-panel"><h3 class="cm-h">Since you said go</h3><ul class="cm-list">{"".join(since)}</ul></div>'
+            f'<div class="cm-panel"><h3 class="cm-h">Keeping on track</h3><ul class="cm-list">{"".join(health)}</ul></div></div>')
 
 
 CSS = r"""
 /* the commission (commission_view.py) */
+.cm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 28px;margin-top:14px}
 .kick .cm-held{border:1.5px solid currentColor;padding:0 6px;color:var(--ink-2)}
-.sup{--sup-fg:#E7EAE5;--sup-dim:#B9C0BB;--sup-line:#3A4246;--s-ok:#8FCB7C;--s-mov:#80AFE9;--s-wait:#FBB401;--s-stall:#F2877D;--s-todo:#9AA29D;--s-same:#E7EAE5;background:var(--hivis-ink);color:var(--sup-fg);border:2px solid var(--sup-line);display:flex;flex-direction:column}
-.sup-in{padding:16px 22px 14px;display:flex;flex-direction:column;gap:10px}
-.sup-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.sup-t{margin:0;font:800 clamp(26px,2.6vw,34px)/1 "Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--sup-fg);letter-spacing:.01em}
-.sup-state{font:700 11.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--sup-dim);color:var(--sup-fg);padding:5px 8px 4px}
-.sup:has(.sup-act) .sup-state{background:var(--hivis);color:var(--hivis-ink);border-color:var(--hivis)}
-.sup-heard{margin-left:auto;font:500 11.5px/1.4 "Martian Mono",ui-monospace,monospace;color:var(--sup-dim)}
-.sup-heard.warn{color:var(--hivis-ink);background:var(--hivis);padding:2px 7px}
-.sup-what{margin:-4px 0 0;font-size:14px;color:var(--sup-dim)}
-.sup-goal{margin:2px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline;max-width:980px}
-.sup-goal dt{font:600 11px/1.6 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--sup-dim)}
-.sup-goal dd{margin:0;font-size:18px;line-height:1.4;color:var(--sup-fg);font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sup-goals{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.sup-goals a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--sup-fg);border:1.5px solid var(--sup-line);padding:6px 10px;font-size:14px;line-height:1.2}
-.sup-goals a:hover{border-color:var(--sup-fg)}
-.sup-goals i{flex:none;width:10px;height:10px;background:var(--c)}
-.sup-goals b{font:600 10.5px/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
-.sup-goals .ok{--c:var(--s-ok)}.sup-goals .wait{--c:var(--s-wait)}.sup-goals .stall{--c:var(--s-stall)}.sup-goals .todo{--c:var(--s-todo)}.sup-goals .mov{--c:var(--s-mov)}.sup-goals .same{--c:var(--s-same)}
-.sup-meta{margin:0;font:500 12.5px/1.5 "Martian Mono",ui-monospace,monospace;color:var(--sup-dim)}
-.sup-meta b{color:var(--sup-fg);font-weight:600}
-.sup-meta a{color:var(--sup-fg);text-underline-offset:3px}
-.sup-act{border-top:1.5px solid var(--sup-line);color:var(--sup-fg);display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px 22px}
-.sup-act>b{font:700 12.5px/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--hivis)}
-.sup-act a{color:var(--sup-fg);font-weight:600;font-size:14.5px;text-underline-offset:3px}
-.sup-act a::after{content:" \2192"}
-.sup a:focus-visible{outline:3px solid var(--sup-fg);outline-offset:3px}
-@media (max-width:900px){.sup-heard{margin-left:0;flex-basis:100%}.sup-goal{grid-template-columns:1fr}.sup-goal dd{font-size:16.5px;-webkit-line-clamp:3}.sup-act{flex-direction:column;align-items:flex-start;order:-1;padding:10px 18px;border-top:0;border-bottom:1.5px solid var(--sup-line)}.sup-in{padding:14px 18px 14px}}
 .headsign.cm-slim{padding:18px 20px 12px;background:var(--panel);color:var(--ink);border-color:var(--line)}
 .headsign.cm-slim .lbl{color:var(--ink-2)}
 .headsign.cm-slim .hj b,.headsign.cm-slim .hr b{background:var(--ink);color:var(--ground)}

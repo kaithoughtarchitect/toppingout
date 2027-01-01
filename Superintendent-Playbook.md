@@ -192,7 +192,7 @@ Merging is delegated on purpose: it is the point of handing over a commission. I
 
 While waiting, continue granted work that does not depend on the answer, and say what is on hold. While a merge is held, only read the board and the candidate tickets; nothing that depends on the held job starts.
 
-**Keep the commission's record as you go.** `foreman/commissions/<slug>/COMMISSION.json` is written only by `commission.py` (in `skills/f-commission/`), one event at a time; it refuses anything out of order, such as a merge of a held job or a spend over the limit. The board page and `commission.py <file> status` read it.
+**Keep the commission's record as you go.** `foreman/commissions/<slug>/COMMISSION.json` is written only by `commission.py` (in `skills/f-commission/`), one event at a time; it refuses anything out of order, such as a merge of a held job or a spend over the limit. The board page and `commission.py <file> status` read it, and each event makes the page of its board again, so commit `board.html` with it.
 
 | When | Event |
 |---|---|
@@ -200,6 +200,7 @@ While waiting, continue granted work that does not depend on the answer, and say
 | A goal measured on a job's branch, then again once merged | `measure --goal <id> --job <id> --value <n> --branch` or `--merged`, with `--evidence "<file or command>"` |
 | A goal that can't move until a job lands | `waits-on --goal <id> --job <id> --text "<why>"`; `clear-waits-on` when it lands |
 | A job added or split within the guards | `add-job --job <id> --serves <goal ids> --why "<the gap>"`; `split --job <id> --into <ids> --why "<why>"` |
+| A job's pull request is open; the owner puts a job off | the board's own events: `render_board.py BOARD.json pr <job> --pr "#22"`; `later <job> --why "<their words>"` |
 | A merge | `merged --job <id> --sha <merge commit>` |
 | Spend, as it is committed | `spend extras` or `spend testing`, with `--spent <n> --reserved <n>`. One that would pass the limit is refused: don't make it, and record the stop (next row) |
 | A check-in, a held merge or a stop | `wait call`, `wait held` or `wait stop`, with the card's fields; `clear --id <n>` once the owner answers |

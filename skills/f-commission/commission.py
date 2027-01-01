@@ -43,10 +43,12 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 VERSION = 1
 BUDGETS = ("extras", "testing")
@@ -596,6 +598,28 @@ def ev_close(data, a):
     return "closed: goal " + ("met" if a.met else "not met")
 
 
+def refresh_boards(path):
+    """The page of each board that names this commission, made again: the owner reads it, and an answered question or a
+    new figure must not stand there as it was. The event is saved by now, so nothing here can undo or fail it."""
+    me = Path(path).resolve()
+    tool = Path(__file__).resolve().parent.parent / "f-board" / "render_board.py"
+    if not tool.exists():
+        return
+    for f in sorted(me.parent.parent.parent.glob("projects/*/BOARD.json")):
+        try:
+            board = json.loads(f.read_text(encoding="utf-8"))
+            rel = board["project"].get("commission")
+            page = f.with_name((board.get("publish") or {}).get("local_html") or "board.html")
+            if not rel or (f.parent / rel).resolve() != me or not page.exists() or board["project"].get("lanes"):
+                continue
+            r = subprocess.run([sys.executable, str(tool), str(f), "render"], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=20, env={**os.environ, "FOREMAN_BOARD_NO_OPEN": "1"})
+            if r.returncode:
+                print(f"commission: recorded, but the page of {f.parent.name} was not made again: {r.stderr.strip()[-300:]}", file=sys.stderr)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as e:
+            print(f"commission: recorded, but the page of {f.parent.name} was not made again: {type(e).__name__}", file=sys.stderr)
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="commission.py", description="Owns a commission's COMMISSION.json.")
     p.add_argument("file")
@@ -719,6 +743,7 @@ def main(argv=None):
             msg = EVENTS[a.event](data, a)
             save(a.file, data)
         print(msg)
+        refresh_boards(a.file)
         return 0
     except Refused as e:
         print(f"commission: refused: {e}", file=sys.stderr)
