@@ -32,6 +32,7 @@ Meanwhile        [the granted work that continues, and what is on hold]
 Set now          [the way the owner chose for it, with their words, or "a builder: nothing chosen yet"]
 Suggestion       [a builder | a master builder | the Superintendent itself, and which AI, with the reason]
 It skips         [only for "the Superintendent itself": the separate builder, so nobody who runs the job reads the code with fresh eyes]
+You do           [nothing but choose: the Superintendent opens that session itself]
 Meanwhile        [the way set now holds until you answer]
 ```
 

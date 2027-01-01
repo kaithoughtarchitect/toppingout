@@ -29,13 +29,19 @@ test('what comes next is the first step without its paper, with the skill that d
   five.lose('gate-1'); assert.match(next(), /J5 \(board 05\) is the plan check, with \/f-plancheck\./, 'owed however late it is'); five.write(); appendFileSync(file(five), at(LATER))
   open(five, six); six.lose('independent'); writeFileSync(file(six), readFileSync(file(six), 'utf8').replace(LATER, '2099-01-11T01:00:00Z')); assert.match(next(), /what comes next in J6 \(board 06\) is the independent inspection, with \/pack-review, then \/adjudicate; in J5 \(board 05\) is the pull request with CI green at its head, then the merge, with/, 'the one worked on last comes first'); six.write()
 })
+test('a master builder in a session of its own does the steps before the merge', () => {
+  const master = readyJob(p, { n: 11, board: '11', size: 'MASTER BUILDER' }), THEIRS = / J11 has a master builder: when that is a session of its own, this step is its too, so wait for its files instead \(the playbook, "Delegating one ticket to a Master Builder"\)\./
+  open(master); assert.match(next(), /J11 \(board 11\) is base-vs-head, with/); assert.match(next(), THEIRS)
+  appendFileSync(file(master), `\n## Phase 7: Verification\n\n**base-vs-head:** red-at-head-only 0 at \`${master.head}\`\n`); assert.match(next(), new RegExp(`J11 \\(board 11\\) is ${MERGE}`)); assert.doesNotMatch(next(), THEIRS, 'the merge is the Superintendent\'s')
+  open(five); five.lose('lens'); assert.doesNotMatch(next(), /master builder/); five.write(); appendFileSync(file(five), at(LATER))
+})
 test('a job of another session is none of its business', () => {
   open(five); writeFileSync(file(five), readFileSync(file(five), 'utf8').replace(LATER, '2026-01-01T01:00:00Z')); assert.equal(next(), '', 'its unit line is from before the grant'); five.write(); assert.equal(next(), '', 'and here it has none')
   const pushed = (e) => { mkdirSync(join(p.home, 'log'), { recursive: true }); writeFileSync(pushes, `${JSON.stringify({ act: 'push', slug: 'demo', branch: `x, ${five.branch}`, ...e })}\n`) }
   pushed({ deny: 'no' }); assert.equal(next(), ''); pushed({ slug: 'other' }); assert.equal(next(), ''); pushed(); assert.match(next(), /J5/, 'the bot pushed its branch under this grant')
 })
 test('with no job open, the next one starts at the start', () => {
-  open(); assert.match(next(), /^No job has its file in foreman\/jobs\/\. A job in hand needs one, and work order 1 writes it \(METHOD\.md §4\)\. Otherwise what comes next is the start of a job, with its site walk \(METHOD\.md §2\), or the end of the commission/)
+  open(); assert.match(next(), /^No job has its file in foreman\/jobs\/\. A job in hand needs one, and work order 1 writes it \(METHOD\.md §4\); a master builder's is in its own folder until you take its papers over\. Otherwise what comes next is the start of a job, with its site walk \(METHOD\.md §2\), or the end of the commission/)
 })
 test('after a merge come the sign-off and the end game', () => {
   open(five); for (const id of ['05', '5', 'J5', 'J05']) { merged(id); assert.equal(next(), `By its papers, what comes next in J5 (board 05) is its sign-off and end game, with /f-signoff.${RULE}`, id) }

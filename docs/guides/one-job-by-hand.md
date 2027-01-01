@@ -13,10 +13,10 @@ One job is one ticket from a board. No board yet? [Four commands](https://toppin
 An **opener** is a short text that tells a new session which job it is and what to read first. For the first job on a board, ask the session that made the board for it:
 
 ```paste
-Write the opener for the first job on this board, and show it to me.
+Write the opener for the first job on this board, and open its session.
 ```
 
-Open a new session in the same folder and paste the opener into it. It reads your project, the board and the ticket. Then it tells you what it found, and stops.
+In Orca the new session opens in a tab of its own, and you go on there. Without Orca, open one yourself in the same folder and paste the opener into it. It reads your project, the board and the ticket. Then it tells you what it found, and stops.
 
 ### Say "go", and who builds
 
@@ -41,7 +41,7 @@ When Greptile and your project's own checks are green, it asks. It shows you the
 
 ### Say what comes next
 
-It writes the record and suggests the next job, with its reason. Take it or name another. The opener for it is already written: next time you start by pasting that.
+It writes the record and suggests the next job, with its reason. Take it or name another. Then it asks how that one should run, and you answer with a letter. In Orca it opens the next session and closes its own. Without Orca it gives you a line to paste into a fresh one.
 
 ## What to know
 
@@ -51,7 +51,7 @@ It writes the record and suggests the next job, with its reason. Take it or name
 
 ## Let one job run alone
 
-You know how it goes, and don't want to sit beside it? In a fresh session, type this in place of the opener:
+You know how it goes, and don't want to sit beside it? Answer **B** when a job ends and asks how the next one should run. Or type this in a fresh session, in place of the opener:
 
 ```text One job, from start to merge
 /goal autonomous run: foreman/handovers/OPENER-JOB-12.txt, until done or stopped

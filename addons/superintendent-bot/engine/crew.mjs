@@ -387,8 +387,8 @@ export function nextStep(cfg, slug, within = 9000) {
     const last = halfClosed(cfg, its, left())
     if (last) return `${last.job} is signed off, and its end game isn't done. ${FIRST}: load /f-signoff, open it (endgame.mjs open), and finish it.`
     const jobs = its.filter((j) => j.open).slice(0, 2), charter = charterText(cfg, record), ask = charterCell(charter, 'merging')
-    if (!jobs.length) return jobFiles(cfg).length ? '' : 'No job has its file in foreman/jobs/. A job in hand needs one, and work order 1 writes it (METHOD.md §4). Otherwise what comes next is the start of a job, with its site walk (METHOD.md §2), or the end of the commission (the playbook).'
-    const passed = [], halted = [], at = jobs.flatMap((j) => {
+    if (!jobs.length) return jobFiles(cfg).length ? '' : 'No job has its file in foreman/jobs/. A job in hand needs one, and work order 1 writes it (METHOD.md §4); a master builder\'s is in its own folder until you take its papers over. Otherwise what comes next is the start of a job, with its site walk (METHOD.md §2), or the end of the commission (the playbook).'
+    const passed = [], halted = [], theirs = [], at = jobs.flatMap((j) => {
       const name = `${j.job}${j.board ? ` (board ${j.board})` : ''}`
       const now = progressOf(cfg, j.job, left())
       if (!Array.isArray(now.next)) return []                                                    // no answer in time, a decision job, or an older Topping Out
@@ -401,12 +401,13 @@ export function nextStep(cfg, slug, within = 9000) {
       const next = owed[0], held = waiting.find((w) => w.kind === 'held' && isJob(j, w.job))
       if (now.stopped) { halted.push(`${name} is halted on its board: ${now.stopped}. What settles that comes before any step of it.`); return [] }
       if (!next) return []
+      if (now.crew === 'master builder' && next.id !== 'merged') theirs.push(j.job)
       if (now.passed.length) passed.push(`${j.job} has no paper for ${now.passed.join(', ')}`)
       if (next.id === 'merged' && held) return [`${name} is the merge, and that waits for the owner (item ${held.id})`]
       return [`${name} is ${next.what}, with ${next.by}${next.id === 'merged' && ask ? `, and only on the owner's word for this pull request (the charter: "${ask}")` : ''}`]
     })
     const first = at.length ? `By its papers, what comes next in ${at.join('; in ')}. Load the skill or read the part it names, and follow it: what you remember of it doesn't count.` : ''
-    return [first, passed.length ? `${passed.join('; ')}: write down what was done, and tell the owner once what wasn't.` : '', ...halted].filter(Boolean).join(' ')
+    return [first, ...theirs.map((job) => `${job} has a master builder: when that is a session of its own, this step is its too, so wait for its files instead (the playbook, "Delegating one ticket to a Master Builder").`), passed.length ? `${passed.join('; ')}: write down what was done, and tell the owner once what wasn't.` : '', ...halted].filter(Boolean).join(' ')
   } catch { return '' }
 }
 

@@ -4,7 +4,7 @@
 //
 //   node agy-builder.mjs --model <model> [--mode auto|skip-permissions|accept-edits|plan]   write the setup
 //   node agy-builder.mjs --check                                         read-only: is it set up, and with what
-//   node agy-builder.mjs --launch --sid <SID> [--conversation <id>]      start agy as the builder (the pane command)
+//   node agy-builder.mjs --launch --sid <SID> [--model <model>] [--conversation <id>]   start agy as the builder (the pane command)
 //   node agy-builder.mjs --self-test                                     tests in a temporary home
 //   (--home <dir> replaces your home folder, for tests; --dry-run with --launch prints the command instead)
 //
@@ -14,8 +14,8 @@
 //   ~/.gemini/config/hooks.json                  one entry, "foreman-stop", added beside the owner's own
 //                                                entries (Orca's "orca-status", say), which stay as they are
 // agy runs hooks.json for every agy session, so the hook writes a line only when FOREMAN_AGY_SID is in its
-// environment, and only `--launch` sets it. Re-run with another --model to change the builder's model
-// (`agy models` lists them, e.g. gemini-4-hydrogen-high, claude-sonnet-5-5-high).
+// environment, and only `--launch` sets it. `--launch --model` takes another model for that session alone (a master
+// builder's). Re-run with another --model to change the builder's model (`agy models` lists them, e.g. gemini-4-hydrogen-high, claude-sonnet-5-5-high).
 // Modes: auto (the default: agy reviews risky commands itself, routine ones run), accept-edits (shell
 // commands ask, so an unattended run stalls), plan (plans only, never builds: not for a builder),
 // skip-permissions (agy's --dangerously-skip-permissions: nothing asks, commands on agy's system denylist and
@@ -121,6 +121,9 @@ function selfTest() {
     ok('--launch starts agy with the model and mode, the SID in its environment', dry.includes('FOREMAN_AGY_SID=0f8fad5b-d9cb-469f-a165-70867728950e') && dry.includes('agy --model claude-sonnet-5-5-high --mode auto'))
     const dryR = cli('--launch', '--sid', '0f8fad5b-d9cb-469f-a165-70867728950e', '--conversation', '6b8d5e37-4233-4f6e-9ca2-f3d612d388a1', '--dry-run').stdout
     ok('--launch --conversation resumes that conversation', dryR.includes('--conversation 6b8d5e37-4233-4f6e-9ca2-f3d612d388a1'))
+    const dryM = cli('--launch', '--sid', '0f8fad5b-d9cb-469f-a165-70867728950e', '--model', 'gemini-4-hydrogen-high', '--dry-run').stdout
+    ok('--launch --model takes another model for that session, and the setup keeps its own', dryM.includes('agy --model gemini-4-hydrogen-high --mode auto') && !dryM.includes('sonnet') && cli('--check').stdout.includes('READY: model claude-sonnet-5-5-high'))
+    ok('--launch refuses a model that is no name', cli('--launch', '--sid', '0f8fad5b-d9cb-469f-a165-70867728950e', '--model', 'x; rm', '--dry-run').status === 2)
     ok('--launch trusts only the folder it starts in, for that session', dry.includes('--settings') && dry.includes('trustedWorkspaces') && dry.includes(JSON.stringify(JSON.stringify([process.cwd()])).slice(3, -3)))
     write(home, 'claude-sonnet-5-5-high', 'skip-permissions')
     const drySkip = cli('--launch', '--sid', '0f8fad5b-d9cb-469f-a165-70867728950e', '--dry-run').stdout
@@ -181,6 +184,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 if (opt['self-test']) process.exit(selfTest())
 const home = opt.home || homedir()
+if (opt.model && !/^[A-Za-z0-9._-]+$/.test(opt.model)) { console.error('agy-builder: a model is a name from `agy models`, such as gemini-4-hydrogen-high'); process.exit(2) }
 
 if (opt.check || opt.launch) {
   const { p, c, problems } = check(home)
@@ -195,16 +199,15 @@ if (opt.check || opt.launch) {
   }
   if (!UUID.test(opt.sid ?? '')) { console.error('agy-builder: --launch needs --sid <uuid>, the SID the foreman chose'); process.exit(2) }
   if (opt.conversation !== undefined && !CONV.test(opt.conversation)) { console.error('agy-builder: --conversation is an agy conversation id (the conv= of the last stop line)'); process.exit(2) }
-  const args = agyArgs(c, opt.conversation, process.cwd())
+  const args = agyArgs({ ...c, model: opt.model || c.model }, opt.conversation, process.cwd())
   if (opt['dry-run']) { console.log(`FOREMAN_AGY_SID=${opt.sid} agy ${args.map((x) => (/[\s"{]/.test(x) ? JSON.stringify(x) : x)).join(' ')}`); process.exit(0) }
   const child = spawn('agy', args, { stdio: 'inherit', env: { ...process.env, FOREMAN_AGY_SID: opt.sid } })
   child.on('error', (e) => { console.error(`agy-builder: could not start agy (${e.message}): is it on PATH? (agy --version)`); process.exit(127) })
   child.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)))
 } else {
-  if (!opt.model) { console.error('usage: agy-builder.mjs --model <model> [--mode auto|skip-permissions|accept-edits|plan] | --check | --launch --sid <SID> [--conversation <id>] | --self-test'); process.exit(2) }
+  if (!opt.model) { console.error('usage: agy-builder.mjs --model <model> [--mode auto|skip-permissions|accept-edits|plan] | --check | --launch --sid <SID> [--model <model>] [--conversation <id>] | --self-test'); process.exit(2) }
   const mode = opt.mode || 'auto'
   if (!MODES.includes(mode)) { console.error(`agy-builder: --mode must be one of ${MODES.join(', ')}`); process.exit(2) }
-  if (!/^[A-Za-z0-9._-]+$/.test(opt.model)) { console.error('agy-builder: a model is a name from `agy models`, such as gemini-4-hydrogen-high'); process.exit(2) }
   let p
   try { p = write(home, opt.model, mode) } catch (e) { console.error(`agy-builder: ${e.message}`); process.exit(2) }
   console.log(`WROTE ${slash(p.config)}: model ${opt.model}, mode ${mode}`)

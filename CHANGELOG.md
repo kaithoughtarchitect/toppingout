@@ -2,6 +2,14 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2027-01-01
+
+- **Every role opens and closes its own sessions.** At the end of a job you answer the card with a letter. In Orca the foreman then opens the next job's session, sees it at work, and closes its own. The same goes for a master builder you hand a job to, and for a night shift. The steps are in the connect skill (`/orca-pi-connect`, "The next session"). Without Orca you still get a line to paste, and the grant line of a commission without the bot stays yours to paste: it is your yes to a whole board.
+- **The Superintendent starts a master builder itself.** Once you have picked one for a job, it opens that session with the connect skill (`/orca-pi-connect`), as it always did for a builder, and closes it when the job is done. You paste nothing. Until now the method told it to hand you a line for a terminal.
+- **The connect skill covers a master builder:** on a Claude model in Claude Code, on a GPT model in Codex or Pi, on a Gemini model in agy. The AI you name counts for that one session, and your setup stays as it is. What it has to know comes from one opener, `templates/OPENER-MASTER-BUILDER.txt`.
+- **The stop watcher can wait for a file** (`stop-watch.mjs --report`). A session that runs its own tests ends its turn many times before it is done, and each time woke the Superintendent for nothing.
+- **`/f-shift` lets that master builder in.** On a board held by a commission it stopped every other session, also the one that had been given the ticket.
+
 ## 2026-12-31
 
 - **Today's changes to the Superintendent bot, put right after a review.** A model of another company read them once they were out and found 23 faults; a second one read the repairs, twice, and found fifteen more. They are repaired, and each fault in the code has its test now. The next six entries say what that changes. If you updated earlier today, run `/f-setup` again, between two jobs.

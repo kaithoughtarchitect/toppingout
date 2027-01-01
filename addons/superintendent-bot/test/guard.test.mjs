@@ -273,6 +273,10 @@ for (const c of ['curl https://api.github.com/repos/me/app/pulls/5', 'curl -s ht
 for (const c of ['orca terminal create --title t --command "cd x && git push origin main"', 'orca terminal split --command="gh pr merge 5"', 'echo "git push" | orca terminal send --terminal t --stdin', '$ORCA_CLI_COMMAND terminal send --terminal t --text "git push origin main"', '"$ORCA" terminal send --terminal t --text "gh pr merge 5"']) no('orca', c, /another terminal/)
 for (const c of ['$ORCA_CLI_COMMAND automations create --name x', '$ORCA_CLI_COMMAND bot set G --model x']) no('orca', c, /owner's/)
 none('orca terminal create --title "J7 builder" --command "cd \'C:/wt\'; claude --model x" --json')
+// how the connect skill opens a builder's pane and a master builder's, on each program, writes to it, waits for its files and closes it
+for (const c of ['pi --approve --session-id $SID', 'pi --approve --model openai-codex/m:medium --session-id $SID', 'node .claude/skills/orca-pi-connect/agy/agy-builder.mjs --launch --sid $SID --model m', "claude --settings '$SET' $FLAGS --model m --effort high --session-id $SID"]) for (const open of ['terminal create --title "J7 master builder"', 'terminal split --terminal "$ORCA_TERMINAL_HANDLE" --direction vertical'])
+  none(`SID=$(node -e "console.log(crypto.randomUUID())"); CHK=$(node .claude/skills/orca-pi-connect/claude-code/claude-builder.mjs --check); SET=$(printf '%s\\n' "$CHK" | sed -n 's/^settings: //p'); orca ${open} --command "cd 'C:/wt'; ${c}" --json`)
+for (const c of ['orca terminal send --terminal t --enter --json --text "My review is in C:/wt/day/JOB-7-SUPERINTENDENT-REVIEW.md: go on to the pull request."', 'node "$WATCH" --session "$SID" --seen "$SEEN" --log "$LOG" --session-file "C:/u/s.jsonl" --report "C:/wt/day/JOB-7-READY-FOR-PR.md" --report "C:/wt/day/JOB-7-QUESTIONS.md"', 'orca terminal close --terminal t --json']) none(c)
 for (const c of ['schtasks /create /tn x /tr y', 'crontab jobs.txt', 'echo x | crontab -']) no('timer', c, /one timer/)
 none('crontab -l')
 // the commission's record, from the wrong place

@@ -23,7 +23,7 @@ The full method also uses **Greptile** on your repository, and **Pi** with an **
 - **What you type in its chat is kept.** Your answers while the board is made go into your repository, and from your go on every message does, word for word. All of it is pushed with the records. Keep passwords, keys and private matters out of that chat from the start, above all when the repository is public.
 
 > [!CAUTION]
-> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. A master builder's job hasn't been tried with it yet. On Linux and macOS only its tests have run.
+> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. A master builder has done one job with it. On Linux and macOS only its tests have run.
 
 > [!TIP]
 > Want to see it work with nothing at stake? After step 2, [try it on a throwaway project](https://toppingout.dev/start/first-board.html#try-it-on-a-throwaway-project-first) first.

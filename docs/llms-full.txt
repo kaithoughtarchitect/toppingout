@@ -85,7 +85,7 @@ The full method also uses **Greptile** on your repository, and **Pi** with an **
 - **What you type in its chat is kept.** Your answers while the board is made go into your repository, and from your go on every message does, word for word. All of it is pushed with the records. Keep passwords, keys and private matters out of that chat from the start, above all when the repository is public.
 
 > [!CAUTION]
-> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. A master builder's job hasn't been tried with it yet. On Linux and macOS only its tests have run.
+> The bot is new. On 30 December 2026 it was still on its first real board, on Windows 11 and on Claude. Starting with a typed `go` has been tried on throwaway projects only, and making a board out of a wish only outside Orca. A master builder has done one job with it. On Linux and macOS only its tests have run.
 
 > [!TIP]
 > Want to see it work with nothing at stake? After step 2, [try it on a throwaway project](https://toppingout.dev/start/first-board.html#try-it-on-a-throwaway-project-first) first.
@@ -480,7 +480,7 @@ It doesn't write the code, except a small repair you ask it for. Whoever holds t
 | Who builds | When it fits | What to know |
 |---|---|---|
 | **A builder**, on exact orders | Most jobs. This is what happens when you don't choose | It can be a fast or a cheap model. Every order it finishes is read before the next one goes out |
-| **A master builder**: one strong model plans the job and builds it | You want your strong model to build too, on any job. The Superintendent suggests it for a big one that hangs together, so cutting it up would do harm | You start it yourself, in a session of its own, with a text the Superintendent writes for you. Nobody checks it order by order. The plan check and both inspections stay, and the Superintendent looks at the result before it's merged |
+| **A master builder**: one strong model plans the job and builds it | You want your strong model to build too, on any job. The Superintendent suggests it for a big one that hangs together, so cutting it up would do harm | You only choose it, and which AI. The Superintendent opens it in a session of its own, and closes that when the job is done. Nobody checks it order by order. The plan check and both inspections stay, and the Superintendent looks at the result before it's merged |
 | **The Superintendent itself** | A small repair, and only when you ask | Never a new feature, a database change, permissions, money or messages to customers |
 
 The Superintendent suggests one for each job, and you say. Without an answer from you, a builder does it.
@@ -1752,10 +1752,10 @@ One job is one ticket from a board. No board yet? [Four commands](https://toppin
 An **opener** is a short text that tells a new session which job it is and what to read first. For the first job on a board, ask the session that made the board for it:
 
 ```paste
-Write the opener for the first job on this board, and show it to me.
+Write the opener for the first job on this board, and open its session.
 ```
 
-Open a new session in the same folder and paste the opener into it. It reads your project, the board and the ticket. Then it tells you what it found, and stops.
+In Orca the new session opens in a tab of its own, and you go on there. Without Orca, open one yourself in the same folder and paste the opener into it. It reads your project, the board and the ticket. Then it tells you what it found, and stops.
 
 ### Say "go", and who builds
 
@@ -1780,7 +1780,7 @@ When Greptile and your project's own checks are green, it asks. It shows you the
 
 ### Say what comes next
 
-It writes the record and suggests the next job, with its reason. Take it or name another. The opener for it is already written: next time you start by pasting that.
+It writes the record and suggests the next job, with its reason. Take it or name another. Then it asks how that one should run, and you answer with a letter. In Orca it opens the next session and closes its own. Without Orca it gives you a line to paste into a fresh one.
 
 ## What to know
 
@@ -1790,7 +1790,7 @@ It writes the record and suggests the next job, with its reason. Take it or name
 
 ## Let one job run alone
 
-You know how it goes, and don't want to sit beside it? In a fresh session, type this in place of the opener:
+You know how it goes, and don't want to sit beside it? Answer **B** when a job ends and asks how the next one should run. Or type this in a fresh session, in place of the opener:
 
 ```text One job, from start to merge
 /goal autonomous run: foreman/handovers/OPENER-JOB-12.txt, until done or stopped
@@ -1886,7 +1886,7 @@ With the [Superintendent bot](https://toppingout.dev/superintendent/set-up-the-b
 
 ### Open a fresh session in Orca
 
-In your project's folder.
+In your project's folder. Has a job just ended? Then answer **C** when it asks how the next one should run, and it opens the shift for you.
 
 ### Type one line
 
@@ -2751,7 +2751,7 @@ The words of the site, in plain language.
 | **Records** | Everything that is written down about the jobs, in the `foreman` folder and the day folders |
 | **Logbook** | What was learned, one card for each lesson |
 | **Handover** | What the next job has to know, each fact with its file and line |
-| **Opener** | The short text you paste into a fresh session to start a job |
+| **Opener** | The short text that starts a job in a fresh session. In Orca the session before it sends it, and without Orca you paste it |
 | **Squeeze** | A long chat gets a summary in place of its older part. Usually called compaction |
 | **Drift** | The work slides away from what was agreed, in small steps that each look fine |
 | **Day folder** | One job's papers for that day: orders, reports, reviews, test runs |
@@ -2783,6 +2783,14 @@ What changed in Topping Out, newest first. Open a line to read more.
 Between two jobs, type `/f-setup` in your project. Is a board finished? Then [top it out](https://toppingout.dev/learn/commission.html#how-it-ends) first. It fetches the newest version, shows what's new for you, and changes nothing before you say yes. Files you changed yourself stay as they are.
 
 Do you use the bot? The same `/f-setup` [updates it too](https://toppingout.dev/superintendent/set-up-the-bot.html#update-it).
+
+## 1 January 2027
+
+- **Every role opens and closes its own sessions.** At the end of a job you answer the card with a letter. In Orca the foreman then opens the next job's session, sees it at work, and closes its own. The same goes for a master builder you hand a job to, and for a night shift. The steps are in the connect skill (`/orca-pi-connect`, "The next session"). Without Orca you still get a line to paste, and the grant line of a commission without the bot stays yours to paste: it is your yes to a whole board.
+- **The Superintendent starts a master builder itself.** Once you have picked one for a job, it opens that session with the connect skill (`/orca-pi-connect`), as it always did for a builder, and closes it when the job is done. You paste nothing. Until now the method told it to hand you a line for a terminal.
+- **The connect skill covers a master builder:** on a Claude model in Claude Code, on a GPT model in Codex or Pi, on a Gemini model in agy. The AI you name counts for that one session, and your setup stays as it is. What it has to know comes from one opener, `templates/OPENER-MASTER-BUILDER.txt`.
+- **The stop watcher can wait for a file** (`stop-watch.mjs --report`). A session that runs its own tests ends its turn many times before it is done, and each time woke the Superintendent for nothing.
+- **`/f-shift` lets that master builder in.** On a board held by a commission it stopped every other session, also the one that had been given the ticket.
 
 ## 31 December 2026
 
@@ -2861,17 +2869,6 @@ Do you use the bot? The same `/f-setup` [updates it too](https://toppingout.dev/
 - **The README** gives the Superintendent and rehearsal a section and a picture each, puts the four ways to run the work in one table, and corrects site rule 6: a grant never covers messages.
 - **Burst sends the files a test reads, even under a skipped folder.** A test that opened a file under a folder Burst leaves out failed only in the cloud. Burst now reads the test files and sends the existing files they name, when the skip list was the only reason the file stayed home; secrets and `never_upload` still never go. A cloud run that fails on a missing left-out file now says so (`addons/burst/README.md`).
 - **The Deep Agents add-on is checked against `deepagents` 0.7.54 and the docs of 2026-12-21.** Pages that changed with it: streaming (`stream(..., version="v2")`; the v3 event stream is deprecated), skills (a source that holds a `SKILL.md` now loads, plus the listing hooks), `grep` (`ignore_case`, dot-files), summaries, the empty system prompt, subagents, Managed Agents (renamed) and sandboxes. The starter pins `deepagents==0.7.54` with the newer checkpoint packages; `check_recipes.py` passes 10/10, and the restart check passes on SQLite and Postgres.
-
-## 16 December 2026
-
-- **Burst on Windows: a snapshot build or a probe run no longer stops on a character its output can't write.** Run from an agent's shell, the scripts' output went to a pipe in Windows' default encoding (cp1252), and pip's progress bar in the build log raised an error that stopped `burst_snapshot.py build` partway. The same could stop `run_probes` on a probe line. All three scripts now write UTF-8 and replace what they can't write. Found on a live check of `slow_paths`, which then proved: one file of 60 tests spread over 5 machines, 182 s here and 26 s in the cloud, the same failing test both ways.
-- **One work order checklist, not two.** The Foreman Playbook's "Writing a work order" now points to the pre-send checklist at the top of `templates/WORK-ORDER.txt` instead of keeping a copy that drifted, and keeps only the real misses each box guards against. The template gains the playbook's one box it lacked: "Done when" right under the opening line.
-- **Work orders lose less time between checks, and no check changed.** On one job with Burst on (about 90 s a whole suite), about 2.5 to 3.5 hours still went to the method's own friction. Four rules cut it (`METHOD.md` §7f): - **A work order pins what to read** (`READ FIRST` in `templates/WORK-ORDER.txt`): the exact `file:start-end` spans and functions the change needs. A repair also pins each finding's reproducing command, and the builder reads only those spans and their direct callers unless it is blocked. A decision settled earlier comes as one line and a pointer, never the design's argument again. On that job, re-reading design documents and long modules on every repair cost 1.5 to 2.5 hours over 20+ work orders. - **A quick check while the builder iterates** (`TRY`, and rule 9 of every work order): one test, under about 30 s, and never a run over 60 s on this machine repeated to debug. Where Burst is on, a wider check runs 4 test files or more, so Burst takes it; without it, the wider check is `AFFECTED`, once. When no check runs under 60 s, the narrowest one runs once per change and the report lists it. `run_times.py --slow-local` lists every local run over 60 s for the foreman's review, marking the `TRY` runs, and the usual report counts them. On that job, 1 to 3 slow files run locally in a loop took 4 to 6.5 minutes a run, about an hour over 100+ runs. - **Evidence on disk before a run is ordered** (the pre-send checklist): a run that valid output already covers is cited, not repeated. `BEFORE` may cite an earlier `BEFORE` at the same head over the same set (a stopped work order's, for its `<m>b`), never an `AFFECTED`. - **Repairs are triaged by root cause first** (`METHOD.md` §8): after a review, an inspection or a live run with several findings, the foreman groups them by cause. A security-class cluster (security, consent, isolation or concurrency, or one that breaks a P0 VP) gets a work order of its own and goes first; the other fixes of one subsystem share one work order, a task per cause, each task still with its own tests, commit and capture. The adjudication and review templates gain a triage table. On that job, 5 tasks became 21+ work orders. - **Nothing relaxes:** the tests that must fail first, H1-Hn, G1-G6, the coverage gate, the probes, base-vs-head, the plan check and inspection by another model family, live proofs, the whole suite at the final head and on CI, and no self-review stay exactly as they were. If you adapted `WORK-ORDER.txt`, merge in the new checklist boxes, `READ FIRST`, `TRY` and rule 9.
-- **Burst: `slow_paths` in `burst.json`.** A whole test file or folder it names goes to the cloud even alone, its tests spread over every machine, so a slow file you re-run while fixing it takes about what the whole suite takes there. A single test, a `-k` pick, service tests and coverage runs still stay on your machine. A file goes in on your yes, and stays only if the proof on that file alone, run after adding it, prints PROVED: listed, the file runs spread in the proof as it will every time. `init` writes it empty, and an existing `burst.json` needs no change (`addons/burst/README.md`).
-- **New, optional: Burst, for a slow pytest suite.** It runs the suite on many rented machines at once and gives back one answer. On one project's job, 9,672 tests went from 9 min 23 s to 1 min 33 s on 25 machines, with the same failing tests. It is off unless you say yes: your code is uploaded to Daytona, you need an account and a key there, and a run costs machine time (about $0.16 for that one). A project that doesn't want it changes nothing (`addons/burst/README.md`, `/f-setup` Step 1d).
-- **Topping Out now tells you when your tests are worth speeding up.** `run_times.py --suggest` prints one line when the whole suite takes over 5 minutes: your own machine's workers first, since they are free, then Burst, or that Burst won't help because the time goes to database tests. You see it at `/f-setup` and between jobs, never during one. A no is remembered until the suite takes twice as long.
-- **The test-time count no longer counts gate runs twice,** and reads a run split across machines whole. `run_times.py` read each gate folder's `summary.txt`, which repeats the end of every output, as one more run, so totals in earlier dev reports can be too high. And it read a split run by its last machine's line only: 398 tests instead of 9,914 on one project.
-- **The gate runner can run the whole suite at every capture only where Burst is on** (`FULL_EVERY_CAPTURE=burst`). A job already under way keeps its own copy of the runner.
 
 
 ---

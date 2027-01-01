@@ -20,7 +20,7 @@
 // --strict-mcp-config, which --check prints as `flags:`). Re-running without --mcp keeps the earlier choice.
 //
 // Exit codes: 0 ok · 1 --check found it missing or stale · 2 bad usage · 3 self-test failed.
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -119,6 +119,24 @@ function selfTest() {
     const watch = join(here, '..', 'stop-watch.mjs')
     const w = spawnSync(process.execPath, [watch, '--session', sid, '--log', log, '--count'], { encoding: 'utf8' })
     ok('stop-watch.mjs counts the hook\'s lines', w.status === 0 && w.stdout.trim() === '1')
+    // the watcher, waiting for a file: [when a stop came] and { a report: when it was written }, in seconds from now
+    const waits = (stops, files, ...a) => {
+      const now = Math.floor(Date.now() / 1000), l = join(home, 'watch.log'), at = (s) => new Date((now + s) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
+      writeFileSync(l, stops.map((s) => `${at(s)} STOP tag=j session=${sid}\n`).join(''))
+      const names = ['READY.md', 'QUESTIONS.md', 'session.jsonl'].map((n) => join(home, n))
+      for (const n of names) { rmSync(n, { force: true }); const s = files[n.slice(home.length + 1).split('.')[0]]; if (s !== undefined) { writeFileSync(n, 'x'); utimesSync(n, now + s, now + s) } }
+      const r = spawnSync(process.execPath, [watch, '--session', sid, '--log', l, '--report', names[0], '--report', names[1], '--session-file', names[2], '--timeout-seconds', '1', ...a], { encoding: 'utf8', env: { ...process.env, FOREMAN_WATCH_MINUTE_MS: '300' } })
+      return `${r.status} ${(r.stdout + r.stderr).split('\n').filter((x) => /^(REPORT|THERE)/.test(x)).map((x) => x.replace(home, '').replace(/[\\/]/g, '')).join('; ')}`.trim()
+    }
+    const late = ['--quiet-minutes', '9']
+    ok('with --report a stop without one is waited over', waits([-50, -40], {}, '--seen', '1', ...late) === '2')
+    ok('a report and the stop after it end the wait', waits([-50, -40], { READY: -41 }, '--seen', '1', ...late) === '0 REPORT: READY.md')
+    ok('any one of them does', waits([-50, -40], { QUESTIONS: -41 }, '--seen', '1', ...late) === '0 REPORT: QUESTIONS.md')
+    ok('a report whose turn still runs doesn\'t count yet', waits([-50, -40], { READY: -5 }, '--seen', '1', ...late) === '2')
+    ok('nor does one from before the last stop you had seen', waits([-50, -40], { QUESTIONS: -51 }, '--seen', '1', ...late) === '2')
+    ok('a session that says nothing more ends the wait with 4, and names what is there', waits([-50, -40], { QUESTIONS: -51, READY: -5 }, '--seen', '1', '--quiet-minutes', '1') === '4 THERE: READY.md; THERE: QUESTIONS.md, from before the last stop you had seen')
+    ok('a session file that still grows is a sign of life', waits([-50], { session: 60 }, '--seen', '1', '--quiet-minutes', '1') === '2')
+    ok('the options for a report need one', spawnSync(process.execPath, [watch, '--session', sid, '--log', log, '--seen', '0', '--quiet-minutes', '5']).status === 3 && spawnSync(process.execPath, [watch, '--session', sid, '--log', log, '--count', '--report', 'x']).status === 3)
     writeFileSync(p.hook, '// changed\n')
     ok('check notices a stale hook copy', check(home).problems.some((x) => x.includes('differs')))
   } finally {

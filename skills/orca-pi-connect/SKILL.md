@@ -5,8 +5,10 @@ description: >
   model) or Antigravity's CLI agy (any model agy lists), and PROVE the link (a pane the foreman opened itself (or one the owner confirmed) +
   assigned session id, two-round handshake, Stop-log and session-file evidence), then send
   work-order pointers and wait on the builder's real turn-end signal. Use for /orca-pi-connect,
-  "connect to pi", "connect to the claude builder", "connect to the agy builder", "set up the builder pane", or
-  before a Topping Out job whose repo profile says builder delivery = pane link. Orca only
+  "connect to pi", "connect to the claude builder", "connect to the agy builder", "set up the builder pane",
+  before a Topping Out job whose repo profile says builder delivery = pane link, when a Superintendent
+  opens a master builder's session for a ticket the owner gave to one, or when a foreman opens the next
+  job's session and closes its own. Orca only
   (another pane host: hand-carry the pointers). Proves and uses the channel; never decides or
   approves anything for the owner. Also answers to its old name, /pi.
 ---
@@ -58,6 +60,57 @@ The repo profile's "Builder delivery" row says which harness the pane runs: `pan
 - **Usage:** an agy builder draws on the owner's Google plan (or `GEMINI_API_KEY`), whichever agy is signed in with. Before its first job it runs a new pre-flight (`METHOD.md` §3, `Builder-Playbook.md` "Before the job").
 - **What it loads:** agy's own settings, rules and MCP servers (`~/.gemini/config/mcp_config.json`), not the repo's `.claude/` skills or `.mcp.json`: work orders name reference files by path, as for Pi.
 
+## A master builder (a ticket the Superintendent gives away)
+
+Under a commission the owner can have one strong AI plan and build a whole ticket (`Superintendent-Playbook.md`, "Delegating one ticket to a Master Builder"). The Superintendent opens its session here, as it opens a builder's: the owner picks the AI and pastes nothing. The rest of this skill holds as it stands: the preconditions, a fresh `SID`, both handshake rounds, the session file, the one-line pointer, closing the pane at the end. What differs:
+
+| | With a master builder |
+|---|---|
+| **Where it starts** | In the job's worktree when that has the method's skills (`.claude/skills/f-shift`), since it runs them. Otherwise in the records repo, and its opener names the worktree. Round 1 must answer with the folder you started it in |
+| **Which AI** | The one the owner named for this ticket, in the start command below and for this session only: their setup stays as it is, and no record names it. None named: the program of the repo profile's "Master builder launch command", without the model. Check the footer, as for a builder |
+| **What you send** | The pointer to its opener (`templates/OPENER-MASTER-BUILDER.txt`), then one line each time a file of yours is there to read. Never an order, and never words of the owner's: those go into that file |
+| **When it is done** | It ends its turn many times while its own tests and reviewers run (16 times in the first such job). So a stop counts only with one of the files its opener names |
+
+| The owner named | It runs in | The start command, in place of the one in §1 |
+|---|---|---|
+| a Claude model | Claude Code | `cd '$WT'; claude --settings '$SET' $FLAGS --model <model> --effort <level> --session-id $SID` |
+| a GPT model | Codex | `cd '$WT'; codex -m <model> -c model_reasoning_effort=<level> --approve-for-me "<the pointer to its opener>"` (below) |
+| a GPT model, where the builder's link is Pi | Pi, signed in with their ChatGPT plan | `cd '$WT'; pi --approve --model openai-codex/<model>:<level> --session-id $SID` (the names: `pi --list-models <word>`) |
+| a Gemini model | agy | `cd '$WT'; node .claude/skills/orca-pi-connect/agy/agy-builder.mjs --launch --sid $SID --model <model>` (the names: `agy models`, the effort is part of them) |
+
+`$SET`, `$FLAGS` and the checks before it are those of that program's own section. **Something missing there** (its one-time setup, a login): tell the owner in a line what it is and ask. A setup you run yourself on their yes; a login only they can do.
+
+**Wait for its files,** in the background, with the session file of §5:
+
+```bash
+node "$WATCH" --session "$SID" --seen "$SEEN" --log "$LOG" --session-file "<its session file>" --report "<day folder>/JOB-<N>-READY-FOR-PR.md" --report "<day folder>/JOB-<N>-QUESTIONS.md"
+```
+
+- **Exit 0:** one of them was written, and its turn has ended. Read that file. After your review before the pull request, wait for `JOB-<N>-HANDBACK.md` in place of the first.
+- **Exit 4:** nothing has come from it for half an hour. Read its pane. A long test run of its own: wait again. A trust or permission prompt, or a usage limit: as for a builder.
+- **Exit 2,** after an hour: look at the pane, and wait again.
+
+**Codex** has no stop signal here, so there is no handshake and no watcher. It gets its pointer with the start command. Read its pane once (`orca terminal read`): at work, in the right folder, on the model the owner named. Then wait for the files alone, in the background, and look at the pane when that ends without one:
+
+```bash
+for i in $(seq 1 120); do for f in READY-FOR-PR QUESTIONS; do [ -f "<day folder>/JOB-<N>-$f.md" ] && { echo "$f"; exit 0; }; done; sleep 30; done; echo "no file yet"
+```
+
+## A Superintendent in an Orca chat
+
+The Superintendent bot has no pane to split. It opens the builder's, or the master builder's, **own tab**: `orca terminal create --title "J<N> builder" --command "<the same command>" --json`, and takes the handle that gives. Count the tabs before and after as §1 counts the panes. Where this skill says "on the right, in your tab", read "in its own tab". At the end of the job it closes that tab by the same handle (§6 step 7) and checks that the list no longer has it. Nothing else changes.
+
+## The next session (the next job's foreman, a master builder, a night shift)
+
+The same for every role: **whoever hands the work on opens the next session itself, and closes its own when its work is done.** The owner picks, and pastes nothing. It needs a terminal tab in Orca (`$ORCA_TERMINAL_HANDLE` is set). Without one, print the line for the owner to paste.
+
+1. **Only on the owner's word:** their pick on the next-job card (`/f-signoff`), or their "go, master builder" (`METHOD.md` §4).
+2. **Open its tab** in the folder it works from: `orca terminal create --worktree active --title "J<N>" --command "<launch command>" --focus --json`, and keep the handle. The launch command is the repo profile's "Foreman launch command", or its "Master builder launch command" with the AI the owner named.
+3. **Wait until it is ready:** `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 120000 --json`. Send only when `satisfied` is true: a line typed into a session that is still starting is lost.
+4. **Send it one line:** `orca terminal send --terminal <handle> --enter --wait-submit 30 --json --text "<the line>"`. If the receipt shows no turn start, run the same command again with its `--retry-request <id>`, and never send the line a second time by hand.
+5. **See it at work:** `orca terminal read --terminal <handle> --screen`. At a trust or permission prompt, tell the owner and stay open.
+6. **Close your own tab, last of all:** everything of your job is recorded and pushed, no builder pane is left, and nothing of yours still runs. Your last message says which tab goes on. Then `orca terminal close --terminal "$ORCA_TERMINAL_HANDLE" --tab --json`. If the owner wants to keep this one, or something is still open, leave it and say so.
+
 ## The wake signal
 
 - Extension: `~/.pi/agent/extensions/foreman-stop.ts`, Topping Out's own. It's global, binds `agent_settled`, fails open, and guards against child agents (`FOREMAN_PI_STOP_OWNED`). The source is bundled at `.claude/skills/orca-pi-connect/pi-extension/foreman-stop.ts`. On a new machine, copy it to `~/.pi/agent/extensions/` and restart Pi.
@@ -108,7 +161,7 @@ orca terminal list --include-visual-layouts --json               # AFTER: exactl
 **The split is confirmed by the count, not by the command's reply:**
 - **A split error is UNKNOWN, never a failure** (the timeout above, or any other error). List the panes again a few times over about 10 seconds (`orca terminal list --include-visual-layouts --json`), counting the panes in the foreman's tab. A new pane there means the split worked: take its handle from the list. Only an unchanged count after those checks means it failed. One immediate look proves nothing: a pane can register a few seconds late (the same rule as rule 12 of the Foreman rules in `RULES.md`, an empty read is not "nothing yet").
 - **Never split a second time on your own.** If the wait shows no new pane, **stop and ask the owner to look** at the foreman's tab: the pane list can lag, and the owner can see the screen. Split again (with a new `SID`) only after the owner says there is no new pane. (Learned in job 08: two splits, both "unconfirmed" by the list, both opened a pane.)
-- **No fallback outside the foreman's tab.** Never `orca terminal create` (it opens a separate tab), and never start the builder in a terminal that already exists in another tab (the new worktree's own startup terminal included). If the split can't be confirmed in the foreman's tab, stop and tell the owner; never call another layout "a minor deviation".
+- **No fallback outside the foreman's tab.** Never `orca terminal create` for a builder (it opens a separate tab; only a Superintendent in an Orca chat, above, has to), and never start the builder in a terminal that already exists in another tab (the new worktree's own startup terminal included). If the split can't be confirmed in the foreman's tab, stop and tell the owner; never call another layout "a minor deviation".
 - **Duplicates** (two or more builder panes): keep **one** pane on the right in the foreman's tab, close the rest, and redo the kept pane's handshake (§3–§5) if any other pane shared its `SID`. The layout rule wins over handshake evidence: a handshake costs a minute to redo. After closing the duplicates, the kept pane still needs the owner's yes (§1: the count was off).
 - Orca files the new pane under the foreman's worktree (its `worktreePath` is the main checkout). That's expected. **Pi's own working directory is the proof**, checked in handshake round 1 (§3).
 

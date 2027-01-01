@@ -67,7 +67,7 @@ sign: blue | Site rule | Say what you mean. Then say it to the builder.
 | **Records** | Everything that is written down about the jobs, in the `foreman` folder and the day folders |
 | **Logbook** | What was learned, one card for each lesson |
 | **Handover** | What the next job has to know, each fact with its file and line |
-| **Opener** | The short text you paste into a fresh session to start a job |
+| **Opener** | The short text that starts a job in a fresh session. In Orca the session before it sends it, and without Orca you paste it |
 | **Squeeze** | A long chat gets a summary in place of its older part. Usually called compaction |
 | **Drift** | The work slides away from what was agreed, in small steps that each look fine |
 | **Day folder** | One job's papers for that day: orders, reports, reviews, test runs |

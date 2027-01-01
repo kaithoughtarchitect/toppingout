@@ -79,7 +79,7 @@ With the [Superintendent bot](https://toppingout.dev/superintendent/set-up-the-b
 
 ### Open a fresh session in Orca
 
-In your project's folder.
+In your project's folder. Has a job just ended? Then answer **C** when it asks how the next one should run, and it opens the shift for you.
 
 ### Type one line
 

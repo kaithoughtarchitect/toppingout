@@ -158,14 +158,16 @@ In the bot's folder, `crew/log/`: `wakes.jsonl` (wakes, stops, alerts, faults), 
 
 **A review by another company's model,** the same day, of the rules, the next step and the hold on the next job, once they were out. It found 23 faults, 4 of them serious: a file that a link leads to was copied, a file of the owner's could be overwritten, the last end game of a board could never be finished, and a stopped attempt counted as merged with the one that took its place. Then a model of a third company read the repairs, twice, and found fifteen more faults in them, one serious: a repair after the merge was still refused once the job file named the merge commit. They were repaired, and each fault in the code has its test now. On the papers of 34 finished jobs of a real project, the progress script says the same of every step as before the repairs.
 
-**The tests:** about 960, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
+**A master builder's job,** 1 January 2027, on the same real board. The bot wrote the handover, the opener and the line that starts the session, and asked the owner to paste that line into a terminal. They pasted it into the chat, so the bot opened the tab and ran it. The session planned, had its plan read by models of two other companies, built, and stopped before the pull request. The bot read the code, ran tests of its own, wrote its review and sent one line. A little under three and a half hours after the start the job was merged, and its tab closed. What it showed: the line to paste was a step too many. The next job's session the bot opened itself, on a model of another company, and its instructions now say so. And the first session ended its turn 16 times before it was done, so the skill's watcher can wait for a file now.
+
+**The tests:** about 970, against Topping Out's real hook and tool and real git repositories, on Windows, Linux and macOS. The rules were also broken on purpose, one spot at a time, to see that a test notices.
 
 **Not tried:**
 
 1. A switch to GPT inside Orca.
 2. The way from a wish to a board inside Orca, with the bot's hooks (above).
 3. The end of a commission and the go for the next one inside Orca, with the bot's hooks (above).
-4. A master builder's job.
+4. A master builder's session opened with the connect skill and its two handshake rounds: the first two were started with a line of the bot's own.
 5. A live run on Linux or macOS: only its tests have run there.
 6. A merge refused for a missing review inside Orca, in a running commission.
 7. The project's rules, the next step and the hold on the next job, inside Orca. That Claude Code loads the copy of the rules by itself, and again after a compaction, is what its documentation says.

@@ -19,6 +19,8 @@
 **Owner confirmed:** <"the owner's words", or: decided under the standing goal "<the goal's words>">
 *(Step 7a. Written before the board update and the handover; the end-game lock refuses both until this line is filled.)*
 
+**How it runs:** <"the owner's pick on the next-job card, in their words", <date>; filled for B and C only, before the session is opened: it is that session's grant, and it reads it here>
+
 ## Evidence it is ready (next-job branch)
 - Eligible per the board: `render_board.py BOARD.json next --after-close <closing job>` listed it before the close (ready once that job merges: every need merged or resolved), and the close records it as `next` once the owner confirms.
 - Every blocker is Done or merged: <KEY or job, state, read live today>.

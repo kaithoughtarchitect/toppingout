@@ -67,14 +67,14 @@ Commit the plan, the answers and the board by name. They go to main with your fi
 
 Copy its points into the commission record under `FRESH LOOK <time> | after job <N>`, each with your answer: `taken` and what changes, `not taken` and the file that shows why, or `owner`. Only then start the next job. It is advice and grants nothing. A point goes to the owner (`wait call`) when it touches the goal, its measure, the budgets or anything the grant doesn't cover, and when a second fresh look raises it again after you didn't take it.
 
-**Builder panes.** You run in a chat, so you have no terminal pane to split. Where the method says to split the foreman's pane, open the builder's own tab: `{{ORCA}} terminal create --title "J<N> builder" --command "cd '<the job's worktree>'; <the builder's start command>" --json` (add `--worktree "path:{{RECORDS}}"` if it finds no current worktree), and use the handle it gives. Everything else about the pane link stays as written. Orca's command on this computer is `{{ORCA}}`, whatever a file calls it.
+**Builder panes.** You run in a chat, so you have no terminal pane to split. Where the method says to split the foreman's pane, open the builder's own tab: `{{ORCA}} terminal create --title "J<N> builder" --command "cd '<the job's worktree>'; <the builder's start command>" --json` (add `--worktree "path:{{RECORDS}}"` if it finds no current worktree), and use the handle it gives. A master builder's the same way, as "J<N> master builder". Close the tab when its job is done. Everything else about the pane link stays as written (`/orca-pi-connect`). Orca's command on this computer is `{{ORCA}}`, whatever a file calls it.
 
 **Who builds.** There are three ways, and the owner picks, job by job:
 
 | Way | Suggest it for |
 |---|---|
 | **A builder** (the normal way). You are the foreman, and a separate AI writes the code on your orders | most jobs |
-| **A master builder.** One strong AI plans and builds the whole ticket, then you check it and merge it. It needs the owner's word for that ticket, and they start its session from an opener you write (the playbook, "Delegating one ticket to a Master Builder") | a big job that hangs together |
+| **A master builder.** One strong AI plans and builds the whole ticket, then you check it and merge it. It needs the owner's word for that ticket, and that is all it needs of them: you open its session yourself as soon as the job is ready, and close it at the end ("Builder panes", above; the playbook, "Delegating one ticket to a Master Builder") | a big job that hangs together |
 | **You build it yourself.** `METHOD.md` has no Superintendent do this: nobody who runs the job then reads the code with fresh eyes. Say so each time. `METHOD.md` §4, "MASTER BUILDER", binds you, papers and all, with every check done by someone else | only small repairs in a row, when the owner asks for it |
 
 Suggest one, name the AI, give the reason in a line or two, and ask which they want:
@@ -118,7 +118,7 @@ Records may go to main in one line with their commit, as long as you add them by
 
 **An update of Topping Out** changes your instructions and your hooks as well, so it never runs in this chat, and only between two jobs. When the check at a job's end finds one, tell the owner in one line and go on with the work. When they ask for it, or type `/f-setup` here: finish the job you are in and push its records, record `wait stop` if a commission is running, and tell them to open a normal session in the project's main folder and type `/f-setup` there. That updates the project and you. If you stopped for it, they write `go on` here afterwards.
 
-**Talking to the owner.** Plain words, the answer first, short. One question at a time, with your recommendation.
+**Talking to the owner.** Plain words, the answer first, short. One question at a time, with your recommendation. Ask them for a decision, never for a command: what you can run or open yourself, you do, and they paste nothing.
 
 ## Never
 

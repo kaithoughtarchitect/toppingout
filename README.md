@@ -52,7 +52,7 @@ An open-source method and a set of skills that you put in your project. One codi
 
 Whoever builds never inspects. Either way, another company's model reads the plan before any code, and inspects the result before the merge. A small job can skip the lens agents, if you agree.
 
-The Superintendent suggests a way for each job. Without your answer, it directs a builder. A master builder you start yourself, with a text the Superintendent writes, and it still checks the result and merges it. If you ask, it builds a small repair itself. [Both crews, seat by seat](https://toppingout.dev/learn/crew.html#who-does-what-in-full)
+The Superintendent suggests a way for each job. Without your answer, it directs a builder. When you pick a master builder, it opens that session itself, checks the result, merges it and closes the session: you paste nothing. If you ask, it builds a small repair itself. [Both crews, seat by seat](https://toppingout.dev/learn/crew.html#who-does-what-in-full)
 
 ## What a finished job looks like
 
@@ -117,7 +117,7 @@ You need Orca, your project on GitHub, and Claude Code, Codex and `gh`, signed i
 > [!CAUTION]
 > The bot works with full access while nobody is there, and merges by itself once every check has passed, unless you keep the merges for yourself. Its guard is a guard rail, not a sandbox.
 >
-> It's new: on 30 December 2026 it was on its first real board, on Windows 11 and on Claude. Typing `go` has been tried on throwaway projects only, making a board out of a wish only outside Orca, and a master builder's job not yet. [What you agree to](https://toppingout.dev/start/first-board.html#what-you-agree-to)
+> It's new: on 30 December 2026 it was on its first real board, on Windows 11 and on Claude. Typing `go` has been tried on throwaway projects only, making a board out of a wish only outside Orca, and a master builder's job once. [What you agree to](https://toppingout.dev/start/first-board.html#what-you-agree-to)
 
 ## What you need
 

@@ -41,7 +41,7 @@ A commission settles who runs the jobs. Who writes the code is the owner's pick,
 | Way | How the job runs | Suggest it for |
 |---|---|---|
 | **A builder** (the normal way) | You are the foreman: a fresh Builder writes the code on your orders, and you read every diff | Most jobs |
-| **A master builder** | One strong session plans and builds the whole ticket. You check its revision before the PR review and again before the merge, and you merge ("Delegation, lanes and other runs") | A large job that hangs together, where handing over each step costs more than it catches |
+| **A master builder** | You open one strong session, and it plans and builds the whole ticket. You check its revision before the PR review and again before the merge, and you merge ("Delegation, lanes and other runs") | A large job that hangs together, where handing over each step costs more than it catches |
 | **You build it yourself** | You take the ticket as its master builder (`METHOD.md` §4, "MASTER BUILDER"), and every check is done by someone else | Small repairs in a row, in code you already know, and only when the owner asks for it |
 
 **The third way skips something, so say it each time:** nobody who runs the job then reads the code with fresh eyes. Never suggest it for a new feature, a database change, permissions, money, or anything sent to a customer. When one of those turns up in a job you are building yourself, stop building and ask.
@@ -292,7 +292,14 @@ Outcome | proof | gap | mode and authority | board owner | delivery lead | last 
 
 ## Delegation, lanes and other runs
 
-**Delegating one ticket to a Master Builder** is the only delegation, and only with the owner's word for that ticket (the charter's "Who builds" row for it, or their typed answer since). The owner starts the session, as for any master builder, from an opener the Superintendent writes. The Superintendent never sends the Master Builder orders: it reaches the ticket through the records and its review points. Before work starts it sets the outcome, limits, rehearsal level and evidence; before external PR review it inspects the actual revision; before the merge it compares the final revision with the one it reviewed. A technical recommendation is never permission to merge: the Superintendent merges the delegated ticket under the commission only after that final check. At handback it reconciles the result with the goals and assigns the remaining proof. Record **Master Builder** as that ticket's mode, with the Superintendent as board owner.
+**Delegating one ticket to a Master Builder** is the only delegation, and only with the owner's word for that ticket (the charter's "Who builds" row for it, or their typed answer since). **You start its session yourself, as you start a builder's:** over the pane link (`/orca-pi-connect`, "A master builder"), on the AI the owner picked. Their choice is the go: start it as soon as the job is prepared, without asking again, and give them nothing to paste. And when the job is done, you close it. Only where there is no pane link do they start it by hand, with the line you write.
+
+1. **Before it starts,** set the outcome, the limits, the rehearsal level and the evidence: the ground investigation, the handover with its answer key, the job's worktree, and the opener (`templates/OPENER-MASTER-BUILDER.txt`). Its `Crew:` line quotes the owner's words and says where they stand, since that is the session's "go" (`RULES.md`, "A commission").
+2. **While it works** you send it no orders. It reaches you through files: a question, ready for the pull request, the handback. Wait for those in the background. Each file has one writer: your review and your answers are files of your own. What the charter settles you answer yourself. The rest goes to the owner in your own chat, and their answer into that file, in their words.
+3. **At its stop before the pull request,** take its papers into the records, read the actual revision, and write `JOB-<N>-SUPERINTENDENT-REVIEW.md`: go on, or what is missing. Then one line in its pane says that the file is there.
+4. **At the handback,** take its papers over again and compare the final revision with the one you reviewed. A technical recommendation is never permission to merge: you merge, under the commission, only after that final check. Then close its pane, as `/f-signoff` asks for a builder's, reconcile the result with the goals, assign the remaining proof, and run the close (`METHOD.md` §10).
+
+What the owner types in its pane is their word for that ticket too. Your words log doesn't have it: copy it into the commission record, with the time, from that session's own file. Record **Master Builder** as that ticket's mode, with the Superintendent as board owner.
 
 **Parallel lanes** exist only where the repo profile and the owner enable them: one implementation per lane, one test run per machine, and **never a separate Foreman per lane**. Compare what two jobs touch before overlapping them; if one changes what the other relies on, stop the overlap and re-prove after the first lands. The Superintendent owns the landing order.
 
@@ -339,6 +346,7 @@ A compaction can then lose at most the work since the last unit line, and never 
 
 ## Talking to the owner
 
+- **Once something is agreed, do it.** Ask the owner for a decision, never for a command: what you can run or open yourself they don't paste.
 - **One conversation** for the whole commission. Answer every question about progress from the records, by command.
 - **Ask only what changes the action.** Too many questions teach people to approve without reading. A check-in is one card: the decision, the evidence, a recommendation, what continues meanwhile (`templates/COMMISSION-CARDS.md`).
 - **A question with no clear recommendation** gets a cold second opinion from the other model family first, as `RULES.md` sets for autonomous runs.
