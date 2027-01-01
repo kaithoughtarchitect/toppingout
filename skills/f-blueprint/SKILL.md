@@ -80,7 +80,8 @@ File hygiene only (not job lifecycle): if deliberately postponed before any buil
 
 10. **Risks, rollback, environment**, thin; real constraints only.
 11. **Post-implementation gates**, only from the constitution the repo profile names (`AGENTS.md` or `CLAUDE.md`) and the gates listed in the repo profile. Never invent a gate.
-12. **Plan check findings**, the heading `## Plan check findings` and an empty table `| # | Finding (with its evidence) | Fate | Why |`. `/f-plancheck` writes the `gate: plancheck` line; the foreman fills the table from its output (`METHOD.md` §13, the transfer step). `/f-schedule` refuses a blank fate.
+12. **Coverage**, the heading `## Coverage` and a table `| Settled point | Source | Where it went |`. Required when the plan comes from a survey or will be cut into several jobs; any other plan writes `Coverage: not needed, <why>` under the heading. First a line `Sources:` that links every source: the survey, the owner's decisions, the approved drawing, the live check or trial. Then one row for each settled decision, each approved screen and each finding of a live check that binds the build, read from the sources and never from this plan. The last column names the `D*`, `T*` or `VP*` that carries it, or says `dropped: <why>`. Dropping a point the owner settled needs their word, quoted. A point that has an id in its source (`Q1`, `PCD-04`) keeps that id in its row, one row each, since `/f-plancheck` looks for it by script. Rows are short: the source keeps the full text.
+13. **Plan check findings**, the heading `## Plan check findings` and an empty table `| # | Finding (with its evidence) | Fate | Why |`. `/f-plancheck` writes the `gate: plancheck` line; the foreman fills the table from its output (`METHOD.md` §13, the transfer step). `/f-schedule` refuses a blank fate.
 
 Mark **descriptive current state** vs **prescriptive future state** so they cannot be mixed unmarked.
 

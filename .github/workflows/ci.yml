@@ -43,6 +43,8 @@ jobs:
         run: node scripts/cross-review-dispatch.mjs --self-test
       - name: Plan-check dispatcher tests
         run: node skills/f-plancheck/plancheck-dispatch.test.mjs
+      - name: Coverage check self-test
+        run: node skills/f-plancheck/coverage-ids.mjs --self-test
       - name: Audit due-count self-test
         run: node skills/f-audit/audit-due.mjs --self-test
       - name: Audit gate self-test

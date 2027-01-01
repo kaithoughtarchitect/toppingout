@@ -13,6 +13,12 @@
 ## Inherited decisions
 <D-ids from the project that bind this ticket, each with its one-line text. The job's scoping may not reopen them.>
 
+## Traps and sources
+<Only what binds this ticket; "none" if nothing does. No code paths or line numbers. A small exact value, field, enum or state shape from a live probe or a prototype goes inside its line when it says the rule better than prose, e.g. `notify: "none"`.>
+- **Trap:** <one line: the known behaviour that breaks the obvious way> ([source](<link>))
+- **Must not:** <one line> ([source](<link>))
+- **Wording and screens:** <what it is> ([source](<link>)): a link only, never copied here, so it can't go out of date
+
 ## Scope
 **In:** <the module area and files it owns>.
 **Out:** <what neighbouring jobs own, with their ids>.
