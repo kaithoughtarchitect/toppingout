@@ -245,9 +245,10 @@ BOARD = ROOT / "examples" / "example-commission" / "board.html"
 def board_page(theme, phone):
     """The example's own page in a frame, cut off after the Superintendent's part. Its label says that the data is made up."""
     text = BOARD.read_text(encoding="utf-8")
-    if "synthetic demonstration data" not in text or '<section class="sup"' not in text:
+    if "synthetic demonstration data" not in text or '<section class="glance' not in text:
         raise SystemExit("readme_images: the example board's page lost its label or its Superintendent part")
-    cut = f'<script>document.documentElement.setAttribute("data-theme","{theme}")</script><style>.wrap>*:not(.bar):not(.sup),[data-theme-toggle]{{display:none!important}}</style>'
+    cut = f'<script>document.documentElement.setAttribute("data-theme","{theme}")</script><style>.wrap>*:not(.bar):not(.glance):not(#superintendent-detail),[data-theme-toggle]{{display:none!important}}</style>'
+    text = text.replace('<button type="button" class="theme-toggle"', '<span class="eyb">Example: a made-up shop, synthetic demonstration data</span><button type="button" class="theme-toggle"', 1)
     return re.sub(r"(<title>.*?</title>)", lambda m: m.group(1) + cut, text, count=1, flags=re.S), 420 if phone else 1316
 
 

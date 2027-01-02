@@ -117,7 +117,7 @@ You need Orca, your project on GitHub, and Claude Code, Codex and `gh`, signed i
 > [!CAUTION]
 > The bot works with full access while nobody is there, and merges by itself once every check has passed, unless you keep the merges for yourself. Its guard is a guard rail, not a sandbox.
 >
-> It's new: on 30 December 2026 it was on its first real board, on Windows 11 and on Claude. Typing `go` has been tried on throwaway projects only, making a board out of a wish only outside Orca, and a master builder's job once. [What you agree to](https://toppingout.dev/start/first-board.html#what-you-agree-to)
+> It's new: on 1 January 2027 it finished its first real board, on Windows 11 and on Claude, with eight jobs merged. The owner's own try of the result was still to come. Typing `go` has been tried on throwaway projects only, making a board out of a wish only outside Orca, and a master builder's job twice. [What you agree to](https://toppingout.dev/start/first-board.html#what-you-agree-to)
 
 ## What you need
 
@@ -178,7 +178,7 @@ It goes on by itself, job after job, each through the whole method: planned, bui
 <picture>
   <source media="(max-width: 600px)" srcset="assets/readme/board-phone.webp">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.webp">
-  <img alt="The top of a board page, from a made-up bookshop: 5 of 11 jobs done, the Superintendent is waiting for you, the goal in one sentence, four goals with their state (at target, held for you, not started, stalled), how much of each budget is used, and two things that need you" src="assets/readme/board-light.webp">
+  <img alt="The top of a board page, from a made-up bookshop: it is waiting for your answer, 5 of 11 jobs are done, the goal in one sentence, four goals with their state (at target, held for you, not started, stalled) and how much of each budget is used" src="assets/readme/board-light.webp">
 </picture>
 
 | 🛑 It asks you about | ⛔ It never |

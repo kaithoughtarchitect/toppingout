@@ -2637,7 +2637,7 @@ def render(board, standalone=False, commission=None, now=None):
     else:
         word, tone = ("Going well", "ok") if run else ("Ready for the next job" if nb else "No next job chosen", "calm")
     parts = [f"<b>{done} of {len(jobs)}</b> jobs done"]
-    parts += [f"<b>{n}</b> {w}" for n, w in ((count["in-progress"], "being finished now" if done + len(later) + count["in-progress"] == len(jobs) else "being built now"),
+    parts += [f"<b>{n}</b> {w}" for n, w in ((held_n, "held for you"), (count["in-progress"] - held_n, "being finished now" if done + len(later) + count["in-progress"] == len(jobs) else "being built now"),
                                              (count["ready"] - sum(1 for b in later if shown_state(b, by_id) == "ready"), "ready to start"),
                                              (blocked, "waiting for other jobs"), (count["decision"], "for you to decide"), (len(later), "put off")) if n]
     heard = _CV.data.get("last_heard") if cm_on else None

@@ -199,6 +199,8 @@ class Page(Base):
         h = self.page()
         self.assertIn("<span>Waiting for your answer</span>", h)
         self.assertIn("<b>Held for you · 03</b>", h)
+        self.assertIn("<b>1</b> held for you · ", h)   # at a glance
+        self.assertNotIn("being built now", h)
         self.assertIn("<li>a declined card shows a generic message</li>", h)
         self.assertIn('<span class="nm">held for you</span>', h)          # Now
         self.assertIn(">03 · held</text>", h)           # the fishbone plate
