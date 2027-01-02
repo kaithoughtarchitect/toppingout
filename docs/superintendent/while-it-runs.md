@@ -12,10 +12,12 @@ You find yours in your project, at `foreman/projects/<name>/board.html`. Open it
 
 | Where to look | What it tells you |
 |---|---|
-| The band at the top | The goal, how far each part of it is, the money, and what the Superintendent asks you |
-| **Needs you** | Everything that waits for you, so its number can be higher. *Decide* holds a job up. *Owed* was put off for later, and can wait |
-| **Now** | The job being built. Its bar counts steps that have left proof |
-| The bones of the fish | Every job, and what it's waiting for |
+| The band at the top | How it goes, in two or three words, and how many jobs are done. "Put off" means you said it can wait |
+| **Needs you** | Only what waits for your answer now |
+| **Now** | The job being built, in plain words, and where it stands. Its bar counts steps that have left proof |
+| **Goals and budgets** | How far each goal is, and the money |
+| The bones of the fish | Every job, and what it's waiting for. Click one for its details |
+| The lines at the bottom | What is owed for later, every job, and the full finish line. They open with a click |
 
 ## It runs the whole method
 

@@ -2,6 +2,10 @@
 
 What changed for a project that upgrades, newest first. `/f-setup` shows the entries your install hasn't seen yet. To upgrade: between jobs, run `/f-setup` in your project (see the README, "Updating").
 
+## 2027-01-02
+
+- **Eleven places where the texts disagreed are put right.** No rule was taken out. On your words a Superintendent closes a board: `RULES.md` said never, and the steps said yes. After a night shift, your pick for the next job is acted on. Waiting for a builder on Codex no longer stops at a question that was already answered. The board says when a job's pull request is open in every kind of run.
+
 ## 2027-01-01
 
 - **The board page reads at a glance.** It opens with how it goes in a few words, then what needs you (only real questions), then the job in hand in plain words. The technical texts, old notes and the job list are folded at the bottom. A job you put off says "put off", no longer "blocked". The page is made again with each thing the Superintendent records, so an answered question doesn't stay on it. `/f-setup` brings your boards up to date.

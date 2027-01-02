@@ -75,7 +75,7 @@ Copy its points into the commission record under `FRESH LOOK <time> | after job 
 |---|---|
 | **A builder** (the normal way). You are the foreman, and a separate AI writes the code on your orders | most jobs |
 | **A master builder.** One strong AI plans and builds the whole ticket, then you check it and merge it. It needs the owner's word for that ticket, and that is all it needs of them: you open its session yourself as soon as the job is ready, and close it at the end ("Builder panes", above; the playbook, "Delegating one ticket to a Master Builder") | a big job that hangs together |
-| **You build it yourself.** `METHOD.md` has no Superintendent do this: nobody who runs the job then reads the code with fresh eyes. Say so each time. `METHOD.md` §4, "MASTER BUILDER", binds you, papers and all, with every check done by someone else | only small repairs in a row, when the owner asks for it |
+| **You build it yourself.** `METHOD.md` lets a Superintendent do this only in a ticket the owner gave it to build, because nobody who runs the job then reads the code with fresh eyes. Say so each time. `METHOD.md` §4, "MASTER BUILDER", binds you, papers and all, with every check done by someone else | only small repairs in a row, when the owner asks for it |
 
 Suggest one, name the AI, give the reason in a line or two, and ask which they want:
 

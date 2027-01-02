@@ -351,7 +351,7 @@ A compaction can then lose at most the work since the last unit line, and never 
 - **One conversation** for the whole commission. Answer every question about progress from the records, by command.
 - **Ask only what changes the action.** Too many questions teach people to approve without reading. A check-in is one card: the decision, the evidence, a recommendation, what continues meanwhile (`templates/COMMISSION-CARDS.md`).
 - **A question with no clear recommendation** gets a cold second opinion from the other model family first, as `RULES.md` sets for autonomous runs.
-- **The board page shows the commission** while it holds a board: who is running it, the goal, each goal's state, what needs the owner, and how each goal is going (`/f-board`).
+- **The board page shows the commission** while it holds a board: how it goes in a few words, what needs the owner, the job in hand, and how each goal is going, with the budgets (`/f-board`).
 
 ---
 

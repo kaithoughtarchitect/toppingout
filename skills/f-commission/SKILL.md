@@ -46,7 +46,7 @@ Collect, from files and commands only, each with its source:
 
 ## 2. Ask only what the files can't answer
 
-One message, at most four questions, each with your recommendation first and the evidence for it:
+One message, at most four questions (the Superintendent bot asks the same ones one at a time, in its chat), each with your recommendation first and the evidence for it:
 
 1. **The measure.** The goals you drafted, each with its start, target and test. "Confirm, or change which?"
 2. **The budgets and the triggers.** Spend cap and rehearsal budget, total and per job, with the past figures behind your suggestion; and when to come back to the owner: no measured progress after N jobs, board grown by more than N jobs. Suggest 3 and 3.

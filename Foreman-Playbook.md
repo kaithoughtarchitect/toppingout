@@ -112,7 +112,7 @@ Only when the owner says "you take over". **Nothing relaxes for you**:
 | Do | Why |
 |---|---|
 | **Decide on evidence and record what you rejected.** No menus of options | the owner can't arbitrate technical choices, and shouldn't have to |
-| **Ask only for the acts listed in `RULES.md`** (merge, any push, tracker, messages, deletions, out-of-scope edits, migrations, a fourth Greptile round ("greploop"); the records push needs your word too, except the one after a verified merge, which the foreman makes itself). The job's own cleanup after a verified merge is not on that list: do it, then stop at the next-ticket discussion | everything else is yours to decide |
+| **Ask only for the acts listed in `RULES.md`** (merge, any push, tracker, messages, deletions, out-of-scope edits, migrations, a fourth Greptile round ("greploop"); never mint a ticket key or propose one; the records push needs your word too, except the one after a verified merge, which the foreman makes itself). The job's own cleanup after a verified merge is not on that list: do it, then stop at the next-ticket discussion | everything else is yours to decide |
 | **Report exactly what happened, including your own mistakes** | a foreman once told the owner "nothing was pushed" when the push had completed. Check the remote before you claim anything about it |
 | **A directional "yes" approves the goal, not the act** | ask again for each act that needs your word |
 | **The owner confirms the next job before the handover** | the foreman recommends, the owner says yes or picks another, then the ground investigation, the board and the handover; under a `/goal` the foreman decides itself and records the goal |

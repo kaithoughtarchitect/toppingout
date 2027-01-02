@@ -90,11 +90,14 @@ node "$WATCH" --session "$SID" --seen "$SEEN" --log "$LOG" --session-file "<its 
 - **Exit 4:** nothing has come from it for half an hour. Read its pane. A long test run of its own: wait again. A trust or permission prompt, or a usage limit: as for a builder.
 - **Exit 2,** after an hour: look at the pane, and wait again.
 
-**Codex** has no stop signal here, so there is no handshake and no watcher. It gets its pointer with the start command. Read its pane once (`orca terminal read`): at work, in the right folder, on the model the owner named. Then wait for the files alone, in the background, and look at the pane when that ends without one:
+**Codex** has no stop signal here, so there is no handshake and no watcher. It gets its pointer with the start command. Read its pane once (`orca terminal read`): at work, in the right folder, on the model the owner named. Then wait for the files alone, in the background, and look at the pane when that ends without one. A file counts only when it was written after your mark, since an answered question stays on disk:
 
 ```bash
-for i in $(seq 1 120); do for f in READY-FOR-PR QUESTIONS; do [ -f "<day folder>/JOB-<N>-$f.md" ] && { echo "$f"; exit 0; }; done; sleep 30; done; echo "no file yet"
+MARK="<your scratch folder>/job-<N>-read"; [ -f "$MARK" ] || touch -d "2000-01-01" "$MARK"
+for i in $(seq 1 120); do for f in READY-FOR-PR QUESTIONS; do F="<day folder>/JOB-<N>-$f.md"; [ -f "$F" ] && [ "$F" -nt "$MARK" ] && { echo "$f"; exit 0; }; done; sleep 30; done; echo "no file yet"
 ```
+
+Once you have read a file it named, set the mark to that file's time (`touch -r "$F" "$MARK"`, with its path), and only then answer and wait again. After your review before the pull request, put `HANDBACK` in place of `READY-FOR-PR`.
 
 ## A Superintendent in an Orca chat
 
@@ -105,7 +108,7 @@ The Superintendent bot has no pane to split. It opens the builder's, or the mast
 The same for every role: **whoever hands the work on opens the next session itself, and closes its own when its work is done.** The owner picks, and pastes nothing. It needs a terminal tab in Orca (`$ORCA_TERMINAL_HANDLE` is set). Without one, print the line for the owner to paste.
 
 1. **Only on the owner's word:** their pick on the next-job card (`/f-signoff`), or their "go, master builder" (`METHOD.md` §4).
-2. **Open its tab** in the folder it works from: `orca terminal create --worktree active --title "J<N>" --command "<launch command>" --focus --json`, and keep the handle. The launch command is the repo profile's "Foreman launch command", or its "Master builder launch command" with the AI the owner named.
+2. **Open its tab** in the folder it works from: `orca terminal create --worktree active --title "J<N>" --command "<launch command>" --focus --json`, and keep the handle. The launch command is the repo profile's "Foreman launch command", or its "Master builder launch command" (empty: the foreman's) with the AI the owner named. With no foreman launch command in the profile, ask the owner for it once and write it there: never guess the flags.
 3. **Wait until it is ready:** `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 120000 --json`. Send only when `satisfied` is true: a line typed into a session that is still starting is lost.
 4. **Send it one line:** `orca terminal send --terminal <handle> --enter --wait-submit 30 --json --text "<the line>"`. If the receipt shows no turn start, run the same command again with its `--retry-request <id>`, and never send the line a second time by hand.
 5. **See it at work:** `orca terminal read --terminal <handle> --screen`. At a trust or permission prompt, tell the owner and stay open.

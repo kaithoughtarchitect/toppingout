@@ -2634,7 +2634,7 @@ PLAIN_HASH = {
     "f-when-the-builder-stops": "d1edcf2ed4",
     "f-when-you-write-code-yourself": "61b8d8eec9",
     "f-the-end-game": "db4b494c3d",
-    "f-talking-to-the-owner": "5590ddf26c",
+    "f-talking-to-the-owner": "978428fbc8",
     "f-tool-hygiene": "9f36e5fffc",
     "f-your-own-scorecard": "1aac6f628f",
     "b-job": "ffc33f1ee4",
@@ -8175,7 +8175,7 @@ class Site:
                 ("| **Act 1, second half: merging each job** | **covered**", rules, "RULES.md"),
                 ("| Board changes: adding, splitting and reordering jobs | covered, with the guards below |", rules, "RULES.md"),
                 ("| A force push; a fourth Greptile round | never |", rules, "RULES.md"),
-                ("| Board changes: removing jobs, merging jobs, topping out the board | never |", rules, "RULES.md"),
+                ("| Board changes: removing jobs, merging jobs, topping out the board | never on the grant.", rules, "RULES.md"),
                 ("| Spend over either budget, or raising one | never |", rules, "RULES.md"), ("| Any change to the charter | never |", rules, "RULES.md"),
                 ("| A production deploy, a live customer account or real customer data | never:", rules, "RULES.md"),
                 ("Reaching a budget is a stop, not an end", rules, "RULES.md"),
@@ -8302,7 +8302,7 @@ class Site:
                 '<div class="bup-c"><p>The charter repeats the full table, and can only narrow it.</p></div></section>'
                 '<section class="no"><h3>Never</h3><ul>'
                 '<li>A force push, or a fourth Greptile round.</li>'
-                '<li>Removing or merging jobs, or topping out the board.</li>'
+                '<li>Removing or merging jobs, or topping out the board: only you say that.</li>'
                 '<li>Spend over either budget, or raising one: reaching a budget is a stop, not an end.</li>'
                 '<li>Any change to the charter: that is a new commit and a new grant line, yours.</li>'
                 '<li>A production deploy, a live customer account or real customer data.</li></ul></section></div>'

@@ -32,7 +32,7 @@ The bot writes the charter with you and shows it in plain words. [Charter and go
 - Your charter repeats the full table. It can take acts away, never add one.
 - Never
 - A force push, or a fourth Greptile round.
-- Removing or merging jobs, or topping out the board.
+- Removing or merging jobs, or topping out the board: only you say that.
 - Spend over either budget, or raising one: reaching a budget is a stop, not an end.
 - Any change to the plan: that takes a new go from you.
 - A production deploy, a live customer account or real customer data.
